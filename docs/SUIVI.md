@@ -10,7 +10,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 ### 1. Feuille de route (P2.3 à P4)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P2.3 — Banc d'essai PixiJS sur Oppo Reno 2 + plafonds de comptages** | 90 | 🔧 | Mesures DBG/banc sur Oppo Reno 2 (profils `Léger` et `Normal`) + essai mise en veille/retour (`webglcontextlost`) ; proposer les limites `accueil` et `rayon-2` pour `tests/e2e/comptages-limites.json` (sur accord). |
+| **P2.3 — Diagnostic automatique + ménage dev + plafonds comptages** | 96 | 🔧 | Diagnostic auto 1 clic (1 profil par lancement : PC `Fin`, téléphone `Léger` par défaut, `Normal` au choix ; 3 lieux, transitions, 8 directions, scan, Panier, chariot, hôtesse, boucle mémoire, rapport court copiable, seuils dans `src/config.js`, sans écriture durable ; E2E en mode court). 4 étapes : 1 cœur (`src/core/autodiag.js`) · 2 pilote + interface · 3 E2E + plafonds `accueil`/`rayon-2` · 4 ménage dev (garder DBG, Départ et mécanisme d'interrupteur ponctuel). |
 | **P2.4 — Validation officielle de PixiJS par l'auteur sur appareil** | 90 | 🔧 | Validation par l'auteur (banc Oppo Reno 2, vraie manette, absence de clignotement à froid, retour propre après mise en veille) puis procédure `valider`. |
 | **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** *(optionnel)* | 90 | 🔧 | Vérifier que tout média non-placeholder de `public/art/` et `public/audio/` est cité dans `CREDITS.md`. *(Le contrôle « zéro Filter » initial est remplacé par la décision `2A`.)* |
 | **P3.2 — Hook Git local `pre-push`** *(optionnel)* | 90 | ❓ | Lancer automatiquement `npm test` + `npm run build` avant un push ; à décider avec l'auteur. |

@@ -147,6 +147,16 @@
     "quick.block": "Test rapide : durée de chaque bloc de mesure.",
     "quick.settle": "Test rapide : début de chaque bloc ignoré (le temps que tout se stabilise).",
     "quick.rounds": "Test rapide : nombre de tours.",
+    "autodiag.warmup": "Diagnostic auto : secondes de chauffe avant le début des mesures.",
+    "autodiag.passes": "Diagnostic auto : nombre de boucles complètes sur les trois lieux en mode complet.",
+    "autodiag.memoryLoops": "Diagnostic auto : allers-retours rapides supplémentaires entre le rayon et l'accueil pour vérifier la mémoire.",
+    "autodiag.minFps": "Verdict du diagnostic auto : moyenne d'images par seconde minimale pour valider l'objectif.",
+    "autodiag.maxP95Ms": "Verdict du diagnostic auto : 95e percentile maximal du temps d'image (en millisecondes).",
+    "autodiag.maxOver33": "Verdict du diagnostic auto : nombre maximal d'images au-dessus de 33 ms tolérées (0 par défaut).",
+    "autodiag.maxJsMs": "Verdict du diagnostic auto : pire temps de calcul JavaScript par image autorisé.",
+    "autodiag.maxMemoryMb": "Verdict du diagnostic auto : augmentation maximale tolérée de la mémoire JS après les allers-retours.",
+    "autodiag.minBatteryPct": "Conditions de mesure sur téléphone : niveau de batterie minimal pour une mesure de référence.",
+    "autodiag.maxSpeedDriftPct": "Conditions de mesure sur téléphone : ralentissement maximal accepté entre le début et la fin (chauffe du téléphone).",
     "debug.showWalkMask": "Montre la zone où le héros peut marcher (en couleur), et les obstacles. Touche F4.",
     "debug.showPerspective": "Affiche la ligne d'horizon, le point de fuite, les rayons de perspective et les lignes de profondeur (z et taille du héros). Touche F6."
   }

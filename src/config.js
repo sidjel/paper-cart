@@ -214,6 +214,18 @@ export const config = {
     settle: 2, // début de bloc ignoré après un changement de variante (s)
     rounds: 4, // nombre de tours (chaque tour mesure les 5 conditions)
   },
+  autodiag: {
+    warmup: 5, // diagnostic auto : chauffe initiale non mesurée (s)
+    passes: 3, // diagnostic auto : nombre de tours complets (3–5 min)
+    memoryLoops: 3, // diagnostic auto : allers-retours rapides supplémentaires rayon ↔ accueil
+    minFps: 58, // seuil verdict : images/s moyennes minimales (objectif 60 i/s)
+    maxP95Ms: 18, // seuil verdict : 95e percentile maximal du temps d'image (ms)
+    maxOver33: 0, // seuil verdict : nombre maximal d'images > 33 ms
+    maxJsMs: 8, // seuil verdict : pire temps de calcul JavaScript par image (ms)
+    maxMemoryMb: 15, // seuil verdict : hausse maximale tolérée de mémoire JS après allers-retours (Mo)
+    minBatteryPct: 50, // condition téléphone : niveau de batterie minimal (%)
+    maxSpeedDriftPct: 20, // condition téléphone : ralentissement maximal de l'indice de vitesse CPU (%)
+  },
   debug: {
     showWalkMask: false, // affiche la zone de marche (vert) et les obstacles (rouge)
     showPerspective: false, // affiche la grille de perspective (lignes de fuite, horizon, profondeur z)
@@ -405,6 +417,16 @@ export const TUNABLES = [
   { group: 'Diagnostic', key: 'quick.block', label: 'Test rapide : durée d’un bloc', min: 5, max: 60, step: 5, unit: 's' },
   { group: 'Diagnostic', key: 'quick.settle', label: 'Test rapide : début de bloc ignoré', min: 0, max: 5, step: 0.5, unit: 's' },
   { group: 'Diagnostic', key: 'quick.rounds', label: 'Test rapide : nombre de tours', min: 1, max: 10, step: 1 },
+  { group: 'Diagnostic', key: 'autodiag.warmup', label: 'Diagnostic auto : chauffe', min: 0, max: 15, step: 1, unit: 's' },
+  { group: 'Diagnostic', key: 'autodiag.passes', label: 'Diagnostic auto : nombre de tours', min: 1, max: 6, step: 1 },
+  { group: 'Diagnostic', key: 'autodiag.memoryLoops', label: 'Diagnostic auto : allers-retours mémoire', min: 1, max: 8, step: 1 },
+  { group: 'Diagnostic', key: 'autodiag.minFps', label: 'Verdict : images/s minimales', min: 30, max: 120, step: 1, unit: 'i/s' },
+  { group: 'Diagnostic', key: 'autodiag.maxP95Ms', label: 'Verdict : 95e percentile maximal', min: 8, max: 50, step: 0.5, unit: 'ms' },
+  { group: 'Diagnostic', key: 'autodiag.maxOver33', label: 'Verdict : images > 33 ms tolérées', min: 0, max: 20, step: 1 },
+  { group: 'Diagnostic', key: 'autodiag.maxJsMs', label: 'Verdict : calcul JS maximal', min: 2, max: 20, step: 0.5, unit: 'ms' },
+  { group: 'Diagnostic', key: 'autodiag.maxMemoryMb', label: 'Verdict : hausse mémoire JS tolérée', min: 1, max: 50, step: 1, unit: 'Mo' },
+  { group: 'Diagnostic', key: 'autodiag.minBatteryPct', label: 'Téléphone : batterie minimale', min: 10, max: 90, step: 5, unit: '%' },
+  { group: 'Diagnostic', key: 'autodiag.maxSpeedDriftPct', label: 'Téléphone : dérive de vitesse max', min: 5, max: 50, step: 5, unit: '%' },
   { group: 'Debug', key: 'debug.showWalkMask', label: 'Afficher la zone de marche (F4)', type: 'bool' },
   { group: 'Debug', key: 'debug.showPerspective', label: 'Afficher la grille de perspective (F6)', type: 'bool' },
 ];
