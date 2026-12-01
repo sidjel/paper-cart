@@ -32,7 +32,7 @@ Ne rien deviner : appliquer la règle « Mesurer avant de supposer » (`GEMINI.m
 ### 4. Comportement ou test intermittent
 1. Relever les conditions de déclenchement (charge CPU, nombre de workers, ordre des événements, délais muraux vs état réel).
 2. **Avant correction** : relancer jusqu'à observer l'échec (par exemple `npx playwright test <fichier> --repeat-each=30 --workers=2`) et noter la fréquence exacte (ex. `2/30`).
-3. **Après correction** : relancer **le même nombre de fois** dans les mêmes conditions et exiger **`0` échec**. Ne jamais se contenter de rallonger un délai fixe sans comprendre la cause.
+3. **Après correction** : relancer **le même nombre de fois** dans les mêmes conditions et exiger **`0` échec**. Si l'échec est rare avant correction (`1/30` ou moins), augmenter les relances (par exemple `100`) ou la charge, pour que `0` échec après soit significatif ; sinon, le dire dans le rapport. Ne jamais se contenter de rallonger un délai fixe sans comprendre la cause.
 
 ## Clôture
 - Si le bug résiste à **2 tentatives** : s'arrêter, expliquer ce qui a été écarté et proposer des pistes (`GEMINI.md`).

@@ -38,6 +38,8 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
    - `docs/ARCHITECTURE.md` §15 (nouvelle Leçon avec hypothèses écartées) et `docs/SUIVI.md` (ligne passée en `✅`).
 2. **Commit séparé règle (`GEMINI.md`, avec accord explicite de l'auteur)** :
    - Ligne « `/learn` et règles validées » complétée pour imposer l'écriture uniquement dans la source unique (`GEMINI.md`, `.agents/rules/`, `.agents/skills/`), jamais dans `.antigravity/rules.md` ni dans les préférences globales pour ce qui concerne Paper Cart, et proposer d'inscrire une correction répétée deux fois par l'auteur, avec son accord.
+3. **Complément procédure (`debogage`, après vérification Claude Code sur `b8e6c44` et `a2d6c33`)** :
+   - `.agents/skills/debogage/SKILL.md` (cas intermittent) : ajout de la précision pour les échecs rares avant correction (`1/30` ou moins) — augmenter les relances (ex. `100`) ou la charge pour qu'un `0` échec après soit significatif, sinon le signaler dans le rapport.
 
 **Preuves avant / après et vérifications locales (PC Windows)** :
 - `tests/e2e/a1.spec.js:753` (`--repeat-each=30 --workers=2 --reporter=dot`) : **`1/30` échec avant → `30/30` réussis (`0` échec) après** (`2,3 min`).
