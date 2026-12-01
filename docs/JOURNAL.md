@@ -18,6 +18,56 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 95 — 01/12/2026 — Étape P2.2 (allègement de `docs/SUIVI.md`, archivage motivé et réserve audio hors Git)
+
+**Décisions de l'auteur (`1A` + 3 conditions)** :
+- Archivage des lignes `✅`/`❌` et des lignes déjà faites (uniquement avec preuve commit/séance/code), obsolètes (motif « remplacé par… ») et doublons de la feuille de route (motif « couvert par P2.3/P2.4/P4 ») dans `docs/SUIVI-archive.md` sans rien supprimer.
+- Déplacement de la table « Réserve audio CC0 » (6 fichiers) dans `_assets_stock/audio_en_reserve/INDEX.md` (choix `6B`), avec une ligne de renvoi dans `docs/SUIVI.md`.
+- Conservation intégrale du bloc « Réflexion pour plus tard : un rendu « intelligent » de la profondeur » dans `docs/ARCHITECTURE.md` §9 avec une ligne de renvoi dans `docs/SUIVI.md`.
+
+**Fait** :
+- `docs/SUIVI.md` restructuré en **4 blocs courts** : **274 → 70 lignes totales**, **149 → 46 lignes actives de tableau** (objectif `≤ 60` atteint) :
+  - Bloc 1 : Feuille de route `P2.3` à `P4` (6 lignes).
+  - Bloc 2 : À tester et valider par l'auteur `👀` (8 lignes regroupées, incluant l'essai joueur de l'hôtesse/troc, vraie manette, A6, A7, A8, écoute son).
+  - Bloc 3 : Jeu, histoire et direction artistique `🔧`/`❓`/`🧪` (17 lignes).
+  - Bloc 4 : Technique, fluidité et garde-fous `🔧`/`❓` (15 lignes, dont renvoi vers `docs/ARCHITECTURE.md` §9).
+- `_assets_stock/audio_en_reserve/INDEX.md` créé avec la table des 6 sons CC0 ; renvoi ajouté en tête de `docs/SUIVI.md`.
+- `docs/ARCHITECTURE.md` §9 : ajout intégral de la sous-section « Réflexion pour plus tard : un rendu « intelligent » de la profondeur ».
+- `docs/SUIVI-archive.md` : **77 entrées archivées** (rien supprimé) :
+  - **44 lignes déjà `✅` (43 dont `P1.5`, `P2.1`, `P2.2`) / `❌` (1 : `A8 1/3 chariot qui suit`)** déplacées dans le tableau 1 de la section « Archivé en séance 95 ».
+  - **10 lignes déjà faites (avec preuve)** :
+    - `L'accueil, un lieu à part` (S37) — A6 construite et validée temporairement (`379f554`, `docs/JOURNAL.md` L14 ; retours visuels/agent restés en `👀`).
+    - `Narrateur A4` (S31) — A4 validée (`c32eedd`, S51, `docs/JOURNAL.md` L12).
+    - `Audit avant A6 et A7` (S50) — rapport livré en S50 (`docs/journal/anciens-rapports.md` ; points restants dans Bloc 4).
+    - `Audit #7 : page mesurée à chaque image` (S50) — `getBoundingClientRect()` mémorisé au `layout()` (`src/scene/stage.js` L114–147, `d562bff`, S80) et lu une fois par réplique (`src/game/voices.js` L127).
+    - `Audit #14 : écarts documents / code et tests dans un seul fichier` (S50) — 35 fichiers dans `tests/unit/`, documents corrigés en P2.1 (`2a2b0fd`) et `SUIVI` allégé en P2.2.
+    - `Hôtesse derrière le comptoir` (S58) — construite en S79 (`ed3c55a`, `src/core/hotesse.js`, `src/game/hotesse.js`, `src/main.js` L286–339 ; essai joueur suivi en `👀` Bloc 2).
+    - `Qui donne le chariot, échange au comptoir (hôtesse)` (S72) — décision validée S79 + troc PQ→jeton→chariot câblé (`ed3c55a` ; essai joueur suivi en `👀` Bloc 2).
+    - `Entrées : pas d'essai automatique à la manette` (S64) — test manette simulée ajouté en S70 (`a5a393a`, `tests/e2e/entrees.spec.js` L17–25 ; vraie manette suivie en `👀` Bloc 2).
+    - `Entrées : aides selon le dernier appareil` (S64) — fait en S70 (`a5a393a` ; essai joueur suivi en `👀` Bloc 2).
+    - `Entrées : pause auto au débranchement manette` (S64) — fait en S70 (`a5a393a` ; essai vraie manette suivi en `👀` Bloc 2).
+  - **13 lignes obsolètes / hors périmètre** :
+    - `Pluie animée hall` (S56), `Pluie/flaques/parking de nuit` (S57), `Pluie qui glisse / vitre` (S58) — remplacées par le choix Backrooms (soleil dans le hall + `public/audio/pluie-intro.mp3`, S80 `d562bff`).
+    - `Clignotement personnages/portiques DOM` (S58), `Clignotement bulle agent DOM` (S60) — remplacées par la migration PixiJS v8 (`7cbd103`, S82 ; suivi en `👀` Bloc 2 + P2.4).
+    - `Limite des comptages : images rayon 40/40` (S75) — remplacée par les limites PixiJS v8 (`images: 125`, `tests/e2e/comptages-limites.json`, `fd88ab6`).
+    - 6 anciens bancs/DBG sur moteur DOM pré-PixiJS (`Banc Oppo S80 mist/volet`, `Banc 9756425 S9`, `Chargement 3,9 s S9`, `Chargement 8,2 s S5`, `DBG a5ddd48/b122fea S63`, `Banc hall 4c5b1e3 S65`) — remplacés par **P2.3**.
+    - `Message Chrome « Onglet fermé · Annuler »` (S67) — hors périmètre (message natif Chrome).
+  - **10 doublons / récapitulatifs couverts** :
+    - `Segoe Print Bold` (S80), `Cahier des charges IMAGES.md` (S64), `Découper main.js` (S29), `Audit #11 main.js` (S50), `Suite découpage main.js` (S54), `Découper style.css` (S54) — couverts par **P4**.
+    - `Limites comptages hall` (S55, S57) — couverts par **P2.3**.
+    - `Points 👀 restants A6` (L261–266) — doublon récapitulatif de L102–104 (gardés en `👀` Bloc 2).
+    - `Règles de travail ajoutées par l'auteur` (6 puces) — déjà inscrits dans `GEMINI.md` (source unique, `d9bfb60`).
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 269/269 tests verts** (dont `tests/unit/regles.test.js` 10/10 : liens vérifiés dans `docs/SUIVI.md`, `docs/SUIVI-archive.md`, `docs/ARCHITECTURE.md` et `docs/JOURNAL.md`) + Knip vert. (`npm run build` et E2E non relancés en local pour ce commit purement documentaire, couverts par la CI GitHub Actions.)
+- Non vérifié (sans objet) : essai manuel en jeu (PC réel, téléphone réel, vraie manette).
+
+**Rappel sauvegarde hors PC** : 1 fichier (`_assets_stock/audio_en_reserve/INDEX.md`) ajouté hors Git dans `_assets_stock/` — penser à rafraîchir la sauvegarde cloud.
+
+**Prochaine étape** : **P2.3** (banc d'essai PixiJS sur Oppo Reno 2 + proposition des plafonds de comptages `accueil` et `rayon-2`).
+
+---
+
 ## Séance 94 — 01/12/2026 — Étape P2.1 (rattrapage séances 81–83, mise à jour factuelle des documents, PNG orphelins déplacés)
 
 **Fait** :

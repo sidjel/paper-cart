@@ -199,3 +199,95 @@ Déplacés tels quels depuis `docs/SUIVI.md` à la séance 51, sans rien perdre.
 |---|---|---|---|
 | A7 (1/2) : rayon 2, deux passages (les ouvertures du rayon 7), arrivée du bon côté | 67 | ✅ | Choix de détail (Claude) : les deux ouvertures déjà dessinées dans l'étagère du rayon 7 servent de passages ; on arrive en face, côté avant du rayon 2. À tester par l'auteur. | **A7 validée provisoirement par l'auteur (`215dd8f`, séance 70).**
 | A7 (2/2) : échange d'une carte venue de l'autre rayon | 67 | ✅ | Fait : le produit prend la place du produit scanné, sur ce rayon-ci (règle de la séance 63). Son image est préparée et décodée pendant le choix de la carte (règle « rien n'apparaît à froid »). | **A7 validée par l'auteur (`215dd8f`, séance 70).**
+
+
+---
+
+## Archivé en séance 95 (P2.2 — 01/12/2026)
+
+Déplacés tels quels depuis `docs/SUIVI.md` sans rien supprimer (points `✅` / `❌` soldés, points déjà faits prouvés, points obsolètes remplacés par PixiJS v8 ou le choix Backrooms, et doublons couverts par la feuille de route P2.3 / P4).
+
+### 1. Feuille de route et points soldés (`✅` / `❌`)
+| Demande ou point | Séance | État | Notes |
+|---|---|---|---|
+| **P1.5 — Sauvegarde hors PC de `_assets_stock/`** | 93 | ✅ | Sauvegarde hors PC effectuée le 01/12/2026 sur cloud (Google Drive) : archive horodatée de `_assets_stock/` et `_krita_mcp_test/` (1 128 fichiers, 673,05 Mo), intégrité et ouverture d'un `.kra` vérifiées depuis la copie par l'auteur. |
+| **P2.1 — Rattrapage `docs/JOURNAL.md` (S81–S83), mise à jour factuelle et PNG orphelins** | 94 | ✅ | Rapports synthétiques séances 81–83 ajoutés dans `docs/JOURNAL.md` ; faits périmés corrigés (`README.md`, `CREDITS.md` + `public/art/titre/ecran-titre.webp` + 89 sprites `heros-test` + 3 fichiers `accueil/`, `docs/PROTOTYPES.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md` dont 3 portiques validés, `docs/HISTOIRE.md`, `docs/REGLES_CARTES_COMBAT.md`) ; `held-hero.png` et `held-sans-heros.png` déplacés vers `_assets_stock/captures_archive/` et retirés de la racine Git. |
+| **P2.2 — Allègement de `docs/SUIVI.md`** | 95 | ✅ | Lignes `✅`/`❌`, obsolètes prouvées et doublons archivés ici ; réserve audio CC0 déplacée dans `_assets_stock/audio_en_reserve/INDEX.md` ; `docs/SUIVI.md` restructuré en 4 blocs courts (46 lignes actives). |
+| **Après P1.3 : étape à part de revue d'adaptation des règles au projet actuel (PixiJS v8, interface HTML/CSS, PC d'abord, 4K)** | 90 | ✅ | Fait en séance 90 (`694f435`) : `GEMINI.md`, `.agents/rules/scene.md`, `.agents/rules/ui.md`, `.agents/skills/debogage/SKILL.md`, `docs/ARCHITECTURE.md`, `tests/unit/regles.test.js`. |
+| Tests E2E instables sous charge CPU (`tests/e2e/a1.spec.js:753` A5a et `tests/e2e/a7.spec.js:59` A7) | 92 | ✅ | Corrigé en séance 92 (`b8e6c44`) selon `.agents/skills/debogage/SKILL.md`, vérifié `30/30` (`0` échec) sur chaque test, `FIXED_WAIT_LIMIT` `62 → 61`, Leçon en `docs/ARCHITECTURE.md` §15. |
+| **RAPPEL — Essai et migration PixiJS v8** | 80 | ✅ | POC PixiJS v8 mesuré sur PC et Oppo Reno 2 (6× plus rapide aux transitions, 0 fuite VRAM/RAM), puis migration complète de `src/scene/` vers PixiJS v8 (`7cbd103`, `fd88ab6`, `6edc241`). Validation officielle sur appareil suivie en P2.3/P2.4. |
+| Élargir le décor du hall d'accueil (`2160 → 2600 px`, zéro bande noire sur 20:9 / 21:9) | 81 | ✅ | Extension équilibrée (+220 G / +220 D → `2600×1080`, extérieur `2800×1080`), recalage complet `accueil.json` (`b152c9c`). |
+| Valider le style de transition puis supprimer les 5 styles non retenus | 81 | ✅ | **Fondu enchaîné pur** validé par l'auteur ; les 5 autres styles (`mist`, `flip`, `double`, `strips`, `wipe`) supprimés (`f4e4c43`, `transition-origami.webp` archivé dans `_assets_stock/ui_en_reserve/`). |
+| Musique d'ambiance : remplacer la boucle de 12 s par une piste plus longue | 81 | ✅ | **`Airport Lounge`** (`#651533`, 30 s, CC0) validée comme musique unique du magasin (`f4e4c43`) ; ancienne bossa archivée en réserve. |
+| Priorité plateforme : jeu **PC d'abord**, mobile/Android en bonus | 81 | ✅ | Précision de l'auteur (26/11/2026) : privilégier la qualité visuelle sur PC ; effets avancés coupables en profil `Léger` sur mobile (`docs/ARCHITECTURE.md` §14). |
+| Qui donne le jeton de chariot | 36 | ✅ | Décision auteur (séance 79) : **1 rouleau de Papier Toilette = 1 échange contre 1 jeton** chez l'hôtesse à l'accueil, puis 1 jeton = 1 chariot (`src/core/hotesse.js`, `src/game/hotesse.js`, `ed3c55a`). |
+| Séance 2 de remise en ordre (garde-fous automatiques) | 52 | ✅ | Séance 53 : garde-fous dans `npm test`, mémoire après changements de lieu (fuite corrigée), sécurités, skill `audit`. |
+| Peut-on entrer dans le rayon sans Scanette ? | 55 | ✅ | Séance 56, réponse de l'auteur : oui (A), on garde le rappel du haut-parleur et le scan refusé. |
+| A6 (3/3) : agent de sécurité devant le portique visé, annonce d'interdiction, pensée « Hum… étrange… » | 56 | ✅ | Validée temporairement (`379f554`), sur le principe ; l'auteur y reviendra. |
+| Hôtesse au comptoir, « !! » du héros, pensée « Hum… étrange… » | 57 | ✅ | Séance 58 : « !! » fait ; pensée gardée ; hôtesse construite en A8 (`ed3c55a`). |
+| 1. Chargement de lieu qui échoue : retour au départ, annonce, diagnostic, « Réessayer » | 62 | ✅ | Testé (image bloquée). |
+| 2. Rien ne reste en mémoire après un échec (`loadImages`) | 62 | ✅ | Test unitaire. |
+| 3. Historique des temps d'image remis à zéro à chaque lieu | 62 | ✅ | |
+| 4. Règle d'échange du panier dans `core/world.js` | 62 | ✅ | Sans changement de comportement. |
+| 5. Carte reposée qui vient d'un autre lieu : où va son produit ? | 62 | ✅ | Séance 63 : échange → remplace le produit scanné, sur ce rayon-ci ; abandon (à venir) → lieu et place d'origine (`docs/GAME_DESIGN.md`). |
+| Échange d'une carte venue d'un autre lieu | 63 | ✅ | Fait avec A7 (séance 67). |
+| 6. Éléments créés pendant le jeu par les cartes | 62 | ✅ | Séance 63 : carte volante préparée une fois ; textes mis à jour sans nouveaux nœuds. Seule la petite carte du Panier reste suivie (Bloc 4). |
+| 7. Test de mémoire, aussi avec un échec au milieu | 62 | ✅ | |
+| Règles inscrites (affichage, parallaxe, lumière, boucle, entrées, son, sauvegarde, appareils, menus, dialogues, chargements, méthode, index) | 64 | ✅ | Liste et emplacements : rapport de la séance 64 (`docs/JOURNAL.md`). |
+| Bruit rapide d'environ 1 s au début de chaque phrase du héros (canal des apartés) | 66 | ✅ | Cause : froissement de papier. Remplacé par deux interrupteurs séparés : « Bip du héros » (activé) et « Froissement » (désactivé). |
+| Son inattendu (« bip bip » grave), après 2 à 5 min | 66 | ✅ | Cause : shaker de l'ancienne musique synthétique, retiré en séance 66 (puis musique synthétique supprimée en séance 80). |
+| Bulle qui se ferme seule : durée selon le texte (2,5 s + 50 ms par lettre) | 64 | ✅ | Fait (séance 67), validé par l'auteur. |
+| Chargement : pas de signe d'attente au-delà de 0,3 s | 64 | ✅ | Fait (séance 67) : trois points de papier. Validé par l'auteur. |
+| A6 validée temporairement, sur le principe | 67 | ✅ | `379f554` ; l'auteur y reviendra. |
+| On passait au rayon 2 en longeant l'étagère (bug signalé) | 67 | ✅ | Le sol se prolonge dans les ouvertures ; passage au fond. Test et leçon (`docs/ARCHITECTURE.md` §15). |
+| Départ « Rayon 2 » ; « Départ » sur l'écran titre (mode dev) | 67 | ✅ | Réglage « Mode dev » (⚙ → Diagnostic). |
+| Liste des départs de l'écran titre inaccessible sur téléphone (sous l'écran) | 67 | ✅ | Ouverte au centre, défilante, « Fermer » (Échap, B). |
+| Rayon 2 → rayon 7 impossible au doigt | 67 | ✅ | Toucher une ouverture envoie au passage (`reach`, `src/core/places.js`). |
+| Le héros clignote une ou deux fois au début, dans le hall | 67 | ✅ | Cause prouvée en séance 68 (écran noir d'intro retiré) ; écran de fondu unique en relais ; validé sur téléphone (séance 69). |
+| Gestes du navigateur neutralisés partout, pas seulement dans la zone de jeu | 69 | ✅ | Séance 70, choix A : zoom bloqué partout, règle adaptée (`.agents/rules/input.md`). |
+| L'écran d'erreur ne passe pas le relais à l'écran de fondu | 69 | ✅ | Séance 71 : relais plein sous l'écran d'erreur, testé automatiquement. |
+| Durée maximum d'une bulle qui se ferme seule | 69 | ✅ | Choix A : 6 s au plus (`narrator.timedMax`). |
+| Gestes du navigateur seulement dans la zone de jeu | 70 | ✅ | Choix A : zoom bloqué sur toute la page (`.agents/rules/input.md`). |
+| Publication : `main` (`GEMINI.md`) ou branche de session | 70 | ✅ | Choix 1 : pousser directement sur `main`. |
+| Le nombre de dialogues pèse-t-il sur la fluidité ? | 77 | ✅ | Réponse : non (texte léger, bulles préparées une fois). |
+| Renommer « caddie » en « chariot » (jeu et documentation) | 73 | ✅ | Fait partout. |
+| Chariot et panier : l'un ou l'autre | 73 | ✅ | Décision ; déjà le cas dans le jeu. |
+| Une vraie utilité, agréable et fun (chariot) | 73 | ✅ | Choix A, B et C (séance 74) : explorer (A), garde-manger et allié combat (B). |
+| A8 (1/3) : chariot qui suit le héros sur son chemin, garé / repris, reste dans son lieu | 72 | ❌ abandonné | Abandonné en séance 73 (remplacé par le chariot poussé par le héros). |
+
+### 2. Lignes déjà faites (avec preuve), obsolètes (remplacées) ou doublons couverts par P2.3 / P4
+| Ancienne ligne (`SUIVI.md`) | Séance | Ancien état | Motif d'archivage |
+|---|---|---|---|
+| L'accueil, un lieu à part (hall, portique, agent, comptoir) | 37 | 🔧 | **Déjà fait** : A6 construite (S51–S56) et validée temporairement (`379f554`, `docs/JOURNAL.md` L14) ; les retours visuels/agent A6 à tester restent actifs en `👀` (Bloc 2). |
+| Narrateur A4 | 31 | 🔧 | **Déjà validé** : A4 validée par l'auteur (`c32eedd`, séance 51, `docs/JOURNAL.md` L12). |
+| Audit de l'architecture et de la fluidité avant A6 et A7, sans rien modifier | 50 | ❓ | **Déjà fait** : rapport livré en séance 50 (`docs/journal/anciens-rapports.md`) ; les points encore ouverts (8, 9, 10, 12, 13, 15) restent actifs dans le Bloc 4. |
+| Audit #7 : La page est mesurée à chaque image (bulle, étoiles, doigt) | 50 | 🔧 | **Déjà fait** : `getBoundingClientRect()` mémorisé au `layout()` dans `src/scene/stage.js` L114–147 (« zéro relecture DOM en jeu », commit `d562bff`, séance 80) et lu une fois par réplique dans `src/game/voices.js` L127. |
+| Audit #14 : Écarts documents / code (ARCHITECTURE, SUIVI, tests dans un seul fichier) | 50 | 🔧 | **Déjà fait** : tests unitaires séparés (35 fichiers dans `tests/unit/`), écarts documentaires corrigés en P2.1 (`2a2b0fd`, séance 94) et allègement `docs/SUIVI.md` fait en P2.2 (séance 95). |
+| Hôtesse derrière le comptoir | 58 | 🔧 | **Déjà fait** : construite en séance 79 (`ed3c55a`, `src/core/hotesse.js`, `src/game/hotesse.js`, `src/main.js` L286–339) et ajustée en séance 80 (`d562bff`) ; l'essai joueur de l'échange PQ → jeton → chariot reste actif en `👀` (Bloc 2). |
+| Qui donne le chariot, échange au comptoir (hôtesse) | 72 | ❓ | **Déjà fait** : décision validée en séance 79 (doublon de « Qui donne le jeton de chariot » `✅`) et troc PQ → jeton → chariot câblé dans `src/core/hotesse.js` et `src/main.js` (`ed3c55a`) ; essai joueur suivi en `👀` (Bloc 2). |
+| Entrées : pas d'essai automatique à la manette | 64 | ❓ | **Déjà fait** : essai E2E manette simulée (`navigator.getGamepads`) ajouté en séance 70 (`a5a393a`, `tests/e2e/entrees.spec.js` L17–25) ; essai sur vraie manette gardé actif en `👀` (Bloc 2). |
+| Entrées : les aides à l'écran ne suivent pas le dernier appareil utilisé | 64 | ❓ | **Déjà fait** : implémenté et testé en séance 70 (`a5a393a`, doublon de la ligne `👀` S70 gardée active dans le Bloc 2). |
+| Entrées : pas de pause automatique si la manette est débranchée | 64 | ❓ | **Déjà fait** : implémenté et testé en séance 70 (`a5a393a`, doublon de la ligne `👀` S70 gardée active dans le Bloc 2). |
+| Pluie animée derrière les baies vitrées du hall | 56 | 👀 | **Remplacé par** le choix Backrooms (soleil dans le hall + pluie audio CC0 `public/audio/pluie-intro.mp3` dans l'intro, code pluie du hall supprimé en séance 80, `d562bff`). |
+| Pluie, ruissellement, ronds dans les flaques, tapis mouillé, parking de nuit | 57 | 👀 | **Remplacé par** le choix Backrooms et le décor origami du hall (séance 80, `d562bff`). |
+| Pluie qui glisse de côté ; haut de la vitre clair | 58 | 👀 | **Remplacé par** le choix Backrooms et le décor origami du hall (séance 80, `d562bff`). |
+| Personnages et portiques qui clignotent dans le hall (téléphone) | 58 | 👀 | **Remplacé par** la migration PixiJS v8 (`7cbd103`, séance 82, plus de calques DOM) ; absence de clignotement suivie dans le Bloc 2 (`👀`) et P2.4. |
+| L'agent clignote à l'ouverture et à la fermeture de sa bulle | 60 | 👀 | **Remplacé par** la migration PixiJS v8 (`7cbd103`, séance 82) ; suivi dans le Bloc 2 (`👀`) et P2.4. |
+| Limite des comptages : images du rayon à 40/40 | 75 | 👀 | **Remplacé par** les limites PixiJS v8 (`images: 125` dans `tests/e2e/comptages-limites.json`, `fd88ab6`, séance 82). |
+| Banc d'essai fluidité sur le vrai téléphone (Oppo Reno 2) (S80, `mist` vs volet) | 80 | 🔧 | **Remplacé par** **P2.3** (nouveau banc PixiJS v8 sur Oppo Reno 2 ; `mist` et volet retirés en S81, `f4e4c43`). |
+| Banc d'essai sur le téléphone (9756425, S9) | 9 | 🔧 | **Remplacé par** **P2.3** (mesure obsolète de l'ancien moteur DOM avant PixiJS v8). |
+| Chargement du lieu : 3,9 s sur le téléphone avec le rayon long (S9) | 9 | 🔧 | **Remplacé par** **P2.3** (mesure obsolète de l'ancien moteur DOM avant PixiJS v8). |
+| Chargement du lieu : 8,2 s sur le téléphone (S5) | 5 | 🔧 | **Remplacé par** **P2.3** (mesure obsolète de l'ancien moteur DOM avant PixiJS v8). |
+| Rapport DBG du téléphone (a5ddd48 / b122fea, S63) | 63 | 🔧 | **Remplacé par** **P2.3** (mesure obsolète de l'ancien moteur DOM avant PixiJS v8). |
+| Banc d'essai du hall (téléphone, 4c5b1e3, S65) | 65 | ❓ | **Remplacé par** **P2.3** (mesure obsolète de l'ancien moteur DOM avant PixiJS v8). |
+| Message « Onglet … fermé · Annuler » à la fermeture de l'onglet | 67 | ❓ | **Hors périmètre du jeu** : message natif de Chrome à la fermeture d'onglet, impossible à modifier côté jeu. |
+| Remplacer `Segoe Print Bold` (panneaux Rayon 1) avant vente commerciale | 80 | 🔧 | **Couvert par P4** (police `Segoe Print Bold` → SIL OFL avant vente / D, noté dans `CREDITS.md`). |
+| Cahier des charges des images (`docs/IMAGES.md`, avant D) : rognage + point d'appui au sol | 64 | 🔧 | **Couvert par P4** (précision « rognage + point d'appui aux pieds » reportée dans la ligne P4). |
+| Découper `src/main.js` (≈ 1 250 lignes à la séance 50) | 29 | 🔧 | **Couvert par P4** (découpage `src/main.js` prévu à l'entrée de B). |
+| Audit #11 : `main.js` trop gros | 50 | 🔧 | **Couvert par P4** (découpage `src/main.js` prévu à l'entrée de B). |
+| Suite du découpage de `main.js` (932 lignes, limite 600) | 54 | ❓ | **Couvert par P4** (découpage `src/main.js` prévu à l'entrée de B). |
+| Découper le CSS par sujet (`style.css`, 1 198 lignes) | 54 | 🔧 | **Couvert par P4** (découpage `src/style.css` prévu à l'entrée de B). |
+| Limites du test des comptages pour le hall d'accueil | 55 | ❓ | **Couvert par P2.3** (proposer les limites PixiJS v8 de `accueil` et `rayon-2`). |
+| Limites des comptages du hall | 57 | ❓ | **Couvert par P2.3** (proposer les limites PixiJS v8 de `accueil` et `rayon-2`). |
+| Récapitulatif « Points 👀 restants (à revoir avec A6) » (L261–266) | 53 | 👀 | **Doublon récapitulatif** des 3 points A6/audit (L102–104), conservés en `👀` dans le Bloc 2 de `docs/SUIVI.md`. |
+| Bloc « Règles de travail ajoutées par l'auteur » (6 puces, L268–274) | 4–74 | ✅ | **Déjà inscrits dans `GEMINI.md`** (source unique partagée, étape P1.3 `d9bfb60`). |

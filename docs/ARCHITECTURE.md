@@ -98,6 +98,13 @@ Le diagnostic en 4 configurations a été retiré (séance 30, décision de l'au
 
 Fin d'A8 le chariot (monter sur le chariot, tas qui se remplit, refonte du chariot ; A6 validée temporairement `379f554`, A7 provisoirement `215dd8f`, règles des lieux : §11) · combat (B) · vieillissement des cartes · découverte (C) · `docs/IMAGES.md` et l'outil de conversion `tools/` (avant le prototype D) · **générateur de hasard à graine dans `core/`** (dès que le jeu tire au hasard ✅) · **file de travail lourd avec budget par image** (dès qu'un travail lourd apparaît en jeu ✅).
 
+### Réflexion pour plus tard : un rendu « intelligent » de la profondeur
+Demande de l'auteur (déplacée depuis `docs/SUIVI.md` en P2.2) : le personnage pourra changer de plan ; garder ce qui sert la profondeur et la direction artistique sans calculer les surfaces invisibles. Principes, à confirmer par les mesures avant toute construction :
+- décrire dans les données de chaque lieu les plans de profondeur et ce qui cache quoi (déjà en partie : pile de calques, points de référence) ;
+- ne rien dessiner qui soit toujours caché ; mais **mesurer** chaque façon de l'éviter (T3 a montré qu'une solution logique peut coûter plus cher) ;
+- éviter de multiplier les calques qui bougent ; préférer peu de calques bien choisis ;
+- le changement de plan du personnage passe par l'ordre d'affichage (déjà en place), pas par de nouveaux calques.
+
 ## 10. Héritage de Maxi-Gouffre
 
 `docs/archive/maxi-gouffre-ARCHITECTURE.md` est une **réserve d'idées, pas une référence**.
