@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { watchConsole, doubleTap, waitGameTime } from './helpers.js';
+import { watchConsole, doubleTap, waitGameTime, waitHeroStopped, walkHorizontalUntil } from './helpers.js';
 
 // Étape A1 : le jeu démarre sans erreur, on marche au clavier, à la souris, au doigt,
 // la pause fige le personnage, les panneaux s'ouvrent.
@@ -752,19 +752,20 @@ const state = (page) => page.evaluate(() => window.paperCart.scanState());
 
 test('A5a : mains vides au début ; à l’accueil, on prend la Scanette puis le panier', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'PC');
+  await page.evaluate(() => window.paperCart.markSaid('arrivee'));
   let s = await state(page);
   expect(s.gear).toEqual({ scanette: false, panier: false });
   await expect(page.locator('.panier-button')).toBeHidden();
   expect(await page.evaluate(() => window.paperCart.scene().hero.heldVisible)).toBe(0); // vraiment invisibles à l'écran
   expect(await page.evaluate(() => window.paperCart.place())).toBe('accueil'); // la partie commence dans le hall
-  // Passer devant les portiques (on ne les traverse pas), monter contre le mur, puis longer le hall jusqu'au présentoir.
+  // Passer devant les portiques (on ne les traverse pas), monter contre le mur, puis viser la Scanette (x = 1590, pickup === 0).
   await pastGates(page);
   await page.keyboard.down('ArrowUp');
   await page.waitForFunction(() => window.paperCart.hero().z > 200);
   await page.keyboard.up('ArrowUp');
-  await page.keyboard.down('ArrowRight');
-  await expect.poll(async () => (await state(page)).pickup, { timeout: 10000 }).toBeGreaterThanOrEqual(0);
-  await page.keyboard.up('ArrowRight');
+  await waitHeroStopped(page);
+  await walkHorizontalUntil(page, 1590, (idx) => window.paperCart.scanState().pickup === idx, 0);
+  expect((await state(page)).pickup).toBe(0);
   await expect(page.locator('.scan-button')).toContainText('Prendre');
   await page.keyboard.press('Enter'); // la Scanette (le mur, tout près)
   await expect.poll(async () => (await state(page)).gear.scanette).toBe(true);
@@ -772,13 +773,19 @@ test('A5a : mains vides au début ; à l’accueil, on prend la Scanette puis le
   await page.locator('.item-reveal-ok').click();
   await expect(page.locator('.item-reveal')).toBeHidden();
   await expect(page.locator('.scanette-button')).toBeVisible();
-  // Le panier est un peu plus loin à droite, devant le pot de fleurs (z < 195).
+  // Le panier est un peu plus loin à droite (x = 1875, pickup === 1), devant le pot de fleurs ; garder z ≥ 130 (dans looseDepth = 90).
   await page.keyboard.down('ArrowDown');
   await page.waitForFunction(() => window.paperCart.hero().z < 190, null, { timeout: 10000 });
   await page.keyboard.up('ArrowDown');
-  await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.scanState().pickup === 1, null, { timeout: 12000 });
-  await page.keyboard.up('ArrowRight');
+  await waitHeroStopped(page);
+  if ((await hero(page)).z < 130) {
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(() => window.paperCart.hero().z >= 150, null, { timeout: 10000 });
+    await page.keyboard.up('ArrowUp');
+    await waitHeroStopped(page);
+  }
+  await walkHorizontalUntil(page, 1875, (idx) => window.paperCart.scanState().pickup === idx, 1);
+  expect((await state(page)).pickup).toBe(1);
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await state(page)).gear).toEqual({ scanette: true, panier: true });
   await expect(page.locator('.item-reveal')).toBeVisible();
@@ -788,7 +795,6 @@ test('A5a : mains vides au début ; à l’accueil, on prend la Scanette puis le
   await expect(page.locator('.panier-count')).toHaveText('0/6');
   // Hors scan, ni la Scanette ni le panier ne sont tenus en main sur le héros (ils sont dans le HUD).
   expect(await page.evaluate(() => window.paperCart.scene().hero.heldVisible)).toBe(0);
-  await page.waitForTimeout(400);
   await page.screenshot({ path: `test-results/captures/a5a-${info.project.name}-accueil.png` });
 });
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitHeroStopped, walkHorizontalUntil } from './helpers.js';
 
 // A7 (séance 67) : le rayon 2, derrière l'étagère du rayon 7. Ses deux ouvertures sont les deux passages ;
 // chacun fait arriver au même endroit, en face (le bon côté), et l'on revient par le même passage.
@@ -60,26 +61,28 @@ test('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son pr
   test.skip(info.project.name !== 'pc', 'clavier : PC');
   test.setTimeout(60_000);
   const scanState = () => page.evaluate(() => window.paperCart.scanState());
-  await page.evaluate(() => window.paperCart.set('carry.panier', 1));
-  // Rayon 2 : scanner les œufs (x 1440).
+  await page.evaluate(() => {
+    window.paperCart.set('carry.panier', 1);
+    window.paperCart.markSaid('arrivee');
+  });
+  // Rayon 2 : scanner les œufs (x 1440, reach === 2).
   await page.evaluate(() => window.paperCart.useExit('vers-rayon2-a'));
   await arrivedIn(page, 'rayon-2');
   await page.keyboard.down('ArrowUp');
   await page.waitForFunction(() => window.paperCart.hero().z > 200);
   await page.keyboard.up('ArrowUp');
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForFunction(() => window.paperCart.scanState().reach === 2, null, { timeout: 8000 }); // à chaque image (le héros passe vite)
-  await page.keyboard.up('ArrowLeft');
+  await waitHeroStopped(page);
+  await walkHorizontalUntil(page, 1440, (idx) => window.paperCart.scanState().reach === idx, 2);
+  expect((await scanState()).reach).toBe(2);
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await scanState()).active, { timeout: 12000 }).toBe(false);
   await expect(page.locator('.panier-count')).toHaveText('1/1');
-  // Retour au rayon 7 : le steak (x 1440) ; le panier est plein → échanger la carte des œufs.
+  // Retour au rayon 7 : le steak (x 1440, reach === 4) ; le panier est plein → échanger la carte des œufs.
   await page.evaluate(() => window.paperCart.useExit('vers-rayon-a'));
   await arrivedIn(page, 'rayon-essai');
   const before = (await page.evaluate(() => window.paperCart.products())).length;
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForFunction(() => window.paperCart.scanState().reach === 4, null, { timeout: 12000 });
-  await page.keyboard.up('ArrowLeft');
+  await walkHorizontalUntil(page, 1440, (idx) => window.paperCart.scanState().reach === idx, 4);
+  expect((await scanState()).reach).toBe(4);
   await page.keyboard.press('Enter');
   await page.locator('.confirm button', { hasText: 'Oui' }).click();
   await page.locator('.panier .card').first().click();

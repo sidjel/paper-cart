@@ -18,6 +18,39 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 92 — 01/12/2026 — Correction des 2 tests E2E instables (1er vrai essai de `debogage`) + précision règle `/learn` dans `GEMINI.md`
+
+**Méthode suivie** : `.agents/skills/debogage/SKILL.md` appliquée de bout en bout (premier vrai essai sur 2 tests intermittents).
+- **Causes simples écartées** : commit `2f04b53` propre, réglages par défaut, aucune régression logique dans `src/core/scan.js` ni `src/core/gear.js`.
+- **Reproduction avant correction (`--repeat-each=30 --workers=2 --reporter=dot`, projet `pc`)** :
+  - `tests/e2e/a1.spec.js:753` (A5a) : **`1/30` échec** (`Timeout 12000ms` à la ligne 780 `pickup === 1`).
+  - `tests/e2e/a7.spec.js:59` (A7) : **`1/30` échec** (`Expected { id: 'oeufs', x: 1440 }`, `Received { id: 'oeufs', x: 1260 }`, carte `Baguette` scannée au lieu de `Steak`).
+- **Causes prouvées** : positionnement clavier en boucle ouverte (`keyboard.down` + `waitForFunction`/`expect.poll` + `keyboard.up` sans revérifier à l'arrêt). À `520 px/s` horizontal (`416 px/s` vertical), 200–400 ms de latence IPC CDP sous 2 workers font dépasser la cible :
+  - `a7.spec.js:59` : dépassement du steak (`x = 1440`, fenêtre 180 px) vers la baguette voisine (`x = 1260`) avant `Enter`.
+  - `a1.spec.js:753` : `ArrowDown` depuis `z = 206` jusqu'à `z < 190` dépasse sous `z = 116` (`206 − looseDepth 90`), rendant le panier (`pickup === 1`) inatteignable sur toute la largeur du hall ; de plus `expect.poll(...).toBeGreaterThanOrEqual(0)` L766 acceptait aussi `pickup === 1`, et `arrivee` / `reflexion_1` pouvait intercepter `Enter`.
+
+**Fait (en 2 commits séparés)** :
+1. **Commit correctif tests + documentation** :
+   - `tests/e2e/helpers.js` : ajout de `waitHeroStopped` (2 images consécutives sans mouvement, 0 délai fixe) et `walkHorizontalUntil` (marche clavier en boucle fermée avec marge de relâchement et correction automatique d'un dépassement, vérifiée à l'arrêt).
+   - `tests/e2e/a1.spec.js` (A5a) : neutralisation `markSaid('arrivee')`, ciblage exact `pickup === 0` (`x = 1590`) puis `pickup === 1` (`x = 1875`) via `walkHorizontalUntil`, garde verticale `z ≥ 130` après `ArrowDown`, retrait de `waitForTimeout(400)`.
+   - `tests/e2e/a7.spec.js` (A7) : neutralisation `markSaid('arrivee')`, ciblage exact `reach === 2` (œufs, rayon 2) et `reach === 4` (steak, rayon 7) via `walkHorizontalUntil` + `expect(...).toBe(...)` à l'arrêt avant `Enter`.
+   - `tests/unit/regles.test.js` : plafond strict `FIXED_WAIT_LIMIT` abaissé de **`62` à `61`** dans le même commit.
+   - `docs/ARCHITECTURE.md` §15 (nouvelle Leçon avec hypothèses écartées) et `docs/SUIVI.md` (ligne passée en `✅`).
+2. **Commit séparé règle (`GEMINI.md`, avec accord explicite de l'auteur)** :
+   - Ligne « `/learn` et règles validées » complétée pour imposer l'écriture uniquement dans la source unique (`GEMINI.md`, `.agents/rules/`, `.agents/skills/`), jamais dans `.antigravity/rules.md` ni dans les préférences globales pour ce qui concerne Paper Cart, et proposer d'inscrire une correction répétée deux fois par l'auteur, avec son accord.
+
+**Preuves avant / après et vérifications locales (PC Windows)** :
+- `tests/e2e/a1.spec.js:753` (`--repeat-each=30 --workers=2 --reporter=dot`) : **`1/30` échec avant → `30/30` réussis (`0` échec) après** (`2,3 min`).
+- `tests/e2e/a7.spec.js:59` (`--repeat-each=30 --workers=2 --reporter=dot`) : **`1/30` échec avant → `30/30` réussis (`0` échec) après** (`4,2 min`).
+- `npm test` : **35 fichiers, 269/269 tests verts** (dont `FIXED_WAIT_LIMIT = 61` et liens `GEMINI.md`) + Knip vert.
+- `npm run build` : vert (`919 ms`).
+- `npm run test:e2e -- --reporter=dot` : **193 exécutés — 132 réussis, 61 sautés, 0 échec** (`7,7 min`), dont **projet `webgl` 3/3 réussis** sur **`NVIDIA GeForce GTX 970 (ANGLE Direct3D11)`**.
+- Non vérifié (sans objet : aucun fichier `src/` modifié) : essai manuel sur PC réel, téléphone réel et vraie manette.
+
+**Prochaine étape** : rappel **P1.5** (sauvegarde hors PC de `_assets_stock/`), puis **P2.1** (rattrapage `docs/JOURNAL.md` séances 81–83 et mise à jour factuelle des documents).
+
+---
+
 ## Séance 91 — 01/12/2026 — Amélioration de `fin-seance` (économie de tokens sans réduire les vérifications)
 
 **Décisions de l'auteur (`1A`, `2B`)** :

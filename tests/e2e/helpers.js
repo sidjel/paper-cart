@@ -40,3 +40,40 @@ export async function waitGameTime(page, seconds, { timeout = 20_000 } = {}) {
   const start = await page.evaluate(() => window.paperCart.time());
   await page.waitForFunction((goal) => window.paperCart.time() >= goal, start + seconds, { timeout });
 }
+
+// Attendre l'arrêt complet du héros (deux images consécutives sans déplacement), sans délai fixe.
+export async function waitHeroStopped(page, { timeout = 5000 } = {}) {
+  await page.evaluate(() => { window.__pwPrevPos = null; });
+  await page.waitForFunction(() => {
+    const { x, z } = window.paperCart.hero();
+    const prev = window.__pwPrevPos;
+    window.__pwPrevPos = { x, z };
+    return Boolean(prev && Math.abs(prev.x - x) < 0.1 && Math.abs(prev.z - z) < 0.1);
+  }, null, { timeout });
+}
+
+// Marcher horizontalement au clavier (ArrowLeft/ArrowRight) jusqu'à ce que checkFn(arg) soit vrai À L'ARRÊT.
+// Corrige automatiquement un dépassement dû à la latence IPC sous charge CPU.
+export async function walkHorizontalUntil(page, targetX, checkFn, arg, { margin = 45, maxTries = 6, timeout = 12_000 } = {}) {
+  for (let tries = 0; tries < maxTries; tries++) {
+    if (await page.evaluate(checkFn, arg)) return;
+    const h = await page.evaluate(() => window.paperCart.hero());
+    const right = h.x < targetX;
+    const key = right ? 'ArrowRight' : 'ArrowLeft';
+    const stopX = right
+      ? (h.x < targetX - margin ? targetX - margin : targetX)
+      : (h.x > targetX + margin ? targetX + margin : targetX);
+    await page.keyboard.down(key);
+    await page.waitForFunction(
+      ({ tx, goRight }) => {
+        const x = window.paperCart.hero().x;
+        return goRight ? x >= tx : x <= tx;
+      },
+      { tx: stopX, goRight: right },
+      { timeout },
+    );
+    await page.keyboard.up(key);
+    await waitHeroStopped(page);
+    if (await page.evaluate(checkFn, arg)) return;
+  }
+}
