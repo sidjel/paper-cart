@@ -80,8 +80,21 @@ describe('garde-fous : gestes du navigateur (.agents/rules/input.md)', () => {
   });
 });
 
+function parseSkill(filePath) {
+  const raw = read(filePath).replace(/\r\n/g, '\n');
+  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  expect(m, `frontmatter YAML valide dans ${filePath}`).not.toBeNull();
+  const front = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^(\w+):\s*(.+)$/);
+    if (kv) front[kv[1]] = kv[2].trim();
+  }
+  const body = m[2].split('\n').map((l) => l.trim()).filter(Boolean);
+  return { front, body };
+}
+
 describe('garde-fous : liens entre documents', () => {
-  it('l’index « Où sont les règles » de GEMINI.md cite des fichiers qui existent, et tous les .agents/rules/*.md', () => {
+  it('l’index « Où sont les règles » de GEMINI.md cite des fichiers qui existent, tous les .agents/rules/*.md et tous les .agents/skills/*/SKILL.md', () => {
     const index = read('GEMINI.md').split('## Où sont les règles')[1] ?? '';
     expect(index, 'section « Où sont les règles » présente').not.toBe('');
     const cited = [...index.matchAll(/`([\w./-]+\.md)`/g)].map((m) => m[1]);
@@ -89,6 +102,9 @@ describe('garde-fous : liens entre documents', () => {
     const rules = files('.agents/rules', ['.md']).map((p) => p.replaceAll('\\', '/'));
     expect(rules.length).toBeGreaterThan(0);
     expect(rules.filter((p) => !cited.includes(p))).toEqual([]);
+    const skills = files('.agents/skills', ['.md']).map((p) => p.replaceAll('\\', '/'));
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.filter((p) => !cited.includes(p))).toEqual([]);
     expect(cited).toContain('CLAUDE.md');
   });
   it('CLAUDE.md ne contient que les imports vers GEMINI.md et .agents/rules/*.md (aucune règle), et aucun src/*/CLAUDE.md n’existe', () => {
@@ -107,9 +123,30 @@ describe('garde-fous : liens entre documents', () => {
     expect([...imports].sort()).toEqual([...expectedImports].sort());
     for (const imp of imports) expect(existsSync(imp.slice(1)), imp).toBe(true);
   });
-  it('chaque chemin de fichier cité dans GEMINI.md, .agents/rules/, docs/ et les skills existe (sauf documents prévus)', () => {
+  it('les skills .claude/skills/ sont des renvois simples vers .agents/skills/ avec frontmatter (name + description) identique', () => {
+    const agentDirs = readdirSync('.agents/skills').filter((d) => statSync(join('.agents/skills', d)).isDirectory()).sort();
+    const claudeDirs = readdirSync('.claude/skills').filter((d) => statSync(join('.claude/skills', d)).isDirectory()).sort();
+    expect(claudeDirs).toEqual(agentDirs);
+    expect(agentDirs.length).toBeGreaterThan(0);
+    for (const name of agentDirs) {
+      const target = `.agents/skills/${name}/SKILL.md`;
+      const mirror = `.claude/skills/${name}/SKILL.md`;
+      const a = parseSkill(target);
+      const c = parseSkill(mirror);
+      expect(a.front.name, target).toBe(name);
+      expect(c.front.name, mirror).toBe(name);
+      expect(a.front.description, target).toBeTruthy();
+      expect(c.front.description, `description identique pour ${name}`).toBe(a.front.description);
+      expect(c.body.length, `une seule ligne de renvoi dans ${mirror}`).toBe(1);
+      expect(c.body[0].startsWith('#') || c.body[0].startsWith('- '), mirror).toBe(false);
+      expect(c.body[0], mirror).toContain(target);
+      expect(c.body[0].length, mirror).toBeLessThan(160);
+    }
+  });
+  it('chaque chemin de fichier cité dans GEMINI.md, .agents/rules/, .agents/skills/, docs/ et .claude/skills/ existe (sauf documents prévus)', () => {
     const docs = ['GEMINI.md', 'CLAUDE.md']
       .concat(existsSync('.agents/rules') ? files('.agents/rules', ['.md']) : [])
+      .concat(existsSync('.agents/skills') ? files('.agents/skills', ['.md']) : [])
       .concat(files('docs', ['.md']).filter((f) => !/docs[\\/](journal|archive)[\\/]/.test(f))) // anciens rapports : historique, tel quel
       .concat(existsSync('.claude/skills') ? files('.claude/skills', ['.md']) : []);
     const path = /(?<![\w./-])((?:docs|src|tests|public|tools|\.agents|\.claude|\.github)\/[\w./-]*[\w/]|[A-Z][A-Z_]+\.md)/g;

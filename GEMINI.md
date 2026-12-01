@@ -70,6 +70,7 @@
 - Contenu (cartes, combos, répliques, lieux) en JSON. Textes provisoires préfixés `[TEMP]`.
 - Visuels provisoires : formes simples et sobres en papier découpé, couleurs ternes de magasin, étiquettes lisibles. Ils seront remplacés par les dessins de l'auteur sans changer le code (chaque image référencée dans les données).
 - Bug qui résiste à 2 tentatives : s'arrêter, expliquer, proposer des pistes.
+- **Bug non évident** (cause incertaine, appareil réel, intermittent ou après 1 tentative ratée) : lire et suivre `.agents/skills/debogage/SKILL.md` avant de coder un correctif.
 - **En cas de conflit** entre deux règles, ou entre une règle et une demande : ne pas choisir en silence. Citer les deux formulations et leur emplacement, expliquer l'effet concret, proposer une résolution minimale, et demander à l'auteur. Une décision récente de l'auteur passe avant une ancienne. Une mesure ou un test ne suffit pas à changer une règle validée : il permet de proposer de la changer. (On garde les balises `✅` `🧪` `❓` `[TEMP]` et les Leçons : pas d'autre système de statuts.)
 - **`/learn` et règles validées** : `/learn` ne doit **jamais** créer, modifier ni supprimer une règle validée (`✅`) sans l'accord explicite de l'auteur.
 - **Chaque bug corrigé laisse un test** qui échoue s'il revient, et une ligne dans les « Leçons » (`docs/ARCHITECTURE.md` §15 : symptôme, cause, règle, **hypothèses écartées et essais différentiels**). **Un test automatique ou un compteur ne prouve pas l'absence de clignotement** : seul l'essai sur l'appareil le prouve. Un incident sur un élément ne devient une règle générale qu'avec l'accord de l'auteur.
@@ -82,6 +83,7 @@
 ## Où sont les règles (index)
 Chaque règle n'est écrite **qu'à un seul endroit**, près de ce qu'elle concerne (deux copies finissent toujours par se contredire).
 - Code d'un dossier (règles `always_on` chargées automatiquement dès le démarrage par Antigravity) : `.agents/rules/core.md` (`src/core/`), `.agents/rules/scene.md` (`src/scene/` : affichage PixiJS v8, profondeur, parallaxe, lumière, ombres), `.agents/rules/input.md` (`src/input/` : entrées), `.agents/rules/audio.md` (`src/audio/` : son), `.agents/rules/ui.md` (`src/ui/` : menus, bulles).
+- Procédures (skills chargées à la demande, renvoyées depuis `.claude/skills/`) : `.agents/skills/debogage/SKILL.md`, `.agents/skills/fin-seance/SKILL.md`, `.agents/skills/mesures/SKILL.md`, `.agents/skills/valider/SKILL.md`, `.agents/skills/audit/SKILL.md`.
 - Vue d'ensemble technique : `docs/ARCHITECTURE.md` (boucle §3, rendu §4, lieux et chargements §11, son §12, sauvegarde §13, appareils §14, leçons §15).
 - Expérience de jeu (menus, dialogues, chargements, test du gris) : `docs/GAME_DESIGN.md`.
 - `CLAUDE.md` : simple renvoi vers `GEMINI.md` et `.agents/rules/*.md`, aucune règle.

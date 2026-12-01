@@ -18,6 +18,29 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 89 — 01/12/2026 — Étape P1.4 (procédures partagées `.agents/skills/`, création de `debogage`, renvois `.claude/skills/`)
+
+**Décisions de l'auteur (`1A`, `3A` + 4 ajustements)** :
+- Renoncement à Superpowers ; conservation des 4 procédures existantes (`audit`, `fin-seance`, `mesures`, `valider`) + création d'une seule nouvelle procédure justifiée (`debogage`, 38 lignes), sans créer `debut-seance` ni `publier` (déjà couverts sans doublon par `GEMINI.md` et `fin-seance`).
+- Source unique dans `.agents/skills/<nom>/SKILL.md` (zéro mention d'un autre agent) ; côté `.claude/skills/<nom>/SKILL.md`, frontmatter complet (`name` + `description` strictement identiques) suivi d'une seule ligne de renvoi en toutes lettres.
+
+**Fait** :
+- `.agents/skills/debogage/SKILL.md` (38 lignes) : seuil d'entrée explicite, liste à cocher en 3 points avant tout correctif, 4 méthodes (logique, visuel PixiJS + preuve appareil, fluidité → renvoi `mesures`, intermittent → relances jusqu'à observer l'échec ex. `--repeat-each=30 --workers=2` puis même nombre avec `0` échec), renvois secs vers `GEMINI.md` et `docs/ARCHITECTURE.md` §15.
+- `.agents/skills/{fin-seance,mesures,valider,audit}/SKILL.md` : migrées et actualisées (`fin-seance` enrichie avec vérifications + ligne preuve avant/après + renvoi à `GEMINI.md` pour `?v=` et version ; `valider` garde « Pas de tag » sans la parenthèse périmée ; `mesures` alignée PixiJS v8 / « PC d'abord » ; `audit` compatible sous-agent lecture seule `research` / `Explore`).
+- `.claude/skills/{audit,debogage,fin-seance,mesures,valider}/SKILL.md` : remplacées par le renvoi en toutes lettres vers `.agents/skills/<nom>/SKILL.md` avec frontmatter identique.
+- `GEMINI.md` (avec accord `force_ask`) : 2 lignes ajoutées (déclencheur `debogage` sous « Bug qui résiste à 2 tentatives » + ligne des 5 skills dans l'index « Où sont les règles »).
+- `tests/unit/regles.test.js` : contrôle de l'index des `.agents/skills/*/SKILL.md`, nouveau test vérifiant la correspondance exacte `.agents/skills/` ↔ `.claude/skills/`, l'identité stricte des `name` + `description` et l'absence de procédure dupliquée dans `.claude/skills/`, plus vérification de tous les chemins cités dans `.agents/skills/`.
+
+**Vérifié en local (PC Windows)** :
+- Découverte réelle dans Antigravity Desktop (nouvelle session isolée sans lecture de fichier) : **5/5 skills** de `.agents/skills/` (`audit`, `debogage`, `fin-seance`, `mesures`, `valider`) présentes dans `<skills>`, zéro doublon, zéro mention de Claude dans `.agents/skills/`.
+- `npm test` : **35 fichiers, 268/268 tests verts** (dont 9/9 dans `tests/unit/regles.test.js`) + Knip vert.
+- `npm run build` : vert (`997 ms`).
+- `npm run test:e2e` : **131/132 réussis, 61 sautés** (`8,1 min`, projet **`webgl` 3/3 réussis** sur `NVIDIA GeForce GTX 970 (ANGLE Direct3D11)`) ; unique échec transitoire déjà connu sur `tests/e2e/a1.spec.js:753` (noté dans `docs/SUIVI.md`), confirmé **`1/1 réussi` en `6,1 s`** au relancement ciblé.
+
+**Prochaine étape** : **Revue d'adaptation des règles** au projet actuel (`GEMINI.md` preuve avant/après, `.agents/rules/scene.md` décision `2A`, `docs/ARCHITECTURE.md` §6 `waitGameTime` avec exceptions temps réel, compteur strict `62` dans `tests/unit/regles.test.js`).
+
+---
+
 ## Séance 88 — 01/12/2026 — Étape P1.3 Temps 2 (source unique partagée `GEMINI.md` + `.agents/rules/*.md`, renvoi `CLAUDE.md`, garde-fous étendus)
 
 **Changement décidé par l'auteur** : Claude Code pouvant aussi modifier le projet, il conserve un accès complet aux règles partagées via un simple fichier d'imports `CLAUDE.md` (aucune règle dupliquée) et garde son propre garde-fou (`.claude/settings.json`, `.claude/hooks/garde-git.mjs`, `tests/unit/garde-git.test.js`) ainsi que `.claude/skills/` (traité en P1.4).
