@@ -18,6 +18,27 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 90 — 01/12/2026 — Revue d'adaptation des règles au projet actuel (PixiJS v8, HTML/CSS, PC d'abord, 4K, garde-fous)
+
+**Décisions de l'auteur (plan des 11 points + 4 corrections)** :
+- `GEMINI.md` : exception pour les séances d'organisation/règles/procédures/tests (« Une séance » pt 3) ; texte intégral « En cas de conflit » conservé + ajout à la suite du **regard critique** (seulement quand c'est utile, l'auteur tranche) ; règle « Chaque bug corrigé » mise à jour avec **preuve avant/après** (test rouge → vert, ou explication + preuve adaptée).
+- `.agents/rules/scene.md` : décision `2A` (filtres WebGL, shaders custom et modes de fusion avancés interdits en `Léger` et `CanvasRenderer`, permis sur la scène en `Normal`/`Fin` après mesure avant/après en 4K et jamais indispensables) ; exactitude technique sur `4 096 px` (`createImageBitmap` direct sans canevas pour les bitmaps, canevas unique pour `.svg`/repli).
+- `.agents/rules/ui.md` : petites `box-shadow` fixes permises sur les petits éléments d'interface/menus qui figent le jeu ; effets interdits en jeu sauf exceptions listées dans `tests/unit/regles.test.js` (`.veil-blur` et `.crt`, désactivés par défaut).
+- `.agents/rules/audio.md` : vérifié exact (`OfflineAudioContext` actif dans `src/audio/audio.js`), gardé tel quel.
+- `.agents/skills/debogage/SKILL.md` : ajout en tête de liste à cocher (4 points) de « Causes simples écartées d'abord » (version/cache/`?v=`, panneau ⚙, état de l'appareil, test possiblement faux).
+- `docs/ARCHITECTURE.md` : alignement §4 (résumé filtres/shaders `2A`), §6 (règle `waitGameTime` avec exceptions de temps réel), §7 / §11 (« PC d'abord » + téléphone en `Léger`), §14 (**60 i/s visés sur chaque appareil de référence dans son profil**, PC prioritaire / téléphone en `Léger` ; règle WebGL remplacée par « ne pas baser le profil sur le nom de la carte graphique »).
+- `tests/unit/regles.test.js` : exception `.crt` approuvée ajoutée dans `FILTER_EXCEPTIONS`, `mix-blend-mode` contrôlé en CSS, et **plafond strict de `62` attentes fixes** (`FIXED_WAIT_LIMIT = 62`) sur tout `tests/e2e/` (`helpers.js` compris, commentaires et `test.setTimeout` exclus, sans exception ni commentaire passe-droit).
+- `docs/SUIVI.md` : ligne de revue d'adaptation des règles passée en `✅`.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 269/269 tests verts** (dont 10/10 dans `tests/unit/regles.test.js`) + Knip vert.
+- `npm run build` : vert (`1,07 s`).
+- `npm run test:e2e` : **132 réussis, 61 sautés, 0 échec** (`8,0 min`), dont **projet `webgl` 3/3 réussis** sur **`NVIDIA GeForce GTX 970 (ANGLE Direct3D11)`**.
+
+**Prochaine étape** : rappel **P1.5** (sauvegarde hors PC de `_assets_stock/`), puis **P2.1** (rattrapage `JOURNAL.md` séances 81–83 et mise à jour factuelle des documents).
+
+---
+
 ## Séance 89 — 01/12/2026 — Étape P1.4 (procédures partagées `.agents/skills/`, création de `debogage`, renvois `.claude/skills/`)
 
 **Décisions de l'auteur (`1A`, `3A` + 4 ajustements)** :

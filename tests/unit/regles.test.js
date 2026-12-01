@@ -22,10 +22,17 @@ const SIZE_EXCEPTIONS = {
   'src/main.js': "approuvée par l'auteur (séance 52) ; découpé en 3 étapes à la séance 54 (1 370 → 932 lignes) ; la suite du découpage reste à décider avec l'auteur",
   'src/style.css': "approuvée par l'auteur (séance 54) jusqu'au découpage de main.js ; ensuite, découpage du CSS par sujet",
 };
-// CSS : flou et filtres interdits, sauf ici.
+// CSS : flou, filtres, mix-blend-mode et ombres plein écran interdits en jeu, sauf ici.
 const FILTER_EXCEPTIONS = {
   '.veil-blur': "flou réel optionnel des bords pendant la rencontre, désactivé par défaut (choix A de l'auteur, séance 53)",
+  '.crt': "effet écran cathodique optionnel (ombre plein écran), désactivé par défaut (décision de l'auteur, séance 90)",
 };
+// Tests E2E : plafond strict d'attentes fixes (waitForTimeout + setTimeout hors test.setTimeout et commentaires)
+// dans tout tests/e2e/ (helpers.js compris), sans exception ni commentaire passe-droit (décision 2A simplifiée, séance 90).
+// Inclut les attentes temps réel légitimes (pause/figé, délai d'interface, réseau lent) : ne vise pas zéro.
+// Nouvelle attente vraiment nécessaire = relever ce plafond dans le même commit avec justification dans le rapport ;
+// si le compte baisse, abaisser ce plafond dans le même commit.
+const FIXED_WAIT_LIMIT = 62;
 // Documents cités mais pas encore écrits (prévus), ou sources historiques.
 const PLANNED_PATHS = {
   'docs/IMAGES.md': 'cahier des charges des images, à rédiger avant le prototype D',
@@ -59,16 +66,30 @@ describe('garde-fous : règles du code', () => {
     }
     expect(bad).toEqual([]);
   });
-  it('CSS : pas de filter, backdrop-filter ni blur, sauf exception approuvée', () => {
+  it('CSS : pas de filter, backdrop-filter, mix-blend-mode ni blur, sauf exception approuvée', () => {
     const bad = [];
     for (const f of files('src', ['.css'])) {
       const css = noComments(read(f));
       for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         const sel = selector.trim();
-        if (/(^|[;\s])(-webkit-)?(backdrop-)?filter\s*:|blur\s*\(/.test(body) && !FILTER_EXCEPTIONS[sel]) bad.push(`${f} : ${sel}`);
+        if (/(^|[;\s])((-webkit-)?(backdrop-)?filter|mix-blend-mode)\s*:|blur\s*\(/.test(body) && !FILTER_EXCEPTIONS[sel]) bad.push(`${f} : ${sel}`);
       }
     }
     expect(bad).toEqual([]);
+  });
+  it(`tests/e2e/ : exactement ${FIXED_WAIT_LIMIT} attentes fixes (waitForTimeout ou setTimeout hors test.setTimeout et commentaires)`, () => {
+    let count = 0;
+    for (const f of files('tests/e2e', ['.js'])) {
+      const code = noComments(read(f));
+      count += (code.match(/\bwaitForTimeout\s*\(/g) ?? []).length;
+      count += (code.match(/(?<!test\.)\bsetTimeout\s*\(/g) ?? []).length;
+    }
+    expect(
+      count,
+      count > FIXED_WAIT_LIMIT
+        ? `plafond dépassé (${count} > ${FIXED_WAIT_LIMIT}) : préférer waitForFunction / expect.poll / waitGameTime, ou relever FIXED_WAIT_LIMIT avec justification`
+        : `le compte a baissé (${count} < ${FIXED_WAIT_LIMIT}) : abaisser FIXED_WAIT_LIMIT dans ce même commit`,
+    ).toBe(FIXED_WAIT_LIMIT);
   });
 });
 

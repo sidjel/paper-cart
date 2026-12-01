@@ -8,7 +8,8 @@ description: Méthode d'enquête structurée sur un bug non évident de Paper Ca
 ## Seuil d'entrée
 Utiliser cette procédure **uniquement** pour un bug non évident : cause incertaine, bug visuel ou sonore sur appareil réel, problème intermittent, ou après 1 tentative ratée. **Ne pas l'utiliser** pour une faute évidente, un réglage de valeur ou une retouche visuelle demandée par l'auteur.
 
-## Avant d'écrire le moindre correctif (3 points)
+## Avant d'écrire le moindre correctif (4 points)
+- [ ] **Causes simples écartées d'abord** : version affichée = commit attendu (cache, `?v=`), réglages du panneau ⚙, état de l'appareil, test qui attend peut-être un mauvais résultat.
 - [ ] **Symptôme reproduit** (ou conditions exactes relevées si appareil réel).
 - [ ] **Cause prouvée par un fait** (test en échec, log, mesure ou essai différentiel), jamais par supposition.
 - [ ] **Hypothèses écartées notées** pour la future Leçon.
