@@ -1,6 +1,6 @@
 // Regroupe clavier, manette, souris et doigt en une seule intention de déplacement.
 // Suit aussi le dernier appareil utilisé (les aides à l'écran s'y adaptent) et relâche tout quand le
-// jeu perd le focus ou la visibilité (src/input/CLAUDE.md).
+// jeu perd le focus ou la visibilité (.agents/rules/input.md).
 
 import { createKeyboard } from './keyboard.js';
 import { createGamepad } from './gamepad.js';

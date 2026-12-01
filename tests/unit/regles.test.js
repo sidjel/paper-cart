@@ -1,4 +1,4 @@
-// Garde-fous : des règles de travail (CLAUDE.md, docs/ARCHITECTURE.md) vérifiées à chaque `npm test`,
+// Garde-fous : des règles de travail (GEMINI.md, docs/ARCHITECTURE.md) vérifiées à chaque `npm test`,
 // donc aussi avant chaque publication. Aucune dépendance : on lit les fichiers.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -29,7 +29,6 @@ const FILTER_EXCEPTIONS = {
 // Documents cités mais pas encore écrits (prévus), ou sources historiques.
 const PLANNED_PATHS = {
   'docs/IMAGES.md': 'cahier des charges des images, à rédiger avant le prototype D',
-  'tools/': "outil de conversion des dessins, à créer avant le prototype D",
   'PROMPT_CLAUDE_CODE.md': "texte d'origine de l'auteur, recopié dans PROTOTYPES.md (source historique)",
 };
 
@@ -73,7 +72,7 @@ describe('garde-fous : règles du code', () => {
   });
 });
 
-describe('garde-fous : gestes du navigateur (src/input/CLAUDE.md)', () => {
+describe('garde-fous : gestes du navigateur (.agents/rules/input.md)', () => {
   it("le zoom du navigateur reste bloqué sur toute la page, et tirer l'écran ne recharge pas (choix A de l'auteur, séance 70)", () => {
     expect(read('index.html')).toMatch(/<meta name="viewport"[^>]*user-scalable=no/);
     expect(read('src/style.css')).toMatch(/html, body \{[^}]*overscroll-behavior: none/);
@@ -82,23 +81,45 @@ describe('garde-fous : gestes du navigateur (src/input/CLAUDE.md)', () => {
 });
 
 describe('garde-fous : liens entre documents', () => {
-  it('l’index « Où sont les règles » de CLAUDE.md cite des fichiers qui existent, et tous les src/*/CLAUDE.md', () => {
-    const index = read('CLAUDE.md').split('## Où sont les règles')[1] ?? '';
+  it('l’index « Où sont les règles » de GEMINI.md cite des fichiers qui existent, et tous les .agents/rules/*.md', () => {
+    const index = read('GEMINI.md').split('## Où sont les règles')[1] ?? '';
     expect(index, 'section « Où sont les règles » présente').not.toBe('');
     const cited = [...index.matchAll(/`([\w./-]+\.md)`/g)].map((m) => m[1]);
     expect(cited.filter((p) => !existsSync(p))).toEqual([]);
-    const folders = readdirSync('src').map((d) => `src/${d}/CLAUDE.md`).filter((p) => existsSync(p));
-    expect(folders.filter((p) => !cited.includes(p))).toEqual([]);
+    const rules = files('.agents/rules', ['.md']).map((p) => p.replaceAll('\\', '/'));
+    expect(rules.length).toBeGreaterThan(0);
+    expect(rules.filter((p) => !cited.includes(p))).toEqual([]);
+    expect(cited).toContain('CLAUDE.md');
   });
-  it('chaque chemin de fichier cité dans docs/, CLAUDE.md et les skills existe (sauf documents prévus)', () => {
-    const docs = ['CLAUDE.md', ...readdirSync('src').map((d) => `src/${d}/CLAUDE.md`).filter((f) => existsSync(f))]
+  it('CLAUDE.md ne contient que les imports vers GEMINI.md et .agents/rules/*.md (aucune règle), et aucun src/*/CLAUDE.md n’existe', () => {
+    const legacy = files('src', ['CLAUDE.md']).map((p) => p.replaceAll('\\', '/'));
+    expect(legacy).toEqual([]);
+    const lines = read('CLAUDE.md').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const imports = lines.filter((l) => l.startsWith('@'));
+    const other = lines.filter((l) => !l.startsWith('@'));
+    expect(other.length, 'une seule phrase de renvoi au plus dans CLAUDE.md').toBeLessThanOrEqual(1);
+    for (const line of other) {
+      expect(line.startsWith('#') || line.startsWith('- '), line).toBe(false);
+      expect(line.length, line).toBeLessThan(120);
+    }
+    const rules = files('.agents/rules', ['.md']).map((p) => p.replaceAll('\\', '/')).sort();
+    const expectedImports = ['@GEMINI.md', ...rules.map((p) => `@${p}`)];
+    expect([...imports].sort()).toEqual([...expectedImports].sort());
+    for (const imp of imports) expect(existsSync(imp.slice(1)), imp).toBe(true);
+  });
+  it('chaque chemin de fichier cité dans GEMINI.md, .agents/rules/, docs/ et les skills existe (sauf documents prévus)', () => {
+    const docs = ['GEMINI.md', 'CLAUDE.md']
+      .concat(existsSync('.agents/rules') ? files('.agents/rules', ['.md']) : [])
       .concat(files('docs', ['.md']).filter((f) => !/docs[\\/](journal|archive)[\\/]/.test(f))) // anciens rapports : historique, tel quel
       .concat(existsSync('.claude/skills') ? files('.claude/skills', ['.md']) : []);
-    const path = /(?<![\w./-])((?:docs|src|tests|public|tools|\.claude|\.github)\/[\w./-]*[\w/]|[A-Z][A-Z_]+\.md)/g;
+    const path = /(?<![\w./-])((?:docs|src|tests|public|tools|\.agents|\.claude|\.github)\/[\w./-]*[\w/]|[A-Z][A-Z_]+\.md)/g;
     const missing = [];
     for (const f of docs) {
+      const norm = f.replaceAll('\\', '/');
+      const isHistory = norm === 'docs/JOURNAL.md' || norm === 'docs/SUIVI-archive.md';
       for (const [m] of read(f).matchAll(path)) {
         const p = m.replace(/\.$/, '');
+        if (isHistory && /^src\/[\w-]+\/CLAUDE\.md$/.test(p)) continue;
         if (PLANNED_PATHS[p] || PLANNED_PATHS[`docs/${p}`] || existsSync(p) || existsSync(`docs/${p}`)) continue;
         missing.push(`${p} (cité dans ${f})`);
       }

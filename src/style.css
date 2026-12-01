@@ -656,7 +656,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   right: calc(var(--safe-right) + 4px);
   bottom: calc(var(--safe-bottom) + 4px);
   min-width: 84px;
-  min-height: 44px; /* 44 px : taille minimale au doigt (src/input/CLAUDE.md) */
+  min-height: 44px; /* 44 px : taille minimale au doigt (.agents/rules/input.md) */
   padding: 2px 12px;
   border-radius: 999px;
   background: var(--accent);

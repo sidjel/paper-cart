@@ -9,6 +9,7 @@ Les points ✅ sont dans `docs/SUIVI-archive.md` (rien n'est perdu ; déplacés 
 ### Séance 80 (audit Claude Opus 5.5 + correctifs Antigravity)
 | Demande ou point ouvert | Séance | État | Notes |
 |---|---|---|---|
+| **Après P1.3 : étape à part de revue d'adaptation des règles au projet actuel (PixiJS v8, interface HTML/CSS, PC d'abord, 4K)** | 86 | 🔧 | Décision de l'auteur (2A) : filtres et shaders permis sur la scène dans les profils Normal et Fin après mesure, jamais dans le profil Léger, jamais indispensables pour comprendre le jeu. Noter aussi : `docs/ARCHITECTURE.md` §6 dit encore « Seul le téléphone compte », à revoir avec PC d'abord. *(Aucune règle modifiée pendant P1.3.)* |
 | Tests E2E instables sous charge CPU (`tests/e2e/a1.spec.js:753` A5a et `tests/e2e/a7.spec.js:59` A7) | 86 | 🔧 | Deux échecs transitoires isolés observés sous 2 workers (chacun vert immédiatement au relancement ciblé) sur le même motif « touche directionnelle maintenue + `poll`/attente ». (1) **`a1.spec.js:753`** : défaut du test L766 `expect.poll(() => state().pickup).toBeGreaterThanOrEqual(0)` qui accepte aussi `pickup === 1` (le panier) si le héros dépasse la Scanette pendant le délai du `poll`, + voix d'arrivée non neutralisée avant `Enter` + `waitForTimeout(400)` L791. (2) **`a7.spec.js:59`** : échange tombé sur le produit voisin `x: 1080` au lieu de `1440`. **Meilleure attente proposée (petit commit séparé plus tard)** : pour `a1.spec.js:753`, viser exactement `pickup === 0` dans `waitForFunction(() => window.paperCart.scanState().pickup === 0)` puis re-vérifier `pickup === 0` après relâchement `ArrowRight` + neutraliser l'arrivée + remplacer `waitForTimeout(400)` par un état stable ; pour `a7.spec.js:59`, vérifier l'index du produit ciblé avant de déclencher l'échange. |
 | **RAPPEL — Revoir le chariot (design, gameplay et récupération)** | 82 | 🔧 | **Tâche en attente à rappeler à l'auteur** : revoir le design du chariot, son gameplay et sa façon de le récupérer. |
 | Cohérence des deux plafonds de pas de temps dans la boucle (`0,083 s` vs `0,1 s`) | 82 | 🔧 | Point de cohérence à revoir plus tard (hors urgence, ne jamais modifier la boucle pour les temps d'un navigateur sans GPU) : `src/core/stepper.js` plafonne la physique/scan/agent à `5 × 1/60 = 0,083 s` par image, tandis que `src/main.js` passe `Math.min(dt / 1000, 0.1)` (`0,1 s`) à `voices` et `places.revealStep`. |
@@ -134,7 +135,7 @@ Demande de l'auteur : le personnage pourra changer de plan ; garder ce qui sert 
 | Hôtesse derrière le comptoir | 58 | 🔧 | Avec A8 (échange du chariot au comptoir). |
 | Personnages et portiques qui clignotent dans le hall (téléphone) | 58 | 👀 | Séance 59 : pas la pluie (essai de l'auteur). Causes mesurées : l'agent gagnait et perdait son calque graphique à chaque pose ; il prenait le même niveau d'affichage qu'un portique. Corrigé ; un essai vérifie que ni l'agent ni les portiques ne changent de calque. À confirmer sur le téléphone. |
 | Agent : une seule fois au milieu, en retrait ; « Stop ! » et demi-tour du héros | 59 | 👀 | Construit, à tester. |
-| L'agent clignote à l'ouverture et à la fermeture de sa bulle | 60 | 👀 | Séance 61 : la correction de la séance 60 (un calque par pose) était la mauvaise ; diagnostic de l'auteur. L'agent change maintenant de pose comme le héros (`scene/poses.js`) ; sa boîte a la taille du dessin (sans taille, chaque pose avait son calque : mesuré). Règle écrite (ARCHITECTURE §4, src/scene/CLAUDE.md). Essai : aucun calque créé ni changé par une pose. Si l'agent ne clignote plus, l'auteur valide. |
+| L'agent clignote à l'ouverture et à la fermeture de sa bulle | 60 | 👀 | Séance 61 : la correction de la séance 60 (un calque par pose) était la mauvaise ; diagnostic de l'auteur. L'agent change maintenant de pose comme le héros (`scene/poses.js`) ; sa boîte a la taille du dessin (sans taille, chaque pose avait son calque : mesuré). Règle écrite (ARCHITECTURE §4, .agents/rules/scene.md). Essai : aucun calque créé ni changé par une pose. Si l'agent ne clignote plus, l'auteur valide. |
 | Demi-tour du héros seulement après la fin de la bulle de l'agent | 61 | 👀 | Fait. |
 | Héros immobile tant que la bulle de l'agent est ouverte ; bulle fermée seule au bout de 3 s | 60 | 👀 | Fait. Ses répliques s'écrivent plus vite (en 1,2 s au plus) pour être lues avant. Durée : ⚙ → Narrateur. |
 | Pluie qui glisse de côté ; haut de la vitre clair | 58 | 👀 | Corrigés : pluie sur un calque qui suit le mur ; plafond découpé le long du mur de côté. |
@@ -202,8 +203,8 @@ Demande de l'auteur : le personnage pourra changer de plan ; garder ce qui sert 
 | Aides à l'écran selon le dernier appareil utilisé | 70 | 👀 | Clavier et souris, doigt ou manette : l'aide du bas, l'écran Pause et la touche du bouton « Scanner » (« Entrée » ou « A ») changent dès qu'on se sert d'un autre appareil. À essayer par l'auteur. |
 | Tout relâché quand le jeu perd le focus ou la page ; nouveau geste exigé au retour | 70 | 👀 | Touches, doigt, manette. Une touche gardée enfoncée ne refait plus marcher le héros ; une manette doit revenir au repos (aussi au branchement : le premier appui qui la réveille ne compte pas). |
 | Manette utilisée débranchée → pause | 70 | 👀 | **Essai sur une vraie manette à faire par l'auteur** (règle : étape validée seulement après cet essai). Essais automatiques avec une manette simulée. |
-| Gestes du navigateur seulement dans la zone de jeu | 70 | ✅ | Choix A de l'auteur : zoom bloqué sur toute la page, règle adaptée (`src/input/CLAUDE.md`). Rien à changer dans le code. |
-| Publication : `main` (CLAUDE.md) ou branche de session (cet environnement) | 70 | ✅ | Choix 1 de l'auteur : pousser sur `main`, maintenant et pour les séances suivantes. |
+| Gestes du navigateur seulement dans la zone de jeu | 70 | ✅ | Choix A de l'auteur : zoom bloqué sur toute la page, règle adaptée (`.agents/rules/input.md`). Rien à changer dans le code. |
+| Publication : `main` (GEMINI.md) ou branche de session (cet environnement) | 70 | ✅ | Choix 1 de l'auteur : pousser sur `main`, maintenant et pour les séances suivantes. |
 | **À rappeler à l'auteur** : tester A7 et les entrées sur PC (avec une manette) | 70 | 👀 | L'auteur est sur téléphone (séance 70). Rappeler en début de séance suivante. A7 validée provisoirement en attendant. |
 
 ### Séance 77 : retours de l'auteur après test
@@ -251,7 +252,7 @@ Séance 53 : l'auteur m'a laissé trancher. Règle appliquée : ce qui fait part
 3. A6 (1/3) : l'accueil, lieu séparé ; aller-retour rayon ↔ accueil avec fondu *(Documentation et architecture (séance 29))*
 
 ## Règles de travail ajoutées par l'auteur
-- Questions sans limite de nombre, utiles, réponse en une ou deux lettres ; enrichir l'univers sans attendre (séance 74, `CLAUDE.md`).
+- Questions sans limite de nombre, utiles, réponse en une ou deux lettres ; enrichir l'univers sans attendre (séance 74, `GEMINI.md`).
 - Donner le lien pour jouer à chaque fin de conversation (séance 4).
 - Noter tous les changements et modifications pour ne pas se perdre : ce fichier (séance 4).
 - Garder toutes les options dans le menu des réglages, même validées (séances 5 et 7).

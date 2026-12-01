@@ -3,7 +3,7 @@
 // chariot ; Select : passer les dialogues ; Start : pause ;
 // croix gauche/droite et LB/RB : gauche/droite dans les menus (onglets) et les réponses.
 // On n'interroge la manette que si une manette est branchée.
-// Règles (src/input/CLAUDE.md) : après un relâchement général (focus perdu, onglet caché) ou un
+// Règles (.agents/rules/input.md) : après un relâchement général (focus perdu, onglet caché) ou un
 // branchement, rien ne compte tant que la manette n'est pas revenue au repos (nouveau geste exigé) ;
 // la manette utilisée débranchée → action 'padLost' (pause).
 

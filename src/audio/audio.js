@@ -16,7 +16,7 @@ export function createAudio(settings, base = '') {
   let hidden = false;
   let foot = 0;
   // Nœuds créés et libérés, par catégorie (effets, musique) : le navigateur ne permet pas de les compter,
-  // on les compte nous-mêmes (règles : src/audio/CLAUDE.md). « Actifs » = créés − libérés : retombe à zéro
+  // on les compte nous-mêmes (règles : .agents/rules/audio.md). « Actifs » = créés − libérés : retombe à zéro
   // quand plus rien ne joue.
   const stats = { played: 0, notes: 0, sfx: { created: 0, freed: 0 }, music: { created: 0, freed: 0 }, states: [], resumed: 0, byName: {}, recent: [], cut: 0 };
 

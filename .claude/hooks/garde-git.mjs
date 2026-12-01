@@ -1,7 +1,8 @@
 // Garde-fou de Claude Code (demande de l'auteur, séance 53), lancé avant chaque commande du terminal.
 // - BLOQUE la réécriture de l'historique Git : push forcé, reset --hard, rebase, amend, filter-branch.
-// - DEMANDE l'accord de l'auteur avant toute commande qui écrit dans docs/VISION.md ou
-//   tests/e2e/comptages-limites.json (les modifications par l'outil d'édition sont gérées par settings.json).
+// - DEMANDE l'accord de l'auteur avant toute commande qui écrit dans docs/VISION.md,
+//   tests/e2e/comptages-limites.json, GEMINI.md, CLAUDE.md ou .agents/rules/
+//   (les modifications par l'outil d'édition sont gérées par settings.json).
 // Entrée : JSON sur stdin ({ tool_input: { command } }). Sortie : code 2 + message = bloqué ;
 // JSON « ask » = demander ; rien = autorisé.
 import { readFileSync } from 'node:fs';
@@ -16,8 +17,8 @@ export function check(command) {
     if (/\bgit\s(?:-\S+\s)*commit\b[^;&|]*\s--amend\b/.test(c)) return ['deny', 'git commit --amend interdit (réécrit l’historique)'];
     if (/\bgit\s(?:-\S+\s)*(filter-branch|filter-repo|replace)\b/.test(c)) return ['deny', 'réécriture de l’historique interdite'];
   }
-  if (/VISION\.md|comptages-limites\.json/.test(c) && /(>|\bsed\s+-i|\btee\b|\bpython3?\b|\bnode\b|\bperl\b|\bmv\b|\bcp\b|\brm\b|\btruncate\b|\bgit\s+(checkout|restore)\b)/.test(c)) {
-    return ['ask', 'cette commande peut modifier docs/VISION.md ou tests/e2e/comptages-limites.json : accord de l’auteur requis'];
+  if (/(?:VISION|GEMINI|CLAUDE)\.md|comptages-limites\.json|\.agents[\\/]rules(?:[\\/]|$)/.test(c) && /(>|\bsed\s+-i|\btee\b|\bpython3?\b|\bnode\b|\bperl\b|\bmv\b|\bcp\b|\brm\b|\btruncate\b|\bgit\s+(checkout|restore|rm|mv)\b)/.test(c)) {
+    return ['ask', 'cette commande peut modifier un fichier protégé (docs/VISION.md, tests/e2e/comptages-limites.json, GEMINI.md, CLAUDE.md ou .agents/rules/) : accord de l’auteur requis'];
   }
   return ['allow', ''];
 }

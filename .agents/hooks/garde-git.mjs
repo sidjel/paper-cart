@@ -6,13 +6,14 @@
 //   * toute modification (outil d'édition ou commande shell/PowerShell) de :
 //     - docs/VISION.md
 //     - tests/e2e/comptages-limites.json
+//     - GEMINI.md, CLAUDE.md et .agents/rules/*
 //     - .agents/hooks.json et .agents/hooks/* (auto-protection du garde-fou).
 // Contrat officiel PreToolUse : JSON sur stdin ({ toolCall: { name, args } }),
 // JSON sur stdout ({ decision: "allow" | "deny" | "force_ask", reason? }).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const PROTECTED_CMD_PATH = /VISION\.md|comptages-limites\.json|\.agents[\\/]hooks(?:\.json|[\\/]|$)/i;
+const PROTECTED_CMD_PATH = /(?:VISION|GEMINI|CLAUDE)\.md|comptages-limites\.json|\.agents[\\/](?:hooks(?:\.json|[\\/]|$)|rules(?:[\\/]|$))/i;
 const SHELL_WRITER =
   /(>|>>|\bsed\s+-i|\btee\b|\bpython3?\b|\bnode\b|\bperl\b|\bmv\b|\bcp\b|\brm\b|\btruncate\b|\bgit(?:\.exe)?\s+(?:checkout|restore|rm|mv)\b|\b(?:set-content|add-content|out-file|copy-item|move-item|remove-item|new-item|clear-content|rename-item|sc|ac|ri|mi|cpi|ni|del|erase|rd|rmdir)\b)/i;
 
@@ -50,7 +51,7 @@ export function checkCommand(command) {
   if (PROTECTED_CMD_PATH.test(normalized) && SHELL_WRITER.test(normalized)) {
     return {
       decision: 'force_ask',
-      reason: "cette commande peut modifier un fichier protégé (docs/VISION.md, tests/e2e/comptages-limites.json ou .agents/hooks) : accord de l'auteur requis",
+      reason: "cette commande peut modifier un fichier protégé (docs/VISION.md, tests/e2e/comptages-limites.json, GEMINI.md, CLAUDE.md, .agents/rules ou .agents/hooks) : accord de l'auteur requis",
     };
   }
 
@@ -64,6 +65,15 @@ export function checkFileEdit(filePath) {
   }
   if (/(?:^|\/)tests\/e2e\/comptages-limites\.json$/i.test(norm)) {
     return { decision: 'force_ask', reason: "modification de tests/e2e/comptages-limites.json : accord explicite de l'auteur requis" };
+  }
+  if (/(?:^|\/)GEMINI\.md$/i.test(norm)) {
+    return { decision: 'force_ask', reason: "modification de GEMINI.md : accord explicite de l'auteur requis" };
+  }
+  if (/(?:^|\/)CLAUDE\.md$/i.test(norm)) {
+    return { decision: 'force_ask', reason: "modification de CLAUDE.md : accord explicite de l'auteur requis" };
+  }
+  if (/(?:^|\/)\.agents\/rules\/.+$/i.test(norm)) {
+    return { decision: 'force_ask', reason: "modification d'une règle .agents/rules/ : accord explicite de l'auteur requis" };
   }
   if (/(?:^|\/)\.agents\/hooks\.json$/i.test(norm) || /(?:^|\/)\.agents\/hooks\/.+$/i.test(norm)) {
     return { decision: 'force_ask', reason: "modification du garde-fou .agents/hooks : accord explicite de l'auteur requis" };

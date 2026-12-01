@@ -18,6 +18,28 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 88 — 01/12/2026 — Étape P1.3 Temps 2 (source unique partagée `GEMINI.md` + `.agents/rules/*.md`, renvoi `CLAUDE.md`, garde-fous étendus)
+
+**Changement décidé par l'auteur** : Claude Code pouvant aussi modifier le projet, il conserve un accès complet aux règles partagées via un simple fichier d'imports `CLAUDE.md` (aucune règle dupliquée) et garde son propre garde-fou (`.claude/settings.json`, `.claude/hooks/garde-git.mjs`, `tests/unit/garde-git.test.js`) ainsi que `.claude/skills/` (traité en P1.4).
+
+**Fait** :
+- `CLAUDE.md` : réduit à une phrase de renvoi + 6 imports `@GEMINI.md` et `@.agents/rules/{core,scene,input,audio,ui}.md` (zéro règle propre).
+- `src/{core,scene,input,audio,ui}/CLAUDE.md` : vérifiés ligne par ligne contre `.agents/rules/*.md` puis supprimés.
+- `GEMINI.md` : ligne ajoutée dans l'index (« `CLAUDE.md` : simple renvoi vers `GEMINI.md` et `.agents/rules/*.md`, aucune règle »).
+- Renvois mis à jour vers `GEMINI.md` / `.agents/rules/*.md` dans `docs/ARCHITECTURE.md` (lignes 4, 51, 64, 75, 83, 84, 120, 128), `docs/DIRECTION_ARTISTIQUE.md`, `docs/GAME_DESIGN.md`, `docs/SUIVI.md` (lignes 137, 205, 206, 254), `tools/README.md`, `src/` (`audio.js`, `gamepad.js`, `input.js`, `main.js`, `style.css`, `hud.js`, `itemReveal.js`), `tests/e2e/entrees.spec.js`, et `.claude/skills/` (`audit`, `fin-seance`, `mesures`).
+- `tests/unit/regles.test.js` : index vérifié dans `GEMINI.md` (doit citer tous les `.agents/rules/*.md` et `CLAUDE.md`), nouveau test vérifiant que `CLAUDE.md` ne contient que les imports et qu'aucun `src/*/CLAUDE.md` n'existe, liens vérifiés aussi dans `GEMINI.md` et `.agents/rules/` (préfixe `.agents/` ajouté, `tools/` retiré de `PLANNED_PATHS`, anciens `src/*/CLAUDE.md` tolérés uniquement dans l'historique `docs/JOURNAL.md` et `docs/SUIVI-archive.md`).
+- Garde-fous étendus avec demande d'accord (`force_ask` / `ask`) sur `GEMINI.md`, `CLAUDE.md` et `.agents/rules/` dans `.agents/hooks/garde-git.mjs` + `tests/unit/garde-git-agents.test.js`, ainsi que dans `.claude/settings.json`, `.claude/hooks/garde-git.mjs` + `tests/unit/garde-git.test.js`.
+- `docs/SUIVI.md` (Ouvert) : ajout du point « Après P1.3 : étape à part de revue d'adaptation des règles au projet actuel » (PixiJS v8, HTML/CSS, PC d'abord, 4K, décision `2A` sur filtres/shaders en Normal/Fin après mesure, `ARCHITECTURE.md` §6 à revoir). Aucune règle modifiée ici.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 267/267 tests verts** + Knip vert.
+- `npm run build` : vert (`1,06 s`).
+- `npm run test:e2e` : **132 réussis, 61 sautés, 0 échec** (`7,9 min`), dont **projet `webgl` 3/3 réussis** sur **`NVIDIA GeForce GTX 970 (ANGLE Direct3D11)`**.
+
+**Reste à faire ensuite** : pause avant **P1.4** (migration des skills, puis étape à part de revue d'adaptation des règles).
+
+---
+
 ## Séance 87 — 28/11/2026 — Ajustements P1.3 Temps 1 (passage `always_on` vérifié 5/5, compléments PixiJS v8 / CSS / audio, note `a1.spec.js:753`)
 
 *(Toujours Temps 1 uniquement : aucune suppression avant votre dernière vérification sur GitHub et votre feu vert pour le Temps 2.)*

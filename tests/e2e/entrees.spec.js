@@ -3,7 +3,7 @@ import { watchConsole, doubleTap } from './helpers.js';
 
 // Séance des entrées (séance 70) : manette simulée (l'API Gamepad est remplacée par une fausse manette,
 // pilotée depuis le test), relâchement général quand le jeu perd le focus, aides selon le dernier appareil.
-// Une vraie manette reste à essayer par l'auteur (règle de src/input/CLAUDE.md).
+// Une vraie manette reste à essayer par l'auteur (règle de .agents/rules/input.md).
 
 const errors = [];
 

@@ -1,7 +1,7 @@
 # Architecture technique
 
 > Comment le jeu est construit **aujourd'hui**, et les règles techniques à respecter.
-> Les règles du jeu sont dans `docs/VISION.md` et les documents de conception (liste et quand les lire : `CLAUDE.md`) ; le plan dans `docs/PROTOTYPES.md` ; les règles de travail dans `CLAUDE.md`.
+> Les règles du jeu sont dans `docs/VISION.md` et les documents de conception (liste et quand les lire : `GEMINI.md`) ; le plan dans `docs/PROTOTYPES.md` ; les règles de travail dans `GEMINI.md`.
 > **Économie de lecture** : lire le résumé (§1) et seulement la section utile à la tâche.
 > État vérifié dans le code le 25/11/2026 (séance 80). Repères : ✅ décision de l'auteur · 🔎 constaté dans le code · ⏳ prévu, pas construit.
 
@@ -48,7 +48,7 @@
 - **Coordonnées du monde** (x le long du rayon, z la profondeur) séparées de la **scène** (1080 px de haut, largeur du lieu). `projection` : y = sol − z ; taille = 1 − z × perte par profondeur.
 - **Trois systèmes indépendants** ✅ : position (`core/movement`), projection (`scene/projection`), animation (`scene/character`, `animation`).
 - **Calques déclarés** dans le lieu (`contains`, `hiddenBy`), parallaxe par calque. Objets contournables : **point de référence de profondeur** (`depthRef`) → ordre d'affichage.
-- **Règles d'affichage, de parallaxe, de lumière et d'ombres** ✅ (décisions de l'auteur, migrées sur PixiJS v8) : **`src/scene/CLAUDE.md`** (écrites là seulement). En résumé : un seul `<canvas>` PixiJS (`preference: ['webgl', 'canvas']`, `autoStart: false`) ; toutes les textures, `Sprite`, `MeshPlane` (`autoResize = false`) et `Graphics` préparés au chargement et libérés en quittant le lieu (`texture.destroy(true)` + `bitmap.close()`) ; zéro `tint !== 0xffffff` sous `CanvasRenderer`, zéro `Filter` ni shader custom ; poses échangées via `poses.js` ; tri en profondeur numérique sur `acteurs.sortableChildren = true` ; fondu enchaîné par `RenderTexture` capturant `worldRoot` (à l'identité) et détruite dès la fin du fondu. Pourquoi : leçons du §15.
+- **Règles d'affichage, de parallaxe, de lumière et d'ombres** ✅ (décisions de l'auteur, migrées sur PixiJS v8) : **`.agents/rules/scene.md`** (écrites là seulement). En résumé : un seul `<canvas>` PixiJS (`preference: ['webgl', 'canvas']`, `autoStart: false`) ; toutes les textures, `Sprite`, `MeshPlane` (`autoResize = false`) et `Graphics` préparés au chargement et libérés en quittant le lieu (`texture.destroy(true)` + `bitmap.close()`) ; zéro `tint !== 0xffffff` sous `CanvasRenderer`, zéro `Filter` ni shader custom ; poses échangées via `poses.js` ; tri en profondeur numérique sur `acteurs.sortableChildren = true` ; fondu enchaîné par `RenderTexture` capturant `worldRoot` (à l'identité) et détruite dès la fin du fondu. Pourquoi : leçons du §15.
 - Vérifié par le test des comptages (`tests/e2e/comptages.spec.js`, limites dans `tests/e2e/comptages-limites.json`) : nœuds du graphe PixiJS (`stageNodes`), sprites visibles (`visibleSprites`), zéro `<canvas>` créé en jeu (`canvasesInPlay === 0`), zéro lecture pixel (`pixelReads === 0`), zéro `RenderTexture` restante (`renderTextures === 0`) et stabilité mémoire après 5 allers-retours.
 - Caméra : toute la hauteur toujours visible, un écran plus allongé montre plus de largeur (séance 6, validé séance 7). *Remplace le choix « remplir / tout montrer » du plan initial.*
 - **Dimensions, proportions et résolution des lieux ✅ (séance 80, contrôlées par `tests/unit/data.test.js`)** :
@@ -61,7 +61,7 @@
 
 ## 5. Entrées, son, données 🔎
 
-- Entrées → **actions abstraites** (`action`, `back`, `pause`, `panier`, `settings`…) et une intention de déplacement ; le reste du jeu ne lit jamais une touche. Manette : disposition standard, **pas encore testée sur une vraie manette**. **Règles des entrées** ✅ (séance 64) : **`src/input/CLAUDE.md`** (clavier, souris, manette, doigt ; écarts constatés : `docs/SUIVI.md`).
+- Entrées → **actions abstraites** (`action`, `back`, `pause`, `panier`, `settings`…) et une intention de déplacement ; le reste du jeu ne lit jamais une touche. Manette : disposition standard, **pas encore testée sur une vraie manette**. **Règles des entrées** ✅ (séance 64) : **`.agents/rules/input.md`** (clavier, souris, manette, doigt ; écarts constatés : `docs/SUIVI.md`).
 - Son : Web Audio, sons synthétisés + échantillons libres de droit CC0 (`public/audio/` : musique supermarché, corbeaux, bip scanner ; `src/audio/samples.js`, `CREDITS.md`), débloqué au premier geste, coupé en arrière-plan. Règles : §12.
 - Réglages modifiés gardés dans le navigateur (`localStorage`, seulement par `ui/settings.js`). **Pas de sauvegarde de partie** (pas encore de besoin ; règles prêtes : §13).
 - Textes venant des données insérés avec `textContent` ; `innerHTML` seulement pour du balisage fixe.
@@ -72,7 +72,7 @@
 - `npm test` : logique, données et garde-fous (Vitest, sous Node : `tests/unit/regles.test.js`), puis Knip (code jamais utilisé). `npm run test:e2e` : navigateur, tailles PC et téléphone simulé (Oppo Reno 2, 20:9), **aucune erreur ni alerte console**.
 - **Test des comptages** (`tests/e2e/comptages.spec.js`, limites dans `comptages-limites.json`) : éléments, calques, images, surface affichée, éléments et canevas créés en jeu, lectures de pixels, bascules de calque des objets. Une limite ne se relève qu'avec l'accord de l'auteur.
 - Publication (`.github/workflows/deploy.yml`) : tous les tests, puis GitHub Pages. Un test qui échoue bloque la publication.
-- Le navigateur de test n'a pas de carte graphique : **ses temps ne décident rien**. Seul le téléphone compte (CLAUDE.md, « Fluidité »).
+- Le navigateur de test n'a pas de carte graphique : **ses temps ne décident rien**. Seul le téléphone compte (`GEMINI.md`, « Fluidité »).
 
 ## 7. Outils de mesure (diagnostic seulement) 🔎
 
@@ -80,8 +80,8 @@ Ils ne changent rien au jeu normal. Aujourd'hui (≈ 20 % du code) :
 
 | Outil | Fichiers | Statut |
 |---|---|---|
-| Diagnostic DBG (F3), rapport copiable | `ui/diagnostic.js`, `debug/measure.js` | Exigé par CLAUDE.md |
-| Banc d'essai + interrupteurs d'essai | `core/bench.js`, `ui/bench.js` | Exigé par CLAUDE.md |
+| Diagnostic DBG (F3), rapport copiable | `ui/diagnostic.js`, `debug/measure.js` | Exigé par `GEMINI.md` |
+| Banc d'essai + interrupteurs d'essai | `core/bench.js`, `ui/bench.js` | Exigé par `GEMINI.md` |
 | Test rapide (variantes alternées, verdict) | `core/quicktest.js`, `ui/quicktest.js`, `ui/speedindex.js` | Sert à comparer deux versions sur le téléphone |
 | Points de départ (tests rapides : ⚙ → Départ, lien `?depart=<id>`) | `core/departs.js`, `data/departs.json`, `debug/departs.js` | Demandé par l'auteur (séance 48) ; recalculés à chaque chargement, pas une sauvegarde |
 | Fonctions d'essai `window.paperCart` | `main.js` | Présentes aussi en ligne (utiles au diagnostic et aux tests), sans danger |
@@ -117,7 +117,7 @@ A6 l'accueil (en cours : 1/3), A7 le deuxième rayon, A8 le chariot (règles des
 - **Traversée de bord d'écran** ✅ (validée par l'auteur, séance 80) : règle obligatoire pour **toutes les transitions de bord** (`edge: 'left' | 'right'`, `arriveEdge`, `core/places.js` `edgeBounds` / `edgeTouched` / `stepEdgeWalk`). Le joueur garde 100 % du contrôle jusqu'au **1ᵉʳ pixel du héros qui touche le bord** (calculé selon la profondeur `z`), puis le héros avance automatiquement jusqu'à **disparaître complètement** (100 % hors-champ, 0 pixel visible) avant de lancer la transition ; à l'arrivée, il entre depuis 100 % hors-champ et se pose **collé au bord** sans toucher le déclencheur (et enchaîne sans coupure si la direction reste tenue).
 - **Tout est dans les données** : chaque lieu décrit ses calques, sa zone de marche, ses points d'intérêt et ses **sorties** (lieu de destination et point d'arrivée du héros).
 - **Un seul gestionnaire de lieux**, avec un cycle de vie : préchargement → décodage avant affichage → utilisation → **libération de la mémoire en partant**. Seuls le lieu affiché (et temporairement l'ancien lieu pendant un fondu enchaîné `mist`/`dissolve`) restent chargés.
-- **Transition courte gérée par la machine à états** ✅ (validée séance 81) : **fondu enchaîné pur** (`cross-dissolve`, sans brume ni filtre, passage direct si *Réduire les animations* ou `places.fade = 0`) ; le héros reste visible dans l'ancien décor pendant tout le chargement du lieu suivant et la direction maintenue reste active à l'arrivée (`src/input/CLAUDE.md`). Les 5 styles d'essai non retenus ont été retirés.
+- **Transition courte gérée par la machine à états** ✅ (validée séance 81) : **fondu enchaîné pur** (`cross-dissolve`, sans brume ni filtre, passage direct si *Réduire les animations* ou `places.fade = 0`) ; le héros reste visible dans l'ancien décor pendant tout le chargement du lieu suivant et la direction maintenue reste active à l'arrivée (`.agents/rules/input.md`). Les 5 styles d'essai non retenus ont été retirés.
 - **Un seul calque de transition** (`.place-fade`) pour tout le jeu (`src/game/places.js`) : **volet papier** entre deux lieux, et **écran noir** en relais pour le début de partie, la fin de l'intro et l'écran « Réessayer » (séance 68). Tout autre écran plein écran (intro, erreur) **lui passe le relais quand il est déjà plein à l'écran**, puis n'est retiré que dessous. Rien n'est créé ni retiré de la page au moment où la scène se dévoile ; une fois caché, le calque ne prend ni touchers ni sélection.
 - **Téléchargement d'avance d'un lieu voisin** (s'il est construit) : il peut être annulé, et la transition marche sans lui.
 - **Le monde se souvient** : un produit scanné reste scanné au retour, un chariot garé reste garé ; les cartes et les objets suivent le héros.
@@ -125,7 +125,7 @@ A6 l'accueil (en cours : 1/3), A7 le deuxième rayon, A8 le chariot (règles des
 
 ## 12. Son ✅ (règles décidées par l'auteur, séances 64 et 80)
 
-Vue d'ensemble : un seul accès au son (`src/audio/audio.js`), **aucune musique générée par le navigateur** (retirée à la séance 80 sur demande de l'auteur) : musique d'ambiance supermarché, pluie réaliste de l'intro, cris de corbeaux et bip Scanette en échantillons libres de droit CC0 (`src/audio/samples.js`, `public/audio/`), avec bruitages courts provisoires préparés une fois au démarrage. **Les règles de code sont dans `src/audio/CLAUDE.md`** : un seul contexte audio repris au geste du joueur ; aucun nœud qui s'accumule (compteur interne, nettoyage idempotent) ; nombre maximum de sons par catégorie et priorité.
+Vue d'ensemble : un seul accès au son (`src/audio/audio.js`), **aucune musique générée par le navigateur** (retirée à la séance 80 sur demande de l'auteur) : musique d'ambiance supermarché, pluie réaliste de l'intro, cris de corbeaux et bip Scanette en échantillons libres de droit CC0 (`src/audio/samples.js`, `public/audio/`), avec bruitages courts provisoires préparés une fois au démarrage. **Les règles de code sont dans `.agents/rules/audio.md`** : un seul contexte audio repris au geste du joueur ; aucun nœud qui s'accumule (compteur interne, nettoyage idempotent) ; nombre maximum de sons par catégorie et priorité.
 
 ## 13. Sauvegarde ✅ (règles à appliquer dès qu'elle sera construite ; rien à construire maintenant)
 

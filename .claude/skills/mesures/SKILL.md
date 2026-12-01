@@ -5,7 +5,7 @@ description: À utiliser pour toute question de fluidité de Paper Cart - diagno
 
 # Mesures (texte déplacé mot pour mot depuis CLAUDE.md, « Fluidité », séance 51)
 
-Les objectifs et les règles générales restent dans `CLAUDE.md` (« Fluidité »). Le détail des outils :
+Les objectifs et les règles générales restent dans `GEMINI.md` (« Fluidité »). Le détail des outils :
 
 - Le **diagnostic intégré** (touche F3 ou bouton « DBG ») affiche images/s, pire image, temps de calcul, mémoire, et propose un bouton « Copier le rapport » : un **résumé court** (quelques milliers de caractères au plus), facile à coller dans la conversation.
 - **Banc d'essai** (Options → Diagnostic) : le personnage parcourt tout seul chaque lieu, toujours de la même façon (même trajet, même vitesse, même caméra, mêmes actions, graine fixe). Il commence par une courte chauffe et répète le parcours plusieurs fois. À la fin, le résumé s'affiche, prêt à copier : images/s moyennes, **95e percentile** des temps d'image, **nombre d'images au-delà de 33 ms**, et temps de calcul JavaScript séparé du temps d'image total. Une moyenne seule ne prouve jamais que le jeu est fluide. Des **interrupteurs d'essai** prévus d'avance permettent de rejouer le même parcours avec ou sans une option (effet, calque, résolution…). Deux rapports se comparent alors vraiment : seule la version du jeu change.

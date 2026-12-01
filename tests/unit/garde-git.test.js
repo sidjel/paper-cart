@@ -23,11 +23,21 @@ describe('garde-fou de Claude Code (.claude/hooks/garde-git.mjs)', () => {
       'git reset HEAD fichier',
       'npm test',
       'cat docs/VISION.md',
+      'cat GEMINI.md',
+      'cat .agents/rules/scene.md',
       'grep -n x tests/e2e/comptages-limites.json',
     ]) expect(check(c)[0], c).toBe('allow');
   });
-  it('demande l’accord avant d’écrire dans VISION.md ou les limites des comptages', () => {
-    for (const c of ["python3 -c \"open('docs/VISION.md','w')\"", 'sed -i s/a/b/ tests/e2e/comptages-limites.json', 'echo x > docs/VISION.md']) {
+  it('demande l’accord avant d’écrire dans VISION.md, les limites des comptages, GEMINI.md, CLAUDE.md ou .agents/rules/', () => {
+    for (const c of [
+      "python3 -c \"open('docs/VISION.md','w')\"",
+      'sed -i s/a/b/ tests/e2e/comptages-limites.json',
+      'echo x > docs/VISION.md',
+      'echo x > GEMINI.md',
+      'sed -i s/a/b/ CLAUDE.md',
+      'rm .agents/rules/scene.md',
+      'git checkout -- .agents/rules/core.md',
+    ]) {
       expect(check(c)[0], c).toBe('ask');
     }
   });

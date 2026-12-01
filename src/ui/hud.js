@@ -17,7 +17,7 @@ function button(label, title, action, onAction) {
   return b;
 }
 
-// Aides selon le dernier appareil utilisé (src/input/CLAUDE.md) : 'keys' (clavier et souris),
+// Aides selon le dernier appareil utilisé (.agents/rules/input.md) : 'keys' (clavier et souris),
 // 'touch' (doigt) ou 'pad' (manette).
 const HELP = {
   touch:

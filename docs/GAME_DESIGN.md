@@ -11,7 +11,7 @@
 - ✅ **Test du gris** : avant de valider un lieu ou un dessin, une capture en noir et blanc ; le héros, les produits à scanner et les sorties restent lisibles.
 - ✅ **Faire jouer quelqu'un d'autre**, sans explication, à chaque fin de prototype ; noter ce qui bloque.
 
-## Interface, menus, dialogues ✅ VALIDÉ (séance 64 ; règles de code : `src/ui/CLAUDE.md`)
+## Interface, menus, dialogues ✅ VALIDÉ (séance 64 ; règles de code : `.agents/rules/ui.md`)
 - **Un menu ouvert fige le monde derrière** (héros, temps, compteurs de scène, sons du monde), sauf décision contraire notée. Un seul menu à la fois, au plus deux niveaux. ✅ (séance 77) Le panneau ⚙ est **réservé aux développeurs** (mode dev) ; les joueurs ont **Pause › Options** ; chaque réglage est **expliqué** en mots simples.
 - **Fermer marche partout pareil** : le bouton qui l'a ouvert, Échap, B à la manette, toucher à côté (qui **ne valide jamais** une action). À la fermeture, la sélection revient au bouton qui a ouvert (s'il existe encore) ; la dernière position est gardée ; au clavier et à la manette, la sélection est toujours visible.
 - **Confirmation** (Oui / Non) seulement pour une action **irréversible** (recommencer, écraser, quitter une partie) ; la fermer annule.

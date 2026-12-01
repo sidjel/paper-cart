@@ -13,7 +13,13 @@
       "Edit(/docs/VISION.md)",
       "Write(/docs/VISION.md)",
       "Edit(/tests/e2e/comptages-limites.json)",
-      "Write(/tests/e2e/comptages-limites.json)"
+      "Write(/tests/e2e/comptages-limites.json)",
+      "Edit(/GEMINI.md)",
+      "Write(/GEMINI.md)",
+      "Edit(/CLAUDE.md)",
+      "Write(/CLAUDE.md)",
+      "Edit(/.agents/rules/**)",
+      "Write(/.agents/rules/**)"
     ]
   },
   "hooks": {

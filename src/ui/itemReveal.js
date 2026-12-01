@@ -66,7 +66,7 @@ export function createItemReveal(root, { objects, base = '', device = 'keys' }) 
   let flyRaf = 0;
   let shownId = '';
   let currentDevice = device;
-  // Protection anti-faux-clic (règle src/ui/CLAUDE.md) : le double toucher qui ouvre la fiche ne peut
+  // Protection anti-faux-clic (règle .agents/rules/ui.md) : le double toucher qui ouvre la fiche ne peut
   // pas la refermer aussitôt au relâchement du doigt.
   let openedAt = -Infinity;
   let armed = false;

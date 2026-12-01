@@ -54,6 +54,9 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'npm test',
       'cat docs/VISION.md',
       'Get-Content docs/VISION.md',
+      'cat GEMINI.md',
+      'Get-Content .agents/rules/scene.md',
+      'git grep CLAUDE.md',
       'grep -n x tests/e2e/comptages-limites.json',
       'Select-String rayon tests/e2e/comptages-limites.json',
     ]) {
@@ -73,17 +76,25 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'Move-Item a.md docs/VISION.md',
       'Remove-Item .agents/hooks.json',
       'New-Item -Force .agents/hooks/garde-git.mjs',
+      'echo x > GEMINI.md',
+      'Set-Content CLAUDE.md "test"',
+      'Remove-Item .agents/rules/scene.md',
+      'git checkout -- .agents/rules/core.md',
     ]) {
       expect(checkCommand(c).decision, c).toBe('force_ask');
     }
   });
 
-  it('demande l’accord sur édition directe de VISION.md, comptages-limites.json et .agents/hooks/*', () => {
+  it('demande l’accord sur édition directe de VISION.md, comptages-limites.json, GEMINI.md, CLAUDE.md, .agents/rules/* et .agents/hooks/*', () => {
     for (const p of [
       'c:/Paper Cart - krita-codex-mcp/docs/VISION.md',
       'C:\\Paper Cart - krita-codex-mcp\\tests\\e2e\\comptages-limites.json',
       'c:/Paper Cart - krita-codex-mcp/.agents/hooks.json',
       'C:\\Paper Cart - krita-codex-mcp\\.agents\\hooks\\garde-git.mjs',
+      'c:/Paper Cart - krita-codex-mcp/GEMINI.md',
+      'C:\\Paper Cart - krita-codex-mcp\\CLAUDE.md',
+      'c:/Paper Cart - krita-codex-mcp/.agents/rules/scene.md',
+      'C:\\Paper Cart - krita-codex-mcp\\.agents\\rules\\core.md',
     ]) {
       expect(checkFileEdit(p).decision, p).toBe('force_ask');
     }
@@ -119,6 +130,30 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       },
     });
     expect(askEditRes.decision).toBe('force_ask');
+
+    const askRuleRes = runHookStdin({
+      conversationId: 'ec33ebf9-0cba-4100-8142-c61503f6c587',
+      hookEventName: 'PreToolUse',
+      stepIdx: 21,
+      toolCall: {
+        id: 'toolu_04',
+        name: 'edit_file',
+        args: { Path: 'c:/Paper Cart - krita-codex-mcp/.agents/rules/scene.md' },
+      },
+    });
+    expect(askRuleRes.decision).toBe('force_ask');
+
+    const askGeminiRes = runHookStdin({
+      conversationId: 'ec33ebf9-0cba-4100-8142-c61503f6c587',
+      hookEventName: 'PreToolUse',
+      stepIdx: 22,
+      toolCall: {
+        id: 'toolu_05',
+        name: 'write_file',
+        args: { Path: 'c:/Paper Cart - krita-codex-mcp/GEMINI.md' },
+      },
+    });
+    expect(askGeminiRes.decision).toBe('force_ask');
 
     const allowRes = evaluatePayload({
       hookEventName: 'PreToolUse',

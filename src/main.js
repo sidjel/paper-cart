@@ -691,7 +691,7 @@ function handleAction(action) {
     case 'options': // écran Pause › Options (les réglages des joueurs)
       if (who === 'pause') sm.go('options');
       break;
-    case 'padLost': // la manette utilisée est débranchée : pause (src/input/CLAUDE.md)
+    case 'padLost': // la manette utilisée est débranchée : pause (.agents/rules/input.md)
       if (inGame(who)) sm.go('pause');
       break;
     case 'settings':
