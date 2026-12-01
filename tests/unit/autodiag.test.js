@@ -124,7 +124,7 @@ describe('autodiag : statistiques, conditions téléphone, verdict et rapport', 
     expect(st.fps).toBeGreaterThan(58);
   });
 
-  it('contrôle les conditions téléphone (batterie, charge, plein écran, dérive CPU)', () => {
+  it('contrôle les conditions PC et téléphone (plein écran exigé sur les deux, batterie/charge/CPU sur téléphone)', () => {
     const t = config.autodiag;
     const okPhone = evaluateConditions(
       { isTouch: true, batteryPct: 82, charging: false, fullscreen: true, startSpeedMs: 14, endSpeedMs: 15 },
@@ -149,19 +149,29 @@ describe('autodiag : statistiques, conditions téléphone, verdict et rapport', 
     expect(noBatApi.valid).toBe(true);
     expect(noBatApi.notes[0]).toContain('batterie');
 
-    // Sur PC, batterie et plein écran n'invalident pas la mesure.
-    const pc = evaluateConditions(
+    // Sur PC, le plein écran est exigé (écran 4K de référence) ; sinon mesure de comparaison seulement.
+    const pcOk = evaluateConditions(
+      { isTouch: false, batteryPct: null, charging: null, fullscreen: true, startSpeedMs: 5, endSpeedMs: 5.2 },
+      t,
+    );
+    expect(pcOk.valid).toBe(true);
+    expect(pcOk.status).toContain('OK');
+
+    const pcWindowed = evaluateConditions(
       { isTouch: false, batteryPct: null, charging: null, fullscreen: false, startSpeedMs: 5, endSpeedMs: 5.2 },
       t,
     );
-    expect(pc.valid).toBe(true);
-    expect(pc.status).toBe('OK (PC)');
+    expect(pcWindowed.valid).toBe(false);
+    expect(pcWindowed.status).toBe('mesure de comparaison seulement');
+    expect(pcWindowed.issues).toContain('hors plein écran');
   });
 
-  it('applique les seuils de src/config.js et génère un rapport court copiable', () => {
+  it('juge calcul JS sur p95 (pire pour info), mesure les transitions à part et génère un rapport court copiable', () => {
     const t = config.autodiag;
-    const good = summarizeSamples(new Array(120).fill(16.5), new Array(120).fill(2.1));
-    const heavy = summarizeSamples([...new Array(118).fill(17), 36, 38], new Array(120).fill(3.0));
+    // Un pic isolé de JS à 14 ms (> 8 ms) mais p95 à 2,1 ms : le verdict JS reste OK.
+    const jsWithSpike = [...new Array(119).fill(2.1), 14.0];
+    const good = summarizeSamples(new Array(120).fill(16.5), jsWithSpike);
+    const heavy = summarizeSamples([...new Array(118).fill(17), 36, 38], new Array(120).fill(9.5));
 
     const resultOk = {
       status: 'terminé',
@@ -171,33 +181,43 @@ describe('autodiag : statistiques, conditions téléphone, verdict et rapport', 
         date: '01/12/2026 22:00:00',
         device: 'Chrome PC',
         screen: '1920×1080 ×2',
+        renderSize: '3840×2160 px',
         renderer: 'PixiJS WebGL',
         profile: 'fin',
         variant: 'référence',
       },
-      env: { isTouch: false, batteryPct: null, charging: null, fullscreen: false, startSpeedMs: 5.1, endSpeedMs: 5.2 },
+      env: { isTouch: false, batteryPct: null, charging: null, fullscreen: true, startSpeedMs: 5.1, endSpeedMs: 5.2 },
       metrics: {
         global: good,
         byPlace: { accueil: good, 'rayon-essai': good, 'rayon-2': good },
         transitions: [
-          { from: 'accueil', to: 'rayon-essai', loadMs: 112 },
-          { from: 'rayon-essai', to: 'rayon-2', loadMs: 148 },
+          { from: 'accueil', to: 'rayon-essai', loadMs: 112, frames: 20, over33: 1 },
+          { from: 'rayon-essai', to: 'rayon-2', loadMs: 148, frames: 22, over33: 2 },
         ],
         memory: { startMb: 48, endMb: 50, jsDeltaMb: 2, imagesDelta: 0, renderTextures: 0 },
-        audio: { started: true, sfxActive: 0, musicActive: 1, cut: 0, resumed: 0 },
+        audio: { started: true, sfxActive: 0, musicActive: 2, cut: 0, resumed: 0 },
         errors: [],
       },
     };
     const vOk = evaluateVerdict(resultOk.metrics, t);
+    expect(vOk.checks.js).toBe(true); // p95 = 2,1 ms <= 8 ms malgré pire = 14 ms
+    expect(vOk.checks.over33).toBe(true); // les 3 images > 33 ms des transitions ne contaminent pas la marche
     expect(vOk.allOk).toBe(true);
+    expect(vOk.transitionSummary.over33).toBe(3);
     expect(vOk.worstTransition.to).toBe('rayon-2');
 
     const reportOk = formatAutodiagReport(resultOk, t);
     expect(reportOk.split('\n').length).toBeLessThanOrEqual(22);
+    expect(reportOk).toContain('rendu réel 3840×2160 px');
+    expect(reportOk).toContain('> 33 ms en transition : 3');
     expect(reportOk).toContain('Verdict : OK');
     expect(reportOk).not.toContain("Variante d'essai");
 
-    // Cas dégradé + variante ponctuelle d'essai + téléphone en charge.
+    // PC hors plein écran : rapport marqué mesure de comparaison seulement même si seuils OK.
+    const reportWindowed = formatAutodiagReport({ ...resultOk, env: { ...resultOk.env, fullscreen: false } }, t);
+    expect(reportWindowed).toContain('MESURE DE COMPARAISON SEULEMENT');
+
+    // Cas dégradé (p95 JS > 8 ms, > 33 ms en jeu, son non libéré, erreur) + variante ponctuelle d'essai.
     const resultBad = {
       ...resultOk,
       meta: { ...resultOk.meta, profile: 'leger', variant: 'sans-ombre-test' },
@@ -213,7 +233,7 @@ describe('autodiag : statistiques, conditions téléphone, verdict et rapport', 
     const vBad = evaluateVerdict(resultBad.metrics, t);
     expect(vBad.allOk).toBe(false);
     expect(vBad.worstPlace.id).toBe('rayon-essai');
-    expect(vBad.failed).toEqual(expect.arrayContaining(['over33', 'audio', 'errors']));
+    expect(vBad.failed).toEqual(expect.arrayContaining(['over33', 'js', 'audio', 'errors']));
 
     const reportBad = formatAutodiagReport(resultBad, t);
     expect(reportBad).toContain("Variante d'essai : sans-ombre-test");

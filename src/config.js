@@ -221,7 +221,7 @@ export const config = {
     minFps: 58, // seuil verdict : images/s moyennes minimales (objectif 60 i/s)
     maxP95Ms: 18, // seuil verdict : 95e percentile maximal du temps d'image (ms)
     maxOver33: 0, // seuil verdict : nombre maximal d'images > 33 ms
-    maxJsMs: 8, // seuil verdict : pire temps de calcul JavaScript par image (ms)
+    maxJsMs: 8, // seuil verdict : 95e percentile maximal du temps de calcul JavaScript par image (ms)
     maxMemoryMb: 15, // seuil verdict : hausse maximale tolérée de mémoire JS après allers-retours (Mo)
     minBatteryPct: 50, // condition téléphone : niveau de batterie minimal (%)
     maxSpeedDriftPct: 20, // condition téléphone : ralentissement maximal de l'indice de vitesse CPU (%)

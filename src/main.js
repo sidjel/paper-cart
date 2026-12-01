@@ -47,6 +47,7 @@ import { createHud } from './ui/hud.js';
 import { createJournal } from './ui/journal.js';
 import { createSettingsPanel, loadSavedSettings } from './ui/settings.js';
 import { createMeasureTools } from './debug/measure.js';
+import { readAutodiagParams, cleanAutodiagUrl } from './debug/autodiag.js';
 import { createDepartTools, startPlaceId, departButtons } from './debug/departs.js';
 import { createAudio } from './audio/audio.js';
 import rayonEssai from './data/places/rayon-essai.json';
@@ -73,6 +74,14 @@ const BASE = import.meta.env.BASE_URL;
 const touch = matchMedia('(pointer: coarse)').matches;
 
 loadSavedSettings();
+const autodiagRequested = readAutodiagParams();
+if (autodiagRequested) {
+  // Profil appliqué en mémoire seulement pour ce lancement (ne modifie pas localStorage).
+  config.display.profile = autodiagRequested.profile;
+  place = PLACES[accueilPlace.id];
+  cleanAutodiagUrl();
+}
+const startupProfile = config.display.profile;
 
 const gameEl = document.getElementById('game');
 const uiEl = document.getElementById('ui');
@@ -634,6 +643,54 @@ const measure = createMeasureTools(uiEl, {
     return `${audio.describe()} · sons joués ${c.played} · notes ${c.notes} · nœuds actifs : effets ${c.sfx}, musique ${c.music} · les plus joués : ${top || 'aucun'} · derniers sons : ${c.recent.join(', ') || 'aucun'} · horloge du son ${c.clock} s · musique : ${c.song} · sons courts préparés ${c.prepared ? 'oui' : 'non'} · sons coupés (famille pleine) ${c.cut} · reprises au geste ${c.resumed}${states}`;
   },
   gamepad: () => input?.gamepad.connected ?? false,
+  isTouch: touch,
+  startupProfile,
+  autodiagRequested,
+  rendererStats: () => renderer.stats(),
+  audioCounters: () => audio.counters(),
+  audioStarted: () => audio.started,
+  unlockAudio: () => audio.unlock(),
+  enterFullscreen: () => enterLandscape(),
+  startFromTitle: () => startGame(false),
+  placesBusy: () => places.busy,
+  autoWalking: () => places.autoWalking,
+  useExit: (id) => places.useExit(id),
+  lastTransitionMs: () => places.lastTransitionMs(),
+  talkHotesse: () => talkHotesse(),
+  tryScan: () => tryScan(),
+  isScanning: () => scan.active,
+  silenceVoices: () => voices.silence(),
+  takeChariot() {
+    giveChariot();
+  },
+  dropChariot() {
+    if (chariot.pushing) toggleChariot();
+  },
+  async prepareSession() {
+    if (place.id !== accueilPlace.id) await places.jumpTo(accueilPlace.id);
+    else {
+      const [sx, sz] = place.spawn;
+      walker.x = walker.prevX = sx;
+      walker.z = walker.prevZ = sz;
+      walker.vx = walker.vz = 0;
+      walker.facing = 1;
+      walker.away = false;
+      clearTarget(walker);
+    }
+    equipAll();
+    gear.papier_toilette = false;
+    gear.jeton = false;
+    for (const t of ['arrivee', 'rencontre', 'reflexion_1', 'premier_scan', 'premier_panier', 'panier', 'aparte_panier', 'chariot_cogne', 'chariot_oublie', 'bout_rayon']) {
+      voices.markSaid(t);
+    }
+    voices.skipArrival();
+    voices.reset();
+    camera.ready = false;
+    lastCamTime = -1;
+    marker.hide();
+    hud.playerMoved();
+    render();
+  },
 });
 const diag = measure.diag;
 const departs = createDepartTools({
@@ -664,6 +721,10 @@ function owner() {
 }
 
 function handleAction(action) {
+  if (measure.autodiagActive()) {
+    if (action === 'back' || action === 'pause') measure.cancel();
+    return;
+  }
   if (action !== 'padLost') voices.acted(); // un débranchement n'est pas un geste du joueur
   const who = owner();
   const dir = action === 'up' || action === 'left' ? -1 : 1;
@@ -839,7 +900,7 @@ sm.onChange((now, before) => {
 // Un point de l'écran touché ou cliqué → un point du sol à atteindre (fonction de core/).
 function onTarget(cx, cy) {
   dragPending = false;
-  if (!sm.is('play')) return;
+  if (!sm.is('play') || measure.autodiagActive()) return;
   voices.acted();
   if (scan.active || itemReveal.open || voices.waitingAnswer()) return; // pendant un scan, une fiche ou un choix, le héros ne se déplace pas
   if (guard.holding() || places.autoWalking) return; // l'agent parle ou le héros traverse un bord : il ne change pas de cible
@@ -882,7 +943,7 @@ function walkTo(target) {
 // Double toucher (ou double clic) sur un produit : le personnage va se placer et le scanne à
 // l'arrivée (logique dans core/scan.js). Ailleurs : rien de plus que « aller là ».
 function onDoubleTap(cx, cy) {
-  if (!sm.is('play') || scan.active || itemReveal.open || voices.waitingAnswer() || heroAside() || guard.holding()) return;
+  if (!sm.is('play') || measure.autodiagActive() || scan.active || itemReveal.open || voices.waitingAnswer() || heroAside() || guard.holding()) return;
   stage.clientToStage(cx, cy, tmpStage);
   const wx = stageToWorldX(proj, tmpStage.x);
   const margin = config.input.doubleTapMargin;
@@ -1059,15 +1120,24 @@ function frame(now) {
   audio.update();
   if (places.busy) {
     places.update(Math.min(dt / 1000, 0.1)); // changement de lieu : seul le fondu avance, rien ne bouge
+    measure.onTransitionFrame(dt);
     return;
   }
   if (!places.ready) return;
+  const auto = measure.autodiagActive();
   const playing = sm.is('play') && !itemReveal.open;
   if (playing) {
-    if (dragPending) onTarget(dragX, dragY);
+    if (dragPending && !auto) onTarget(dragX, dragY);
     const n = stepper.advance(dt / 1000);
     for (let i = 0; i < n; i++) {
-      input.read(intent);
+      if (auto) {
+        intent.moveX = 0;
+        intent.moveZ = 0;
+        measure.stepAutodiag(stepper.step);
+        if (places.busy || !sm.is('play')) break;
+      } else {
+        input.read(intent);
+      }
       if (scan.active || heroAside() || voices.waitingAnswer()) {
         // Pendant un scan, un aparté ou un choix Oui/Non, le personnage ne bouge pas,
         // sauf la marche d'une conversation (il s'avance tout seul).
@@ -1093,17 +1163,20 @@ function frame(now) {
       stepPendingScan();
       onScanEvent(stepScan(scan, stepper.step, config.scan));
     }
-    if (walker.moving) hud.playerMoved();
-    places.revealStep(Math.min(dt / 1000, 0.1));
-    places.watchExits();
-    const sec = Math.min(dt / 1000, 0.1);
-    updateIntro(sec); // fondu final de l'intro, s'il est en cours
-    voices.watch(sec);
-    voices.update(sec);
-    voices.updateAside(sec);
-    if (birds && voices.asideP === 0 && stepCrowCalls(crowCalls, sec)) audio.play('corbeau');
-    render();
-    voices.updateStars();
+    if (sm.is('play') && !places.busy) {
+      if (walker.moving) hud.playerMoved();
+      places.revealStep(Math.min(dt / 1000, 0.1));
+      if (!auto) places.watchExits();
+      const sec = Math.min(dt / 1000, 0.1);
+      updateIntro(sec); // fondu final de l'intro, s'il est en cours
+      if (!auto) voices.watch(sec);
+      voices.update(sec);
+      voices.updateAside(sec);
+      if (birds && voices.asideP === 0 && stepCrowCalls(crowCalls, sec)) audio.play('corbeau');
+      render();
+      voices.updateStars();
+      if (auto) measure.onPlayFrame(dt, performance.now() - t0);
+    }
   } else if (sm.is('play') && itemReveal.open) {
     // Sous la fiche « Nouvel objet », le monde, les voix et les corbeaux restent figés.
     stepper.reset();
@@ -1111,6 +1184,7 @@ function frame(now) {
     updateIntro(Math.min(dt / 1000, 0.1));
   } else if (sm.is('panier')) {
     voices.update(Math.min(dt / 1000, 0.1));
+    if (auto) measure.stepAutodiagOverlay(Math.min(dt / 1000, 0.1));
   } else if (sm.is('bench')) {
     measure.frame(dt, t0); // banc d'essai ou test rapide : le parcours remplace les commandes du joueur
   }
@@ -1282,10 +1356,17 @@ async function start() {
   render();
   hud.ready();
   sm.go('title');
-  const depart = departs.requested();
-  if (depart) {
+  if (autodiagRequested) {
     titleUi.hide();
-    departs.apply(depart);
+    sm.go('play');
+    if (autodiagRequested.mode === 'court') measure.startAutodiag('court');
+    else measure.showAutodiagReady(autodiagRequested.profile);
+  } else {
+    const depart = departs.requested();
+    if (depart) {
+      titleUi.hide();
+      departs.apply(depart);
+    }
   }
   requestAnimationFrame(frame);
 
@@ -1358,6 +1439,9 @@ async function start() {
       measure.startQuick({ warmup, block, settle, rounds }, suite);
     },
     quickReport: () => measure.quickReport(),
+    startAutodiag: (mode = 'court') => measure.startAutodiag(mode),
+    autodiagActive: () => measure.autodiagActive(),
+    autodiagReport: () => measure.autodiagReport(),
     errors: () => [...errorLog],
     audio: () => audio.counters(),
     assets: () => ({ images: assetStats.images, pixels: assetStats.pixels, timings: assetStats.perImage.length }),

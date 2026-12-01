@@ -155,6 +155,8 @@ export async function createRenderer(container, { maxPixelRatio = 2, onContextLo
       dissolving: Boolean(dissolve),
       width: app.screen.width,
       height: app.screen.height,
+      renderWidth: canvas.width,
+      renderHeight: canvas.height,
     };
   }
 

@@ -14,6 +14,7 @@ import { createQuickTest, stepQuickTest, startQuickTest, quickCondition, quickCo
 import { createDiagnostic } from '../ui/diagnostic.js';
 import { createBenchUi } from '../ui/bench.js';
 import { createQuickTestUi } from '../ui/quicktest.js';
+import { createAutodiagController } from './autodiag.js';
 
 const NO_INPUT = { moveX: 0, moveZ: 0 };
 const CANCELLED = 'annulé par le joueur (résultats partiels)';
@@ -57,9 +58,13 @@ export function createMeasureTools(ui, game) {
     onStart: (suite) => startQuick({ ...config.quick, rounds: QUICK_SUITES[suite].rounds ?? config.quick.rounds }, suite),
     getContext: () => ({ version: game.version, renderLine: game.renderLine(), overrides: overrides() }),
   });
-  // Bloc placé dans l'onglet « Diagnostic » des réglages.
+  const autodiag = createAutodiagController(ui, {
+    ...game,
+    getVariant: () => activeSwitches() || 'référence',
+  });
+  // Bloc placé dans l'onglet « Diagnostic » des réglages (Diagnostic auto en tête).
   const launcher = document.createElement('div');
-  launcher.append(quickUi.launcher, benchUi.launcher);
+  launcher.append(autodiag.launcher, quickUi.launcher, benchUi.launcher);
 
   // ---------- Test rapide T0 / T1 / T2 ----------
   // Les variantes sont appliquées en mémoire seulement (rien n'est enregistré) et annulées à la fin.
@@ -205,14 +210,24 @@ export function createMeasureTools(ui, game) {
     },
     // Le joueur arrête l'essai (Échap, pause, B) : résultats partiels gardés.
     cancel() {
-      if (quick) endQuick(CANCELLED);
+      if (autodiag.active) autodiag.cancel();
+      else if (quick) endQuick(CANCELLED);
       else endBench(CANCELLED);
     },
     // Le jeu passe en arrière-plan : l'essai est interrompu.
     interrupted() {
+      if (autodiag.active) autodiag.interrupted();
       if (quick) endQuick('interrompu : le jeu est passé en arrière-plan (écran éteint ?)');
       if (sm.is('bench')) endBench('interrompu : le jeu est passé en arrière-plan');
     },
+    autodiagActive: () => autodiag.active,
+    startAutodiag: (mode = 'complet') => autodiag.start(mode, false),
+    showAutodiagReady: (profile) => autodiag.showReady(profile),
+    stepAutodiag: (dt) => autodiag.stepLogic(dt),
+    stepAutodiagOverlay: (dt) => autodiag.stepOverlay(dt),
+    onTransitionFrame: (dt) => autodiag.recordTransitionFrame(dt),
+    onPlayFrame: (dt, jsMs) => autodiag.recordPlayFrame(dt, jsMs),
+    autodiagReport: () => autodiag.report(),
     // Caméra pendant un essai : fixe (test rapide, centrée sur l'aller-retour : renvoie son x), ou sinon null.
     fixedCameraX(viewW) {
       if (!quick || quickConditionDef(quick).camera !== 'fixed') return null;

@@ -158,7 +158,7 @@ export function buildAutodiagScenario(mode = 'complet', opts = {}) {
   }
 
   steps.push(
-    { type: 'settle', place: 'accueil', duration: short ? 0.3 : 1.2, measureFrames: false, label: 'Calme final (audio)' },
+    { type: 'settle', place: 'accueil', duration: short ? 1.5 : 2.2, measureFrames: false, label: 'Calme final (audio)' },
     { type: 'memorySnap', place: 'accueil', kind: 'end', measureFrames: false, label: 'Repère mémoire fin' },
   );
   return steps;
@@ -249,7 +249,7 @@ export function summarizeSamples(frameMs, jsMs) {
   };
 }
 
-// ---------- Contrôle des conditions de mesure (téléphone) ----------
+// ---------- Contrôle des conditions de mesure (PC et téléphone) ----------
 
 export function evaluateConditions(env, thresholds) {
   const issues = [];
@@ -258,6 +258,9 @@ export function evaluateConditions(env, thresholds) {
     Number.isFinite(env.startSpeedMs) && Number.isFinite(env.endSpeedMs) && env.startSpeedMs > 0
       ? ((env.endSpeedMs - env.startSpeedMs) / env.startSpeedMs) * 100
       : null;
+
+  // Plein écran exigé sur PC (écran 4K de référence) comme sur téléphone.
+  if (!env.fullscreen) issues.push('hors plein écran');
 
   if (env.isTouch) {
     if (env.batteryPct === null || env.batteryPct === undefined) {
@@ -268,7 +271,6 @@ export function evaluateConditions(env, thresholds) {
       }
       if (env.charging === true) issues.push('téléphone en charge');
     }
-    if (!env.fullscreen) issues.push('hors plein écran');
     if (driftPct !== null && driftPct > thresholds.maxSpeedDriftPct) {
       issues.push(`ralentissement CPU +${Math.round(driftPct)} % (> ${thresholds.maxSpeedDriftPct} %)`);
     }
@@ -277,11 +279,11 @@ export function evaluateConditions(env, thresholds) {
   }
 
   const valid = issues.length === 0;
-  const status = !env.isTouch
-    ? 'OK (PC)'
-    : valid
-      ? 'OK (conditions de référence)'
-      : 'mesure de comparaison seulement';
+  const status = valid
+    ? env.isTouch
+      ? 'OK (téléphone, conditions de référence)'
+      : 'OK (PC, plein écran)'
+    : 'mesure de comparaison seulement';
 
   return { valid, status, issues, notes, speedDriftPct: driftPct };
 }
@@ -293,18 +295,22 @@ export function evaluateVerdict(metrics, thresholds) {
   const mem = metrics.memory ?? {};
   const audio = metrics.audio ?? {};
   const errors = metrics.errors ?? [];
+  const transitions = metrics.transitions ?? [];
 
   const fpsOk = g.count > 0 && Number.isFinite(g.fps) && g.fps >= thresholds.minFps;
   const p95Ok = g.count > 0 && Number.isFinite(g.p95Ms) && g.p95Ms <= thresholds.maxP95Ms;
+  // Images > 33 ms : marche et actions uniquement (les transitions sont mesurées à part).
   const over33Ok = g.count > 0 && g.over33 <= thresholds.maxOver33;
-  const jsOk = g.count > 0 && Number.isFinite(g.jsWorstMs) && g.jsWorstMs <= thresholds.maxJsMs;
+  // Calcul JS : verdict sur le 95e percentile (la pire valeur est affichée pour info seulement).
+  const jsOk = g.count > 0 && Number.isFinite(g.jsP95Ms) && g.jsP95Ms <= thresholds.maxJsMs;
 
   const jsDeltaOk = mem.jsDeltaMb === null || mem.jsDeltaMb === undefined || mem.jsDeltaMb <= thresholds.maxMemoryMb;
   const imgDeltaOk = (mem.imagesDelta ?? 0) <= 0;
   const rtOk = (mem.renderTextures ?? 0) === 0;
   const memoryOk = jsDeltaOk && imgDeltaOk && rtOk;
 
-  const audioOk = !audio.started ? true : (audio.sfxActive ?? 0) === 0 && (audio.musicActive ?? 0) <= 1;
+  // Boucle musicale CC0 = 2 nœuds permanents (AudioBufferSourceNode + GainNode) quand le son tourne.
+  const audioOk = !audio.started ? true : (audio.sfxActive ?? 0) === 0 && (audio.musicActive ?? 0) <= 2;
   const errorsOk = errors.length === 0;
 
   let worstPlace = null;
@@ -320,9 +326,23 @@ export function evaluateVerdict(metrics, thresholds) {
   }
 
   let worstTransition = null;
-  for (const tr of metrics.transitions ?? []) {
+  let loadSum = 0;
+  let transitionOver33 = 0;
+  let transitionFrames = 0;
+  for (const tr of transitions) {
+    loadSum += tr.loadMs ?? 0;
+    transitionOver33 += tr.over33 ?? 0;
+    transitionFrames += tr.frames ?? 0;
     if (!worstTransition || tr.loadMs > worstTransition.loadMs) worstTransition = tr;
   }
+  const transitionSummary = {
+    count: transitions.length,
+    avgLoadMs: transitions.length ? loadSum / transitions.length : NaN,
+    maxLoadMs: worstTransition ? worstTransition.loadMs : NaN,
+    over33: transitionOver33,
+    frames: transitionFrames,
+    worst: worstTransition,
+  };
 
   const checks = {
     fps: fpsOk,
@@ -343,6 +363,7 @@ export function evaluateVerdict(metrics, thresholds) {
     allOk: failed.length === 0,
     worstPlace,
     worstTransition,
+    transitionSummary,
   };
 }
 
@@ -359,6 +380,7 @@ export function formatAutodiagReport(result, thresholds) {
   const mem = metrics.memory ?? {};
   const audio = metrics.audio ?? {};
   const errors = metrics.errors ?? [];
+  const tr = verdict.transitionSummary;
 
   const condDetail = [...cond.issues, ...cond.notes].join(', ');
   const driftTxt =
@@ -370,6 +392,9 @@ export function formatAutodiagReport(result, thresholds) {
   const wt = verdict.worstTransition
     ? `${verdict.worstTransition.from} → ${verdict.worstTransition.to} (${Math.round(verdict.worstTransition.loadMs)} ms)`
     : '—';
+  const trLine = tr.count
+    ? `${tr.count} · chargement moy ${fmt(tr.avgLoadMs, 0)} ms · pire ${wt} · > 33 ms en transition : ${tr.over33}`
+    : 'aucune';
 
   const memJsTxt =
     mem.jsDeltaMb === null || mem.jsDeltaMb === undefined
@@ -383,7 +408,7 @@ export function formatAutodiagReport(result, thresholds) {
     fps: 'images/s',
     p95: 'p95',
     over33: 'images > 33 ms',
-    js: 'calcul JS',
+    js: 'calcul JS (p95)',
     memory: 'mémoire',
     audio: 'sons libérés',
     errors: 'erreurs',
@@ -392,7 +417,7 @@ export function formatAutodiagReport(result, thresholds) {
   let finalLine;
   if (result.status !== 'terminé') {
     finalLine = `Verdict : INCOMPLET (${result.status})`;
-  } else if (env.isTouch && !cond.valid) {
+  } else if (!cond.valid) {
     finalLine = `Verdict : MESURE DE COMPARAISON SEULEMENT (${verdict.allOk ? 'seuils OK' : `à revoir : ${verdict.failed.map((k) => failedLabels[k]).join(', ')}`})`;
   } else if (verdict.allOk) {
     finalLine = 'Verdict : OK — tous les objectifs sont atteints';
@@ -404,7 +429,7 @@ export function formatAutodiagReport(result, thresholds) {
     `Paper Cart — Diagnostic auto (${meta.mode ?? 'complet'}) · ${result.status}`,
     `Version : ${meta.version} · ${meta.date}`,
     `Appareil : ${meta.device}`,
-    `Écran : ${meta.screen} · plein écran ${env.fullscreen ? 'oui' : 'non'} · ${meta.renderer} · profil ${meta.profile}`,
+    `Écran : ${meta.screen} · rendu réel ${meta.renderSize ?? '—'} · plein écran ${env.fullscreen ? 'oui' : 'non'} · ${meta.renderer} · profil ${meta.profile}`,
   ];
   if (meta.variant && meta.variant !== 'référence') {
     lines.push(`Variante d'essai : ${meta.variant}`);
@@ -412,13 +437,13 @@ export function formatAutodiagReport(result, thresholds) {
   lines.push(
     `Conditions : ${cond.status}${condDetail ? ` (${condDetail})` : ''}`,
     `Indice vitesse CPU : ${fmt(env.startSpeedMs)} → ${fmt(env.endSpeedMs)} ms${driftTxt}`,
-    `Mesures : ${g.count} images en ${fmt(g.durationS)} s (${(metrics.transitions ?? []).length} transitions)`,
+    `Mesures (marche/actions) : ${g.count} images en ${fmt(g.durationS)} s`,
     `  Images/s       : ${fmt(g.fps)} i/s (seuil ≥ ${thresholds.minFps}) → ${tag(verdict.checks.fps)}`,
     `  95e percentile : ${fmt(g.p95Ms)} ms (seuil ≤ ${thresholds.maxP95Ms} ms) → ${tag(verdict.checks.p95)}`,
-    `  Images > 33 ms : ${g.over33} (${fmt(g.over33Pct, 2)} %, seuil ≤ ${thresholds.maxOver33}) → ${tag(verdict.checks.over33)}`,
-    `  Calcul JS      : moy ${fmt(g.jsAvgMs, 2)} · p95 ${fmt(g.jsP95Ms, 2)} · pire ${fmt(g.jsWorstMs, 2)} ms (seuil ≤ ${thresholds.maxJsMs}) → ${tag(verdict.checks.js)}`,
+    `  Images > 33 ms : ${g.over33} (${fmt(g.over33Pct, 2)} %, hors transitions, seuil ≤ ${thresholds.maxOver33}) → ${tag(verdict.checks.over33)}`,
+    `  Calcul JS      : p95 ${fmt(g.jsP95Ms, 2)} ms (seuil ≤ ${thresholds.maxJsMs}) · moy ${fmt(g.jsAvgMs, 2)} · pire ${fmt(g.jsWorstMs, 2)} ms (info) → ${tag(verdict.checks.js)}`,
     `  Pire lieu      : ${wp}`,
-    `  Pire transition: ${wt}`,
+    `  Transitions    : ${trLine}`,
     `  Mémoire (A/R)  : ${memJsTxt} · Δimg ${mem.imagesDelta ?? 0} · RT ${mem.renderTextures ?? 0} → ${tag(verdict.checks.memory)}`,
     `  Sons libérés   : ${audioTxt} → ${tag(verdict.checks.audio)}`,
     `  Erreurs console: ${errors.length}${errors.length ? ` (${errors.slice(0, 3).join(' | ')})` : ''} → ${tag(verdict.checks.errors)}`,

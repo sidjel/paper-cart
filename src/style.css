@@ -514,6 +514,24 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   pointer-events: none;
 }
 .bench-banner[hidden] { display: none; }
+.autodiag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 4px;
+}
+.autodiag-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.autodiag-row select { min-height: 36px; padding: 4px 8px; border-radius: 8px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; }
+.autodiag-ready {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 24px));
+  padding: 16px 20px;
+  text-align: center;
+}
+.autodiag-ready h2 { margin: 0 0 8px; font-size: calc(20px * var(--ts, 1)); }
 
 /* ---------- Cartes ---------- */
 .card {

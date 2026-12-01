@@ -153,7 +153,7 @@
     "autodiag.minFps": "Verdict du diagnostic auto : moyenne d'images par seconde minimale pour valider l'objectif.",
     "autodiag.maxP95Ms": "Verdict du diagnostic auto : 95e percentile maximal du temps d'image (en millisecondes).",
     "autodiag.maxOver33": "Verdict du diagnostic auto : nombre maximal d'images au-dessus de 33 ms tolérées (0 par défaut).",
-    "autodiag.maxJsMs": "Verdict du diagnostic auto : pire temps de calcul JavaScript par image autorisé.",
+    "autodiag.maxJsMs": "Verdict du diagnostic auto : 95e percentile maximal du temps de calcul JavaScript par image (la pire image reste affichée pour info).",
     "autodiag.maxMemoryMb": "Verdict du diagnostic auto : augmentation maximale tolérée de la mémoire JS après les allers-retours.",
     "autodiag.minBatteryPct": "Conditions de mesure sur téléphone : niveau de batterie minimal pour une mesure de référence.",
     "autodiag.maxSpeedDriftPct": "Conditions de mesure sur téléphone : ralentissement maximal accepté entre le début et la fin (chauffe du téléphone).",

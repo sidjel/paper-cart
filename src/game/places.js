@@ -372,5 +372,14 @@ export function createPlaces(ui, renderer, game) {
       await load(id);
       game.render();
     },
+    async jumpTo(id) {
+      if (!game.places[id]) return false;
+      unload();
+      await load(id);
+      const sp = place.spawn ?? [0, 0];
+      putHero(sp[0], sp[1], 1);
+      game.render();
+      return true;
+    },
   };
 }
