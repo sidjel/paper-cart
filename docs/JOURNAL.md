@@ -18,6 +18,30 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 96 — 01/12/2026 — Étape P2.3 (1–3/4) : diagnostic automatique multi-lieux, test E2E et relevé des comptages
+
+**Fait** :
+- **Étape 1 (`ff09d2a`)** : logique pure `src/core/autodiag.js`, seuils du verdict dans `src/config.js` + `src/data/aide-reglages.json`, et 8 tests unitaires `tests/unit/autodiag.test.js` (vérifiés par Claude Code).
+- **Étape 2 (`607787d`)** : pilote en jeu `src/debug/autodiag.js` et interface `src/ui/autodiag.js` branchés dans `src/debug/measure.js` et `src/main.js` (1 profil par lancement sans changer la résolution en mémoire ni écrire dans `localStorage` ; sélecteur PC `Fin` / téléphone `Léger` par défaut / `Normal` au choix ; verdict calcul JS sur le 95e percentile ; transitions mesurées à part ; plein écran exigé sur PC aussi avec taille de rendu réelle ; rapport court copiable avec « Recharger la partie » ; vérifiés par Claude Code).
+- **Point à surveiller (remarque Claude Code sur `607787d`)** : dans `src/main.js`, le bloc affichage/voix/sorties en fin de `frame()` est désormais conditionné par `sm.is('play') && !places.busy`, ce qui saute cette passe sur l'image exacte où une transition démarre. Hors périmètre strict du diagnostic et probablement sans effet visible, mais **à surveiller au premier essai joueur d'une transition**.
+- **Étape 3 (ce commit)** :
+  - Ajout de `tests/e2e/autodiag.spec.js` (mode `court`, projet `pc` uniquement, 0 attente fixe ajoutée) vérifiant la présence du bouton dans `⚙ → Diagnostic`, le déroulement complet des 3 lieux/actions/4 transitions, le rapport court, l'absence d'écriture `localStorage` et 0 erreur console.
+  - Relevé des comptages PixiJS v8 sur `accueil` et `rayon-2` via `tests/e2e/comptages.spec.js` pour proposer les plafonds à inscrire dans `tests/e2e/comptages-limites.json` sur accord de l'auteur :
+    - `accueil` mesuré : `stageNodes 72`, `layers 5`, `visibleSprites 31`, `images 125`, `megapixels 18.29`, `0` créé/canevas/DOM/lecture pixel/`RenderTexture` → plafonds proposés : `82 / 5 / 36 / 132 / 20 / 0`.
+    - `rayon-2` mesuré : `stageNodes 63`, `layers 5`, `visibleSprites 23`, `images 117`, `megapixels 18.83`, `0` créé/canevas/DOM/lecture pixel/`RenderTexture` → plafonds proposés : `75 / 5 / 28 / 125 / 21 / 0`.
+
+**Mesure réelle sur PC de référence (auteur, `607787d`, plein écran, profil `Fin`, rendu réel `2844×1600 px`)** :
+- **Verdict : OK — tous les objectifs sont atteints** (`7 878` images en `131,3 s`, `60,0 i/s`, `p95 16,8 ms`, `0` image `> 33 ms` hors transitions, calcul JS `p95 0,70 ms` / pire `5,10 ms`, `16` transitions moy `172 ms` / pire `732 ms` / `9` images `> 33 ms` en transition, mémoire `11 → 13 Mo` `+2,2 Mo` / `Δimg 0` / `RT 0`, sons `effets 0 · musique 2`, `0` erreur console).
+
+**Vérifié en local (PC Windows)** :
+- `npm run build` vert · `npm test` : **36 fichiers, 277/277 tests verts** (dont `regles.test.js` 10/10, `FIXED_WAIT_LIMIT = 61` inchangé) + Knip vert.
+- `npx playwright test tests/e2e/autodiag.spec.js tests/e2e/comptages.spec.js --project=pc --reporter=dot --trace off` : **8 passés, 2 sautés (téléphone), 0 échec** en 1,4 min.
+- Non vérifié ici : diagnostic complet sur Oppo Reno 2 réel (`Léger` / `Normal`), vraie manette, absence de clignotement à froid et retour de mise en veille (prévus en P2.4).
+
+**Prochaine étape** : **P2.3 (4/4)** — validation des plafonds `accueil` et `rayon-2`, ménage de l'onglet Diagnostic (garder DBG, Départ et mécanisme d'interrupteur ponctuel) et déplacement des positions du parcours dans les JSON des lieux.
+
+---
+
 ## Séance 95 — 01/12/2026 — Étape P2.2 (allègement de `docs/SUIVI.md`, archivage motivé et réserve audio hors Git)
 
 **Décisions de l'auteur (`1A` + 3 conditions)** :
