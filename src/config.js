@@ -197,23 +197,6 @@ export const config = {
     doubleTapDistance: 50, // double toucher : écart maximal entre les deux touchers (px d'écran)
     doubleTapMargin: 50, // double toucher : marge autour du dessin d'un produit posé ailleurs (px de scène)
   },
-  bench: {
-    passes: 3, // nombre de tours mesurés
-    warmup: 3, // secondes de chauffe, non mesurées
-    soundMinutes: 5, // essai son long : durée (le parcours se répète)
-    // Interrupteurs d'essai : rejouer le même parcours sans une option, pour comparer deux rapports.
-    noForeground: false,
-    noFarLayer: false,
-    noDust: false,
-    noShadow: false,
-    fixedCamera: false,
-  },
-  quick: {
-    warmup: 30, // test rapide : chauffe (s)
-    block: 20, // durée d'un bloc (s)
-    settle: 2, // début de bloc ignoré après un changement de variante (s)
-    rounds: 4, // nombre de tours (chaque tour mesure les 5 conditions)
-  },
   autodiag: {
     warmup: 5, // diagnostic auto : chauffe initiale non mesurée (s)
     passes: 3, // diagnostic auto : nombre de tours complets (3–5 min)
@@ -405,18 +388,6 @@ export const TUNABLES = [
   { group: 'Affichage', key: 'display.maxPixelRatio', label: 'Densité de pixels max', min: 0.5, max: 3, step: 0.25, reload: true },
   { group: 'Technique', key: 'loop.stepHz', label: 'Pas fixe de la logique', min: 30, max: 240, step: 10, unit: 'Hz' },
   { group: 'Diagnostic', key: 'debug.devMode', label: 'Mode dev (écran titre : « Départ »)', type: 'bool', reload: true },
-  { group: 'Diagnostic', key: 'bench.passes', label: 'Banc : nombre de tours', min: 1, max: 10, step: 1 },
-  { group: 'Diagnostic', key: 'bench.soundMinutes', label: 'Essai son long : durée', min: 1, max: 20, step: 1, unit: 'min' },
-  { group: 'Diagnostic', key: 'bench.warmup', label: 'Banc : chauffe', min: 0, max: 10, step: 1, unit: 's' },
-  { group: 'Diagnostic', key: 'bench.noForeground', label: 'Essai sans rayon de devant', type: 'bool' },
-  { group: 'Diagnostic', key: 'bench.noFarLayer', label: 'Essai sans rayons lointains', type: 'bool' },
-  { group: 'Diagnostic', key: 'bench.noDust', label: 'Essai sans poussière', type: 'bool' },
-  { group: 'Diagnostic', key: 'bench.noShadow', label: 'Essai sans ombre', type: 'bool' },
-  { group: 'Diagnostic', key: 'bench.fixedCamera', label: 'Essai caméra immobile', type: 'bool' },
-  { group: 'Diagnostic', key: 'quick.warmup', label: 'Test rapide : chauffe', min: 0, max: 120, step: 5, unit: 's' },
-  { group: 'Diagnostic', key: 'quick.block', label: 'Test rapide : durée d’un bloc', min: 5, max: 60, step: 5, unit: 's' },
-  { group: 'Diagnostic', key: 'quick.settle', label: 'Test rapide : début de bloc ignoré', min: 0, max: 5, step: 0.5, unit: 's' },
-  { group: 'Diagnostic', key: 'quick.rounds', label: 'Test rapide : nombre de tours', min: 1, max: 10, step: 1 },
   { group: 'Diagnostic', key: 'autodiag.warmup', label: 'Diagnostic auto : chauffe', min: 0, max: 15, step: 1, unit: 's' },
   { group: 'Diagnostic', key: 'autodiag.passes', label: 'Diagnostic auto : nombre de tours', min: 1, max: 6, step: 1 },
   { group: 'Diagnostic', key: 'autodiag.memoryLoops', label: 'Diagnostic auto : allers-retours mémoire', min: 1, max: 8, step: 1 },

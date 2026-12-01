@@ -202,22 +202,13 @@
       [3340, 68]
     ]
   },
-  "bench": {
-    "comment": "Banc d'essai du rayon 2 : parcours automatique loin du passage.",
-    "start": [600, 60],
-    "route": [
-      { "to": [1500, 220] },
-      { "wait": 0.8 },
-      { "to": [1800, -120] },
-      { "to": [3300, 150] },
-      { "wait": 0.6 },
-      { "to": [600, 60] },
-      { "wait": 0.6 }
-    ]
-  },
-  "diagnostic": {
-    "a": [1300, 40],
-    "b": [2300, 40]
+  "autodiag": {
+    "comment": "Parcours du diagnostic automatique dans le Rayon 2 (8 directions, traversée complète, retour vers l'arche du Rayon 1).",
+    "start": [2170, -150],
+    "eightDir": { "center": [2170, 30], "rx": 160, "rz": 110 },
+    "shortWalk": [[2330, 30]],
+    "sweep": [[850, 60], [3250, 110]],
+    "exitAt": [2170, -140]
   },
   "shelfProducts": {
     "comment": "[TEMP] 6 produits du rayon 2 calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher la pile de cartons (x=1700) ni l'arche centrale.",

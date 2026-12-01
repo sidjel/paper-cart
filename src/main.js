@@ -624,6 +624,7 @@ const measure = createMeasureTools(uiEl, {
   camera: () => camera,
   errors: errorLog,
   place: () => place,
+  places: () => PLACES,
   stage: () => stage,
   walker: () => walker,
   mask: () => mask,
@@ -1066,13 +1067,7 @@ function render() {
   const v = stage.view;
   const camDt = lastCamTime < 0 ? 0 : Math.min(0.1, time - lastCamTime);
   lastCamTime = time;
-  const fixedX = measure.fixedCameraX(v.viewW);
-  if (fixedX !== null) {
-    // Test rapide : caméra fixe, centrée sur l'aller-retour.
-    camera.x = fixedX;
-    camera.y = 0;
-    camera.ready = true;
-  } else if (voices.inScene() && asideP === 0) {
+  if (voices.inScene() && asideP === 0) {
     // Conversation, avant la mise en scène : la caméra ne bouge plus, le héros s'avance au milieu de l'image.
   } else if (asideP > 0) {
     // Aparté : la caméra se centre sur le héros (le zoom resserre l'image autour de lui).
@@ -1081,7 +1076,7 @@ function render() {
     const gy = Math.min(Math.max(0, place.size[1] - v.viewH), Math.max(0, shown.y - 170 * shown.scale - v.viewH * 0.5));
     camera.x += (gx - camera.x) * k;
     camera.y += (gy - camera.y) * k;
-  } else if (!measure.cameraFrozen()) updateCamera(camera, config.camera, shown.x, shown.y - 140 * shown.scale, walker.facing, v.viewW, v.viewH, place.size[0], place.size[1], camDt);
+  } else updateCamera(camera, config.camera, shown.x, shown.y - 140 * shown.scale, walker.facing, v.viewW, v.viewH, place.size[0], place.size[1], camDt);
   stage.setCamera(camera.x, camera.y);
   clouds?.update(storeTime, config.display.reduceMotion);
   birds?.update(storeTime, config.display.reduceMotion, stage.parallaxOffset(birds.layer));
@@ -1434,11 +1429,6 @@ async function start() {
       measure.startBench(passes, warmup);
     },
     benchReport: () => measure.benchReport(),
-    startQuick(warmup = 1, block = 2, settle = 0.5, rounds = 1, suite = 'T012') {
-      if (sm.is('play')) sm.go('menu');
-      measure.startQuick({ warmup, block, settle, rounds }, suite);
-    },
-    quickReport: () => measure.quickReport(),
     startAutodiag: (mode = 'court') => measure.startAutodiag(mode),
     autodiagActive: () => measure.autodiagActive(),
     autodiagReport: () => measure.autodiagReport(),

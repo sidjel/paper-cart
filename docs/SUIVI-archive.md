@@ -254,6 +254,7 @@ Déplacés tels quels depuis `docs/SUIVI.md` sans rien supprimer (points `✅` /
 | Chariot et panier : l'un ou l'autre | 73 | ✅ | Décision ; déjà le cas dans le jeu. |
 | Une vraie utilité, agréable et fun (chariot) | 73 | ✅ | Choix A, B et C (séance 74) : explorer (A), garde-manger et allié combat (B). |
 | A8 (1/3) : chariot qui suit le héros sur son chemin, garé / repris, reste dans son lieu | 72 | ❌ abandonné | Abandonné en séance 73 (remplacé par le chariot poussé par le héros). |
+| **P2.3 — Diagnostic automatique + ménage dev + plafonds comptages** | 96 | ✅ | Diagnostic auto multi-lieux 1 clic (`src/core/autodiag.js`, `src/debug/autodiag.js`, `src/ui/autodiag.js`, E2E court `tests/e2e/autodiag.spec.js`) ; ménage onglet Diagnostic (DBG, Départ et registre d'interrupteurs ponctuels conservés ; parcours migrés dans `place.autodiag`) ; plafonds `accueil` et `rayon-2` validés dans `tests/e2e/comptages-limites.json`. PC 4K `Fin` plein écran (`607787d`) : 100 % OK (60,0 i/s, 0 > 33 ms, JS p95 0,70 ms). Oppo Reno 2 `Normal` en charge/chauffe (comparaison seulement) : presque OK (60,5 i/s, 2 > 33 ms sur 7 939) ; `Léger` jugé suffisant par l'auteur par déduction — P2.3 close sans nouveau diagnostic téléphone. |
 
 ### 2. Lignes déjà faites (avec preuve), obsolètes (remplacées) ou doublons couverts par P2.3 / P4
 | Ancienne ligne (`SUIVI.md`) | Séance | Ancien état | Motif d'archivage |

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   AUTODIAG_PROFILES,
   defaultAutodiagProfile,
+  activeVariantName,
+  placeWalkRoute,
   buildAutodiagScenario,
   createAutodiagRun,
   currentAutodiagStep,
@@ -27,15 +29,24 @@ const WALK_CFG = { maxSpeed: 520, acceleration: 10000, deceleration: 12000, dept
 const NO_INPUT = { moveX: 0, moveZ: 0 };
 
 describe('autodiag : profils et scénario multi-lieux', () => {
-  it('choisit Fin sur PC et Léger par défaut sur téléphone', () => {
+  it('choisit Fin sur PC et Léger par défaut sur téléphone, et nomme les variantes d’essai ponctuelles', () => {
     expect(AUTODIAG_PROFILES).toEqual(['leger', 'normal', 'fin']);
     expect(defaultAutodiagProfile(false)).toBe('fin');
     expect(defaultAutodiagProfile(true)).toBe('leger');
+    const sw = [{ id: 'a', label: 'sans-ombre' }, { id: 'b', label: 'sans-nuages' }];
+    expect(activeVariantName(sw, [])).toBe('référence');
+    expect(activeVariantName(sw, ['a'])).toBe('sans-ombre');
+    expect(activeVariantName(sw, ['a', 'b'])).toBe('sans-ombre + sans-nuages');
   });
 
-  it('chaque point de marche du mode complet et du mode court est praticable, et chaque sortie existe', () => {
+  it('chaque point de marche des JSON des lieux (complet, court et parcours comptages) est praticable, et chaque sortie existe', () => {
+    for (const [id, pl] of Object.entries(PLACES)) {
+      const r = placeWalkRoute(pl);
+      expect(isWalkable(MASKS[id], ...r.start), `${id} start`).toBe(true);
+      for (const s of r.route) if (s.to) expect(isWalkable(MASKS[id], ...s.to), `${id} route [${s.to}]`).toBe(true);
+    }
     for (const mode of ['complet', 'court']) {
-      const steps = buildAutodiagScenario(mode, config.autodiag);
+      const steps = buildAutodiagScenario(PLACES, mode, config.autodiag);
       for (const s of steps) {
         expect(PLACES[s.place], `lieu inconnu ${s.place}`).toBeDefined();
         if (s.type === 'walk') {
@@ -51,7 +62,7 @@ describe('autodiag : profils et scénario multi-lieux', () => {
   });
 
   it('traverse les 3 lieux, les actions principales (hôtesse, scan, Panier, chariot) et les allers-retours mémoire', () => {
-    const steps = buildAutodiagScenario('complet', { warmup: 5, passes: 2, memoryLoops: 3 });
+    const steps = buildAutodiagScenario(PLACES, 'complet', { warmup: 5, passes: 2, memoryLoops: 3 });
     const places = new Set(steps.map((s) => s.place));
     const types = new Set(steps.map((s) => s.type));
     expect([...places].sort()).toEqual(['accueil', 'rayon-2', 'rayon-essai']);
@@ -60,7 +71,7 @@ describe('autodiag : profils et scénario multi-lieux', () => {
     }
     expect(steps.filter((s) => s.type === 'exit').length).toBeGreaterThanOrEqual(8);
     // Le mode court reste beaucoup plus bref pour la CI tout en couvrant les 3 lieux et toutes les actions.
-    const shortSteps = buildAutodiagScenario('court', config.autodiag);
+    const shortSteps = buildAutodiagScenario(PLACES, 'court', config.autodiag);
     expect(shortSteps.length).toBeLessThan(steps.length / 2);
     expect(new Set(shortSteps.map((s) => s.place)).size).toBe(3);
     expect(shortSteps.some((s) => s.type === 'scan')).toBe(true);
@@ -70,7 +81,7 @@ describe('autodiag : profils et scénario multi-lieux', () => {
   });
 
   it('la marche en accueil couvre les 8 directions et déclenche plusieurs retournements papier', () => {
-    const steps = buildAutodiagScenario('complet', { warmup: 0, passes: 1, memoryLoops: 1 });
+    const steps = buildAutodiagScenario(PLACES, 'complet', { warmup: 0, passes: 1, memoryLoops: 1 });
     const accueilWalks = steps.filter((s) => s.place === 'accueil' && s.type === 'walk');
     const w = createWalker(accueil.spawn[0], accueil.spawn[1]);
     const seenDirs = new Set();
@@ -95,7 +106,7 @@ describe('autodiag : profils et scénario multi-lieux', () => {
   });
 
   it('avance proprement du début à la fin avec suivi de progression', () => {
-    const run = createAutodiagRun('court', config.autodiag);
+    const run = createAutodiagRun(PLACES, 'court', config.autodiag);
     expect(run.done).toBe(false);
     expect(autodiagProgress(run)).toBe(0);
     let count = 0;

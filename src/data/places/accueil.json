@@ -246,32 +246,14 @@
       }
     ]
   },
-  "bench": {
+  "autodiag": {
+    "comment": "Parcours du diagnostic automatique dans le hall d'accueil (8 directions, hôtesse, premier plan, sortie vers Rayon 1).",
     "start": [1400, 100],
-    "route": [
-      {
-        "to": [1590, 200]
-      },
-      {
-        "wait": 1
-      },
-      {
-        "to": [2180, 80]
-      },
-      {
-        "to": [1170, -65]
-      },
-      {
-        "to": [1400, 100]
-      },
-      {
-        "wait": 1
-      }
-    ]
-  },
-  "diagnostic": {
-    "a": [1270, 80],
-    "b": [2070, 80]
+    "eightDir": { "center": [1500, 70], "rx": 160, "rz": 110 },
+    "shortWalk": [[1620, 70], [1420, 150]],
+    "hotesseAt": [1326, 190],
+    "foregroundAt": [2280, -30],
+    "exitAt": [2420, 60]
   },
   "accueil": {
     "z": 206,

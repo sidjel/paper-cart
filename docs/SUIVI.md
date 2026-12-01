@@ -7,11 +7,10 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 
 ## Ouvert
 
-### 1. Feuille de route (P2.3 à P4)
+### 1. Feuille de route (P2.4 à P4)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P2.3 — Diagnostic automatique + ménage dev + plafonds comptages** | 96 | 🔧 | Diagnostic auto 1 clic (1 profil par lancement : PC `Fin` vérifié OK sur `607787d`, téléphone `Léger` par défaut, `Normal` au choix ; rapport court copiable, sans écriture durable). 4 étapes : 1 cœur (`src/core/autodiag.js`, fait) · 2 pilote + interface (`src/debug/autodiag.js`, `src/ui/autodiag.js`, fait) · 3 E2E mode court (`tests/e2e/autodiag.spec.js`, fait) + plafonds `accueil`/`rayon-2` proposés · 4 ménage dev (garder DBG, Départ, interrupteur ponctuel ; déplacer les positions du parcours dans les JSON des lieux). |
-| **P2.4 — Validation officielle de PixiJS par l'auteur sur appareil** | 90 | 🔧 | Validation par l'auteur (banc Oppo Reno 2, vraie manette, absence de clignotement à froid, retour propre après mise en veille) puis procédure `valider`. |
+| **P2.4 — Validation officielle de PixiJS par l'auteur sur appareil** | 90 | 🔧 | Validation par l'auteur (vraie manette, absence de clignotement à froid, retour propre après mise en veille) puis procédure `valider`. |
 | **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** *(optionnel)* | 90 | 🔧 | Vérifier que tout média non-placeholder de `public/art/` et `public/audio/` est cité dans `CREDITS.md`. *(Le contrôle « zéro Filter » initial est remplacé par la décision `2A`.)* |
 | **P3.2 — Hook Git local `pre-push`** *(optionnel)* | 90 | ❓ | Lancer automatiquement `npm test` + `npm run build` avant un push ; à décider avec l'auteur. |
 | **P3.3 — Documenter le MCP Krita dans `tools/README.md`** *(optionnel)* | 90 | 🔧 | Documenter l'installation locale hors dépôt du MCP Krita (`0.2.2`), plugin Krita, FFmpeg et usage de `tools/video_to_sprites.ps1`. |
@@ -35,6 +34,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 | **RAPPEL — Revoir le chariot (design, gameplay et récupération)** | 82 | 🔧 | Revoir design, gameplay, façon de le récupérer, et finitions A8 (monter sur le chariot). |
 | Chariot qui se remplit : 3 dessins de tas à construire | 75 | ❓ | Choix 8B (séance 76) : 3 dessins de tas (petit, moyen, gros) en silhouettes papier ; à construire. |
 | Avant la vente : vérifier les conditions d'usage commercial des images générées par IA | 94 | ❓ | Écran titre (`public/art/titre/ecran-titre.webp`) et sprites du héros issus de vidéo Gemini Omni ; noter les conclusions dans `CREDITS.md`. |
+| Cahier des charges images (`docs/IMAGES.md`, avant D) : rendu Fin 4K (`2844×1600`) vs décors `1080 px` | 96 | ❓ | Le profil `Fin` rend en `2844×1600` sur l'écran 4K ; les décors font `1080 px` de haut, donc un rendu 4K natif n'apporterait rien tant que les dessins ne sont pas produits plus grands. |
 | Personnalité et design définitifs du héros (+ 16 images uniques sur les 5 vues) | 79 | 🔧 | En attente du choix de l'auteur avant de lancer la génération des 5 vues définitives. |
 | Saut libre avec un bouton, partout (choix B, séance 6) | 5 | 🔧 | Secrets, monter sur des tabourets… À construire après le prototype A (`docs/VISION.md` inchangé). |
 | Indices énigmatiques des fiches d'objets (`src/data/objects.json`) | 80 | ❓ | Promesses `[TEMP]` non tranchées : « second cran » Scanette, « machines oubliées » à jetons, chariot qui « encaisse ». |
@@ -54,6 +54,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 | Point technique | Séance | État | Notes |
 |---|---|---|---|
 | Cohérence des deux plafonds de pas de temps (`0,083 s` vs `0,1 s`) | 82 | 🔧 | `src/core/stepper.js` (5 × 1/60) vs `src/main.js` (`voices` et `places.revealStep`), hors urgence. |
+| Images > 33 ms pendant les transitions (9 sur PC, 52 sur téléphone, pire chargement 732 ms) | 96 | 🔧 | À examiner avec `.agents/skills/debogage/SKILL.md` le jour où on travaille les transitions (hors urgence). |
 | Petite carte du Panier créée à chaque scan (audit #8) | 50–63 | ❓ | Écart restant de faible coût (panneau caché) ; préparer les cases d'avance plus tard si souhaité. |
 | Audit #9 : animations CSS qui continuent en pause et sous les menus | 50 | 🔧 | Les figer hors du jeu. Petit. |
 | Audit #10 : effets de la première rencontre (calque par mot, 4 bandes, lueur) | 50 | 🔧 | Mesurer d'abord (DBG pendant la rencontre). |

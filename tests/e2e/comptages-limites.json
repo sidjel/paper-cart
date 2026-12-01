@@ -11,5 +11,31 @@
     "domNodesAddedInPlay": 0,
     "pixelReads": 0,
     "renderTextures": 0
+  },
+  "accueil": {
+    "comment": "Limites du test des comptages PixiJS v8 (PC 1600×900, 01/12/2026, accord explicite de l'auteur). Mesuré : 72 nœuds PixiJS, 5 plans, 31 sprites visibles, 125 textures, 18,29 Mpx, 0 créé/canvas/DOM/pixelRead/renderTexture en jeu.",
+    "stageNodes": 82,
+    "layers": 5,
+    "visibleSprites": 36,
+    "images": 132,
+    "megapixels": 20,
+    "elementsCreatedInPlay": 0,
+    "canvasesInPlay": 0,
+    "domNodesAddedInPlay": 0,
+    "pixelReads": 0,
+    "renderTextures": 0
+  },
+  "rayon-2": {
+    "comment": "Limites du test des comptages PixiJS v8 (PC 1600×900, 01/12/2026, accord explicite de l'auteur). Mesuré : 63 nœuds PixiJS, 5 plans, 23 sprites visibles, 117 textures, 18,83 Mpx, 0 créé/canvas/DOM/pixelRead/renderTexture en jeu.",
+    "stageNodes": 75,
+    "layers": 5,
+    "visibleSprites": 28,
+    "images": 125,
+    "megapixels": 21,
+    "elementsCreatedInPlay": 0,
+    "canvasesInPlay": 0,
+    "domNodesAddedInPlay": 0,
+    "pixelReads": 0,
+    "renderTextures": 0
   }
 }

@@ -312,41 +312,24 @@ test('chaque thème n’a qu’un seul onglet', async ({ page }) => {
   expect(new Set(names).size).toBe(names.length);
 });
 
-test('banc d’essai : lancé depuis l’onglet Diagnostic, annulable, rapport affiché', async ({ page }, info) => {
+test('diagnostic auto : lancé depuis l’onglet Diagnostic, annulable par Échap, rapport partiel affiché', async ({ page }, info) => {
   test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
   await page.locator('.hud-button', { hasText: '⚙' }).click();
   await page.locator('.settings-tab', { hasText: /^Diagnostic$/ }).click();
-  await page.getByRole('button', { name: "Lancer le banc d'essai" }).click();
-  expect(await page.evaluate(() => window.paperCart.state())).toBe('bench');
+  await page.locator('[data-action="autodiag-start"]').click();
   await expect(page.locator('.bench-banner:not([hidden])')).toBeVisible();
-  await page.waitForTimeout(1500);
-  const moved = await hero(page);
-  expect(moved.x).not.toBe(300); // il marche tout seul
+  await page.waitForFunction(() => window.paperCart.autodiagActive() && window.paperCart.place() === 'accueil');
+  // En plein écran, le premier Échap quitte le plein écran (leçon S79) ; le suivant annule le diagnostic.
+  if (await page.evaluate(() => Boolean(document.fullscreenElement))) {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.fullscreenElement);
+  }
   await page.keyboard.press('Escape');
-  expect(await page.evaluate(() => window.paperCart.state())).toBe('play');
+  await page.waitForFunction(() => !window.paperCart.autodiagActive() && Boolean(window.paperCart.autodiagReport()));
   const result = page.locator('.bench-result:not([hidden])');
   await expect(result).toBeVisible();
   await expect(result.locator('pre')).toContainText('annulé');
   await page.screenshot({ path: `test-results/captures/a2-${info.project.name}-banc.png` });
-});
-
-test('test rapide T0/T1/T2 (version courte) : rapport complet, réglages rendus', async ({ page }, info) => {
-  test.skip(info.project.name === 'telephone', 'une fois suffit');
-  test.setTimeout(60_000);
-  await page.evaluate(() => window.paperCart.startQuick(1, 2, 0.5, 2));
-  // Pendant B-T2, le rayon de devant est invisible.
-  await page.waitForFunction(() => /B-T2/.test([...document.querySelectorAll('.bench-banner')].map((e) => e.textContent).join('')), null, { timeout: 30_000 });
-  await page.waitForTimeout(300);
-  expect(await page.evaluate(() => window.paperCart.scene().layerOpacities['premier-plan'])).toBe(0);
-  await page.waitForFunction(() => window.paperCart.quickReport(), null, { timeout: 40_000 });
-  const r = await page.evaluate(() => window.paperCart.quickReport());
-  expect(r).toContain('Résultat : terminé');
-  for (const k of ['A-T0', 'A-T1', 'B-T0', 'B-T1', 'B-T2']) expect(r).toContain(k);
-  expect(r.match(/→ (amélioration|dégradation|pas de différence) /g).length).toBe(4);
-  expect(r.length).toBeLessThan(4000);
-  // Réglages remis comme avant, rien d'enregistré (premier plan opaque par défaut : option 4A).
-  expect(await page.evaluate(() => window.paperCart.scene().layerOpacities['premier-plan'])).toBe(1);
-  expect(['{}', null]).toContain(await page.evaluate(() => localStorage.getItem('paper-cart.reglages.v1')));
 });
 
 // ---------- Étape A3 : le scanner ----------

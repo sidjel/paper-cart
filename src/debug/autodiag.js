@@ -6,6 +6,7 @@
 import { config } from '../config.js';
 import {
   AUTODIAG_PROFILES,
+  activeVariantName,
   createAutodiagRun,
   currentAutodiagStep,
   advanceAutodiagStep,
@@ -18,6 +19,13 @@ import { setPath, clearTarget } from '../core/movement.js';
 import { assetStats } from '../scene/assets.js';
 import { speedIndex } from '../ui/speedindex.js';
 import { createAutodiagUi } from '../ui/autodiag.js';
+
+// Interrupteurs d'essai ponctuels (GEMINI.md / .agents/skills/debogage/SKILL.md) :
+// vide hors enquête. Pour isoler un bug visuel/sonore sur appareil réel, ajouter ici une entrée :
+//   { id: 'sans-ombre', label: 'sans ombre', apply(game, on) { game.sprite().setShadowVisible(!on); } }
+// La case apparaît dans ⚙ → Diagnostic, la variante s'affiche dans le bandeau et dans le rapport,
+// puis tout est annulé automatiquement en fin de parcours.
+const EXPERIMENT_SWITCHES = [];
 
 const MAX_FRAMES = 60 * 60 * 10; // jusqu'à 10 min à 60 i/s (tableaux pré-alloués, zéro GC en jeu)
 const PLACE_IDS = ['accueil', 'rayon-essai', 'rayon-2'];
@@ -86,13 +94,16 @@ export function createAutodiagController(uiRoot, game) {
   let startErrorLen = 0;
   let savedAsides = true;
   let savedDizzy = true;
+  let activeSwitchIds = [];
+  let activeVariant = 'référence';
   let renderSizeSample = '';
   let sawFullscreen = false;
 
   const ui = createAutodiagUi(uiRoot, {
     isTouch: game.isTouch,
     loadedProfile: game.startupProfile,
-    onStart(chosenProfile) {
+    switches: EXPERIMENT_SWITCHES,
+    onStart(chosenProfile, switchIds = []) {
       if (chosenProfile !== game.startupProfile) {
         // Rechargement propre dans le profil voulu (sans toucher à localStorage).
         const url = new URL(location.href);
@@ -102,10 +113,10 @@ export function createAutodiagController(uiRoot, game) {
         location.replace(url.href);
         return;
       }
-      start('complet', true);
+      start('complet', true, switchIds);
     },
     onReadyStart() {
-      start(game.autodiagRequested?.mode ?? 'complet', true);
+      start(game.autodiagRequested?.mode ?? 'complet', true, []);
     },
     onReadyCancel() {
       ui.hideReady();
@@ -129,7 +140,16 @@ export function createAutodiagController(uiRoot, game) {
     };
   }
 
+  function applySwitches(on) {
+    for (const sw of EXPERIMENT_SWITCHES) {
+      if (activeSwitchIds.includes(sw.id)) sw.apply?.(game, on);
+    }
+  }
+
   function restoreRuntime() {
+    applySwitches(false);
+    activeSwitchIds = [];
+    activeVariant = 'référence';
     if (origConsoleError) {
       console.error = origConsoleError;
       origConsoleError = null;
@@ -154,7 +174,7 @@ export function createAutodiagController(uiRoot, game) {
     if (isFullscreen()) sawFullscreen = true;
   }
 
-  async function start(mode = 'complet', requestFs = false) {
+  async function start(mode = 'complet', requestFs = false, switchIds = []) {
     if (active || preparing || finishing) return;
     if (requestFs && !isFullscreen()) {
       game.enterFullscreen();
@@ -170,6 +190,8 @@ export function createAutodiagController(uiRoot, game) {
     savedDizzy = config.dizzy.enabled;
     config.narrator.asides = false;
     config.dizzy.enabled = false;
+    activeSwitchIds = [...switchIds];
+    activeVariant = activeVariantName(EXPERIMENT_SWITCHES, activeSwitchIds);
     installErrorTrap();
 
     preparing = true;
@@ -185,11 +207,12 @@ export function createAutodiagController(uiRoot, game) {
     sawFullscreen = isFullscreen();
     renderSizeSample = '';
 
-    run = createAutodiagRun(mode, config.autodiag);
-    ui.begin(game.startupProfile);
+    run = createAutodiagRun(game.places(), mode, config.autodiag);
+    ui.begin(game.startupProfile, activeVariant);
 
     // Départ propre dans l'accueil (tous les lieux et actions reproductibles).
     await game.prepareSession();
+    applySwitches(true);
 
     const bat = await readBattery();
     const startSpeedMs = mode === 'court' ? NaN : speedIndex();
@@ -250,6 +273,7 @@ export function createAutodiagController(uiRoot, game) {
     const jsDeltaMb =
       startSnap.mb !== null && memEnd.mb !== null ? memEnd.mb - startSnap.mb : null;
 
+    const variantForReport = activeVariant;
     const newGameErrors = game.errors.slice(startErrorLen);
     const allErrors = [...newGameErrors, ...capturedErrors];
     restoreRuntime();
@@ -277,7 +301,7 @@ export function createAutodiagController(uiRoot, game) {
         renderSize: renderSizeSample || `${sc.renderWidth}×${sc.renderHeight} px`,
         renderer: `PixiJS ${sc.renderer}`,
         profile: game.startupProfile,
-        variant: game.getVariant?.() || 'référence',
+        variant: variantForReport,
       },
       env,
       metrics: {
@@ -318,7 +342,7 @@ export function createAutodiagController(uiRoot, game) {
     const step = currentAutodiagStep(run);
     if (!step) return;
     run.stepTime += dt;
-    ui.progress(game.startupProfile, step.label, autodiagProgress(run));
+    ui.progress(game.startupProfile, step.label, autodiagProgress(run), activeVariant);
 
     if (step.type === 'warmup') {
       if (!stepEntered) {

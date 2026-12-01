@@ -1,7 +1,7 @@
 // Diagnostic automatique (logique pure, sans page web ni temps réel).
-// Construit un parcours reproductible à travers les 3 lieux, les transitions et les actions
-// principales, calcule les statistiques, contrôle les conditions de mesure et produit le
-// verdict et le rapport court copiable.
+// Lit les positions de parcours dans les JSON des lieux (place.autodiag), construit le parcours
+// reproductible à travers les 3 lieux, transitions et actions, calcule les statistiques,
+// contrôle les conditions de mesure et produit le verdict et le rapport court copiable.
 
 export const AUTODIAG_PROFILES = ['leger', 'normal', 'fin'];
 
@@ -10,19 +10,18 @@ export function defaultAutodiagProfile(isTouch) {
   return isTouch ? 'leger' : 'fin';
 }
 
-// 6 emplacements praticables au pied de l'étagère du rayon 1 (un produit différent par tour).
-const SCAN_SPOTS = [
-  [1080, 220], // céréales
-  [1620, 220], // pile
-  [2640, 220], // bière
-  [2960, 220], // plante
-  [3380, 220], // fromage
-  [1260, 220], // baguette
-];
+// Nom de variante d'essai ponctuelle (GEMINI.md / debogage) affiché dans le bandeau et le rapport.
+export function activeVariantName(switches = [], activeIds = []) {
+  const on = new Set(activeIds);
+  const labels = switches.filter((s) => on.has(s.id)).map((s) => s.label || s.id);
+  return labels.length ? labels.join(' + ') : 'référence';
+}
 
 // Motif compact qui parcourt les 8 directions (E, NW, S, NE, W, SE, N, SW) et déclenche
 // plusieurs retournements gauche ↔ droite (Paper Flip) sans obstacle.
-function eightDirLoop(place, cx, cz, rx, rz, prefix) {
+function eightDirLoop(place, def, prefix) {
+  const [cx, cz] = def.center;
+  const { rx, rz } = def;
   return [
     { type: 'walk', place, to: [cx, cz], measureFrames: true, label: `${prefix} centre` },
     { type: 'walk', place, to: [cx + rx, cz], measureFrames: true, label: `${prefix} E` },
@@ -36,9 +35,35 @@ function eightDirLoop(place, cx, cz, rx, rz, prefix) {
   ];
 }
 
-// Construit la séquence d'étapes déterministe.
+// Parcours d'un seul lieu (format { start, route } pour core/bench.js et tests/e2e/comptages.spec.js),
+// dérivé directement de place.autodiag sans dupliquer les coordonnées dans les JSON.
+export function placeWalkRoute(placeDef) {
+  const a = placeDef?.autodiag;
+  if (!a) {
+    const sp = placeDef?.spawn ?? [0, 0];
+    return { start: sp, route: [{ wait: 0.2 }] };
+  }
+  const route = [];
+  if (a.eightDir) {
+    for (const s of eightDirLoop(placeDef.id, a.eightDir, placeDef.id)) route.push({ to: s.to });
+  }
+  if (a.hotesseAt) route.push({ to: a.hotesseAt }, { wait: 0.4 });
+  if (a.foregroundAt) route.push({ to: a.foregroundAt });
+  if (a.scanSpots?.length) route.push({ to: a.scanSpots[0] });
+  if (a.chariotTurn) route.push({ to: a.chariotTurn });
+  if (a.sweepAt) route.push({ to: a.sweepAt });
+  if (a.sweep?.length) for (const pt of a.sweep) route.push({ to: pt });
+  route.push({ to: a.start }, { wait: 0.3 });
+  return { start: a.start, route };
+}
+
+// Construit la séquence d'étapes déterministe à partir des données des 3 lieux (places).
 // mode : 'complet' (3–5 min sur appareil réel) ou 'court' (passage rapide pour test E2E CI).
-export function buildAutodiagScenario(mode = 'complet', opts = {}) {
+export function buildAutodiagScenario(places, mode = 'complet', opts = {}) {
+  const acc = places.accueil.autodiag;
+  const r1 = places['rayon-essai'].autodiag;
+  const r2 = places['rayon-2'].autodiag;
+
   const short = mode === 'court';
   const warmup = short ? 0 : Math.max(0, opts.warmup ?? 5);
   const passes = short ? 1 : Math.max(1, Math.round(opts.passes ?? 3));
@@ -67,60 +92,58 @@ export function buildAutodiagScenario(mode = 'complet', opts = {}) {
       });
     }
     if (short) {
-      steps.push(
-        { type: 'walk', place: 'accueil', to: [1620, 70], measureFrames: true, label: `${tag} Accueil E` },
-        { type: 'walk', place: 'accueil', to: [1420, 150], measureFrames: true, label: `${tag} Accueil NW` },
-      );
+      for (let i = 0; i < acc.shortWalk.length; i++) {
+        steps.push({ type: 'walk', place: 'accueil', to: acc.shortWalk[i], measureFrames: true, label: `${tag} Accueil ${i + 1}` });
+      }
     } else {
-      steps.push(...eightDirLoop('accueil', 1500, 70, 160, 110, `${tag} Accueil`));
+      steps.push(...eightDirLoop('accueil', acc.eightDir, `${tag} Accueil`));
     }
     steps.push(
-      { type: 'walk', place: 'accueil', to: [1326, 190], measureFrames: true, label: `${tag} Vers hôtesse` },
+      { type: 'walk', place: 'accueil', to: acc.hotesseAt, measureFrames: true, label: `${tag} Vers hôtesse` },
       { type: 'hotesse', place: 'accueil', duration: short ? 0.35 : 1.8, measureFrames: true, label: `${tag} Dialogue hôtesse` },
     );
     if (!short) {
-      steps.push({ type: 'walk', place: 'accueil', to: [2280, -30], measureFrames: true, label: `${tag} Accueil premier plan` });
+      steps.push({ type: 'walk', place: 'accueil', to: acc.foregroundAt, measureFrames: true, label: `${tag} Accueil premier plan` });
     }
     steps.push(
-      { type: 'walk', place: 'accueil', to: [2420, 60], measureFrames: true, label: `${tag} Vers sortie Rayon 1` },
+      { type: 'walk', place: 'accueil', to: acc.exitAt, measureFrames: true, label: `${tag} Vers sortie Rayon 1` },
       { type: 'exit', place: 'accueil', exitId: 'vers-rayon', toPlace: 'rayon-essai', measureFrames: true, label: `${tag} Accueil → Rayon 1` },
     );
 
     // --- 2. Rayon 1 : scan, Panier, chariot, 8 directions, arche vers Rayon 2 ---
-    const scanSpot = SCAN_SPOTS[pass % SCAN_SPOTS.length];
+    const scanSpot = r1.scanSpots[pass % r1.scanSpots.length];
     steps.push(
       { type: 'walk', place: 'rayon-essai', to: scanSpot, measureFrames: true, label: `${tag} Vers produit` },
       { type: 'scan', place: 'rayon-essai', measureFrames: true, label: `${tag} Scan produit` },
       { type: 'panier', place: 'rayon-essai', duration: short ? 0.25 : 1.1, measureFrames: false, label: `${tag} Ouverture Panier` },
-      { type: 'walk', place: 'rayon-essai', to: [1850, 40], measureFrames: true, label: `${tag} Zone chariot` },
+      { type: 'walk', place: 'rayon-essai', to: r1.chariotAt, measureFrames: true, label: `${tag} Zone chariot` },
       { type: 'chariot', place: 'rayon-essai', action: 'take', measureFrames: true, label: `${tag} Prendre chariot` },
-      { type: 'walk', place: 'rayon-essai', to: short ? [1600, -20] : [1220, -40], measureFrames: true, label: `${tag} Pousser chariot` },
-      { type: 'walk', place: 'rayon-essai', to: short ? [1920, -60] : [1950, -180], measureFrames: true, label: `${tag} Virage chariot` },
+      { type: 'walk', place: 'rayon-essai', to: short ? r1.chariotPushShort : r1.chariotPush, measureFrames: true, label: `${tag} Pousser chariot` },
+      { type: 'walk', place: 'rayon-essai', to: short ? r1.chariotTurnShort : r1.chariotTurn, measureFrames: true, label: `${tag} Virage chariot` },
       { type: 'chariot', place: 'rayon-essai', action: 'drop', measureFrames: true, label: `${tag} Lâcher chariot` },
     );
     if (!short) {
       steps.push(
-        ...eightDirLoop('rayon-essai', 2150, 20, 160, 110, `${tag} Rayon 1`),
-        { type: 'walk', place: 'rayon-essai', to: [3260, 140], measureFrames: true, label: `${tag} Bout Rayon 1` },
+        ...eightDirLoop('rayon-essai', r1.eightDir, `${tag} Rayon 1`),
+        { type: 'walk', place: 'rayon-essai', to: r1.sweepAt, measureFrames: true, label: `${tag} Bout Rayon 1` },
       );
     }
     steps.push(
-      { type: 'walk', place: 'rayon-essai', to: [2170, 220], measureFrames: true, label: `${tag} Arche Rayon 2` },
+      { type: 'walk', place: 'rayon-essai', to: r1.exitAt, measureFrames: true, label: `${tag} Arche Rayon 2` },
       { type: 'exit', place: 'rayon-essai', exitId: 'vers-rayon2-a', toPlace: 'rayon-2', measureFrames: true, label: `${tag} Rayon 1 → Rayon 2` },
     );
 
     // --- 3. Rayon 2 : 8 directions, traversée, retour Rayon 1 ---
     if (short) {
-      steps.push(
-        { type: 'walk', place: 'rayon-2', to: [2330, 30], measureFrames: true, label: `${tag} Rayon 2 E` },
-        { type: 'walk', place: 'rayon-2', to: [2170, -140], measureFrames: true, label: `${tag} Retour arche` },
-      );
+      for (let i = 0; i < r2.shortWalk.length; i++) {
+        steps.push({ type: 'walk', place: 'rayon-2', to: r2.shortWalk[i], measureFrames: true, label: `${tag} Rayon 2 ${i + 1}` });
+      }
+      steps.push({ type: 'walk', place: 'rayon-2', to: r2.exitAt, measureFrames: true, label: `${tag} Retour arche` });
     } else {
       steps.push(
-        ...eightDirLoop('rayon-2', 2170, 30, 160, 110, `${tag} Rayon 2`),
-        { type: 'walk', place: 'rayon-2', to: [850, 60], measureFrames: true, label: `${tag} Rayon 2 gauche` },
-        { type: 'walk', place: 'rayon-2', to: [3250, 110], measureFrames: true, label: `${tag} Rayon 2 droite` },
-        { type: 'walk', place: 'rayon-2', to: [2170, -140], measureFrames: true, label: `${tag} Retour arche` },
+        ...eightDirLoop('rayon-2', r2.eightDir, `${tag} Rayon 2`),
+        ...r2.sweep.map((pt, i) => ({ type: 'walk', place: 'rayon-2', to: pt, measureFrames: true, label: `${tag} Rayon 2 traversée ${i + 1}` })),
+        { type: 'walk', place: 'rayon-2', to: r2.exitAt, measureFrames: true, label: `${tag} Retour arche` },
       );
     }
     steps.push({
@@ -164,8 +187,8 @@ export function buildAutodiagScenario(mode = 'complet', opts = {}) {
   return steps;
 }
 
-export function createAutodiagRun(mode = 'complet', opts = {}) {
-  const steps = buildAutodiagScenario(mode, opts);
+export function createAutodiagRun(places, mode = 'complet', opts = {}) {
+  const steps = buildAutodiagScenario(places, mode, opts);
   return {
     mode,
     steps,
