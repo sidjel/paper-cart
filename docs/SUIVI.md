@@ -6,6 +6,19 @@ Les points ✅ sont dans `docs/SUIVI-archive.md` (rien n'est perdu ; déplacés 
 
 ## Ouvert
 
+### Feuille de route organisation et post-PixiJS (restant)
+| Étape | Séance | État | Contenu |
+|---|---|---|---|
+| **P1.5 — Sauvegarde hors PC de `_assets_stock/`** | 90 | 🔧 | Action auteur : copier `_assets_stock/` (~621 Mo : sources Krita `.kra`, vidéos et masters HD hors Git) sur cloud ou disque externe. |
+| **P2.1 — Rattrapage `docs/JOURNAL.md` (S81–S83), mise à jour factuelle et PNG orphelins** | 90 | 🔧 | Rapport synthétique séances 81–83 (dont décision PixiJS et PC d'abord) dans `docs/JOURNAL.md` ; faits périmés corrigés (`docs/ARCHITECTURE.md`, `docs/PROTOTYPES.md`, `README.md`, `CREDITS.md` + `public/art/titre/ecran-titre.webp` + 89 sprites `heros-test`) ; déplacer `held-hero.png` et `held-sans-heros.png` vers `_assets_stock/` (choix `5A`). |
+| **P2.2 — Allègement de `docs/SUIVI.md`** | 90 | 🔧 | Archiver les `✅` / `❌` dans `docs/SUIVI-archive.md`, déplacer la table « Réserve audio CC0 » dans `_assets_stock/audio_en_reserve/INDEX.md` (choix `6B`), restructurer en 4 blocs courts (≤ 60 lignes actives). |
+| **P2.3 — Banc d'essai PixiJS sur Oppo Reno 2 + plafonds de comptages** | 90 | 🔧 | Mesures DBG/banc sur Oppo Reno 2 (profils `Léger` et `Normal`) + essai mise en veille/retour (`webglcontextlost`) ; proposer les limites `accueil` et `rayon-2` pour `tests/e2e/comptages-limites.json` (sur accord). |
+| **P2.4 — Validation officielle de PixiJS par l'auteur sur appareil** | 90 | 🔧 | Validation par l'auteur (banc Oppo Reno 2, vraie manette, absence de clignotement à froid, retour propre après mise en veille) puis procédure `valider`. |
+| **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** *(optionnel)* | 90 | 🔧 | Vérifier que tout média non-placeholder de `public/art/` et `public/audio/` est cité dans `CREDITS.md`. *(Le contrôle « zéro Filter » initial est remplacé par la décision `2A`.)* |
+| **P3.2 — Hook Git local `pre-push`** *(optionnel)* | 90 | ❓ | Lancer automatiquement `npm test` + `npm run build` avant un push ; à décider avec l'auteur. |
+| **P3.3 — Documenter le MCP Krita dans `tools/README.md`** *(optionnel)* | 90 | 🔧 | Documenter l'installation locale hors dépôt du MCP Krita (`0.2.2`), plugin Krita, FFmpeg et usage de `tools/video_to_sprites.ps1`. |
+| **P4 — Travaux reportés au bon jalon** *(plus tard)* | 90 | 🔧 | Police `Segoe Print Bold` → SIL OFL (avant vente / D) ; `docs/IMAGES.md` + outil unique `tools/` (avant D) ; découpage `src/main.js` et `src/style.css` (entrée de B) ; alertes Dependabot seules sur GitHub (avant C/D). |
+
 ### Séance 80 (audit Claude Opus 5.5 + correctifs Antigravity)
 | Demande ou point ouvert | Séance | État | Notes |
 |---|---|---|---|
