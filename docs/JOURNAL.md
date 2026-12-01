@@ -18,6 +18,22 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 93 — 01/12/2026 — Étape P1.5 (sauvegarde hors PC validée) + rappel sauvegarde dans `fin-seance`
+
+**Fait** :
+- Inventaire complet de `git status --ignored` (hors `node_modules/`, `dist/`, `test-results/`) : deux dossiers contenant du travail créatif identifiés (`_assets_stock/` : 1 076 fichiers / 621,41 Mo ; `_krita_mcp_test/` : 52 fichiers / 66,86 Mo, dont 3 `.kra` et `hd_layers/`).
+- Archive horodatée des deux dossiers préparée hors dépôt sans rien supprimer (`1 128` fichiers dont `9` `.kra`, `673,05 Mo` / `705 739 512` octets), déposée sur cloud (Google Drive, taille vérifiée à l'octet près), puis rouverte avec vérification d'un `.kra` par l'auteur.
+- `docs/SUIVI.md` : **P1.5** passé en `✅` (date et type de support seulement, sans chemin).
+- `.agents/skills/fin-seance/SKILL.md` : ajout du rappel de rafraîchir la sauvegarde hors PC si des fichiers ont été ajoutés dans `_assets_stock/` (ou un autre dossier ignoré par Git) pendant la séance (frontmatter conservé intact).
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 269/269 tests verts** + Knip vert. (`npm run build` et `npm run test:e2e` non relancés en local pour ce commit purement documentaire, couverts par la CI GitHub Actions.)
+- Non vérifié (sans objet) : essai manuel en jeu (PC réel, téléphone réel, vraie manette).
+
+**Prochaine étape** : **P2.1** (rattrapage `docs/JOURNAL.md` séances 81–83, mise à jour factuelle des documents et déplacement de `held-hero.png` / `held-sans-heros.png` vers `_assets_stock/`).
+
+---
+
 ## Séance 92 — 01/12/2026 — Correction des 2 tests E2E instables (1er vrai essai de `debogage`) + précision règle `/learn` dans `GEMINI.md`
 
 **Méthode suivie** : `.agents/skills/debogage/SKILL.md` appliquée de bout en bout (premier vrai essai sur 2 tests intermittents).

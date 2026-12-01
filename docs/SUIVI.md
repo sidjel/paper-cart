@@ -9,7 +9,7 @@ Les points ✅ sont dans `docs/SUIVI-archive.md` (rien n'est perdu ; déplacés 
 ### Feuille de route organisation et post-PixiJS (restant)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P1.5 — Sauvegarde hors PC de `_assets_stock/`** | 90 | 🔧 | Action auteur : copier `_assets_stock/` (~621 Mo : sources Krita `.kra`, vidéos et masters HD hors Git) sur cloud ou disque externe. |
+| **P1.5 — Sauvegarde hors PC de `_assets_stock/`** | 93 | ✅ | Sauvegarde hors PC effectuée le 01/12/2026 sur cloud (Google Drive) : archive horodatée de `_assets_stock/` et `_krita_mcp_test/` (1 128 fichiers, 673,05 Mo), intégrité et ouverture d'un `.kra` vérifiées depuis la copie par l'auteur. |
 | **P2.1 — Rattrapage `docs/JOURNAL.md` (S81–S83), mise à jour factuelle et PNG orphelins** | 90 | 🔧 | Rapport synthétique séances 81–83 (dont décision PixiJS et PC d'abord) dans `docs/JOURNAL.md` ; faits périmés corrigés (`docs/ARCHITECTURE.md`, `docs/PROTOTYPES.md`, `README.md`, `CREDITS.md` + `public/art/titre/ecran-titre.webp` + 89 sprites `heros-test`) ; déplacer `held-hero.png` et `held-sans-heros.png` vers `_assets_stock/` (choix `5A`). |
 | **P2.2 — Allègement de `docs/SUIVI.md`** | 90 | 🔧 | Archiver les `✅` / `❌` dans `docs/SUIVI-archive.md`, déplacer la table « Réserve audio CC0 » dans `_assets_stock/audio_en_reserve/INDEX.md` (choix `6B`), restructurer en 4 blocs courts (≤ 60 lignes actives). |
 | **P2.3 — Banc d'essai PixiJS sur Oppo Reno 2 + plafonds de comptages** | 90 | 🔧 | Mesures DBG/banc sur Oppo Reno 2 (profils `Léger` et `Normal`) + essai mise en veille/retour (`webglcontextlost`) ; proposer les limites `accueil` et `rayon-2` pour `tests/e2e/comptages-limites.json` (sur accord). |
