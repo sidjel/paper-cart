@@ -72,7 +72,7 @@
 - `npm test` : logique, données et garde-fous (Vitest, sous Node : `tests/unit/regles.test.js`), puis Knip (code jamais utilisé). `npm run test:e2e` : navigateur, tailles PC et téléphone simulé (Oppo Reno 2, 20:9), **aucune erreur ni alerte console**.
 - **Test des comptages** (`tests/e2e/comptages.spec.js`, limites dans `comptages-limites.json`) : éléments, calques, images, surface affichée, éléments et canevas créés en jeu, lectures de pixels, bascules de calque des objets. Une limite ne se relève qu'avec l'accord de l'auteur.
 - Publication (`.github/workflows/deploy.yml`) : tous les tests, puis GitHub Pages. Un test qui échoue bloque la publication.
-- Le navigateur de test n'a pas de carte graphique : **ses temps ne décident rien**. Seul le téléphone compte (`GEMINI.md`, « Fluidité »).
+- Le navigateur de test n'a pas de carte graphique : **ses temps ne décident rien**. Seuls les chiffres des vrais appareils comptent : le PC de référence d'abord, le téléphone ensuite sur son profil Léger (`GEMINI.md`, « Fluidité »).
 
 ## 7. Outils de mesure (diagnostic seulement) 🔎
 
