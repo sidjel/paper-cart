@@ -18,6 +18,29 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 94 — 01/12/2026 — Étape P2.1 (rattrapage séances 81–83, mise à jour factuelle des documents, PNG orphelins déplacés)
+
+**Fait** :
+- `docs/JOURNAL.md` : ajout des 3 rapports courts et factuels des séances **81**, **82** (dont POC et migration complète **PixiJS v8**) et **83** (écran titre origami HD) d'après l'historique Git, en signalant explicitement les informations non vérifiables dans Git ; retrait de la note temporaire en tête de Séance 84.
+- **Mise à jour factuelle des documents** (zéro règle validée modifiée, zéro `❓` tranché, `docs/VISION.md` et texte original de `docs/PROTOTYPES.md` intacts) :
+  - `README.md` : position de la version (haut à gauche), `npm test` (Vitest + Knip), tableau des dossiers aligné sur PixiJS v8, échantillons audio CC0, `src/game/`, `src/debug/`, `public/audio/`, `tools/`, vocabulaire « chariot ».
+  - `CREDITS.md` : ajout des 3 fichiers manquants dans `public/art/accueil/` (`brume-couloir-origami.webp`, `paniers-rouges-origami.webp`, `plante-paniers-origami.webp` — 20 fichiers), décompte corrigé de `public/art/heros-test/` (`41 → 89` sprites), ajout de `public/art/titre/ecran-titre.webp` (`2752×1536`, WebP q96, origine exacte indiquée par l'auteur), source `Ce dépôt` nettoyée + son provisoire `menu`.
+  - `docs/PROTOTYPES.md` : tableau d'état d'A8 actualisé (S81–S83 : 8 directions 16 images, `Airport Lounge`, 3 pas, hall `2 600 px`, Rayon 2 origami temporaire, écran titre HD, fondu pur, PixiJS v8).
+  - `docs/ARCHITECTURE.md` : date de vérification, `settingsProfiles`/`settingsProfilesUi`, bruits de pas CC0, état `erreur` et « Nouvelle Partie », projection `horizonY`, `fetch + createImageBitmap`, `localStorage`, compteurs PixiJS v8 (`tests/e2e/comptages-limites.json`), comptages de lignes (`src/main.js` 1 373, `src/style.css` 1 567), retrait du coût DOM caduc, §9/§10/§11/§12 alignés sur le code actuel (4 lieux, `hotesse`, fondu GPU `RenderTexture`, retrait `rain` du hall).
+  - `docs/GAME_DESIGN.md` (fondu pur validé S81 ; barrière de **3 portiques**, décision récente de l'auteur remplaçant les 4 de S57), `docs/HISTOIRE.md` (A6 construite et séparée), `docs/REGLES_CARTES_COMBAT.md` (6 produits dans `rayon-2` et interactions actuelles du Panier).
+- **PNG orphelins** : 0 référence trouvée dans le code, les données et les tests ; `held-hero.png` et `held-sans-heros.png` copiés dans `_assets_stock/captures_archive/` puis retirés de la racine via `git rm` (conservés dans l'historique Git et en local hors Git).
+- `docs/SUIVI.md` : **P2.1** passé en `✅` ; ajout de la ligne `❓` demandée avant commercialisation (vérifier les conditions d'usage commercial des images générées par IA et les noter dans `CREDITS.md`).
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 269/269 tests verts** (dont 10/10 dans `tests/unit/regles.test.js`) + Knip vert. (`npm run build` et `npm run test:e2e` non relancés en local pour ce commit purement documentaire / retrait de 2 PNG inutilisés, couverts par la CI GitHub Actions.)
+- Non vérifié (sans objet) : essai manuel en jeu (PC réel, téléphone réel, vraie manette).
+
+**Rappel sauvegarde hors PC** : deux fichiers (`held-hero.png`, `held-sans-heros.png`) ont été ajoutés dans `_assets_stock/captures_archive/` (hors Git) — penser à rafraîchir la sauvegarde cloud lors de la prochaine mise à jour.
+
+**Prochaine étape** : **P2.2** (allègement de `docs/SUIVI.md`, archivage des points `✅`/`❌` dans `docs/SUIVI-archive.md`, déplacement de la table « Réserve audio CC0 » dans `_assets_stock/audio_en_reserve/INDEX.md`).
+
+---
+
 ## Séance 93 — 01/12/2026 — Étape P1.5 (sauvegarde hors PC validée) + rappel sauvegarde dans `fin-seance`
 
 **Fait** :
@@ -249,8 +272,6 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 ## Séance 84 — 28/11/2026 — Audit organisationnel, nettoyage Git et étape P1.1 (Playwright Windows + `webgl` honnête)
 
-*(Note : le rattrapage synthétique des séances 81–83, dont la migration PixiJS v8, est planifié à l'étape P2.1.)*
-
 **Décisions de l'auteur** :
 - Nettoyage des branches Git : 4 branches déjà contenues dans `main` supprimées (`feat/pixi-v8-scene`, `test/krita-mcp`, `ccr-3443bb6f-i7a92k`, `ccr-7df55fba-kq76y9`) ; étiquette `archive/poc-pixi-v8` créée sur `4abc34d` avant suppression de `poc/pixi-v8` (`1C`).
 - Plan d'organisation validé par petites étapes en mode `/plan` (`2A`, `3A`, `4A`, `5A`, `6B`, `7A`), en commençant par **P1.1** : garder le build frais dans `webServer.command` (sans `run.mjs` ni changement de `package.json`), dossier temporaire dans `node_modules/.cache/pw-tmp` nettoyé même en cas d'échec, et projet `webgl` en fenêtre visible sur la vraie carte graphique en local.
@@ -268,6 +289,47 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - `npm run build` : vert (`902 ms`).
 
 **Prochaine séance** : étape **P1.2** (protections Git sur `main` + essai sans risque des hooks dans Antigravity Desktop avec `git push --force --dry-run`).
+
+---
+
+## Séance 83 — 28/11/2026 — Nouvel écran titre origami haute résolution *(rattrapage P2.1 d'après Git)*
+
+**Commits sur `main`** : `a1b8b99`, `5d24851` (2 commits).
+
+**Fait (vérifié dans l'historique Git)** :
+- Intégration de l'illustration origami `public/art/titre/ecran-titre.webp`, remplacée au commit suivant par sa version haute résolution native **`2752×1536`** (WebP q96, ~830 Ko).
+- Mise en avant distincte du bouton **« Nouvelle Partie »** (`src/ui/title.js`, `src/style.css`), ajout du son de sélection de menu (`menu` dans `src/audio/audio.js`, branché dans `src/main.js`), et mise à jour de `tests/e2e/titre.spec.js` et `tests/e2e/comptages.spec.js`.
+
+**Informations non vérifiables dans Git** : résultats chiffrés des suites locales (`npm test` / E2E / `npm run build`) et essais manuels non consignés dans les messages de commit.
+
+---
+
+## Séance 82 — 26–27/11/2026 — POC puis migration complète de `src/scene/` vers PixiJS v8 et stabilisation CI / WebGL *(rattrapage P2.1 d'après Git)*
+
+**Commits** : POC `archive/poc-pixi-v8` (`3173d84`, `e3a0ce0`, `4abc34d`) ; `main` `5486011` → `9c9d459` (9 commits).
+
+**Fait (vérifié dans l'historique Git et `docs/SUIVI.md`)** :
+- **Correctif mobile pré-PixiJS** (`5486011`) : pivot papier CSS léger en mode `auto` sur smartphone et calques premier-plan/lointain dimensionnés au contenu.
+- **POC isolé PixiJS v8** (branche `poc/pixi-v8`, archivée sous le tag `archive/poc-pixi-v8`) : Rayon 1 et Accueil (3 plans parallaxe, héros 8 directions, Paper Flip GPU `MeshPlane`, fondu enchaîné `RenderTexture` + libération VRAM, banc 5 allers-retours). D'après `docs/SUIVI.md` (`6edc241`), mesuré sur PC et Oppo Reno 2 (« 6× plus rapide aux transitions, 0 fuite VRAM/RAM »).
+- **Migration complète de `src/scene/` vers PixiJS v8** (`7cbd103`, `fd88ab6`, `4e8ff7a`, `6edc241`) : ajout de `pixi.js` (`^8.23.0`) dans `package.json`, création de `src/scene/renderer.js` (`preference: ['webgl', 'canvas']`, `worldRoot`, `dissolveLayer`, `backstage`), Paper Flip 2.5D GPU (`MeshPlane`), fondu enchaîné `RenderTexture`, chargement parallèle via `fetch + createImageBitmap` (≤ `4 096 px`), synchro des objets tenus pendant le pivot, mise à jour des tests unitaires, E2E, comptages et de `docs/ARCHITECTURE.md` ; rappel **refonte du chariot** (design, gameplay et récupération) inscrit dans `docs/SUIVI.md`.
+- **Stabilisation CI, `CanvasRenderer` et suite WebGL** (`e8880a8` → `9c9d459`) : rejet du WebGL logiciel (`failIfMajorPerformanceCaveat: true`), unification `CanvasRenderer` (`--disable-webgl`) entre local et CI pour les tests fonctionnels, ajout de `tests/e2e/webgl.spec.js`, attentes en temps de jeu (`waitGameTime`), essai CI dédié (`ci-essai.yml`) validé vert (`7 min 09 s`) puis retiré (`9c9d459`) ; note de cohérence des deux plafonds de pas de temps (`0,083 s` vs `0,1 s`) ajoutée dans `docs/SUIVI.md`.
+
+**Informations non vérifiables dans Git** : relevés bruts complets du banc POC (i/s, p95/p99, ms exacts) sur PC et Oppo Reno 2 et détail des essais manuels (la validation officielle sur appareil est planifiée en **P2.3 / P2.4**).
+
+---
+
+## Séance 81 — 25–26/11/2026 — Traversée des bords, perspective sol plat, héros 8 dir. (16 images), Paper Flip 2.5D, profils `F2`, audio CC0, hall 2 600 px, Rayon 2 origami et décision « PC d'abord » *(rattrapage P2.1 d'après Git)*
+
+**Commits sur `main`** : `68a7a5b` → `6717b03` (37 commits).
+
+**Fait (vérifié dans l'historique Git et `docs/SUIVI.md`)** :
+- **Version live & traversée des bords** (`68a7a5b` → `938d063`) : version live en dev + synchro `?v=` ; traversée automatique des bords calée au 1ᵉʳ pixel selon `z` jusqu'à 100 % hors-champ en sortie et arrivée collée au bord.
+- **Perspective & décors** (`ee07fe0` → `5dca05b`, `e271c87`, `c88f217` → `7d0a2a3`, `b152c9c`, `6717b03`) : point de fuite réel (`horizonY`) dans le hall et le Rayon 1, plante et tour de paniers détourées en props, brume continue du couloir, grille de perspective `F6`, **élargissement équilibré du hall d'accueil à `2600×1080`** (extérieur `2800×1080`, 0 bande noire en 20:9 / 21:9, recalage de l'agent A6) et **Rayon 2 en décor origami temporaire** (sarcelle) avec produits recalés.
+- **Héros origami 8 directions complètes** (`c6d2557` → `b0d18af`, `85b880e`, `3ff9e49`) : marches 16 images sur les 5 vues uniques (`S`, `SE`, `E`, `NE`, `N` → 8 directions avec miroirs), 5 poses fixes debout + 3 clignements, détourage des trous internes et liseré blanc interne `4 px` (89 sprites dans `public/art/heros-test/`), recalibrage HSL et documentation du pipeline dans `docs/DIRECTION_ARTISTIQUE.md`.
+- **Virages fluides, Paper Flip 2.5D & profils `F2`** (`be74513` → `a8ca61b`) : lissage angulaire, hystérésis directionnelle, synchronisation de phase de marche, retournement papier 2.5D (d'abord sur maillage 32 bandes CSS/Canvas), et profils de réglages nommés dans `F2` (`src/ui/settingsProfiles.js`, `src/ui/settingsProfilesUi.js`, copie `.bak` + export/import JSON).
+- **Audio CC0, transitions & priorité plateforme** (`ef5ad06` → `f4e4c43`) : 3 sons de pas CC0 alternés par défaut (`public/audio/pas-carrelage-g.mp3`, `public/audio/pas-carrelage-d.mp3`, `public/audio/pas-caoutchouc.mp3`), retrait du son papier au retournement, musique unique **`Airport Lounge`** (`#651533`, 30 s, CC0 ; ancienne bossa archivée en réserve), validation du **fondu enchaîné pur** avec suppression des 5 autres styles (`mist`, `flip`, `double`, `strips`, `wipe`), et décision **« PC d'abord, mobile/Android en bonus »**.
+
+**Informations non vérifiables dans Git** : comptes rendus chiffrés des suites locales (`npm test` / E2E) et éventuels essais manuels sur PC ou téléphone réel non consignés dans les messages de commit.
 
 ---
 

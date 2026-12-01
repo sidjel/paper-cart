@@ -57,8 +57,8 @@ Structure ✅ VALIDÉ · fin mot de l'histoire ❓ À DÉFINIR.
 - **Acte II — La Réalité** : réserves poisseuses, zones interdites, employés oubliés.
 - **Acte III — La Caisse Finale** : confrontation avec le Gérant ; sens réel de la sortie ❓ À DÉFINIR.
 
-## L'accueil, un lieu à part ✅ VALIDÉ (séance 37 ; construction en cours : A6)
-- À terme, distinct du premier rayon : grand hall d'entrée, portes automatiques, **portique de sécurité**, **agent de sécurité**, présentoir de Scanettes et de paniers, **comptoir** d'échange panier → chariot. Un **point de retour** du joueur. (En attendant, l'accueil provisoire reste au début du rayon d'essai.)
+## L'accueil, un lieu à part ✅ VALIDÉ (séance 37 ; A6 construite et validée temporairement `379f554`)
+- Distinct du premier rayon (`src/data/places/accueil.json`, où la partie commence) : grand hall d'entrée, portes automatiques, **portiques de sécurité**, **agent de sécurité**, présentoir de Scanettes et de paniers, **comptoir** d'échange panier → chariot. Un **point de retour** du joueur.
 - ❓ À DÉFINIR : c'est en passant le portique que le héros est **scanné par le magasin et aplati** (enregistré comme un article) ; le « bip » du portique serait le **dernier son** dont il se souvient avant son trou de mémoire.
 
 ## L'intro du jeu 🧪 À TESTER (séance 43, textes [TEMP] dans `src/data/intro.json`)

@@ -50,9 +50,9 @@ Reprise de `docs/archive/maxi-gouffre-GAME_DESIGN.md` §7.3 et §7.4. **Effets d
 - **6 recettes** : Milkshake Protéiné (banane + lait) · Burger Gras (steak + baguette) · Petit-Dèj Épique (lait + céréales) · Ado Muet (enfant + console) · Plante Mutante (plante + pile pourrie) · Lance de Fortune (baguette + scotch).
 
 ## Déjà en place dans le jeu (provisoire, d'après le code)
-- 12 produits scannables (`src/data/products.json`) : 10 sur l'étagère, 1 sur une table, 1 dans le chariot.
+- 12 produits définis dans `src/data/products.json` : dans `rayon-essai` (10 sur l'étagère, 1 sur une table, 1 dans le chariot) et 6 sur l'étagère dans `rayon-2`.
 - Une carte = nom, puissance, stade de départ (Frais ou Mûr), propriétés ; icône de stade (forme + couleur).
-- Le Panier liste les cartes, sans interaction. Pas de vieillissement, pas de familles, pas de combat.
+- Le Panier comporte deux onglets (Cartes avec filtres, retournement en grand au clic/toucher et échange quand il est plein ; Objets). Pas de vieillissement, pas de familles, pas de combat.
 
 ## Technique du combat 🧪 À TESTER (prototype B ; noté séance 64)
 - Le combat se joue **dans le décor déjà chargé** (aucun rechargement de lieu) ; la caméra cadre le duel ; marche, scan et animations d'ambiance sont en pause.
