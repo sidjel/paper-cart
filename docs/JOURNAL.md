@@ -18,6 +18,33 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 91 — 01/12/2026 — Amélioration de `fin-seance` (économie de tokens sans réduire les vérifications)
+
+**Décisions de l'auteur (`1A`, `2B`)** :
+- Installation et authentification de `gh` (`v2.106.0`, compte `sidjel`) sur le PC Windows.
+- Conservation d'une ligne courte avec les deux adresses du serveur local (PC + Wi-Fi) dans la réponse finale, conformément à la préférence globale de l'auteur.
+- Ajout des deux précisions validées : récupération préalable de l'`<id>` du run du commit poussé avant `gh run watch`, et formulation neutre pour les tâches en arrière-plan (« si l'outil met la commande en arrière-plan », délai de notification long).
+
+**Fait** :
+- `.agents/skills/fin-seance/SKILL.md` (source unique partagée, frontmatter YAML conservé intact pour la parité avec `.claude/skills/fin-seance/SKILL.md`) :
+  - **E2E compacts et silencieux** : `npm run test:e2e -- --reporter=dot` (sans modifier `playwright.config.js`), une seule commande sans messages d'avancement intermédiaires, lecture du bilan complet et des échecs seulement, contrôle du code de sortie.
+  - **CI GitHub Actions silencieuse** : une seule commande qui récupère l'`<id>` du run du commit poussé puis attend via `gh run watch <id> --exit-status --compact -i 30` (sortie redirigée/ignorée), contrôle du code de sortie uniquement, et `gh run view <id> --log-failed` seulement en cas d'échec.
+  - **Arrière-plan** : délai de notification long (ex. 8–10 min) sans vérifications répétées.
+  - **Réponse finale concise (~15 lignes)** : ne pas recopier le rapport détaillé du journal, aucun lien `file:///`, une ligne courte avec les 2 adresses du serveur local et le lien `?v=<commit>`.
+- Aucune autre règle modifiée, aucune dépendance ajoutée, `playwright.config.js` intact.
+
+**Vérifié en local (PC Windows)** :
+- `gh` : `v2.106.0` authentifié (`sidjel`, scopes `repo`, `workflow`). *(Note technique : `gh` étant installé pendant la séance, le shell courant l'a appelé via son chemin complet `C:\Program Files\GitHub CLI\gh.exe` en attendant le prochain redémarrage de l'environnement.)*
+- `npm test` : **35 fichiers, 269/269 tests verts** (dont 10/10 dans `tests/unit/regles.test.js`) + Knip vert.
+- `npm run build` : vert (`1,01 s`).
+- `npm run test:e2e -- --reporter=dot` : **193 exécutés — 132 réussis, 61 sautés, 0 échec** (`8,1 min`), dont **projet `webgl` 3/3 réussis** sur **`NVIDIA GeForce GTX 970 (ANGLE Direct3D11)`**.
+- Serveur local de développement : actif dans `C:\Paper Cart - krita-codex-mcp` (`http://localhost:5173/` et `http://192.168.219.201:5173/`).
+- Non vérifié (sans objet pour cette séance purement procédurale) : essai manuel en jeu sur PC réel, téléphone réel et vraie manette.
+
+**Prochaine étape** : rappel **P1.5** (sauvegarde hors PC de `_assets_stock/`), puis **P2.1** (rattrapage `docs/JOURNAL.md` séances 81–83 et mise à jour factuelle des documents).
+
+---
+
 ## Séance 90 — 01/12/2026 — Revue d'adaptation des règles au projet actuel (PixiJS v8, HTML/CSS, PC d'abord, 4K, garde-fous)
 
 **Décisions de l'auteur (plan des 11 points + 4 corrections)** :
