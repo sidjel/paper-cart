@@ -19,7 +19,7 @@
 
 ## Git
 - On travaille directement sur `main` : chaque push publie le jeu, que l'auteur teste aussitôt sur PC et téléphone.
-- **Ne jamais pousser une version qui ne passe pas les tests** ou qui affiche des erreurs console.
+- **Avant de pousser** : tests de la logique (`npm test`), construction, tests E2E de la partie modifiée et test de fumée (`titre.spec.js` et `autodiag.spec.js`) ; série E2E complète en local si le changement touche la boucle du jeu, le moteur d'affichage, les entrées ou le chargement des lieux. Jamais d'erreur console. La CI lance la série complète et bloque la publication si un test échoue ; un échec CI se corrige aussitôt par un nouveau commit. Le rapport cite les tests lancés.
 - Un commit par changement cohérent, avec un message clair en français.
 - Quand l'auteur valide une étape : procédure **`valider`**.
 - Relecture à froid à la fin d'une étape importante : l'auteur peut demander un audit externe en lecture seule.

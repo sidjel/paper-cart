@@ -26,6 +26,7 @@ export default defineConfig({
   globalTeardown: './tests/e2e/teardown.js',
   timeout: 30_000,
   retries: 0,
+  workers: process.env.CI ? 4 : undefined,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173/' },
   webServer: {

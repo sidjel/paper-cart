@@ -8,7 +8,7 @@ description: À utiliser à la fin de chaque séance de travail sur Paper Cart (
 ## Étapes de fin de séance (`GEMINI.md`, « Une séance » et « Dépôt et publication »)
 1. **Vérifications avant d'annoncer** :
    - version jouable et sans erreur console ;
-   - `npm test` (logique, garde-fous, Knip), `npm run build` et **`npm run test:e2e -- --reporter=dot`** verts (sans modifier `playwright.config.js`, ou indiquer clairement et honnêtement ce qui n'a pas été relancé, ex. commit purement documentaire) ;
+   - appliquer la règle de `GEMINI.md` (« Git », « Avant de pousser ») avec `--reporter=dot` pour les tests E2E (et indiquer clairement dans le rapport ce qui a été lancé) ;
    - **E2E compacts et silencieux** : une seule commande, sans messages d'avancement intermédiaires (application de « pas de commentaire pas à pas »). Lire le bilan complet (exécutés, réussis, échoués, sautés) et le détail des échecs, sans relire les tests réussis un par un. Toujours contrôler le code de sortie ;
    - **CI GitHub Actions après `git push origin main`** : une seule commande qui récupère d'abord l'`<id>` du run du commit poussé (en attendant son apparition quelques secondes si besoin), puis attend la fin via `gh run watch <id> --exit-status --compact -i 30` (sortie redirigée ou ignorée, sans lire son affichage pendant l'attente ni envoyer de messages d'avancement), puis contrôle seulement le code de sortie ; **en cas d'échec seulement** : `gh run view <id> --log-failed` ;
    - **Arrière-plan** : si l'outil met la commande E2E ou CI en arrière-plan, poser un délai de notification long (ex. 8–10 min) et attendre le résultat final sans vérifications répétées ;
