@@ -185,3 +185,67 @@ describe('garde-fous : liens entre documents', () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 });
+
+describe('garde-fous : CREDITS.md (P3.1)', () => {
+  it('chaque image ou son de public/art/ et public/audio/ est cité dans CREDITS.md', () => {
+    const mediaExts = ['.webp', '.png', '.jpg', '.jpeg', '.svg', '.mp3', '.ogg', '.wav', '.m4a'];
+    const allMedia = [
+      ...(existsSync('public/art') ? files('public/art', mediaExts) : []),
+      ...(existsSync('public/audio') ? files('public/audio', mediaExts) : []),
+    ].map((p) => p.replaceAll('\\', '/'));
+
+    const cited = new Set();
+    const folderRules = []; // { dir, ext, expectedCount }
+
+    for (const line of read('CREDITS.md').split(/\r?\n/)) {
+      if (!line.trim().startsWith('|')) continue;
+      const cols = line.split('|').map((c) => c.trim());
+      const cell = cols[2] ?? '';
+      if (!cell || cell === 'Fichier(s)' || /^-+$/.test(cell)) continue;
+
+      // Dossier de base de la ligne (ex. public/art/accueil/ ou dirname d'un fichier cité).
+      const dirMatch = cell.match(/`(public\/(?:art|audio)\/[^`]*\/)`/);
+      const firstFile = cell.match(/`(public\/(?:art|audio)\/[^`]+\.[a-z0-9]+)`/i);
+      const baseDir = dirMatch
+        ? dirMatch[1]
+        : firstFile
+          ? firstFile[1].replace(/[^/]+$/, '')
+          : '';
+
+      // 1. Plages numérotées : `oiseau-1.webp`..`oiseau-6.webp`
+      for (const [, pre, a, ext, b] of cell.matchAll(/`([^`/]+?)(\d+)(\.[a-z0-9]+)`\.\.`\1(\d+)\3`/gi)) {
+        const start = Number(a);
+        const end = Number(b);
+        for (let k = start; k <= end; k++) cited.add(`${baseDir}${pre}${k}${ext}`);
+      }
+
+      // 2. Fichiers complets ou noms locaux cités entre backticks
+      for (const [, tok] of cell.matchAll(/`([^`]+)`/g)) {
+        if (/^public\/(?:art|audio)\/.+\.[a-z0-9]+$/i.test(tok)) {
+          cited.add(tok);
+        } else if (baseDir && !tok.includes('/') && !tok.includes('*') && /\.[a-z0-9]+$/i.test(tok)) {
+          cited.add(`${baseDir}${tok}`);
+        }
+      }
+
+      // 3. Règles de dossier déclarées explicitement (placeholder .svg, lot compté ex. 89 sprites)
+      if (dirMatch) {
+        const svgAll = cell.match(/tous les fichiers \.svg/i);
+        if (svgAll) folderRules.push({ dir: baseDir, ext: '.svg', expectedCount: null });
+        const spriteCount = cell.match(/(\d+)\s+sprites/i);
+        if (spriteCount) folderRules.push({ dir: baseDir, ext: '.webp', expectedCount: Number(spriteCount[1]) });
+      }
+    }
+
+    for (const rule of folderRules) {
+      const matched = allMedia.filter((p) => p.startsWith(rule.dir) && p.endsWith(rule.ext));
+      if (rule.expectedCount !== null) {
+        expect(matched.length, `${rule.dir} : nombre de fichiers ${rule.ext} différent de CREDITS.md`).toBe(rule.expectedCount);
+      }
+      for (const p of matched) cited.add(p);
+    }
+
+    const uncredited = allMedia.filter((p) => !cited.has(p));
+    expect(uncredited).toEqual([]);
+  });
+});

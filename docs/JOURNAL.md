@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 98 — 02/12/2026 — Outillage P3.1, P3.2 (abandonné) et P3.3
+
+**Fait** :
+- **P3.1** : ajout dans `tests/unit/regles.test.js` d'un contrôle sans dépendance qui échoue si une image ou un son de `public/art/` ou `public/audio/` (`[TEMP]` compris) n'est pas cité dans `CREDITS.md` (gère chemins complets, noms dans le dossier de la ligne, plages `a-1..a-6`, dossier `placeholder/` `.svg` et comptage exact des sprites `heros-test/`).
+- **P3.3** : `tools/README.md` complété en version courte (installation locale MCP Krita `0.2.2`, plugin Krita, FFmpeg, usage et paramètres de `tools/video_to_sprites.ps1`, sans chemin personnel ni secret).
+- **P3.2 (hook `pre-push`)** : abandonné sur décision de l'auteur (déjà couvert par `fin-seance` et la CI) ; P3.1 (`✅`), P3.2 (`❌ abandonné`) et P3.3 (`✅`) archivés dans `docs/SUIVI-archive.md` et retirés de `docs/SUIVI.md`.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 274/274 tests verts** (dont `regles.test.js` 11/11 avec contrôle `CREDITS.md`) + Knip vert. (`npm run build` et E2E couverts par la CI GitHub Actions.)
+
+**Prochaine étape** : correction des détours au clic/doigt (`pathfinding` coins concaves + ajustement des zones de marche) après validation du diagnostic par l'auteur.
+
+---
+
 ## Séance 97 — 02/12/2026 — Étape P2.4 validée (PixiJS v8 sur appareil : `d83771a`)
 
 **Validation de l'auteur (essais à l'œil sur `d83771a` : tout est OK)** :

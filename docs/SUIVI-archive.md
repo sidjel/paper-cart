@@ -258,6 +258,9 @@ Déplacés tels quels depuis `docs/SUIVI.md` sans rien supprimer (points `✅` /
 | **P2.4 — Validation officielle de PixiJS v8 sur appareil** | 97 | ✅ | Validé par l'auteur sur `d83771a` (02/12/2026) : rendu WebGL sur PC 4K et Oppo Reno 2, transitions normales, absence de clignotement à froid, vraie manette physique et retour propre après mise en veille (`valider` appliqué dans `docs/JOURNAL.md` et `docs/PROTOTYPES.md`). |
 | Clignotement à froid du héros au 1ᵉʳ lancement | 80–97 | ✅ | Re-vérifié à froid sous PixiJS v8 sur `d83771a` (P2.4) : OK, aucun clignotement. |
 | Vraie manette et entrées (pause débranchement, aides selon appareil, relâchement focus) | 64–97 | ✅ | Validé sur vraie manette par l'auteur sur `d83771a` (P2.4) : tout est OK (la partie essai complet d'A7 sur PC reste rattachée à la ligne `👀` du Rayon 2 / ouvertures A7). |
+| **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** | 98 | ✅ | Contrôle ajouté dans `tests/unit/regles.test.js` (sans dépendance) : échoue si une image ou un son de `public/art/` ou `public/audio/` n'est pas cité dans `CREDITS.md` (`[TEMP]` compris). |
+| **P3.2 — Hook Git local `pre-push`** | 98 | ❌ abandonné | Décision de l'auteur (séance 98) : déjà couvert par la procédure `fin-seance` et la CI GitHub Actions. |
+| **P3.3 — Documenter le MCP Krita dans `tools/README.md`** | 98 | ✅ | Version courte ajoutée dans `tools/README.md` (MCP Krita `0.2.2`, plugin Krita, FFmpeg, usage de `tools/video_to_sprites.ps1`, sans chemin personnel ni secret). |
 
 ### 2. Lignes déjà faites (avec preuve), obsolètes (remplacées) ou doublons couverts par P2.3 / P4
 | Ancienne ligne (`SUIVI.md`) | Séance | Ancien état | Motif d'archivage |

@@ -7,12 +7,9 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 
 ## Ouvert
 
-### 1. Feuille de route (P3.1 à P4)
+### 1. Feuille de route (P4)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** *(optionnel)* | 90 | 🔧 | Vérifier que tout média non-placeholder de `public/art/` et `public/audio/` est cité dans `CREDITS.md`. *(Le contrôle « zéro Filter » initial est remplacé par la décision `2A`.)* |
-| **P3.2 — Hook Git local `pre-push`** *(optionnel)* | 90 | ❓ | Lancer automatiquement `npm test` + `npm run build` avant un push ; à décider avec l'auteur. |
-| **P3.3 — Documenter le MCP Krita dans `tools/README.md`** *(optionnel)* | 90 | 🔧 | Documenter l'installation locale hors dépôt du MCP Krita (`0.2.2`), plugin Krita, FFmpeg et usage de `tools/video_to_sprites.ps1`. |
 | **P4 — Travaux reportés au bon jalon** *(plus tard)* | 90 | 🔧 | Police `Segoe Print Bold` → SIL OFL (avant vente / D, `CREDITS.md`) ; `docs/IMAGES.md` (rognage au plus près + point d'appui aux pieds) + outil unique `tools/` (avant D) ; découpage `src/main.js` et `src/style.css` (entrée de B, sur accord) ; alertes Dependabot seules sur GitHub (avant C/D). |
 
 ### 2. À tester et valider par l'auteur (`👀`)
