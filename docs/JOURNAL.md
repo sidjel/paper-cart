@@ -19,6 +19,24 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 103 — 02/12/2026 — Hôtesse d'accueil origami animée (planche unique 24 images, `1A + 2A + 3A`)
+
+**Fait** :
+- **Sources archivées sans audio** dans `_assets_stock/hotesse_v1/` (`hotesse_face.jpg`, `blonde_regarde.mp4`, `blonde_qui_parle.mp4`, `planche_contact.png`).
+- **Planche unique WebP (`public/art/accueil/hotesse-sheet.webp`, `1 680 × 976 px`, `370 Ko`, q96)** : 24 cellules `280 × 244 px` en grille `6 × 4` (1 pose de référence face + 15 attente regards/cheveux `MAD min 0,96` + 8 parole `MAD min 2,67`, 0 doublon), détourage strict + trous internes vidés (triangle bras/tête) + recalibrage HSL sur l'image de face + netteté 3×3 + liseré papier blanc continu, alignées au même cadre et au même point d'appui (ligne de ceinture sur le comptoir). Inscrite dans `CREDITS.md` (« générées à l'aide de Gemini omni et gemini neon »).
+- **Logique pure (`src/core/hotesse.js`, `tests/unit/hotesse.test.js`)** : `hotesseFrame` gère la boucle d'attente, la bascule immédiate sur la boucle de parole pendant l'écriture de sa bulle (`voices.typing()`), et l'option « Réduire les animations » (attente figée sur la pose de face `0`, parole ralentie ÷2, choix `3A`). Retrait du miroir gauche/droite (`hotesseFacing`, choix `2A`).
+- **Affichage & réglages (`src/scene/placeView.js`, `src/game/hotesse.js`, `src/main.js`, `src/data/places/accueil.json`, `src/config.js`, `src/data/aide-reglages.json`)** : découpe des 24 sous-textures une seule fois au chargement de l'accueil (0 allocation en jeu, libérées au départ), réglages `hotesse.idleFps = 4.5` et `hotesse.talkFps = 9` dans `⚙`.
+- **Budget `accueil`** : **+0 image** (remplace `hotesse.svg` → reste dans `132`) et **≤ 20 Mpx** (aucun plafond relevé).
+
+**Vérifié en local (PC Windows)** :
+- `npm run build` vert · `npm test` : **36 fichiers, 283/283 tests verts** (dont `hotesse.test.js`, contrôle `CREDITS.md` et Knip).
+- E2E ciblés + comptages + fumée (`comptages.spec.js`, `a8.spec.js`, `titre.spec.js`, `autodiag.spec.js`) verts, 0 erreur console.
+- À vérifier par l'auteur à l'œil sur PC et smartphone (fluidité des deux boucles derrière le comptoir, synchronisation bulle/parole, et option « Réduire les animations »).
+
+**Prochaine étape** : remplacer l'agent de sécurité provisoire par son sprite origami, puis revoir le chariot (**A8**).
+
+---
+
 ## Séance 102 — 02/12/2026 — Empreinte au sol du héros (polygone rétréci en perspective dans `compileMask`) + affichage `F4`
 
 **Choix technique** : polygone rétréci une seule fois au chargement dans `compileMask` (façon « rayon d'agent »), avec décalage des deux extrémités de chaque bord selon `scaleAt(z)` (exact sur les murs verticaux, horizontaux et obliques). Zéro calcul supplémentaire en jeu, aucune retouche de `movement.js`, `pathfinding.js`, `chariot.js` ni `pile.js`.

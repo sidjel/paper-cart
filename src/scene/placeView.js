@@ -3,7 +3,7 @@
 // et de quoi le défaire proprement en partant.
 // Le héros, sa poussière, le chariot et le repère au sol passent d'un lieu à l'autre (montés sur acteurs).
 
-import { Sprite } from 'pixi.js';
+import { Rectangle, Sprite, Texture } from 'pixi.js';
 import { createStage } from './stage.js';
 import { createProps } from './props.js';
 import { createProducts } from './products.js';
@@ -68,6 +68,7 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
     guard,
     hotesse,
     destroy() {
+      hotesse?.destroy?.();
       products.destroy();
       debugPerspective.destroy();
       stage.destroy();
@@ -91,13 +92,43 @@ function createGuardView(images, g, parent) {
 }
 
 // L'hôtesse d'accueil (A8) : un Sprite unique sur le calque acteurs (derrière le héros via depthRef).
+// Si h.sheet est présent, découpe la planche unique en sous-textures une seule fois au chargement (0 allocation en jeu).
 function createHotesseView(images, h, parent) {
   const rec = images.get(h.image);
-  const sprite = new Sprite(rec.texture);
+  let frames;
+  let size;
+  let ownedFrames = false;
+  if (h.sheet) {
+    const { cols, rows, w: sw, h: sh } = h.sheet;
+    const kx = rec.texture.width / Math.max(1, rec.w);
+    const ky = rec.texture.height / Math.max(1, rec.h);
+    frames = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        frames.push(new Texture({
+          source: rec.texture.source,
+          frame: new Rectangle(c * sw * kx, r * sh * ky, sw * kx, sh * ky),
+        }));
+      }
+    }
+    size = [sw, sh];
+    ownedFrames = true;
+  } else {
+    frames = [rec.texture];
+    size = [rec.w, rec.h];
+  }
+  const sprite = new Sprite(frames[0]);
   sprite.label = 'actor:hotesse';
-  sprite.anchor.set(h.anchor[0] / rec.w, h.anchor[1] / rec.h);
+  sprite.anchor.set(h.anchor[0] / size[0], h.anchor[1] / size[1]);
   sprite.x = h.at[0];
   sprite.y = h.at[1];
   parent.addChild(sprite);
-  return { sprite, size: [rec.w, rec.h] };
+  return {
+    sprite,
+    frames,
+    size,
+    destroy() {
+      if (ownedFrames) for (const t of frames) t.destroy(false);
+    },
+  };
 }

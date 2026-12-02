@@ -33,6 +33,8 @@
     "character.dustDuration": "Temps pendant lequel le nuage reste visible.",
     "character.dustOpacity": "Opacité du nuage de poussière. Plus bas : plus discret.",
     "character.walkAnimSpeed": "Vitesse des images de marche. Plus haut : petits pas rapides ; plus bas : grands pas lents.",
+    "hotesse.idleFps": "Vitesse de la boucle d'attente de l'hôtesse derrière le comptoir (regards et cheveux). 0 : figée sur la pose de face.",
+    "hotesse.talkFps": "Vitesse de l'animation de parole de l'hôtesse pendant que sa bulle s'écrit.",
     "input.virtualJoystick": "Au doigt : un joystick apparaît là où l'on pose le doigt, sur la gauche de l'écran ; la droite garde le « toucher pour aller ».",
     "input.joystickRadius": "Taille du joystick virtuel. Plus grand : commande plus précise, mais prend plus de place.",
     "input.doubleTapTime": "Temps maximum entre deux touchers pour faire un double toucher (aller scanner un produit, prendre le chariot).",

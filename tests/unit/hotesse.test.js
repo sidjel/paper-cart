@@ -6,7 +6,7 @@ import {
   createHotesse,
   exchangeRollForToken,
   hotesseAction,
-  hotesseFacing,
+  hotesseFrame,
   nearHotesse,
   talkToHotesse,
 } from '../../src/core/hotesse.js';
@@ -40,10 +40,22 @@ describe('hotesse (core/hotesse.js)', () => {
     expect(nearHotesse(DEF, { x: 1400, z: 206 })).toBe(false);
   });
 
-  it('suit le héros du regard avec une zone morte au centre', () => {
-    expect(hotesseFacing(DEF, 900, 1)).toBe(-1);
-    expect(hotesseFacing(DEF, 1300, -1)).toBe(1);
-    expect(hotesseFacing(DEF, 1110, -1)).toBe(-1);
+  it('anime l’attente en boucle, bascule sur la parole quand elle parle, et fige l’attente si réduire les animations', () => {
+    const sheet = { idle: 15, talk: 8 };
+    const p = { idleFps: 5, talkFps: 10 };
+    // Attente : indices 1..15 en boucle
+    expect(hotesseFrame(sheet, 0, false, p, false)).toBe(1);
+    expect(hotesseFrame(sheet, 0.2, false, p, false)).toBe(2);
+    expect(hotesseFrame(sheet, 2.8, false, p, false)).toBe(15);
+    expect(hotesseFrame(sheet, 3.0, false, p, false)).toBe(1);
+    // Parole : indices 16..23 en boucle
+    expect(hotesseFrame(sheet, 0, true, p, false)).toBe(16);
+    expect(hotesseFrame(sheet, 0.1, true, p, false)).toBe(17);
+    expect(hotesseFrame(sheet, 0.7, true, p, false)).toBe(23);
+    expect(hotesseFrame(sheet, 0.8, true, p, false)).toBe(16);
+    // Réduire les animations (choix 3A) : attente figée sur 0 (Ref), parole ralentie ÷2
+    expect(hotesseFrame(sheet, 1.4, false, p, true)).toBe(0);
+    expect(hotesseFrame(sheet, 0.2, true, p, true)).toBe(17);
   });
 
   it('propose parler sans monnaie, échanger avec rouleau ou jeton', () => {

@@ -1028,7 +1028,6 @@ function render() {
   sprite.render(shown.x, shown.y, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
   sprite.setLevel(shown.level);
   guard.render(a);
-  hotesse.render(walker.x);
   chariot.render(a, depthRefs);
   pile.render(time);
   hud.setSkip(voices.canSkip() && !sm.is('pause') && !sm.is('menu'));
@@ -1047,6 +1046,7 @@ function render() {
   const reach = free && pk < 0 ? nearestProduct(productState, walker, config.scan) : -1;
   const asideP = voices.asideP;
   if (asideP === 0) storeTime = time; // pendant un aparté, le temps du magasin est figé
+  hotesse.render(storeTime, voices.typing() && voices.narrator.voice === 'hotesse', config.display.reduceMotion);
   if (pk >= 0) products.markAt(1000 + pk, pickupState[pk].x, pickupState[pk].y - pickupState[pk].h, storeTime);
   else products.setMarker(reach, storeTime);
   // Rien à prendre ni à scanner : hôtesse d'accueil, sinon lâcher ou pousser le chariot.

@@ -59,6 +59,10 @@ export const config = {
   guard: {
     speed: 260, // agent de sécurité du hall : vitesse de marche, quand il va de son poste à sa place au début (px/s)
   },
+  hotesse: {
+    idleFps: 4.5, // hôtesse d'accueil : vitesse de la boucle d'attente (images/s)
+    talkFps: 9, // hôtesse d'accueil : vitesse de l'animation de parole pendant sa bulle (images/s)
+  },
   places: {
     fade: 0.34, // changement de lieu : durée du fondu enchaîné pur (s) ; 0 = direct
     waitAfter: 0.3, // chargement plus long que ça (s) : un petit signe d'attente apparaît
@@ -260,6 +264,8 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'character.dustDuration', label: 'Durée de la poussière', min: 0.15, max: 1.5, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'character.dustOpacity', label: 'Opacité de la poussière', min: 0.1, max: 1, step: 0.05 },
   { group: 'Personnage', key: 'character.walkAnimSpeed', label: 'Vitesse des pas (images)', min: 0.4, max: 2.5, step: 0.05, unit: '×' },
+  { group: 'Personnage', key: 'hotesse.idleFps', label: 'Hôtesse : vitesse attente', min: 0, max: 15, step: 0.5, unit: 'i/s' },
+  { group: 'Personnage', key: 'hotesse.talkFps', label: 'Hôtesse : vitesse parole', min: 0, max: 24, step: 0.5, unit: 'i/s' },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },

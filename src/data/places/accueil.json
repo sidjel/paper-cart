@@ -38,8 +38,8 @@
       "size": [240, 340]
     },
     "hotesse": {
-      "src": "art/placeholder/hotesse.svg",
-      "size": [200, 190]
+      "src": "art/accueil/hotesse-sheet.webp",
+      "size": [1680, 976]
     },
     "oiseau-1": {
       "src": "art/accueil/oiseau-1.webp",
@@ -373,11 +373,12 @@
     "stopTime": 0.9
   },
   "hotesse": {
-    "comment": "Hôtesse d'accueil (A8) derrière le comptoir, à droite de l'écran d'ordinateur. Suit le héros du regard ; slogans en boucle, échange du rouleau de papier toilette contre le chariot.",
+    "comment": "Hôtesse d'accueil origami (planche 24 images : 1 Ref + 15 Attente + 8 Parole) derrière le comptoir, à droite de l'écran d'ordinateur. Slogans en boucle, échange du rouleau de papier toilette contre le chariot.",
     "image": "hotesse",
+    "sheet": { "cols": 6, "rows": 4, "w": 280, "h": 244, "idle": 15, "talk": 8 },
     "at": [1326, 718],
-    "anchor": [100, 182],
-    "scale": 0.80,
+    "anchor": [140, 234],
+    "scale": 0.72,
     "depthRef": 230,
     "talkX": 1326,
     "talkZ": 200,

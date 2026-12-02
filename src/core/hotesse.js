@@ -1,12 +1,11 @@
 // L'hôtesse d'accueil (A8) : logique pure, sans écran ni hasard.
-// Derrière son comptoir, elle suit le héros du regard ; quand on lui parle :
+// Derrière son comptoir, elle joue son cycle d'attente (regards gauche/droite et cheveux) ou son cycle
+// de parole (calé sur l'écriture de sa bulle) ; quand on lui parle :
 //  1. Si le héros a un rouleau de papier toilette (et pas de jeton) : elle propose de l'échanger contre un jeton ;
 //  2. Si le héros a un jeton : elle propose aussitôt le chariot (« Vous voulez un chariot ? » : Oui / Non) ;
 //  3. Sans jeton : elle récite ses slogans naturellement dans l'ordre, glisse une seule fois sa proposition de
 //     chariot après slogansBeforeOffer slogans, puis continue le reste de ses 10 slogans sans jamais boucler
 //     artificiellement sur la question, avant une réplique d'attente polie.
-
-const GAZE_DEADZONE = 18; // évite de basculer sans cesse quand le héros est pile en face (px)
 
 export function createHotesse() {
   return {
@@ -23,12 +22,25 @@ export function nearHotesse(def, walker) {
   return dx * dx + dz * dz <= def.range * def.range;
 }
 
-// Sens du regard de l'hôtesse (-1 vers la gauche, 1 vers la droite) pour suivre le héros.
-export function hotesseFacing(def, walkerX, current = 1) {
-  const cx = def.at[0];
-  if (walkerX < cx - GAZE_DEADZONE) return -1;
-  if (walkerX > cx + GAZE_DEADZONE) return 1;
-  return current;
+// Indice d'image sur la planche unique de l'hôtesse :
+//  - 0 : pose de référence (face) ;
+//  - 1 .. idle : boucle d'attente (regards et cheveux) ;
+//  - 1 + idle .. idle + talk : boucle de parole (calée sur l'écriture de sa bulle).
+// Option « Réduire les animations » (choix 3A) : fige l'attente sur la pose 0, ralentit la parole (÷2).
+export function hotesseFrame(sheet, time, talking, p, reduceMotion = false) {
+  if (!sheet) return 0;
+  const idle = sheet.idle ?? 0;
+  const talk = sheet.talk ?? 0;
+  const t = Math.max(0, time);
+  if (talking && talk > 0) {
+    const fps = Math.max(0, p.talkFps ?? 9) * (reduceMotion ? 0.5 : 1);
+    if (fps <= 0) return 0;
+    return 1 + idle + (Math.floor(t * fps) % talk);
+  }
+  if (reduceMotion || idle <= 0) return 0;
+  const fps = Math.max(0, p.idleFps ?? 4.5);
+  if (fps <= 0) return 0;
+  return 1 + (Math.floor(t * fps) % idle);
 }
 
 // Peut-on échanger un rouleau de papier toilette contre un jeton ?
