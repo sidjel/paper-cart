@@ -19,6 +19,31 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 100 — 02/12/2026 — Outillage : 4 workers Playwright en CI et règle allégée avant push
+
+**Fait** (`4b5f28d`) :
+- **`playwright.config.js`** : passage à `workers: process.env.CI ? 4 : undefined` (4 workers en CI uniquement, réglage local inchangé).
+- **`GEMINI.md` (« Git »)** : remplacement de l'ancienne règle par la règle allégée avant push (`npm test`, build, E2E de la partie modifiée + fumée `titre.spec.js` et `autodiag.spec.js` ; série E2E complète en local si le changement touche la boucle du jeu, le moteur d'affichage, les entrées ou le chargement des lieux ; la CI exécute la série complète et bloque la publication en cas d'échec).
+- **`.agents/skills/fin-seance/SKILL.md`** : renvoi vers la règle de `GEMINI.md` (« Git », « Avant de pousser ») sans la recopier.
+
+**Mesure avant / après en CI GitHub Actions (3 passages complets sur `4b5f28d`)** :
+- **Avant (2 workers, run `46858408397` sur `242a816`)** : workflow total **8 min 21 s** · job `tests` **8 min 00 s** · Playwright **7 min 25 s**.
+- **Après (4 workers, 3 passages sur `4b5f28d`)** :
+  - Passage 1 (`46863243836`, push) : total **5 min 25 s** · `tests` **5 min 05 s** · Playwright **4 min 35 s** → vert
+  - Passage 2 (`46864233821`, relance manuelle) : total **5 min 56 s** · `tests` **5 min 32 s** · Playwright **4 min 55 s** → vert
+  - Passage 3 (`46865291498`, relance manuelle) : total **5 min 50 s** · `tests` **5 min 30 s** · Playwright **4 min 50 s** → vert
+- **Bilan** : **3/3 verts**, aucune instabilité ; moyenne totale **5 min 44 s** (**−31 %**, ~2 min 37 s gagnées) et Playwright **4 min 47 s** (**−35 %**, ~2 min 38 s gagnées).
+
+**Vérifié en local (PC Windows)** :
+- `npm run build` vert · `npm test` : **35 fichiers, 278/278 tests verts** + Knip vert.
+- Test de fumée E2E (`tests/e2e/titre.spec.js` et `tests/e2e/autodiag.spec.js`, PC + téléphone simulé) : **13 réussis, 3 sautés, 0 échec** en 49,2 s, 0 erreur console.
+- Serveur local de développement actif : PC `http://localhost:5173/` · Wi-Fi smartphone `http://192.168.219.201:5173/`.
+- Publication GitHub Pages : `https://sidjel.github.io/paper-cart/?v=4b5f28d` (et le commit de ce journal juste après).
+
+**Prochaine étape** : décider d'éventuelles optimisations complémentaires des tests et de la CI (découpage en jobs parallèles `--shard`, `fullyParallel`, cache Chromium, suppression du double build CI) ou revenir à la vérification visuelle `F4` des zones de marche.
+
+---
+
 ## Séance 99 — 02/12/2026 — Correctif détours au clic/doigt (`pathfinding` : coins rentrants du sol) + garde-fou sur grille fine
 
 **Méthode suivie** : `.agents/skills/debogage/SKILL.md` (reproduction avant correctif, preuve rouge → verte, Leçon dans `docs/ARCHITECTURE.md` §15).
