@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findPath, segmentClear, nearestWalkable } from '../../src/core/pathfinding.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
+import { createProjection, scaleAt } from '../../src/scene/projection.js';
+import { config } from '../../src/config.js';
 import { createWalker, setPath, stepWalker } from '../../src/core/movement.js';
 import place from '../../src/data/places/rayon-essai.json';
 import accueil from '../../src/data/places/accueil.json';
@@ -233,25 +235,28 @@ describe('coins rentrants du sol : aucun détour absurde (séance 98)', () => {
     const bad = [];
     for (const f of files) {
       const pl = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-      const m = compileMask(pl.walkMask);
-      const grid = buildRefGrid(m);
-      const anchors = pickGridAnchors(grid, m, pl);
-      for (const aIdx of anchors) {
-        const dist = grid.dijkstra(aIdx);
-        const ax = grid.xs[aIdx % grid.cols];
-        const az = grid.zs[Math.floor(aIdx / grid.cols)];
-        for (const bIdx of anchors) {
-          if (bIdx <= aIdx) continue;
-          const ref = dist[bIdx];
-          if (!Number.isFinite(ref) || ref === 0) continue;
-          const bx = grid.xs[bIdx % grid.cols];
-          const bz = grid.zs[Math.floor(bIdx / grid.cols)];
-          const path = findPath(m, ax, az, bx, bz);
-          const got = pathLength(ax, az, path);
-          // Tolérance : écart discret de la grille fine + marge d'évitement aux coins.
-          const limit = ref * 1.15 + grid.step * 3;
-          if (got > limit) {
-            bad.push(`${pl.id} (${ax},${az})→(${bx},${bz}) : jeu ${Math.round(got)} px vs réf ${Math.round(ref)} px (max ${Math.round(limit)})`);
+      const proj = createProjection(pl.projection, { depthScale: 1 });
+      const fp = { rx: config.walk.footRadiusX, rz: config.walk.footRadiusZ, scaleAt: (z) => scaleAt(proj, z) };
+      for (const [label, m] of [['brut', compileMask(pl.walkMask)], ['empreinte', compileMask(pl.walkMask, fp)]]) {
+        const grid = buildRefGrid(m);
+        const anchors = pickGridAnchors(grid, m, pl);
+        for (const aIdx of anchors) {
+          const dist = grid.dijkstra(aIdx);
+          const ax = grid.xs[aIdx % grid.cols];
+          const az = grid.zs[Math.floor(aIdx / grid.cols)];
+          for (const bIdx of anchors) {
+            if (bIdx <= aIdx) continue;
+            const ref = dist[bIdx];
+            if (!Number.isFinite(ref) || ref === 0) continue;
+            const bx = grid.xs[bIdx % grid.cols];
+            const bz = grid.zs[Math.floor(bIdx / grid.cols)];
+            const path = findPath(m, ax, az, bx, bz);
+            const got = pathLength(ax, az, path);
+            // Tolérance : écart discret de la grille fine + marge d'évitement aux coins.
+            const limit = ref * 1.15 + grid.step * 3;
+            if (got > limit) {
+              bad.push(`${pl.id}[${label}] (${ax},${az})→(${bx},${bz}) : jeu ${Math.round(got)} px vs réf ${Math.round(ref)} px (max ${Math.round(limit)})`);
+            }
           }
         }
       }

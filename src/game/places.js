@@ -75,14 +75,18 @@ export function createPlaces(ui, renderer, game) {
       Object.entries(nextPlace.images).map(([key, im]) => ({ id: key, url: game.base + im.src, w: im.size[0], h: im.size[1], scale: rasterScale })),
     );
     const nextProj = createProjection(nextPlace.projection, config.scene);
-    const mask = compileMask(nextPlace.walkMask);
+    const mask = compileMask(nextPlace.walkMask, {
+      rx: config.walk.footRadiusX,
+      rz: config.walk.footRadiusZ,
+      scaleAt: (z) => scaleAt(nextProj, z),
+    });
     const back = Math.max(...nextPlace.walkMask.area.map((pt) => pt[1]));
     const here = enterPlace(game.world, nextPlace.id, () => ({
       products: buildProducts(nextPlace, game.catalog, (z) => worldToStageY(nextProj, z)),
       pickups: buildPickups(nextPlace, back, (z) => worldToStageY(nextProj, z)),
       pile: nextPlace.pile ? createPile() : null,
     }));
-    const nextView = createPlaceView(renderer, nextPlace, nextImages, game.commonImages(), here, nextProj, config, game.getValue);
+    const nextView = createPlaceView(renderer, nextPlace, nextImages, game.commonImages(), here, nextProj, config, game.getValue, mask);
     return { place: nextPlace, images: nextImages, proj: nextProj, mask, here, view: nextView };
   }
 

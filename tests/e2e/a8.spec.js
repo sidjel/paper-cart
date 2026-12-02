@@ -48,7 +48,7 @@ test('A8 : poussé devant le héros, il se retourne au demi-tour ; lâché, il r
   await expect.poll(async () => (await chariot(page)).pushed).toBe(false);
   const left = await chariot(page);
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(70);
   await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(500);
   c = await chariot(page);

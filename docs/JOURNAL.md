@@ -19,6 +19,30 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 102 — 02/12/2026 — Empreinte au sol du héros (polygone rétréci en perspective dans `compileMask`) + affichage `F4`
+
+**Choix technique** : polygone rétréci une seule fois au chargement dans `compileMask` (façon « rayon d'agent »), avec décalage des deux extrémités de chaque bord selon `scaleAt(z)` (exact sur les murs verticaux, horizontaux et obliques). Zéro calcul supplémentaire en jeu, aucune retouche de `movement.js`, `pathfinding.js`, `chariot.js` ni `pile.js`.
+
+**Fait** :
+- **`src/core/walkmask.js`** : `compileMask(data, footprint)` rétrécit `area` vers l'intérieur et grossit chaque `obstacle` vers l'extérieur selon `{ rx, rz, scaleAt }` (1 itération de point fixe sur `z'` + biseau anti-pointe) ; `updateMaskFootprint` recalcule en place lors d'un réglage dans `⚙` sans réactiver un obstacle déjà retiré (pile tombée).
+- **Réglages (`src/config.js`, `src/data/aide-reglages.json`)** : ajout de `walk.footRadiusX = 46` (demi-largeur à échelle 1, choix `2A`) et `walk.footRadiusZ = 20` (demi-profondeur à échelle 1), exposés et expliqués dans `⚙` (effet immédiat en direct).
+- **Affichage `F4` (`src/scene/debugMask.js`, `src/main.js`, `src/scene/placeView.js`, `src/game/places.js`)** : affiche le sol visuel brut (vert/rouge), la limite praticable du centre des pieds (pointillés jaune/or), et l'ovale exact sous les chaussures du héros (transformation seule, 0 `Graphics.clear()` par image, construit paresseusement à l'activation de `F4`).
+- **Dégagements hors-écran des sorties (`accueil.json`, `rayon-essai.json`, `rayon-2.json`)** : prolongement hors-champ des bords de sortie (`accueil` à droite `2980`, `rayon-essai` à gauche `-340`, arche `+10` à `z = 345`, `rayon-2` sortie retour hors-écran `z = -285`, et `hotesse.talkZ = 200`) pour que toutes les sorties restent franchissables avec l'empreinte active.
+- **Agent de sécurité (`src/core/guard.js`, `src/game/guard.js`)** : la distance à la barrière est mesurée depuis le bord gauche des pieds (`hero.x - footRx - barrierX`) afin que « Stop ! » continue de se déclencher quand les chaussures touchent les portiques (testé dans `tests/unit/guard.test.js`).
+- **Preuve avant / après (`tests/unit/footprint.test.js`, `tests/unit/pathfinding.test.js`)** :
+  - **Avant** : `2/3` tests en échec sur les 4 cas des captures de l'auteur (arche, pilier, mur bleu gauche, accueil) et sur le garde-fou général de débordement.
+  - **Après** : `4/4` tests verts (0 débordement sur l'ensemble des lieux présents et futurs, toutes les sorties/arrivées/bords/`standAt` franchissables et atteignables) + garde-fou général sur grille fine (`pathfinding.test.js`) vert en mode brut **et** en mode empreinte.
+- **Documentation (`docs/ARCHITECTURE.md`)** : règle permanente inscrite en §11 et Leçon ajoutée en §15.
+
+**Vérifié en local (PC Windows)** :
+- `npm run build` vert · `npm test` : **36 fichiers, 283/283 tests verts** + Knip vert.
+- Suite E2E complète (14 fichiers, PC, téléphone simulé, WebGL : **132 réussis, 61 sautés, 0 échec** ; ajustements de seuils de tests E2E dans `a1.spec.js`, `a7.spec.js` et `a8.spec.js` pour tenir compte du nouveau bord élargi des obstacles et du bord avant du rayon 2).
+- À vérifier par l'auteur à l'œil (`F4`) sur PC et smartphone (ajustement éventuel au pixel près de `walk.footRadiusX` et `walk.footRadiusZ` dans `⚙`).
+
+**Prochaine étape** : essai à l'œil (`F4`) par l'auteur sur PC et smartphone, puis suite du jeu (finitions/refonte chariot **A8** ou prototype **B**).
+
+---
+
 ## Séance 101 — 02/12/2026 — Élargissement des zones de marche au plus près des décors (accueil, rayon 1, rayon 2)
 
 **Fait** :

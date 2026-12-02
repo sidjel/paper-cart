@@ -23,7 +23,7 @@ export function createGuard(g) {
   return { x, z, prevX: x, prevZ: z, t: 0, moving: false, warned: false, stopCool: 0, stopT: 0 };
 }
 
-export function stepGuard(s, g, hero, input, speed, dt) {
+export function stepGuard(s, g, hero, input, speed, dt, footRx = 0) {
   s.prevX = s.x;
   s.prevZ = s.z;
   s.t += dt;
@@ -39,7 +39,7 @@ export function stepGuard(s, g, hero, input, speed, dt) {
     s.moving = true;
   }
 
-  const d = hero.x - barrierX(g, hero.z); // distance du héros à la barrière
+  const d = hero.x - footRx - barrierX(g, hero.z); // distance du bord gauche des pieds à la barrière
   const left = input.moveX < 0 || (hero.hasTarget && hero.tx < hero.x - 4);
   if (!left) return null;
   if (!s.warned && d < g.warn) {

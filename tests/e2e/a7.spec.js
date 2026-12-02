@@ -115,7 +115,7 @@ test('A7 : longer le fond du rayon 7 (ou le bord avant du rayon 2) devant les ou
   await page.waitForFunction(() => window.paperCart.hero().x > 2400);
   await page.keyboard.up('ArrowRight');
   await page.keyboard.down('ArrowDown');
-  await page.waitForFunction(() => window.paperCart.hero().z < -185);
+  await page.waitForFunction(() => window.paperCart.hero().z < -165);
   await page.keyboard.up('ArrowDown');
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => window.paperCart.hero().x < 1800, null, { timeout: 15000 });

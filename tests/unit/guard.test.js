@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { barrierX, createGuard, stepGuard } from '../../src/core/guard.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
+import { createProjection, scaleAt } from '../../src/scene/projection.js';
+import { config } from '../../src/config.js';
 import accueil from '../../src/data/places/accueil.json';
 
 const g = {
@@ -80,5 +82,20 @@ describe('agent de sécurité', () => {
     expect(accueil.spawn[0]).toBeGreaterThan(barrierX(d, accueil.spawn[1]));
     expect(isWalkable(mask, ...accueil.spawn)).toBe(true);
     expect(accueil.images[d.image] && accueil.images[d.stopImage]).toBeTruthy();
+  });
+
+  it('avec l’empreinte des pieds active, forcer contre le bord gauche du hall déclenche toujours « Stop ! »', () => {
+    const d = accueil.guard;
+    const proj = createProjection(accueil.projection, { depthScale: 1 });
+    const z = accueil.spawn[1];
+    const footRx = config.walk.footRadiusX * scaleAt(proj, z);
+    const mask = compileMask(accueil.walkMask, { rx: config.walk.footRadiusX, rz: config.walk.footRadiusZ, scaleAt: (pz) => scaleAt(proj, pz) });
+    // Trouver le x le plus à gauche encore praticable à la profondeur z.
+    let minX = accueil.spawn[0];
+    while (isWalkable(mask, minX - 1, z)) minX--;
+    const s = createGuard(d);
+    const h = hero(minX, z);
+    expect(stepGuard(s, d, h, left, 300, 1 / 60, footRx)).toBe('warn');
+    expect(stepGuard(s, d, h, left, 300, 1 / 60, footRx)).toBe('stop');
   });
 });

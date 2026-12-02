@@ -15,7 +15,7 @@ import { createPoses } from './poses.js';
 import { createBirds } from './birds.js';
 import { createClouds } from './clouds.js';
 
-export function createPlaceView(renderer, place, images, common, here, proj, config, getValue) {
+export function createPlaceView(renderer, place, images, common, here, proj, config, getValue, mask = null) {
   const stage = createStage(renderer, place, images, getValue);
   const acteurs = stage.layers.acteurs;
   const props = createProps(place, images, acteurs, proj);
@@ -50,7 +50,7 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
 
   const clouds = place.clouds ? createClouds(stage.layers[place.clouds.layer], place.clouds, images, config.display.reduceMotion) : null;
   const birds = place.birds ? createBirds(stage.layers[place.birds.layer], place.birds, images, config.display.reduceMotion) : null;
-  const debugMask = createDebugMask(stage.root, place, proj, props);
+  const debugMask = createDebugMask(stage.root, place, proj, props, mask);
   debugMask.setVisible(config.debug.showWalkMask);
   const debugPerspective = createDebugPerspective(stage.root, place, proj);
   debugPerspective.setVisible(config.debug.showPerspective);

@@ -159,7 +159,7 @@ test('passe derrière le présentoir puis revient devant', async ({ page }, info
 
   // Contourner par la droite et redescendre devant.
   await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.hero().x > 930);
+  await page.waitForFunction(() => window.paperCart.hero().x > 965);
   await page.keyboard.up('ArrowRight');
   await page.keyboard.down('ArrowDown');
   await page.waitForFunction(() => window.paperCart.hero().z < 60);

@@ -6,6 +6,8 @@
     "walk.deceleration": "À quelle vitesse il s'arrête quand on lâche la commande. Plus bas : il glisse un peu avant de s'arrêter.",
     "walk.depthFactor": "Vitesse quand il va vers le fond ou vers l'avant, comparée à la marche de côté. Plus bas : la profondeur paraît plus grande.",
     "walk.arrivalRadius": "Distance à laquelle on considère qu'il est arrivé au point touché. Plus petit : il s'arrête pile ; plus grand : un peu avant.",
+    "walk.footRadiusX": "Demi-largeur de l'empreinte des chaussures au sol (à taille normale, ajustée selon la profondeur). Empêche les pieds et les épaules de rentrer dans les murs, piliers et montants d'arche.",
+    "walk.footRadiusZ": "Demi-profondeur de l'empreinte des chaussures au sol (à taille normale, ajustée selon la profondeur). Empêche les talons de mordre sur le bas des murs et des meubles.",
     "character.flipDuration": "Durée du retournement de la feuille de papier quand il change de côté. 0 : retournement instantané.",
     "character.edgeThickness": "Épaisseur de la feuille vue de profil, au milieu du retournement. Plus grand : la tranche reste plus visible.",
     "character.flipOnFrontBack": "La feuille se retourne aussi quand il passe de face à dos (vers le fond).",

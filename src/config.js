@@ -16,6 +16,8 @@ export const config = {
     deceleration: 12000, // pour s'arrêter quand on lâche (px/s²)
     depthFactor: 0.8, // vitesse quand on va vers le fond ou vers l'avant (× vitesse de marche)
     arrivalRadius: 4, // distance à laquelle on considère être arrivé au point touché (px)
+    footRadiusX: 46, // demi-largeur de l'empreinte des pieds au sol à échelle 1 (px, adaptée par la perspective)
+    footRadiusZ: 20, // demi-profondeur de l'empreinte des pieds au sol à échelle 1 (adaptée par la perspective)
   },
   character: {
     flipDuration: 0.18, // durée du retournement de la feuille (s) ; 0 = instantané
@@ -224,6 +226,8 @@ export const TUNABLES = [
   { group: 'Marche', key: 'walk.deceleration', label: 'Freinage', min: 300, max: 20000, step: 100, unit: 'px/s²' },
   { group: 'Marche', key: 'walk.depthFactor', label: 'Vitesse vers le fond', min: 0.3, max: 1.5, step: 0.05, unit: '×' },
   { group: 'Marche', key: 'walk.arrivalRadius', label: "Précision d'arrivée", min: 1, max: 40, step: 1, unit: 'px' },
+  { group: 'Marche', key: 'walk.footRadiusX', label: 'Empreinte des pieds : largeur', min: 0, max: 80, step: 2, unit: 'px' },
+  { group: 'Marche', key: 'walk.footRadiusZ', label: 'Empreinte des pieds : profondeur', min: 0, max: 40, step: 1, unit: 'px' },
   { group: 'Personnage', key: 'character.flipDuration', label: 'Durée du retournement', min: 0, max: 0.6, step: 0.01, unit: 's' },
   { group: 'Personnage', key: 'character.edgeThickness', label: 'Épaisseur de la tranche', min: 0, max: 0.25, step: 0.01 },
   { group: 'Personnage', key: 'character.flipOnFrontBack', label: 'Retournement face/dos aussi', type: 'bool' },

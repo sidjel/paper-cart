@@ -53,7 +53,8 @@ export function createGuardWiring(game) {
       if (!state) return;
       backT = Math.max(0, backT - dt);
       if (surpriseT > 0) setSurprise(surpriseT - dt);
-      const e = stepGuard(state, data, walker, intent, config.guard.speed, dt);
+      const footRx = proj ? config.walk.footRadiusX * scaleAt(proj, walker.z) : 0;
+      const e = stepGuard(state, data, walker, intent, config.guard.speed, dt, footRx);
       if (e === 'warn') {
         game.onWarn();
         setSurprise(SURPRISE_TIME);

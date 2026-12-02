@@ -154,8 +154,8 @@
     "comment": "Repère du hall origami V3 (2600×1080, floorFrontY=1032, depthToScreen=0.61) : z=224 au pied du comptoir et des Scanettes ; allée ouverte entre les deux piliers marron clair jusqu'au fond (z=375) et devant le pilier droit (z=270) puis le présentoir bleu (z=240) ; obstacle plante + paniers rouges (x 1720–1930, z 208–228) ; z=-72 en bas derrière les pots origami.",
     "area": [
       [872, -72],
-      [2800, -72],
-      [2800, 240],
+      [2980, -72],
+      [2980, 240],
       [2260, 240],
       [2245, 270],
       [2180, 270],
@@ -238,8 +238,8 @@
       {
         "id": "vers-rayon",
         "edge": "right",
-        "zone": [2500, -72, 2800, 240],
-        "reach": [2540, -72, 2800, 1200],
+        "zone": [2500, -72, 2980, 240],
+        "reach": [2540, -72, 2980, 1200],
         "to": "rayon-essai",
         "arriveEdge": "left",
         "arrive": [90, 60],
@@ -380,7 +380,7 @@
     "scale": 0.80,
     "depthRef": 230,
     "talkX": 1326,
-    "talkZ": 206,
+    "talkZ": 200,
     "range": 145
   }
 }

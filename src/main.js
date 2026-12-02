@@ -5,7 +5,7 @@ import './style.css';
 import { config, onConfigChange, setValue, getValue } from './config.js';
 import { createStateMachine } from './core/state.js';
 import { createStepper } from './core/stepper.js';
-import { clampToBounds } from './core/walkmask.js';
+import { clampToBounds, updateMaskFootprint } from './core/walkmask.js';
 import { createWalker, setPath, stepWalker, clearTarget, faceProduct } from './core/movement.js';
 import { setTreadmillDirection, stepTreadmill, treadmillWalkConfig } from './core/treadmill.js';
 import { nearestProduct, inReach, pickTapped, approachPoint, approachStep, createScan, startScan, stepScan, scanProgress } from './core/scan.js';
@@ -1102,6 +1102,9 @@ function render() {
   }
   if (!walker.hasTarget) marker.hide();
   marker.update(time, config.display.reduceMotion);
+  if (config.debug.showWalkMask) {
+    debugMask?.setHero(shown.x, shown.y, config.walk.footRadiusX * shown.scale, config.walk.footRadiusZ * shown.scale * proj.k);
+  }
   renderer.render();
 }
 
@@ -1306,7 +1309,8 @@ async function start() {
     if (key === 'camera.zoom') layout();
     if (key === 'debug.showWalkMask') {
       debugMask?.setVisible(value);
-      if (stage) renderer.render();
+      if (value && stage) render();
+      else if (stage) renderer.render();
     }
     if (key === 'debug.showPerspective') {
       debugPerspective?.setVisible(value);
@@ -1326,6 +1330,11 @@ async function start() {
     if (key === 'display.crt' || key === 'display.crtStrength') applyCrt();
     if (key.startsWith('access.') || key === 'display.narratorAlpha' || key === 'display.menuAlpha') applyAccess();
     if (key === 'scene.depthScale') debugPerspective?.refresh();
+    if ((key === 'walk.footRadiusX' || key === 'walk.footRadiusZ' || key === 'scene.depthScale') && mask && proj) {
+      updateMaskFootprint(mask, { rx: config.walk.footRadiusX, rz: config.walk.footRadiusZ, scaleAt: (z) => scaleAt(proj, z) });
+      debugMask?.refresh(mask);
+      if (stage) render();
+    }
     if ((key.startsWith('character.') || key === 'scene.depthScale' || key.startsWith('camera.')) && stage) render();
     if (key === 'narrator.screenFx' || key === 'display.reduceMotion') voices.applyScreenFx();
     if (key.startsWith('player.')) voices.applyPlayerName();
