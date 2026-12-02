@@ -7,10 +7,9 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 
 ## Ouvert
 
-### 1. Feuille de route (P2.4 à P4)
+### 1. Feuille de route (P3.1 à P4)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P2.4 — Validation officielle de PixiJS par l'auteur sur appareil** | 90 | 🔧 | Validation par l'auteur (vraie manette, absence de clignotement à froid, retour propre après mise en veille) puis procédure `valider`. |
 | **P3.1 — Contrôle automatique de `CREDITS.md` dans `tests/unit/regles.test.js`** *(optionnel)* | 90 | 🔧 | Vérifier que tout média non-placeholder de `public/art/` et `public/audio/` est cité dans `CREDITS.md`. *(Le contrôle « zéro Filter » initial est remplacé par la décision `2A`.)* |
 | **P3.2 — Hook Git local `pre-push`** *(optionnel)* | 90 | ❓ | Lancer automatiquement `npm test` + `npm run build` avant un push ; à décider avec l'auteur. |
 | **P3.3 — Documenter le MCP Krita dans `tools/README.md`** *(optionnel)* | 90 | 🔧 | Documenter l'installation locale hors dépôt du MCP Krita (`0.2.2`), plugin Krita, FFmpeg et usage de `tools/video_to_sprites.ps1`. |
@@ -19,9 +18,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 ### 2. À tester et valider par l'auteur (`👀`)
 | Point à essayer | Séance | État | Notes |
 |---|---|---|---|
-| Clignotement à froid du héros au 1ᵉʳ lancement | 80 | 👀 | À re-vérifier à froid sur PC et Oppo Reno 2 sous PixiJS v8 (lié à P2.4). |
-| Rayon 2 en décor origami temporaire, « test du gris » et ouvertures A7 | 67–81 | 👀 | Décor sarcelle (`public/art/rayon-2/`), panneaux/ouvertures `↑ RAYON 8` / `↓ RAYON 1`, 6 produits + pile de cartons + PQ, captures N&B. Décor dédié final prévu plus tard. |
-| Vraie manette, entrées et test d'A7 sur PC | 64–70 | 👀 | Essai obligatoire sur vraie manette (pause au débranchement, aides selon dernier appareil, relâchement au focus/branchement) + essai d'A7 sur PC. |
+| Rayon 2 en décor origami temporaire, « test du gris » et ouvertures A7 | 67–81 | 👀 | Décor sarcelle (`public/art/rayon-2/`), panneaux/ouvertures `↑ RAYON 8` / `↓ RAYON 1`, 6 produits + pile de cartons + PQ, captures N&B, essai complet d'A7 sur PC. Décor dédié final prévu plus tard. |
 | Hall d'accueil (A6) et agent de sécurité | 50–61 | 👀 | Recul/bulle de l'agent, héros figé le temps de la bulle, « Stop ! » et demi-tour après fermeture, cycles charger/quitter un lieu et chemin au doigt (audit points 2, 4, 6). |
 | Chariot poussé (A8), pile de cartons et échange hôtesse | 72–79 | 👀 | Départs `chariot`, `chariot-pile` et accueil : chariot lourd/persistant, bras tendus, roue folle, commentaires haut-parleur, lâcher près d'un produit, portée 1 rayon, logique des cartons, troc PQ → jeton → chariot chez l'hôtesse. |
 | Interface : bouton « Passer », réglages dev vs Options, version et bouton Scanner | 77 | 👀 | « Passer » (Tab / Select / bouton), ⚙/DBG/F2–F4 en mode dev + aides (`src/data/aide-reglages.json`), version haut gauche, bouton Scanner plus petit bas droite. |

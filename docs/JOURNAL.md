@@ -13,10 +13,25 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 | A5 — Scanette et panier à main | `c32eedd` (« A5 validée : c32eedd ») — dernière version avant le début d'A6 | 15/11/2026 |
 | A6 — l'accueil (hall, agent de sécurité, portiques, pluie) | `379f554` (« A6 validée : 379f554 ») — **validation temporaire, sur le principe** : l'auteur y reviendra | 17/11/2026 |
 | A7 — le deuxième rayon (deux passages, arrivée du bon côté, échange d'une carte venue de l'autre rayon) | `215dd8f` (« A7 validée : 215dd8f ») — **validation provisoire** (l'auteur la testera plus tard) ; dernière version avant la séance des entrées | 18/11/2026 |
+| PixiJS v8 (P2.4) — moteur de rendu validé sur appareil (PC 4K et Oppo Reno 2) | `d83771a` (« PixiJS v8 validé : d83771a ») — diagnostic auto PC OK, téléphone déduit OK, essais à l'œil (transitions, absence de clignotement à froid, vraie manette, retour mise en veille) OK | 02/12/2026 |
 
 ---
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
+
+## Séance 97 — 02/12/2026 — Étape P2.4 validée (PixiJS v8 sur appareil : `d83771a`)
+
+**Validation de l'auteur (essais à l'œil sur `d83771a` : tout est OK)** :
+- Procédure `valider` appliquée : **PixiJS v8 validé sur appareil : `d83771a`** (inscrit dans le tableau « Étapes validées » ci-dessus et dans `docs/PROTOTYPES.md`).
+- Essais réels validés par l'auteur sur `d83771a` : absence de clignotement à froid, vraie manette physique et entrées, retour propre après mise en veille (`webglcontextlost`), transitions joueur normales (y compris la remarque Claude Code sur `sm.is('play') && !places.busy`).
+- `docs/SUIVI.md` et `docs/SUIVI-archive.md` : **P2.4**, **clignotement à froid au 1ᵉʳ lancement** et **vraie manette / entrées** passés en `✅` et archivés ; mention « essai d'A7 sur PC » rattachée à la ligne `👀` du Rayon 2 / ouvertures A7 pour ne rien perdre.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **35 fichiers, 273/273 tests verts** (dont `regles.test.js` 10/10 : liens vérifiés) + Knip vert. (`npm run build` et E2E non relancés en local pour ce commit purement documentaire, couverts par la CI GitHub Actions.)
+
+**Prochaine étape** : au choix de l'auteur — étapes optionnelles **P3.1–P3.3** (`CREDITS.md` auto, hook `pre-push`, doc MCP Krita) ou reprise directe du jeu (finitions / refonte du chariot **A8**, puis prototype **B**).
+
+---
 
 ## Séance 96 — 01/12/2026 — Étape P2.3 close (1–4/4) : diagnostic automatique multi-lieux, plafonds de comptages validés et ménage dev
 
