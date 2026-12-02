@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 104 (suite) — 02/12/2026 — Fiabilisation des 2 tests E2E intermittents (`a1.spec.js`) après essais différentiels `38a0772` vs `f8121b2`
+
+**Enquête différentielle (`--repeat-each=30 --workers=2`)** :
+- CI sur `f8121b2` (run `46981330666`) : verte (`tests` 6m40s + `publication` 10s).
+- **`[pc] A5a : Scanette sans panier` (`a1.spec.js:881`)** : `29/30` (`1` échec L887 `hero().z > 200`) sur `38a0772` vs `30/30` sur `f8121b2` (`1` échec pendant la série complète). **Cause hors hôtesse v5** : ce second test A5a utilisait encore `pastGates` + `ArrowUp` en boucle ouverte (non migré en séance 92) ; sous charge CPU, `ArrowRight` dépassait `x = 1678` (bord élargi de l'obstacle `Plante et paniers rouges` depuis `90e5e7b`), bloquant `ArrowUp` à `z = 190 < 200`.
+- **`[telephone] Panier : double toucher sur une carte` (`a1.spec.js:957`)** : `27/30` (`3` échecs) sur `38a0772` **et** `27/30` (`3` échecs) sur `f8121b2` (test lancé dans `rayon-essai` via `?depart=panier-plein`, sans l'hôtesse). **Cause hors hôtesse v5** : 4 appels Playwright séquentiels (`c.tap`, `boundingBox`, `.card-flip.tap`, `touchscreen.tap`) + `waitForTimeout(60)` + `waitForTimeout(40)` dépassaient les `350 ms` de l'animation CSS d'ouverture.
+
+**Corrigé & prouvé** :
+- `tests/e2e/a1.spec.js` : migration de `A5a` L881 en boucle fermée (`walkHorizontalUntil` dans `x ∈ [1380, 1620]` hors obstacle avant `ArrowUp`, puis `walkHorizontalUntil` sur `pickup === 0`) ; dans `Panier` L957, mesure `boundingBox()` avant le 1ᵉʳ toucher, suppression des 2 `waitForTimeout` (`FIXED_WAIT_LIMIT` abaissé `59 → 57` dans `tests/unit/regles.test.js`), lecture `w`/`big` en un seul `evaluate`. Leçon ajoutée dans `docs/ARCHITECTURE.md` §15.
+- Preuve après correctif (`--repeat-each=30 --workers=2`) : **`90/90` verts (`0` échec)** (`30/30` sur `A5a` PC, `30/30` sur `Panier` PC, `30/30` sur `Panier` téléphone).
+- `npm test` (`37/37`, `287/287` + Knip `0`), `npm run build` et **série E2E complète en local (`193` tests)** : **100 % verts (`0` échec)**.
+
+---
+
 ## Séance 104 — 02/12/2026 — Hôtesse d'accueil v5 (12 i/s en mouvement, natif 4K Fin, durées exactes vidéo, outil de contrôle & règles PNJ immobiles)
 
 **Fait** :

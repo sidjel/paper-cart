@@ -32,7 +32,7 @@ const FILTER_EXCEPTIONS = {
 // Inclut les attentes temps réel légitimes (pause/figé, délai d'interface, réseau lent) : ne vise pas zéro.
 // Nouvelle attente vraiment nécessaire = relever ce plafond dans le même commit avec justification dans le rapport ;
 // si le compte baisse, abaisser ce plafond dans le même commit.
-const FIXED_WAIT_LIMIT = 59;
+const FIXED_WAIT_LIMIT = 57;
 // Documents cités mais pas encore écrits (prévus), ou sources historiques.
 const PLANNED_PATHS = {
   'docs/IMAGES.md': 'cahier des charges des images, à rédiger avant le prototype D',

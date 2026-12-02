@@ -880,15 +880,17 @@ test('A5a : le menu du panier a deux onglets, Cartes et Objets', async ({ page }
 
 test('A5a : Scanette sans panier, le héros s’interroge lui-même (pensée, bulle en pointillés)', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'PC');
-  await page.evaluate(() => window.paperCart.set('narrator.enabled', true));
-  // Dans le hall : la Scanette seulement.
-  await pastGates(page);
+  await page.evaluate(() => {
+    window.paperCart.markSaid('arrivee');
+    window.paperCart.set('narrator.enabled', true);
+  });
+  // Dans le hall : la Scanette seulement (positionnement en boucle fermée, hors obstacle plante/paniers x ≥ 1678).
+  await walkHorizontalUntil(page, 1500, () => window.paperCart.hero().x >= 1380 && window.paperCart.hero().x <= 1620);
   await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(() => window.paperCart.hero().z > 200);
+  await page.waitForFunction(() => window.paperCart.hero().z > 195);
   await page.keyboard.up('ArrowUp');
-  await page.keyboard.down('ArrowRight');
-  await expect.poll(async () => (await state(page)).pickup, { timeout: 10000 }).toBe(0);
-  await page.keyboard.up('ArrowRight');
+  await waitHeroStopped(page);
+  await walkHorizontalUntil(page, 1590, (idx) => window.paperCart.scanState().pickup === idx, 0);
   await page.keyboard.press('Enter'); // la Scanette
   await expect.poll(async () => (await state(page)).gear.scanette).toBe(true);
   await expect(page.locator('.item-reveal')).toBeVisible();
@@ -962,19 +964,21 @@ test('Panier : un double clic (ou double toucher) sur une carte ne casse pas l�
   else await page.keyboard.press('KeyI');
   const c = page.locator('.panier .card-mini').nth(2);
   await c.waitFor();
-  if (phone) {
-    await c.tap();
-    await page.waitForTimeout(60);
-    await page.locator('.card-flip').tap({ force: true });
-  } else await c.dblclick();
-  // Second toucher à côté de la petite carte qui grandit : ce n'est pas « toucher à côté pour refermer ».
+  // Mesurer la position AVANT d'ouvrir la carte (éviter d'ajouter des allers-retours IPC pendant les 350 ms d'ouverture).
   const box = await c.boundingBox();
-  if (phone) await page.touchscreen.tap(box.x - 20, box.y + box.height / 2);
-  else await page.mouse.click(box.x - 20, box.y + box.height / 2);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  if (phone) {
+    await page.touchscreen.tap(cx, cy);
+    await page.touchscreen.tap(cx, cy);
+    // Second toucher à côté de la petite carte qui grandit : ce n'est pas « toucher à côté pour refermer ».
+    await page.touchscreen.tap(box.x - 20, cy);
+  } else {
+    await c.dblclick();
+    await page.mouse.click(box.x - 20, cy);
+  }
   // Le second toucher est ignoré : l'ouverture continue normalement (pas de saut à la grande taille).
-  await page.waitForTimeout(40);
-  const w = await page.locator('.card-flip').evaluate((e) => e.getBoundingClientRect().width);
-  const big = await page.locator('.card-flip').evaluate((e) => e.offsetWidth);
+  const { w, big } = await page.locator('.card-flip').evaluate((e) => ({ w: e.getBoundingClientRect().width, big: e.offsetWidth }));
   expect(w).toBeLessThan(big * 0.9); // encore en vol, petite
   await expect.poll(() => page.locator('.card-flip').getAttribute('class')).toBe('card-flip show-back'); // ouverte, au dos
   await expect(page.locator('.card-detail')).toBeVisible(); // et elle reste ouverte
