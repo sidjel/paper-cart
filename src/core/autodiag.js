@@ -313,7 +313,7 @@ export function evaluateConditions(env, thresholds) {
 
 // ---------- Verdict par objectif ----------
 
-export function evaluateVerdict(metrics, thresholds) {
+export function evaluateVerdict(metrics, thresholds, env = null) {
   const g = metrics.global;
   const mem = metrics.memory ?? {};
   const audio = metrics.audio ?? {};
@@ -367,11 +367,20 @@ export function evaluateVerdict(metrics, thresholds) {
     worst: worstTransition,
   };
 
+  // Sur PC : le pire chargement d'un lieu doit rester <= maxPlaceLoadMs (1 s par défaut).
+  const placeLoadOk =
+    env?.isTouch ||
+    !Number.isFinite(transitionSummary.maxLoadMs) ||
+    !Number.isFinite(thresholds.maxPlaceLoadMs)
+      ? true
+      : transitionSummary.maxLoadMs <= thresholds.maxPlaceLoadMs;
+
   const checks = {
     fps: fpsOk,
     p95: p95Ok,
     over33: over33Ok,
     js: jsOk,
+    placeLoad: placeLoadOk,
     memory: memoryOk,
     audio: audioOk,
     errors: errorsOk,
@@ -398,7 +407,7 @@ const tag = (ok) => (ok ? 'OK' : 'à revoir');
 export function formatAutodiagReport(result, thresholds) {
   const { meta, env, metrics } = result;
   const cond = evaluateConditions(env, thresholds);
-  const verdict = evaluateVerdict(metrics, thresholds);
+  const verdict = evaluateVerdict(metrics, thresholds, env);
   const g = metrics.global;
   const mem = metrics.memory ?? {};
   const audio = metrics.audio ?? {};
@@ -415,8 +424,12 @@ export function formatAutodiagReport(result, thresholds) {
   const wt = verdict.worstTransition
     ? `${verdict.worstTransition.from} → ${verdict.worstTransition.to} (${Math.round(verdict.worstTransition.loadMs)} ms)`
     : '—';
+  const trSuffix =
+    !env.isTouch && tr.count && Number.isFinite(thresholds.maxPlaceLoadMs)
+      ? ` (seuil PC ≤ ${thresholds.maxPlaceLoadMs} ms) → ${tag(verdict.checks.placeLoad)}`
+      : '';
   const trLine = tr.count
-    ? `${tr.count} · chargement moy ${fmt(tr.avgLoadMs, 0)} ms · pire ${wt} · > 33 ms en transition : ${tr.over33}`
+    ? `${tr.count} · chargement moy ${fmt(tr.avgLoadMs, 0)} ms · pire ${wt} · > 33 ms en transition : ${tr.over33}${trSuffix}`
     : 'aucune';
 
   const memJsTxt =
@@ -432,6 +445,7 @@ export function formatAutodiagReport(result, thresholds) {
     p95: 'p95',
     over33: 'images > 33 ms',
     js: 'calcul JS (p95)',
+    placeLoad: 'chargement lieu',
     memory: 'mémoire',
     audio: 'sons libérés',
     errors: 'erreurs',

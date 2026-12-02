@@ -29,13 +29,6 @@ test.afterEach(async () => {
 
 const hero = (page) => page.evaluate(() => window.paperCart.hero());
 
-// Dans le hall (2600 px) : dépasser les portiques par l'avant (ils sont un obstacle).
-async function pastGates(page) {
-  await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.hero().x > 1320);
-  await page.keyboard.up('ArrowRight');
-}
-
 // Aller au pied de l'étagère, devant la banane (1er produit), au clavier.
 async function toBanana(page) {
   await page.keyboard.down('ArrowUp');
@@ -601,7 +594,7 @@ test('A4 : la première rencontre, après la première carte : une conversation 
   await expect.poll(async () => (await narr(page)).text, { timeout: 6000 }).toContain('essence');
   // Il s'avance d'abord vers le milieu de l'écran, s'arrête à mi-chemin (« Hum ? »), repart.
   const x0 = (await hero(page)).x;
-  await expect.poll(async () => (await narr(page)).voice, { timeout: 10000 }).toBe('marche');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'marche', null, { timeout: 10000 });
   await expect(page.locator('.aside-veil')).toBeVisible();
   await page.screenshot({ path: `test-results/captures/a4-${info.project.name}-marche.png` });
   await expect.poll(async () => (await page.evaluate(() => window.paperCart.journal())).join(' '), { timeout: 10000 }).toMatch(/pensee: Hum/);
@@ -741,10 +734,10 @@ test('A5a : mains vides au début ; à l’accueil, on prend la Scanette puis le
   await expect(page.locator('.panier-button')).toBeHidden();
   expect(await page.evaluate(() => window.paperCart.scene().hero.heldVisible)).toBe(0); // vraiment invisibles à l'écran
   expect(await page.evaluate(() => window.paperCart.place())).toBe('accueil'); // la partie commence dans le hall
-  // Passer devant les portiques (on ne les traverse pas), monter contre le mur, puis viser la Scanette (x = 1590, pickup === 0).
-  await pastGates(page);
+  // Positionnement en boucle fermée hors obstacle plante/paniers (x ≥ 1678), monter, puis viser la Scanette (x = 1590, pickup === 0).
+  await walkHorizontalUntil(page, 1500, () => window.paperCart.hero().x >= 1380 && window.paperCart.hero().x <= 1620);
   await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(() => window.paperCart.hero().z > 200);
+  await page.waitForFunction(() => window.paperCart.hero().z > 195);
   await page.keyboard.up('ArrowUp');
   await waitHeroStopped(page);
   await walkHorizontalUntil(page, 1590, (idx) => window.paperCart.scanState().pickup === idx, 0);
@@ -1035,7 +1028,7 @@ test('A4 : la première rencontre attend que le Panier soit fermé, et le Panier
   expect((await page.evaluate(() => window.paperCart.journal())).join(' ')).not.toMatch(/Hum/);
   // Panier fermé : elle commence, par la marche.
   await page.keyboard.press('Escape');
-  await expect.poll(async () => (await narr(page)).voice, { timeout: 10000 }).toBe('marche');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'marche', null, { timeout: 10000 });
   // Pendant la rencontre, la touche du Panier ne fait rien.
   await page.keyboard.press('KeyI');
   expect(await page.evaluate(() => window.paperCart.state())).toBe('play');

@@ -215,6 +215,7 @@ export const config = {
     maxP95Ms: 18, // seuil verdict : 95e percentile maximal du temps d'image (ms)
     maxOver33: 0, // seuil verdict : nombre maximal d'images > 33 ms
     maxJsMs: 8, // seuil verdict : 95e percentile maximal du temps de calcul JavaScript par image (ms)
+    maxPlaceLoadMs: 1000, // seuil verdict PC : pire chargement d'un lieu lors d'une transition (ms ; ≤ 1 s sur PC)
     maxMemoryMb: 15, // seuil verdict : hausse maximale tolérée de mémoire JS après allers-retours (Mo)
     minBatteryPct: 50, // condition téléphone : niveau de batterie minimal (%)
     maxSpeedDriftPct: 20, // condition téléphone : ralentissement maximal de l'indice de vitesse CPU (%)
@@ -413,6 +414,7 @@ export const TUNABLES = [
   { group: 'Diagnostic', key: 'autodiag.maxP95Ms', label: 'Verdict : 95e percentile maximal', min: 8, max: 50, step: 0.5, unit: 'ms' },
   { group: 'Diagnostic', key: 'autodiag.maxOver33', label: 'Verdict : images > 33 ms tolérées', min: 0, max: 20, step: 1 },
   { group: 'Diagnostic', key: 'autodiag.maxJsMs', label: 'Verdict : calcul JS maximal', min: 2, max: 20, step: 0.5, unit: 'ms' },
+  { group: 'Diagnostic', key: 'autodiag.maxPlaceLoadMs', label: 'Verdict PC : pire chargement d’un lieu', min: 200, max: 3000, step: 50, unit: 'ms' },
   { group: 'Diagnostic', key: 'autodiag.maxMemoryMb', label: 'Verdict : hausse mémoire JS tolérée', min: 1, max: 50, step: 1, unit: 'Mo' },
   { group: 'Diagnostic', key: 'autodiag.minBatteryPct', label: 'Téléphone : batterie minimale', min: 10, max: 90, step: 5, unit: '%' },
   { group: 'Diagnostic', key: 'autodiag.maxSpeedDriftPct', label: 'Téléphone : dérive de vitesse max', min: 5, max: 50, step: 5, unit: '%' },

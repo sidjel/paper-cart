@@ -250,5 +250,18 @@ describe('autodiag : statistiques, conditions téléphone, verdict et rapport', 
     expect(reportBad).toContain("Variante d'essai : sans-ombre-test");
     expect(reportBad).toContain('mesure de comparaison seulement');
     expect(reportBad).toContain('à revoir');
+
+    // Seuil PC « pire chargement d'un lieu ≤ 1 s » : échoue sur PC au-delà de 1 000 ms, pas sur téléphone.
+    const slowLoad = {
+      ...resultOk.metrics,
+      transitions: [{ from: 'rayon-essai', to: 'accueil', loadMs: 1250, frames: 20, over33: 3 }],
+    };
+    const vSlowPc = evaluateVerdict(slowLoad, t, { isTouch: false });
+    expect(vSlowPc.checks.placeLoad).toBe(false);
+    expect(vSlowPc.allOk).toBe(false);
+    expect(vSlowPc.failed).toContain('placeLoad');
+    const vSlowPhone = evaluateVerdict(slowLoad, t, { isTouch: true });
+    expect(vSlowPhone.checks.placeLoad).toBe(true);
+    expect(vSlowPhone.allOk).toBe(true);
   });
 });

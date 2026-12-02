@@ -19,6 +19,23 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 104 (clôture) — 03/12/2026 — Preuve A5a ×100, règles `DIRECTION_ARTISTIQUE`, budgets fixes `40 Mpx / 160` images et seuil PC `≤ 1 s`
+
+**Fait** :
+- **Preuve renforcée `A5a : Scanette sans panier`** (`--project=pc --repeat-each=100 --workers=2`) : **`100/100` verts (`0` échec, 9,5 min)**.
+- **`docs/DIRECTION_ARTISTIQUE.md`** : méthode du héros mise à jour (« zone protégée des yeux propre à chaque personnage » au lieu de `y < 200`, valable pour tous les personnages) ; section **PNJ immobiles** complétée avec (a) conditions des vidéos sources (fond uni, caméra fixe ; sinon le signaler avant de forcer) et archivage sans le son dans `_assets_stock/<personnage>/` avec rappel de la sauvegarde hors PC, (b) calcul du budget de la planche avant intégration, cases recadrées au plus près et respect du budget du lieu, (c) « réduire les animations » fige l'attente sur la pose neutre.
+- **Budgets fixes (décision `1A` de l'auteur)** :
+  - `tests/e2e/comptages-limites.json` : `megapixels = 40` et `images = 160` pour chaque lieu (`rayon-essai`, `accueil`, `rayon-2`), toutes les alarmes de dérive gardées strictes (`0` créé/canevas/DOM/lecture pixel/`RenderTexture` en jeu, `layers` et `stageNodes` inchangés).
+  - Diagnostic auto (`src/config.js`, `src/data/aide-reglages.json`, `src/core/autodiag.js`, `tests/unit/autodiag.test.js`) : ajout du seuil **`autodiag.maxPlaceLoadMs = 1000`** (« pire chargement d'un lieu ≤ 1 s sur PC ») intégré au verdict PC (`placeLoad`).
+  - `.agents/rules/scene.md` et `docs/SUIVI.md` mis à jour (accord auteur requis en cas de dépassement des budgets fixes `40 Mpx / 160` images ou d'une alarme de dérive ; note agent de sécurité alignée).
+
+**Vérifié en local (PC Windows)** :
+- `npm test` (Vitest + Knip) : **37/37 fichiers, 287/287 tests verts**, `0` code mort. `npm run build` vert.
+- `A5a : Scanette sans panier` ×100 : **`100/100` verts**.
+- Série E2E complète en local (`193` tests) : **`132/132` verts (`0` échec, `61` sautés)**.
+
+---
+
 ## Séance 104 (suite) — 02/12/2026 — Fiabilisation des 2 tests E2E intermittents (`a1.spec.js`) après essais différentiels `38a0772` vs `f8121b2`
 
 **Enquête différentielle (`--repeat-each=30 --workers=2`)** :

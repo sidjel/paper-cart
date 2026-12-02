@@ -1,11 +1,11 @@
 {
   "rayon-essai": {
-    "comment": "Limites du test des comptages PixiJS v8 (PC 1600×900, accord explicite auteur 3 OK). Mesuré : 75 nœuds PixiJS, 5 plans, 35 sprites visibles, 119 textures, 19,0 Mpx, 0 créé/canvas/pixelRead/renderTexture en jeu.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré : 75 nœuds PixiJS, 5 plans, 35 sprites visibles, 119 textures, 19,0 Mpx.",
     "stageNodes": 85,
     "layers": 5,
     "visibleSprites": 40,
-    "images": 125,
-    "megapixels": 21,
+    "images": 160,
+    "megapixels": 40,
     "elementsCreatedInPlay": 0,
     "canvasesInPlay": 0,
     "domNodesAddedInPlay": 0,
@@ -13,12 +13,12 @@
     "renderTextures": 0
   },
   "accueil": {
-    "comment": "Limites du test des comptages PixiJS v8 (PC 1600×900, 02/12/2026, accord auteur après autodiag PC OK : 60,0 i/s, p95 16,8 ms, 0 > 33 ms, pire transition 330 ms). Mesuré : 72 nœuds PixiJS, 5 plans, 31 sprites visibles, 125 textures, 24,71 Mpx (hôtesse v5 2520×2560 = 6,45 Mpx, plafond 26 Mpx = +5 % marge), 0 créé/canvas/DOM/pixelRead/renderTexture en jeu.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré : 72 nœuds PixiJS, 5 plans, 31 sprites visibles, 125 textures, 24,71 Mpx.",
     "stageNodes": 82,
     "layers": 5,
     "visibleSprites": 36,
-    "images": 132,
-    "megapixels": 26,
+    "images": 160,
+    "megapixels": 40,
     "elementsCreatedInPlay": 0,
     "canvasesInPlay": 0,
     "domNodesAddedInPlay": 0,
@@ -26,12 +26,12 @@
     "renderTextures": 0
   },
   "rayon-2": {
-    "comment": "Limites du test des comptages PixiJS v8 (PC 1600×900, 01/12/2026, accord explicite de l'auteur). Mesuré : 63 nœuds PixiJS, 5 plans, 23 sprites visibles, 117 textures, 18,83 Mpx, 0 créé/canvas/DOM/pixelRead/renderTexture en jeu.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré : 63 nœuds PixiJS, 5 plans, 23 sprites visibles, 117 textures, 18,83 Mpx.",
     "stageNodes": 75,
     "layers": 5,
     "visibleSprites": 28,
-    "images": 125,
-    "megapixels": 21,
+    "images": 160,
+    "megapixels": 40,
     "elementsCreatedInPlay": 0,
     "canvasesInPlay": 0,
     "domNodesAddedInPlay": 0,

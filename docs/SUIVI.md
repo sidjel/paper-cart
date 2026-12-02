@@ -26,7 +26,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 | Demande ou question | Séance | État | Notes |
 |---|---|---|---|
 | **RAPPEL — Revoir le chariot (design, gameplay et récupération)** | 82 | 🔧 | Revoir design, gameplay, façon de le récupérer, et finitions A8 (monter sur le chariot). |
-| **Agent de sécurité origami (prochaine étape PNJ accueil)** | 104 | 🔧 | Remplacer le provisoire de l'agent après l'hôtesse : **viser un budget plus économe** (ex. `10 i/s` en mouvement ou gestes plus courts), car l'hôtesse v5 ajoute déjà `6,45 Mpx` à l'accueil. |
+| **Agent de sécurité origami (prochaine étape PNJ accueil)** | 104 | 🔧 | Remplacer le provisoire de l'agent après l'hôtesse : rester dans le budget fixe de l'accueil (`40 Mpx` / `160` images, actuellement `24,71 Mpx` et `125` images) et sous `≤ 1 s` au chargement sur PC, en visant un budget raisonnable (ex. `10–12 i/s` en mouvement, gestes courts). |
 | Chariot qui se remplit : 3 dessins de tas à construire | 75 | ❓ | Choix 8B (séance 76) : 3 dessins de tas (petit, moyen, gros) en silhouettes papier ; à construire. |
 | Avant la vente : vérifier les conditions d'usage commercial des images générées par IA | 94 | ❓ | Écran titre (`public/art/titre/ecran-titre.webp`) et sprites du héros issus de vidéo Gemini Omni ; noter les conclusions dans `CREDITS.md`. |
 | Cahier des charges images (`docs/IMAGES.md`, avant D) : rendu Fin 4K (`2844×1600`) vs décors `1080 px` | 96 | ❓ | Le profil `Fin` rend en `2844×1600` sur l'écran 4K ; les décors font `1080 px` de haut, donc un rendu 4K natif n'apporterait rien tant que les dessins ne sont pas produits plus grands. |
