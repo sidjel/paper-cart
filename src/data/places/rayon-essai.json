@@ -178,19 +178,19 @@
   },
   "spawn": [300, 60],
   "walkMask": {
-    "comment": "x : le long du rayon ; z : profondeur (264 = au pied des étagères du fond y≈740, -680 = tout devant contre la gondole Plan 1 en perspective exacte sol plat horizonY=324, où seule la tête dépasse au-dessus de y=905 sans effet de creux). Mur biais gauche suivi au pixel près.",
+    "comment": "x : le long du rayon ; z : profondeur (276 = au pied des étagères du fond et piliers d'arche, -680 = tout devant contre la gondole Plan 1 en perspective exacte sol plat horizonY=324). Arche centrale ouverte sur toute la largeur visuelle (x 1995–2340, prolongée jusqu'à z=335). Mur biais gauche suivi au pixel près.",
     "area": [
       [-160, -680],
-      [3510, -680],
-      [3510, 264],
-      [2290, 264],
-      [2290, 330],
-      [2050, 330],
-      [2050, 264],
-      [550, 264],
-      [140, 234],
-      [0, 220],
-      [-160, 220]
+      [3555, -680],
+      [3555, 276],
+      [2345, 276],
+      [2345, 335],
+      [1995, 335],
+      [1995, 276],
+      [555, 276],
+      [130, 244],
+      [0, 228],
+      [-160, 228]
     ],
     "obstacles": [
       {
@@ -375,7 +375,7 @@
       {
         "id": "vers-accueil",
         "edge": "left",
-        "zone": [-160, -680, 80, 220],
+        "zone": [-160, -680, 80, 228],
         "reach": [-160, -680, 50, 1080],
         "to": "accueil",
         "arriveEdge": "right",
@@ -384,11 +384,11 @@
       },
       {
         "id": "vers-rayon2-a",
-        "zone": [2070, 300, 2270, 330],
+        "zone": [2010, 310, 2330, 335],
         "to": "rayon-2",
         "arrive": [2170, -150],
         "facing": 1,
-        "reach": [2050, 270, 2290, 2000]
+        "reach": [1995, 285, 2345, 2000]
       }
     ]
   }

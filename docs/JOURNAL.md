@@ -19,6 +19,23 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 101 — 02/12/2026 — Élargissement des zones de marche au plus près des décors (accueil, rayon 1, rayon 2)
+
+**Fait** :
+- **`src/data/places/accueil.json`** : zone de marche remontée au ras du comptoir `i Accueil` et des Scanettes (`z = 224` au lieu de `206`, pente de la barrière de l'agent conservée), couloir central élargi devant le pilier droit (`[2180, 270] → [2245, 270]`, zone entourée par l'auteur) et le présentoir bleu (`z = 240` jusqu'à la sortie droite, `exits.zone` alignée à `z = 240`).
+- **`src/data/places/rayon-essai.json`** : pied des étagères du fond et piliers d'arche remontés à `z = 276` (au lieu de `264`), mur biais gauche suivi au pixel (`[0, 228] → [130, 244] → [555, 276]`), bord droit élargi (`x = 3555` au lieu de `3510`), arche centrale ouverte sur toute la largeur visuelle du seuil blanc (`x = 1995..2345` au lieu de `2050..2290`, zone entourée par l'auteur), déclencheur de sortie conservé au fond du prolongement (`z = 310..335`, centré sur `x = 2170`).
+- **`src/data/places/rayon-2.json`** : même mur biais gauche (`[45, 232] → [130, 244] → [555, 276]`) et pied d'étagères (`z = 276`) que le rayon 1, bords gauche/droit élargis (`x = 45..3555`), ouverture retour devant alignée sur la gondole (`x = 2045..2295`), arrière de l'obstacle `Pile de cartons` remonté à `z = 282` pour rester collé à l'étagère sans fente.
+
+**Vérifié en local (PC Windows)** :
+- Vérification visuelle des 3 polygones superposés aux décors `.webp` (au pixel près sur les bases de murs, piliers, arches et comptoir).
+- `npm run build` vert · `npm test` : **35 fichiers, 278/278 tests verts** (dont le garde-fou général sur grille fine `pathfinding.test.js` et la symétrie des passages `places.test.js`) + Knip vert.
+- E2E ciblés + fumée (`a7.spec.js`, `titre.spec.js`, `autodiag.spec.js`, PC + téléphone simulé) : **19 réussis, 7 sautés, 0 échec** (1,3 min, 0 erreur console).
+- À vérifier par l'auteur à l'œil (`F4`) sur PC et smartphone.
+
+**Prochaine étape** : essai à l'œil (`F4`) par l'auteur sur PC et smartphone, puis suite du jeu (finitions/refonte chariot **A8** ou prototype **B**).
+
+---
+
 ## Séance 100 — 02/12/2026 — Outillage : 4 workers Playwright en CI et règle allégée avant push
 
 **Fait** (`4b5f28d`) :

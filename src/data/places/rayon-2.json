@@ -140,19 +140,21 @@
   },
   "spawn": [2170, -150],
   "walkMask": {
-    "comment": "Même repère que le rayon 1. Un seul passage central vers le rayon 1 (x 2060–2280, prolongé jusqu'à z -250) aligné sur l'ouverture « ↓ RAYON 1 ».",
+    "comment": "Même repère que le rayon 1 (z=276 au pied des étagères, mur biais gauche suivi au pixel près). Passage central vers le rayon 1 (x 2045–2295, prolongé jusqu'à z -250) aligné sur l'ouverture « ↓ RAYON 1 ».",
     "area": [
-      [90, -195],
-      [2060, -195],
-      [2060, -250],
-      [2280, -250],
-      [2280, -195],
-      [3510, -195],
-      [3510, 264],
-      [90, 264]
+      [45, -195],
+      [2045, -195],
+      [2045, -250],
+      [2295, -250],
+      [2295, -195],
+      [3555, -195],
+      [3555, 276],
+      [555, 276],
+      [130, 244],
+      [45, 232]
     ],
     "obstacles": [
-      { "name": "Pile de cartons", "points": [[1590, 165], [1810, 165], [1810, 270], [1590, 270]] }
+      { "name": "Pile de cartons", "points": [[1590, 165], [1810, 165], [1810, 282], [1590, 282]] }
     ]
   },
   "props": [
@@ -226,11 +228,11 @@
     "items": [
       {
         "id": "vers-rayon-a",
-        "zone": [2070, -250, 2270, -225],
+        "zone": [2055, -250, 2285, -225],
         "to": "rayon-essai",
         "arrive": [2170, 220],
         "facing": 1,
-        "reach": [2060, -260, 2280, -60]
+        "reach": [2045, -260, 2295, -60]
       }
     ]
   }

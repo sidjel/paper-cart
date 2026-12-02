@@ -151,20 +151,21 @@
   ],
   "spawn": [1400, 100],
   "walkMask": {
-    "comment": "Repère du hall origami V3 (2600×1080, floorFrontY=1032, depthToScreen=0.61) : z=206 devant le comptoir et les Scanettes ; allée ouverte entre les deux piliers marron clair (x 1745–2190) jusqu'au fond (z=375, y≈803) et derrière la plante + paniers rouges (obstacle x 1720–1930, z 208–228) ; z=-72 en bas derrière les pots origami.",
+    "comment": "Repère du hall origami V3 (2600×1080, floorFrontY=1032, depthToScreen=0.61) : z=224 au pied du comptoir et des Scanettes ; allée ouverte entre les deux piliers marron clair jusqu'au fond (z=375) et devant le pilier droit (z=270) puis le présentoir bleu (z=240) ; obstacle plante + paniers rouges (x 1720–1930, z 208–228) ; z=-72 en bas derrière les pots origami.",
     "area": [
       [872, -72],
       [2800, -72],
-      [2800, 224],
-      [2190, 224],
-      [2180, 250],
-      [2130, 300],
+      [2800, 240],
+      [2260, 240],
+      [2245, 270],
+      [2180, 270],
+      [2150, 300],
       [1985, 375],
       [1915, 375],
-      [1815, 295],
-      [1745, 255],
-      [1745, 206],
-      [978, 206]
+      [1815, 300],
+      [1740, 265],
+      [1740, 224],
+      [985, 224]
     ],
     "obstacles": [
       {
@@ -237,7 +238,7 @@
       {
         "id": "vers-rayon",
         "edge": "right",
-        "zone": [2500, -72, 2800, 224],
+        "zone": [2500, -72, 2800, 240],
         "reach": [2540, -72, 2800, 1200],
         "to": "rayon-essai",
         "arriveEdge": "left",
