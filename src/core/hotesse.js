@@ -1,17 +1,33 @@
-// L'hôtesse d'accueil (A8) : logique pure, sans écran ni hasard.
-// Derrière son comptoir, elle joue son cycle d'attente (regards gauche/droite et cheveux) ou son cycle
-// de parole (calé sur l'écriture de sa bulle) ; quand on lui parle :
-//  1. Si le héros a un rouleau de papier toilette (et pas de jeton) : elle propose de l'échanger contre un jeton ;
-//  2. Si le héros a un jeton : elle propose aussitôt le chariot (« Vous voulez un chariot ? » : Oui / Non) ;
-//  3. Sans jeton : elle récite ses slogans naturellement dans l'ordre, glisse une seule fois sa proposition de
-//     chariot après slogansBeforeOffer slogans, puis continue le reste de ses 10 slogans sans jamais boucler
-//     artificiellement sur la question, avant une réplique d'attente polie.
+// L'hôtesse d'accueil (A8) : logique pure, sans écran ni Math.random (hasard à graine via core/rng.js).
+// Derrière son comptoir, elle reste en pose neutre (avec clignements naturels ~0,15 s et parfois un double
+// clignement), joue des gestes séparés (regard droite, regard gauche, cheveux) à la vitesse exacte de la vidéo
+// à intervalles réalistes, et passe sur sa boucle de parole quand sa bulle s'écrit (bouche fermée au silence).
+
+import { createRng } from './rng.js';
+
+const DOUBLE_BLINK_GAP = 0.12; // silence entre les deux battements d'un double clignement (s)
+const EPS = 1e-9; // évite qu'un cumul décimal (0,11 − 0,07) reste à 0,039999999999999994 < 0,04
 
 export function createHotesse() {
   return {
     sloganIndex: 0, // prochain slogan à réciter (ne boucle pas)
     offeredWithoutToken: false, // proposition de chariot déjà posée une fois sans jeton
     exchanged: false, // chariot déjà remis
+  };
+}
+
+export function createHotesseAnim(seed = 20260417) {
+  return {
+    mode: 'idle', // 'idle' | 'gesture' | 'blink' | 'blink_gap' | 'talk'
+    gesture: -1,
+    lastGesture: -1,
+    step: 0,
+    elapsed: 0,
+    gestureWait: -1,
+    blinkWait: -1,
+    doubleBlinkPending: false,
+    frame: 0,
+    rng: createRng(seed),
   };
 }
 
@@ -22,25 +38,177 @@ export function nearHotesse(def, walker) {
   return dx * dx + dz * dz <= def.range * def.range;
 }
 
-// Indice d'image sur la planche unique de l'hôtesse :
-//  - 0 : pose de référence (face) ;
-//  - 1 .. idle : boucle d'attente (regards et cheveux) ;
-//  - 1 + idle .. idle + talk : boucle de parole (calée sur l'écriture de sa bulle).
-// Option « Réduire les animations » (choix 3A) : fige l'attente sur la pose 0, ralentit la parole (÷2).
-export function hotesseFrame(sheet, time, talking, p, reduceMotion = false) {
-  if (!sheet) return 0;
-  const idle = sheet.idle ?? 0;
-  const talk = sheet.talk ?? 0;
-  const t = Math.max(0, time);
-  if (talking && talk > 0) {
-    const fps = Math.max(0, p.talkFps ?? 9) * (reduceMotion ? 0.5 : 1);
-    if (fps <= 0) return 0;
-    return 1 + idle + (Math.floor(t * fps) % talk);
+function scheduleGesture(anim, p) {
+  const lo = Math.max(0.5, p.gestureMin ?? 4);
+  const hi = Math.max(lo, p.gestureMax ?? 9);
+  anim.gestureWait = anim.rng.range(lo, hi);
+}
+
+function scheduleBlink(anim, p) {
+  const lo = Math.max(0.5, p.blinkMin ?? 2.5);
+  const hi = Math.max(lo, p.blinkMax ?? 6);
+  anim.blinkWait = anim.rng.range(lo, hi);
+}
+
+// Fait avancer la machine d'animation de l'hôtesse sur un pas de temps de jeu `dt` (figé en pause).
+// Un seul réglage de vitesse : `p.animSpeed` (multiplicateur ; 1 = vitesse exacte de la vidéo).
+// Chaque image retenue porte sa propre durée `step.dt` tirée des numéros d'images de la vidéo source.
+export function stepHotesseAnim(anim, sheet, dt, talking, p = {}, reduceMotion = false) {
+  if (!sheet) {
+    anim.frame = 0;
+    return 0;
   }
-  if (reduceMotion || idle <= 0) return 0;
-  const fps = Math.max(0, p.idleFps ?? 4.5);
-  if (fps <= 0) return 0;
-  return 1 + (Math.floor(t * fps) % idle);
+  const neutral = sheet.neutral ?? 0;
+  const speed = Math.max(0, p.animSpeed ?? 1);
+  const safeDt = Math.max(0, dt);
+
+  if (talking) {
+    const seq = sheet.talk;
+    if (!seq?.length || speed <= 0) {
+      anim.mode = 'idle';
+      anim.frame = neutral;
+      return neutral;
+    }
+    if (anim.mode !== 'talk') {
+      anim.mode = 'talk';
+      anim.step = 0;
+      anim.elapsed = 0;
+      anim.doubleBlinkPending = false;
+    }
+    const talkDt = safeDt * speed * (reduceMotion ? 0.5 : 1);
+    anim.elapsed += talkDt;
+    let guard = 0;
+    while (anim.elapsed + EPS >= seq[anim.step].dt && guard++ < 64) {
+      anim.elapsed = Math.max(0, anim.elapsed - seq[anim.step].dt);
+      anim.step = (anim.step + 1) % seq.length;
+    }
+    anim.frame = seq[anim.step].f;
+    return anim.frame;
+  }
+
+  // Fin de parole : retour propre sur la pose neutre (bouche fermée).
+  if (anim.mode === 'talk') {
+    anim.mode = 'idle';
+    anim.step = 0;
+    anim.elapsed = 0;
+    anim.gesture = -1;
+    anim.doubleBlinkPending = false;
+    anim.frame = neutral;
+    scheduleGesture(anim, p);
+    scheduleBlink(anim, p);
+  }
+
+  // « Réduire les animations » ou vitesse nulle : pose neutre figée.
+  if (reduceMotion || speed <= 0) {
+    anim.mode = 'idle';
+    anim.step = 0;
+    anim.elapsed = 0;
+    anim.doubleBlinkPending = false;
+    anim.frame = neutral;
+    return neutral;
+  }
+
+  if (anim.gestureWait < 0) scheduleGesture(anim, p);
+  if (anim.blinkWait < 0) scheduleBlink(anim, p);
+
+  const scaledDt = safeDt * speed;
+
+  if (anim.mode === 'blink') {
+    const seq = sheet.blink;
+    if (!seq?.length) {
+      anim.mode = 'idle';
+      anim.frame = neutral;
+      return neutral;
+    }
+    anim.elapsed += scaledDt;
+    while (anim.step < seq.length && anim.elapsed + EPS >= seq[anim.step].dt) {
+      anim.elapsed = Math.max(0, anim.elapsed - seq[anim.step].dt);
+      anim.step++;
+    }
+    if (anim.step >= seq.length) {
+      if (anim.doubleBlinkPending) {
+        anim.doubleBlinkPending = false;
+        anim.mode = 'blink_gap';
+        anim.elapsed = 0;
+        anim.step = 0;
+      } else {
+        anim.mode = 'idle';
+        anim.elapsed = 0;
+        anim.step = 0;
+        scheduleBlink(anim, p);
+      }
+      anim.frame = neutral;
+      return neutral;
+    }
+    anim.frame = seq[anim.step].f;
+    return anim.frame;
+  }
+
+  if (anim.mode === 'blink_gap') {
+    anim.elapsed += scaledDt;
+    if (anim.elapsed + EPS >= DOUBLE_BLINK_GAP) {
+      anim.mode = 'blink';
+      anim.step = 0;
+      anim.elapsed = 0;
+      anim.frame = sheet.blink?.[0]?.f ?? neutral;
+      return anim.frame;
+    }
+    anim.frame = neutral;
+    return neutral;
+  }
+
+  if (anim.mode === 'gesture') {
+    const seq = sheet.gestures?.[anim.gesture];
+    if (!seq?.length) {
+      anim.mode = 'idle';
+      anim.frame = neutral;
+      return neutral;
+    }
+    anim.elapsed += scaledDt;
+    while (anim.step < seq.length && anim.elapsed + EPS >= seq[anim.step].dt) {
+      anim.elapsed = Math.max(0, anim.elapsed - seq[anim.step].dt);
+      anim.step++;
+    }
+    if (anim.step >= seq.length) {
+      anim.mode = 'idle';
+      anim.gesture = -1;
+      anim.step = 0;
+      anim.elapsed = 0;
+      scheduleGesture(anim, p);
+      anim.frame = neutral;
+      return neutral;
+    }
+    anim.frame = seq[anim.step].f;
+    return anim.frame;
+  }
+
+  // En attente neutre : décompte vers le prochain geste ou le prochain clignement.
+  anim.gestureWait -= safeDt;
+  anim.blinkWait -= safeDt;
+
+  if (anim.gestureWait <= 0 && sheet.gestures?.length) {
+    const g = anim.rng.pickIndex(sheet.gestures.length, anim.lastGesture);
+    anim.mode = 'gesture';
+    anim.gesture = g;
+    anim.lastGesture = g;
+    anim.step = 0;
+    anim.elapsed = 0;
+    anim.frame = sheet.gestures[g][0].f;
+    return anim.frame;
+  }
+
+  if (anim.blinkWait <= 0 && sheet.blink?.length) {
+    const chance = Math.max(0, Math.min(1, p.doubleBlinkChance ?? 0.25));
+    anim.doubleBlinkPending = anim.rng.next() < chance;
+    anim.mode = 'blink';
+    anim.step = 0;
+    anim.elapsed = 0;
+    anim.frame = sheet.blink[0].f;
+    return anim.frame;
+  }
+
+  anim.frame = neutral;
+  return neutral;
 }
 
 // Peut-on échanger un rouleau de papier toilette contre un jeton ?

@@ -14,7 +14,8 @@
     "preview": "vite preview --host",
     "test": "vitest run && knip",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "check:spritesheet": "node tools/check_spritesheet.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.23.0"

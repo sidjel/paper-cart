@@ -60,8 +60,12 @@ export const config = {
     speed: 260, // agent de sécurité du hall : vitesse de marche, quand il va de son poste à sa place au début (px/s)
   },
   hotesse: {
-    idleFps: 4.5, // hôtesse d'accueil : vitesse de la boucle d'attente (images/s)
-    talkFps: 9, // hôtesse d'accueil : vitesse de l'animation de parole pendant sa bulle (images/s)
+    animSpeed: 1, // hôtesse d'accueil : vitesse globale des gestes, clignements et parole (multiplicateur ; 1 = vitesse exacte de la vidéo)
+    gestureMin: 4, // écart minimal entre deux gestes d'attente (s)
+    gestureMax: 9, // écart maximal entre deux gestes d'attente (s)
+    blinkMin: 2.5, // écart minimal entre deux clignements d'yeux (s)
+    blinkMax: 6, // écart maximal entre deux clignements d'yeux (s)
+    doubleBlinkChance: 0.25, // probabilité d'un double clignement naturel (0 à 1)
   },
   places: {
     fade: 0.34, // changement de lieu : durée du fondu enchaîné pur (s) ; 0 = direct
@@ -264,8 +268,12 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'character.dustDuration', label: 'Durée de la poussière', min: 0.15, max: 1.5, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'character.dustOpacity', label: 'Opacité de la poussière', min: 0.1, max: 1, step: 0.05 },
   { group: 'Personnage', key: 'character.walkAnimSpeed', label: 'Vitesse des pas (images)', min: 0.4, max: 2.5, step: 0.05, unit: '×' },
-  { group: 'Personnage', key: 'hotesse.idleFps', label: 'Hôtesse : vitesse attente', min: 0, max: 15, step: 0.5, unit: 'i/s' },
-  { group: 'Personnage', key: 'hotesse.talkFps', label: 'Hôtesse : vitesse parole', min: 0, max: 24, step: 0.5, unit: 'i/s' },
+  { group: 'Personnage', key: 'hotesse.animSpeed', label: 'Hôtesse : vitesse des animations (1 = vidéo)', min: 0, max: 2, step: 0.05, unit: '×' },
+  { group: 'Personnage', key: 'hotesse.gestureMin', label: 'Hôtesse : pause min entre deux gestes', min: 1, max: 20, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'hotesse.gestureMax', label: 'Hôtesse : pause max entre deux gestes', min: 2, max: 30, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'hotesse.blinkMin', label: 'Hôtesse : délai min entre clignements', min: 1, max: 12, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'hotesse.blinkMax', label: 'Hôtesse : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'hotesse.doubleBlinkChance', label: 'Hôtesse : chance de double clignement', min: 0, max: 1, step: 0.05 },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },

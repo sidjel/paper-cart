@@ -46,3 +46,23 @@ Extrait toutes les images natives d'une vidéo d'animation, sélectionne un cycl
 - `-StartFrame`, `-Step`, `-Count` : image de départ, pas d'échantillonnage et nombre d'images du cycle (défaut : `1`, `2`, `16`).
 - `-MinDiffMad` : seuil minimal de différence MAD entre deux images pour signaler un doublon (défaut : `0.6`).
 - `-WorkDir` : dossier temporaire de travail hors Git (défaut : `_assets_stock\work_extract`).
+
+---
+
+## 4. Contrôle qualité d'une planche de sprites (`tools/check_spritesheet.mjs`)
+
+Outil unique lancé sur chaque planche avant présentation à l'auteur ou intégration dans le jeu :
+- vérifie l'absence de **trous blancs internes** au-delà du liseré papier blanc (avec zone yeux propre à chaque personnage via `--eye-box`), et contrôle les poses « yeux fermés » (`--no-eye-protect`) **sans aucune protection** (`0` pixel blanc toléré dans les yeux) ;
+- vérifie qu'aucune case ne coupe le dessin sur les bords (`clippedEdges = []`) ;
+- contrôle chaque séquence (`--seq` ou `--loop` avec bouclage fin → début) contre les doublons exacts et les sauts excessifs (`ratio max/médiane`), sans jamais retirer d'images intermédiaires en mouvement.
+
+### Exemple d'usage (à la racine du dépôt)
+```powershell
+node tools/check_spritesheet.mjs `
+  --sheet public/art/accueil/hotesse-sheet.webp `
+  --cols 9 --rows 8 --outline 5 `
+  --eye-box 44,54,188,146 --no-eye-protect 2 `
+  --seq droite:0,3,4,5,6,7,8,9,10,11,10,9,8,7,6,5,4,3,0 `
+  --seq gauche:0,12,13,14,15,16,17,18,19,20,19,18,17,16,15,14,13,12,0 `
+  --loop parole:63,64,65,66,67,68,69,70,71,70,69,68,67,66,65,64
+```

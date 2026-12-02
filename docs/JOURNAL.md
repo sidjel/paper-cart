@@ -19,6 +19,30 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 104 — 02/12/2026 — Hôtesse d'accueil v5 (12 i/s en mouvement, natif 4K Fin, durées exactes vidéo, outil de contrôle & règles PNJ immobiles)
+
+**Fait** :
+- **Planche unique WebP (`public/art/accueil/hotesse-sheet.webp`, `2 520 × 2 560 px`, `1 345 Ko`, q92, `6,45 Mpx`)** : 72 cellules `280 × 320 px` (`9 × 8`, 0 case vide, ratio **1:1 exact sur écran 4K en profil `Fin`** à `scale: 0,50`, `anchor: [116, 306]`). Contenu : 1 pose neutre (`f93`), 2 poses clignement haute résolution (`mi-clos`, `fermé`, teinte peau locale, lunettes et sourcils intacts), 9 images *Regard droite* (`12,0 i/s`, `1,75 s`), 9 images *Regard gauche* (`12,0 i/s`, `1,75 s`), 42 images *Cheveux* (`12,0 i/s`, `4,50 s` avec 2 pauses fusionnées `0,25 s` et `0,83 s`), 9 images *Parole* en ping-pong (`12,0 i/s`, `1,33 s`, bouche fermée au silence). `364` trous blancs internes vidés (bras-tête + coude-taille), liseré papier blanc conservé partout.
+- **Outil unique de contrôle (`tools/check_spritesheet.mjs`, `npm run check:spritesheet`, `tools/README.md`)** : vérifié sur `public/art/accueil/hotesse-sheet.webp` → `0` trou blanc interne, `0` pixel blanc dans les yeux sur `2 Cligne fermé` testée **sans protection des yeux**, `0` bord coupé, `0` doublon exact, rebouclage de parole `1,17×`.
+- **Logique pure & hasard à graine (`src/core/rng.js`, `src/core/hotesse.js`, `src/game/hotesse.js`, `src/data/places/accueil.json`)** : générateur déterministe Mulberry32 (`createRng`), machine d'animation à durées par image tirées des numéros vidéo (`stepHotesseAnim`), pose neutre + clignements `0,15 s` + double clignement occasionnel, gestes séparés à intervalles réalistes (4–9 s, sans répétition immédiate), parole en boucle refermée au silence, et « Réduire les animations » (attente figée sur `0`, parole ÷2).
+- **Réglages (`src/config.js`, `src/data/aide-reglages.json`)** : remplacement de `idleFps` / `talkFps` par un **multiplicateur unique** `hotesse.animSpeed = 1` (`1 = vitesse exacte de la vidéo`), + intervalles `gestureMin/Max`, `blinkMin/Max`, `doubleBlinkChance`.
+- **Règles permanentes & suivi (`docs/DIRECTION_ARTISTIQUE.md`, `docs/ARCHITECTURE.md` §15, `docs/SUIVI.md`, `tests/e2e/comptages-limites.json`)** : nouvelle section **PNJ immobiles** (`≤ 0,1 s` / `10–12 i/s` en mouvement, quasi-copies fusionnées uniquement dans les pauses, taille 1:1 en 4K `Fin`, contrôle `tools/check_spritesheet.mjs`), Leçon ajoutée en §15, note dans `SUIVI.md` pour viser un budget plus économe sur l'agent de sécurité, et plafond `accueil.megapixels` relevé de `20` à **`26 Mpx`** (`24,71 Mpx` mesurés + 5 % de marge) après diagnostic auto PC `OK` de l'auteur.
+
+**Temps de chargement des transitions avant / après (PC réel WebGL GTX 970, `1600×900`, build prod, médiane sur 5 allers-retours)** :
+- **Vers l'accueil (`rayon-essai → accueil`)** : `lastTransitionMs` **`230 ms` → `365 ms`** (`+135 ms`, 1ᵉʳ passage `291 → 437 ms`) ; transition complète (fondu `340 ms` inclus) **`530 ms` → `658 ms`** (`+128 ms`).
+- **Depuis l'accueil (`accueil → rayon-essai`)** : `lastTransitionMs` **`134 ms` → `148 ms`** (`+14 ms`) ; transition complète **`451 ms` → `465 ms`** (`+14 ms`).
+
+**Diagnostic auto PC réel de l'auteur (`Fin`, `2560×1440 px`, PixiJS WebGL, 7 400 images en 123,3 s)** :
+- **`60,0 i/s`**, **p95 `16,8 ms`**, **`0` image > 33 ms** (hors transitions), calcul JS **p95 `0,70 ms`**, transitions moy **`209 ms`** (pire `rayon-essai → accueil` : **`330 ms`**), mémoire A/R `26 → 28 Mo` (`+1,4 Mo`, `Δimg 0`, `RT 0`), `0` erreur console → **Verdict : OK**.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` (Vitest + Knip) : **37/37 fichiers, 287/287 tests verts**, 0 code mort. `npm run build` vert.
+- Série E2E complète en local (`193` tests) + relance `comptages.spec.js`, `titre.spec.js`, `autodiag.spec.js` après passage du plafond `accueil` à `26 Mpx` : **100 % verts**, `0` erreur console (`webgl.spec.js` `3/3` vert sur GTX 970, mémoire 5 allers-retours `0` fuite).
+
+**Prochaine étape** : remplacer l'agent de sécurité provisoire par son sprite origami (budget plus économe), puis revoir le chariot (**A8**).
+
+---
+
 ## Séance 103 — 02/12/2026 — Hôtesse d'accueil origami animée (planche unique 24 images, `1A + 2A + 3A`)
 
 **Fait** :

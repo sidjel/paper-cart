@@ -1,0 +1,242 @@
+#!/usr/bin/env node
+// Outil unique de vérification de planche de sprites (Paper Cart — docs/DIRECTION_ARTISTIQUE.md).
+// Contrôle automatiquement avant intégration :
+//  1. Aucun blanc pur interne au-delà du liseré papier (zones protégées propres au personnage ;
+//     poses « yeux fermés » testées SANS protection des yeux : 0 pixel blanc toléré dans les yeux).
+//  2. Aucun bord coupé (haut, gauche, droite) dans les cases.
+//  3. Aucun doublon exact ni saut excessif dans chaque séquence (bouclage inclus pour les boucles) ;
+//     les quasi-copies ne sont signalées que dans les pauses (jamais pour retirer une image en mouvement).
+//
+// Exemple :
+//   node tools/check_spritesheet.mjs \
+//     --sheet public/art/accueil/hotesse-sheet.webp \
+//     --cols 9 --rows 8 --outline 5 \
+//     --eye-box 44,54,188,146 --no-eye-protect 2 \
+//     --loop parole:63,64,65,66,67,68,69,70,71,70,69,68,67,66,65,64
+
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { extname, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+
+function parseArgs(argv) {
+  const args = {
+    sheet: '',
+    cols: 1,
+    rows: 1,
+    count: 0,
+    outline: 5,
+    minHolePx: 35,
+    eyeBox: null,
+    noEyeProtect: new Set(),
+    seqs: [],
+    maxJumpRatio: 2.5,
+  };
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => argv[++i];
+    if (a === '--sheet') args.sheet = next();
+    else if (a === '--cols') args.cols = Number(next());
+    else if (a === '--rows') args.rows = Number(next());
+    else if (a === '--count') args.count = Number(next());
+    else if (a === '--outline') args.outline = Number(next());
+    else if (a === '--min-hole-px') args.minHolePx = Number(next());
+    else if (a === '--max-jump') args.maxJumpRatio = Number(next());
+    else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
+    else if (a === '--no-eye-protect') {
+      for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
+    } else if (a === '--seq' || a === '--loop') {
+      const [name, list] = next().split(':');
+      args.seqs.push({ name, frames: list.split(',').map(Number), loop: a === '--loop' });
+    }
+  }
+  if (!args.sheet) {
+    console.error('Usage : node tools/check_spritesheet.mjs --sheet <chemin> --cols <N> --rows <M> [--outline 5] [--eye-box x1,y1,x2,y2] [--no-eye-protect 2] [--seq nom:0,1,...] [--loop nom:...]');
+    process.exit(2);
+  }
+  if (!args.count) args.count = args.cols * args.rows;
+  return args;
+}
+
+const args = parseArgs(process.argv);
+const sheetPath = resolve(args.sheet);
+const ext = extname(sheetPath).toLowerCase();
+const mime = ext === '.webp' ? 'image/webp' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'image/png';
+
+const pwTmp = resolve('node_modules/.cache/pw-tmp');
+mkdirSync(pwTmp, { recursive: true });
+process.env.TEMP = pwTmp;
+process.env.TMP = pwTmp;
+
+const require = createRequire(resolve('package.json'));
+const { chromium } = require('@playwright/test');
+
+const srv = createServer((req, res) => {
+  if (req.url === '/sheet') {
+    res.writeHead(200, { 'Content-Type': mime });
+    res.end(readFileSync(sheetPath));
+  } else {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end('<html><body></body></html>');
+  }
+});
+await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+const origin = `http://127.0.0.1:${srv.address().port}`;
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
+  await page.goto(origin);
+  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs }) => {
+    const im = await new Promise((r, j) => {
+      const el = new Image();
+      el.onload = () => r(el);
+      el.onerror = j;
+      el.src = `${origin}/sheet`;
+    });
+    const cellW = Math.floor(im.width / cols);
+    const cellH = Math.floor(im.height / rows);
+    const borderDist = Math.ceil(outline) + 2;
+    const noProt = new Set(noEyeProtect);
+
+    const c = document.createElement('canvas');
+    c.width = cellW;
+    c.height = cellH;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+
+    const pixels = [];
+    const whiteHoles = [];
+    const closedEyeWhites = [];
+    const clippedEdges = [];
+
+    for (let idx = 0; idx < count; idx++) {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      ctx.clearRect(0, 0, cellW, cellH);
+      ctx.drawImage(im, col * cellW, row * cellH, cellW, cellH, 0, 0, cellW, cellH);
+      const id = new Uint8ClampedArray(ctx.getImageData(0, 0, cellW, cellH).data);
+      pixels.push(id);
+
+      // 1. Contrôle bords coupés (haut, gauche, droite)
+      let topClip = 0, leftClip = 0, rightClip = 0;
+      for (let x = 0; x < cellW; x++) if (id[x * 4 + 3] > 200) topClip++;
+      for (let y = 0; y < cellH - 20; y++) {
+        if (id[(y * cellW) * 4 + 3] > 200) leftClip++;
+        if (id[(y * cellW + cellW - 1) * 4 + 3] > 200) rightClip++;
+      }
+      if (topClip || leftClip || rightClip) clippedEdges.push({ cell: idx, topClip, leftClip, rightClip });
+
+      // 2. Distance aux pixels transparents (pour ignorer le liseré papier blanc)
+      const dist = new Uint8Array(cellW * cellH).fill(255);
+      const q = new Int32Array(cellW * cellH);
+      let qh = 0, qt = 0;
+      for (let i = 0; i < cellW * cellH; i++) {
+        if (id[i * 4 + 3] < 128) { dist[i] = 0; q[qt++] = i; }
+      }
+      while (qh < qt) {
+        const u = q[qh++];
+        const nd = dist[u] + 1;
+        if (nd > borderDist + 1) continue;
+        const x = u % cellW, y = (u - x) / cellW;
+        for (const v of [x > 0 ? u - 1 : -1, x + 1 < cellW ? u + 1 : -1, y > 0 ? u - cellW : -1, y + 1 < cellH ? u + cellW : -1]) {
+          if (v >= 0 && dist[v] > nd) { dist[v] = nd; q[qt++] = v; }
+        }
+      }
+
+      const isPureWhite = (k) => {
+        const r = id[k], g = id[k + 1], b = id[k + 2];
+        return Math.min(r, g, b) >= 238 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 12;
+      };
+
+      // Pose « yeux fermés » : contrôle strict sans protection dans la zone yeux (0 pixel blanc toléré)
+      if (noProt.has(idx) && eyeBox) {
+        let eyeWhitePx = 0;
+        for (let y = Math.max(0, eyeBox[1]); y <= Math.min(cellH - 1, eyeBox[3]); y++) {
+          for (let x = Math.max(0, eyeBox[0]); x <= Math.min(cellW - 1, eyeBox[2]); x++) {
+            const i = y * cellW + x;
+            if (dist[i] >= borderDist && isPureWhite(i * 4)) eyeWhitePx++;
+          }
+        }
+        if (eyeWhitePx > 0) closedEyeWhites.push({ cell: idx, eyeWhitePx });
+      }
+
+      // Composantes connexes de blancs purs internes >= minHolePx
+      const vis = new Uint8Array(cellW * cellH);
+      for (let y = 0; y < cellH; y++) {
+        for (let x = 0; x < cellW; x++) {
+          const i = y * cellW + x;
+          if (vis[i] || dist[i] < borderDist || !isPureWhite(i * 4)) continue;
+          let ch = 0, ct = 0, cnt = 0, sx = 0, sy = 0;
+          q[ct++] = i; vis[i] = 1;
+          while (ch < ct) {
+            const u = q[ch++]; cnt++;
+            const ux = u % cellW, uy = (u - ux) / cellW;
+            sx += ux; sy += uy;
+            for (const v of [ux > 0 ? u - 1 : -1, ux + 1 < cellW ? u + 1 : -1, uy > 0 ? u - cellW : -1, uy + 1 < cellH ? u + cellW : -1]) {
+              if (v < 0 || vis[v] || dist[v] < borderDist) continue;
+              if (isPureWhite(v * 4)) { vis[v] = 1; q[ct++] = v; }
+            }
+          }
+          const cx = Math.round(sx / cnt), cy = Math.round(sy / cnt);
+          const inEyes = !noProt.has(idx) && eyeBox && cx >= eyeBox[0] && cx <= eyeBox[2] && cy >= eyeBox[1] && cy <= eyeBox[3];
+          if (cnt >= minHolePx && !inEyes) whiteHoles.push({ cell: idx, px: cnt, cx, cy });
+        }
+      }
+    }
+
+    const mad = (a, b) => {
+      let s = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]);
+      }
+      return Number((s / a.length).toFixed(2));
+    };
+
+    const seqReports = seqs.map((s) => {
+      const mads = [];
+      for (let i = 0; i < s.frames.length - 1; i++) mads.push(mad(pixels[s.frames[i]], pixels[s.frames[i + 1]]));
+      if (s.loop && s.frames.length > 1) mads.push(mad(pixels[s.frames[s.frames.length - 1]], pixels[s.frames[0]]));
+      const sorted = [...mads].sort((a, b) => a - b);
+      const med = sorted[Math.floor(sorted.length / 2)] || 1;
+      const exactDups = mads.filter((m) => m < 0.05).length;
+      return {
+        name: s.name,
+        loop: s.loop,
+        steps: mads.length,
+        min: mads.length ? Math.min(...mads) : 0,
+        median: med,
+        max: mads.length ? Math.max(...mads) : 0,
+        ratioMaxMed: Number(((mads.length ? Math.max(...mads) : 0) / med).toFixed(2)),
+        exactDups,
+      };
+    });
+
+    return { width: im.width, height: im.height, cellW, cellH, count, whiteHoles, closedEyeWhites, clippedEdges, seqReports };
+  }, {
+    origin,
+    cols: args.cols,
+    rows: args.rows,
+    count: args.count,
+    outline: args.outline,
+    minHolePx: args.minHolePx,
+    eyeBox: args.eyeBox,
+    noEyeProtect: [...args.noEyeProtect],
+    seqs: args.seqs,
+  });
+
+  console.log(JSON.stringify(report, null, 2));
+  const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
+  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || badSeq.length > 0;
+  if (failed) {
+    console.error('ÉCHEC contrôle planche :', {
+      whiteHoles: report.whiteHoles.length,
+      closedEyeWhites: report.closedEyeWhites.length,
+      clippedEdges: report.clippedEdges.length,
+      badSeq,
+    });
+    process.exitCode = 1;
+  }
+} finally {
+  await browser.close();
+  srv.close();
+}
