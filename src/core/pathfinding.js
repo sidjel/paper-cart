@@ -18,25 +18,54 @@ export function segmentClear(mask, ax, az, bx, bz) {
   return true;
 }
 
-// Points de passage possibles : les coins des obstacles, poussés un peu vers l'extérieur.
-function cornerNodes(mask) {
-  const nodes = [];
-  for (const poly of mask.obstacles) {
-    const n = poly.length / 2;
-    for (let i = 0; i < n; i++) {
-      const x = poly[i * 2], z = poly[i * 2 + 1];
-      const p = (i - 1 + n) % n, q = (i + 1) % n;
-      let ax = x - poly[p * 2], az = z - poly[p * 2 + 1];
-      let bx = x - poly[q * 2], bz = z - poly[q * 2 + 1];
-      const la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1;
-      let dx = ax / la + bx / lb, dz = az / la + bz / lb;
-      const ld = Math.hypot(dx, dz) || 1;
-      dx /= ld;
-      dz /= ld;
-      const cx = x + dx * CORNER_OFFSET * 1.5, cz = z + dz * CORNER_OFFSET * 1.5;
-      if (isWalkable(mask, cx, cz)) nodes.push([cx, cz]);
+function polygonSign(poly) {
+  let area2 = 0;
+  const n = poly.length / 2;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    area2 += poly[i * 2] * poly[j * 2 + 1] - poly[j * 2] * poly[i * 2 + 1];
+  }
+  return Math.sign(area2) || 1;
+}
+
+function addPolyCorners(mask, poly, wantConcave, nodes) {
+  const n = poly.length / 2;
+  const sign = polygonSign(poly);
+  for (let i = 0; i < n; i++) {
+    const x = poly[i * 2], z = poly[i * 2 + 1];
+    const p = (i - 1 + n) % n, q = (i + 1) % n;
+    const vx1 = x - poly[p * 2], vz1 = z - poly[p * 2 + 1];
+    const vx2 = poly[q * 2] - x, vz2 = poly[q * 2 + 1] - z;
+    const turn = (vx1 * vz2 - vz1 * vx2) * sign;
+    // Sur le contour du sol (area), seuls les coins rentrants (concaves) gênent la ligne droite ;
+    // sur un obstacle, ce sont ses coins saillants (convexes).
+    if (wantConcave ? turn >= -1e-6 : turn <= 1e-6) continue;
+    const ax = vx1, az = vz1;
+    const bx = -vx2, bz = -vz2;
+    const la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1;
+    let dx = ax / la + bx / lb, dz = az / la + bz / lb;
+    const ld = Math.hypot(dx, dz);
+    if (ld < 1e-6) continue;
+    dx /= ld;
+    dz /= ld;
+    // On essaie les deux côtés le long de la bissectrice et on garde le côté praticable.
+    for (const s of [1, -1]) {
+      const cx = x + dx * CORNER_OFFSET * 1.5 * s;
+      const cz = z + dz * CORNER_OFFSET * 1.5 * s;
+      if (isWalkable(mask, cx, cz)) {
+        nodes.push([cx, cz]);
+        break;
+      }
     }
   }
+}
+
+// Points de passage possibles : coins rentrants du contour du sol (piliers, arches, renfoncements)
+// et coins saillants des obstacles, poussés un peu vers l'intérieur du sol praticable.
+function cornerNodes(mask) {
+  const nodes = [];
+  addPolyCorners(mask, mask.area, true, nodes);
+  for (const poly of mask.obstacles) addPolyCorners(mask, poly, false, nodes);
   return nodes;
 }
 

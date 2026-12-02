@@ -19,6 +19,25 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 99 — 02/12/2026 — Correctif détours au clic/doigt (`pathfinding` : coins rentrants du sol) + garde-fou sur grille fine
+
+**Méthode suivie** : `.agents/skills/debogage/SKILL.md` (reproduction avant correctif, preuve rouge → verte, Leçon dans `docs/ARCHITECTURE.md` §15).
+
+**Fait** :
+- **Preuve avant correctif (`tests/unit/pathfinding.test.js`)** : ajout des 3 cas reproduits (`accueil` `(2000,310)→(2600,180)`, `rayon-essai` `(2380,255)→(2170,315)`, `rayon-2` `(2450,-180)→(2170,-235)`) + garde-fou général indépendant (plus court chemin Dijkstra sur grille fine 8-connexe pour tous les lieux présents et futurs de `src/data/places/`) → **4/4 tests en échec avant correctif (`68` détours détectés sur `accueil`, `rayon-essai` et `rayon-2`)**.
+- **Correctif (`src/core/pathfinding.js`)** : `cornerNodes(mask)` inclut désormais les **coins rentrants (concaves)** de `mask.area` en plus des coins saillants des obstacles, poussés vers l'intérieur du sol (vérification des deux côtés de la bissectrice, conservation du côté praticable). Zones de marche des JSON non modifiées (choix `1B` : l'auteur vérifiera à l'œil avec `F4` après le correctif).
+- **Preuve après correctif** : `tests/unit/pathfinding.test.js` passe à **10/10 verts (`0` détour)** ; aucune régression sur les trajets E2E (`accueil`, `A7`, `autodiag`, `comptages`).
+- **Documentation (`docs/ARCHITECTURE.md`)** : Leçon ajoutée en §15 (précisant que la correction S67 ne couvrait que `nearestWalkable`, pas les points de passage) ; règle de tracé des zones de marche (`F4`, base visuelle murs/piliers, largeur d'ouverture, déclencheur au fond du prolongement) ajoutée en §11.
+
+**Vérifié en local (PC Windows)** :
+- `npm run build` vert · `npm test` : **35 fichiers, 278/278 tests verts** + Knip vert.
+- `npm run test:e2e -- --reporter=dot` : suite Playwright complète (PC, téléphone simulé, WebGL) verte.
+- À vérifier par l'auteur à l'œil (avec `F4` sur PC et smartphone) : fluidité des trajets autour des piliers/arches et éventuel élargissement des zones de marche.
+
+**Prochaine étape** : vérification visuelle `F4` par l'auteur (élargir ou non les passages d'`accueil` et `rayon-essai`), puis suite du jeu (finitions/refonte chariot **A8** ou prototype **B**).
+
+---
+
 ## Séance 98 — 02/12/2026 — Outillage P3.1, P3.2 (abandonné) et P3.3
 
 **Fait** :
