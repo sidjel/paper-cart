@@ -278,6 +278,10 @@ try {
     floorChromaMax: cfg.cutout?.floorChromaMax ?? 50,
     gradMax: cfg.cutout?.gradMax ?? 0,
     outlineColor: cfg.cutout?.outlineColor ?? [251, 248, 238],
+    // grade (séance 109, choix 8C) : retouche des couleurs de chaque image, avant le liseré : { contrast, saturation,
+    // gamma, brightness, rgb: [×r, ×g, ×b] } ; par source, sources.videos.<clé>.cutout.match (même forme) est appliqué
+    // avant, pour accorder une vidéo aux autres. Même effet que le filtre eq de ffmpeg (contraste et gamma sur la clarté, saturation sur la couleur).
+    grade: cfg.cutout?.grade ?? null,
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -464,6 +468,36 @@ try {
             for (const u of comp) bgMask[u] = 2;
             holesCleared++;
           }
+        }
+      }
+
+      // cutCfg.closeTop { px, rel } (séance 109, vidéo « tour ») : là où des reflets des cheveux ont exactement la couleur
+      // du fond, le fond y mord des encoches. Dans le haut du personnage (rel : part de sa hauteur), on comble les creux
+      // de la silhouette plus étroits que 2 × px (fermeture : grossir puis amincir la silhouette, en carré).
+      if (cutCfg.closeTop?.px > 0) {
+        const R = Math.round(cutCfg.closeTop.px);
+        const y1 = Math.min(h, Math.round(topY + (cutCfg.closeTop.rel ?? 0.3) * (h - topY)));
+        const y0 = Math.max(0, topY - R - 1);
+        const H2 = y1 - y0;
+        const fg = new Uint8Array(w * H2);
+        for (let y = 0; y < H2; y++) for (let x = 0; x < w; x++) fg[y * w + x] = bgMask[(y + y0) * w + x] ? 0 : 1;
+        const pass = (src, grow) => {
+          const a = new Uint8Array(w * H2), b = new Uint8Array(w * H2);
+          for (let y = 0; y < H2; y++) for (let x = 0; x < w; x++) {
+            let v = grow ? 0 : 1;
+            for (let k = Math.max(0, x - R); k <= Math.min(w - 1, x + R); k++) { const s = src[y * w + k]; if (grow ? s : !s) { v = grow ? 1 : 0; break; } }
+            a[y * w + x] = v;
+          }
+          for (let y = 0; y < H2; y++) for (let x = 0; x < w; x++) {
+            let v = grow ? 0 : 1;
+            for (let k = Math.max(0, y - R); k <= Math.min(H2 - 1, y + R); k++) { const s = a[k * w + x]; if (grow ? s : !s) { v = grow ? 1 : 0; break; } }
+            b[y * w + x] = v;
+          }
+          return b;
+        };
+        const closed = pass(pass(fg, true), false);
+        for (let y = 0; y < H2; y++) for (let x = 0; x < w; x++) {
+          if (closed[y * w + x] && !fg[y * w + x] && y + y0 >= topY) bgMask[(y + y0) * w + x] = 0;
         }
       }
 
@@ -659,6 +693,26 @@ try {
       ctx.putImageData(id, 0, 0);
     }
 
+    function gradeCanvas(canvas, g) {
+      if (!g) return;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const im = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = im.data;
+      const con = g.contrast ?? 1, sat = g.saturation ?? 1, inv = 1 / (g.gamma ?? 1), bri = g.brightness ?? 0;
+      const [kr, kg, kb] = g.rgb ?? [1, 1, 1];
+      const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const r = (d[i] / 255) * kr, gg = (d[i + 1] / 255) * kg, b = (d[i + 2] / 255) * kb;
+        const y = 0.299 * r + 0.587 * gg + 0.114 * b;
+        const y2 = Math.pow(clamp((y - 0.5) * con + 0.5 + bri), inv);
+        d[i] = Math.round(clamp(y2 + (r - y) * sat) * 255);
+        d[i + 1] = Math.round(clamp(y2 + (gg - y) * sat) * 255);
+        d[i + 2] = Math.round(clamp(y2 + (b - y) * sat) * 255);
+      }
+      ctx.putImageData(im, 0, 0);
+    }
+
     function sharpenAndOutline(canvas, strength, outerR, innerR, color = [251, 248, 238]) {
       const w = canvas.width, h = canvas.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -788,6 +842,8 @@ try {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(cuts[i].canvas, cell.anchorX - g.centerX * scale, cell.anchorY - g.refY * scale, cuts[i].w * scale, cuts[i].h * scale);
       if (refBands) recalibrateHsl(c, it.kind === 'talk' ? talkBands : idleBands, refBands);
+      gradeCanvas(c, it.cut?.match); // accord d'une vidéo aux autres (ex. vidéo « tour » plus mauve), puis
+      gradeCanvas(c, cutCfg.grade); // la retouche commune à toutes les images
       sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline, cutCfg.outlineColor);
       cells.push(c);
     }
