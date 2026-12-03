@@ -18,6 +18,7 @@ export const config = {
     arrivalRadius: 4, // distance à laquelle on considère être arrivé au point touché (px)
     footRadiusX: 46, // demi-largeur de l'empreinte des pieds au sol à échelle 1 (px, adaptée par la perspective)
     footRadiusZ: 20, // demi-profondeur de l'empreinte des pieds au sol à échelle 1 (adaptée par la perspective)
+    followDrawing: true, // le déplacement suit le dessin : droites et diagonales exactes (8 directions), sans glisser en biais (séance 109, choix 2A)
   },
   character: {
     flipDuration: 0.18, // durée du retournement de la feuille (s) ; 0 = instantané
@@ -74,6 +75,8 @@ export const config = {
     // Mamie qui flâne dans le rayon 1 (src/core/wanderer.js, séance 107).
     maxSpeed: 62, // vitesse de marche (px de scène par seconde, à l'avant du rayon) ; ses jambes vont à maxSpeed / stride du rythme de la vidéo
     stride: 84, // son pas dans la vidéo de profil : le pied posé recule de 84 px de scène par seconde de vidéo, à l'échelle 1 (mesuré séance 109 : 14 px du cadre par image à 12 i/s × 0,5)
+    followDrawing: true, // le déplacement suit le dessin : trajets en L, droits (elle n'a que 3 vues : profil, face, dos ; séance 109, choix 2A)
+    axes: 4, // axes dessinés (pas un réglage : profil, face et dos seulement)
     footLock: true, // pieds collés au sol : sa position à l'écran n'avance qu'à chaque nouvelle image de marche (12 fois par seconde), comme ses jambes
     acceleration: 300, // démarrage en douceur (px/s²)
     deceleration: 300, // arrêt en douceur (px/s²)
@@ -261,6 +264,7 @@ export const TUNABLES = [
   { group: 'Marche', key: 'walk.maxSpeed', label: 'Vitesse de marche', min: 100, max: 1200, step: 10, unit: 'px/s' },
   { group: 'Marche', key: 'walk.acceleration', label: 'Accélération', min: 300, max: 20000, step: 100, unit: 'px/s²' },
   { group: 'Marche', key: 'walk.deceleration', label: 'Freinage', min: 300, max: 20000, step: 100, unit: 'px/s²' },
+  { group: 'Marche', key: 'walk.followDrawing', label: 'Le déplacement suit le dessin (8 directions)', type: 'bool' },
   { group: 'Marche', key: 'walk.depthFactor', label: 'Vitesse vers le fond', min: 0.3, max: 1.5, step: 0.05, unit: '×' },
   { group: 'Marche', key: 'walk.arrivalRadius', label: "Précision d'arrivée", min: 1, max: 40, step: 1, unit: 'px' },
   { group: 'Marche', key: 'walk.footRadiusX', label: 'Empreinte des pieds : largeur', min: 0, max: 80, step: 2, unit: 'px' },
@@ -308,6 +312,7 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'guard.blinkMax', label: 'Agent de sécurité : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'mamie.maxSpeed', label: 'Mamie : vitesse de marche', min: 20, max: 300, step: 2, unit: 'px/s' },
   { group: 'Personnage', key: 'mamie.stride', label: 'Mamie : son pas dans la vidéo (pieds qui ne glissent pas)', min: 30, max: 200, step: 1, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.followDrawing', label: 'Mamie : trajets droits, en L (le déplacement suit le dessin)', type: 'bool' },
   { group: 'Personnage', key: 'mamie.footLock', label: 'Mamie : pieds collés au sol (avance image par image)', type: 'bool' },
   { group: 'Personnage', key: 'mamie.acceleration', label: 'Mamie : démarrage', min: 50, max: 3000, step: 50, unit: 'px/s²' },
   { group: 'Personnage', key: 'mamie.deceleration', label: 'Mamie : arrêt', min: 50, max: 3000, step: 50, unit: 'px/s²' },

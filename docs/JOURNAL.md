@@ -19,6 +19,16 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 (suite 5) — 03/12/2026 — Le déplacement suit le dessin ; 3 nouvelles règles (Claude Code)
+
+**Ce que le joueur voit de nouveau** : le héros et la mamie ne glissent plus quand ils marchent de profil un peu en biais : chaque image avance exactement dans son axe. Le héros va tout droit ou en diagonale exacte (vers un point touché : ligne droite, puis diagonale) ; la mamie fait des trajets en L (le long du rayon, puis elle se tourne pour avancer ou reculer).
+
+- L’auteur valide les changements de la suite 4. Choix **1ABC** (règles) et **2A** (le déplacement suit le dessin).
+- **Règles inscrites** : A (tout correctif de déplacement s’essaie au clavier, à la manette et au doigt, toucher simple **et** doigt maintenu) → `.agents/rules/input.md` ; B (planches PNJ sans points noirs) et C (pas mesuré, pieds qui ne glissent pas) et 2A → `docs/DIRECTION_ARTISTIQUE.md` §4.
+- **Règle B appliquée** : `tools/check_spritesheet.mjs` refuse maintenant les points presque noirs sur le corps (`darkBody`). Preuve : l’ancienne planche de la mamie (8C sans plancher) est refusée (63 images), la nouvelle passe (0). L’agent (gilet noir, ~7 000 pixels par image) et l’hôtesse (col noir, lunettes, ~600) sont refusés pour des vêtements **vraiment noirs** : non retouchés, ❓ question posée (les exempter ou non).
+- **2A** : `src/core/movement.js` : au clavier ou au stick, la direction est ramenée sur l’une des 8 directions ; vers un point, trajet choisi au départ parmi deux ordres (le premier praticable, sinon tout droit) ; dans les virages, la vitesse garde seulement sa part dans le nouvel axe (pas de virage arrondi qui glisse) ; trajet en L de la mamie arrêté pile à l’aplomb du point. Réglages ⚙ `walk.followDrawing` et `mamie.followDrawing` (cocher/décocher pour comparer).
+- **Tests** : `npm test` (vitest 344 + knip) OK, construction OK, **série E2E complète : 146 réussis**. Nouveaux tests unitaires (stick en biais, point en biais, trajet en L, coin bloqué, réglage décoché). Non vérifié à l’œil dans le navigateur (panneau indisponible pendant les tests) ni sur téléphone : essai de l’auteur.
+
 ## Séance 109 (suite 4) — 03/12/2026 — Au doigt, le héros ne piétine plus contre la mamie ; fin des points noirs ; studio de capture (Claude Code)
 
 **Ce que le joueur voit de nouveau** : au doigt, le héros contourne la mamie ou s’arrête net à côté d’elle (plus de marche sur place collé à elle) ; plus de points noirs sur sa poitrine de profil ; dans la salle de test, on peut montrer la mamie à la place du héros, figer l’image, ralentir le temps jusqu’à ×0,05 et choisir un fond uni.

@@ -125,3 +125,75 @@ describe('déplacement vers un point', () => {
     expect(far.distance).toBeCloseTo(front.distance, 1);
   });
 });
+
+// Séance 109 (choix 2A de l'auteur) : le déplacement suit le dessin. De profil un peu en biais, le pied posé glissait
+// vers le haut ou le bas (les images de profil n'ont que des jambes qui avancent à l'horizontale).
+describe('le déplacement suit le dessin (followDrawing)', () => {
+  const H = { ...P, followDrawing: true }; // héros : 8 axes
+  const M = { ...P, followDrawing: true, axes: 4 }; // mamie : 3 vues, trajets en L
+  const open = compileMask({ area: [[0, 0], [2000, 0], [2000, 600], [0, 600]], obstacles: [] });
+  // Chaque pas suit un axe : horizontal, en profondeur, ou diagonale exacte (en « effort » : profondeur ÷ depthFactor).
+  function axisSteps(w, p, steps, input = none, m = open) {
+    const off = [];
+    for (let i = 0; i < steps; i++) {
+      stepWalker(w, input, m, p, DT);
+      const dx = Math.abs(w.x - w.prevX);
+      const dz = Math.abs(w.z - w.prevZ) / p.depthFactor;
+      const len = Math.hypot(dx, dz);
+      if (len < 1e-6) continue;
+      const onAxis = dx / len < 0.01 || dz / len < 0.01 || (p.axes !== 4 && Math.abs(dx - dz) / len < 0.01);
+      if (!onAxis) off.push([Math.round(w.x), Math.round(w.z), +(dx / len).toFixed(2)]);
+    }
+    return off;
+  }
+
+  it('au stick un peu en biais : le héros va tout droit à l’horizontale, de profil', () => {
+    const w = createWalker(200, 300);
+    expect(axisSteps(w, H, 60, { moveX: 1, moveZ: 0.25 })).toEqual([]);
+    expect(w.z).toBe(300);
+    expect(w.dir).toBe('E');
+    const free = createWalker(200, 300);
+    run(free, { moveX: 1, moveZ: 0.25 }, 60); // sans la règle : il monte en marchant de profil
+    expect(free.z).toBeGreaterThan(300);
+  });
+
+  it('vers un point en biais : le héros fait une ligne droite puis une diagonale exacte, et arrive', () => {
+    const w = createWalker(200, 300);
+    setTarget(w, 900, 420);
+    const off = axisSteps(w, H, 300);
+    expect(off.length).toBeLessThan(6); // seulement le tout petit reste à l'arrivée
+    expect(w.hasTarget).toBe(false);
+    expect(Math.hypot(w.x - 900, w.z - 420)).toBeLessThan(1);
+  });
+
+  it('la mamie fait un trajet en L : le long du rayon, puis en profondeur', () => {
+    const w = createWalker(200, 300);
+    setTarget(w, 900, 420);
+    const zs = [];
+    const off = axisSteps(w, M, 400);
+    expect(off.length).toBeLessThan(6);
+    expect(Math.hypot(w.x - 900, w.z - 420)).toBeLessThan(1);
+    const w2 = createWalker(200, 300);
+    setTarget(w2, 900, 420);
+    for (let i = 0; i < 30; i++) {
+      stepWalker(w2, none, open, M, DT);
+      zs.push(w2.z);
+    }
+    expect(zs.every((z) => z === 300)).toBe(true); // d'abord à l'horizontale
+  });
+
+  it('coin bloqué : elle prend l’autre ordre (en profondeur d’abord) au lieu de buter', () => {
+    // Obstacle au milieu (400–600 × 100–300) : de (300, 40) à (500, 340)… le long du rayon d'abord passerait dedans.
+    const m = compileMask({ area: [[0, 0], [1000, 0], [1000, 400], [0, 400]], obstacles: [{ points: [[400, 100], [600, 100], [600, 300], [400, 300]] }] });
+    const w = createWalker(300, 40);
+    setTarget(w, 500, 340);
+    for (let i = 0; i < 600 && w.hasTarget; i++) stepWalker(w, none, m, M, DT);
+    expect(Math.hypot(w.x - 500, w.z - 340)).toBeLessThan(1);
+  });
+
+  it('réglage décoché : tout droit vers le point, comme avant', () => {
+    const w = createWalker(200, 300);
+    setTarget(w, 900, 420);
+    expect(axisSteps(w, { ...H, followDrawing: false }, 300).length).toBeGreaterThan(20);
+  });
+});

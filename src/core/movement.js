@@ -3,6 +3,10 @@
 //  - une direction (clavier, stick, joystick virtuel) : il glisse le long des obstacles ;
 //  - un point à atteindre (clic, toucher) : il suit un chemin (voir pathfinding.js), point par point,
 //    sans s'arrêter aux points intermédiaires, et s'arrête s'il bute malgré tout.
+// Le déplacement suit le dessin (séance 109, choix 2A de l'auteur, réglage p.followDrawing) : chaque image avance
+// exactement dans l'axe qu'elle montre, sinon le pied posé glisse (de profil un peu en biais, il monte ou descend
+// sans qu'aucune jambe ne le fasse). p.axes = 8 (héros : droites et diagonales exactes ; vers un point : ligne droite
+// puis diagonale) ou 4 (PNJ à 3 vues, comme la mamie : droites seulement, trajets en L, d'abord le long du rayon).
 
 import { isWalkable } from './walkmask.js';
 import { directionFromVector } from './direction.js';
@@ -11,6 +15,9 @@ const FACE_THRESHOLD = 0.25; // part de direction nécessaire pour changer d'ori
 const STUCK_STEPS = 6; // pas sans progrès avant d'abandonner le point visé
 const MAX_WAYPOINTS = 16;
 const WAYPOINT_RADIUS = 10; // distance à laquelle un point intermédiaire est considéré comme atteint
+const AXIS_MIN = 12; // en deçà de cet écart (px « d'effort »), la petite correction se fait sans changer d'axe ni d'image
+const D = Math.SQRT1_2;
+const DIR_UNIT = { E: [1, 0], NE: [D, D], N: [0, 1], NW: [-D, D], W: [-1, 0], SW: [-D, -D], S: [0, -1], SE: [D, -D] };
 
 export function createWalker(x, z) {
   return {
@@ -20,6 +27,7 @@ export function createWalker(x, z) {
     hasTarget: false, tx: 0, tz: 0, // point visé actuel
     path: new Float64Array(MAX_WAYPOINTS * 2), pathLen: 0, pathIdx: 0, // chemin (points successifs)
     stuck: 0,
+    leg: '', // trajet qui suit le dessin vers le point visé actuel (planLeg) : '' = pas encore choisi
     facing: 1, // 1 = vers la droite, -1 = vers la gauche
     away: false, // true = de dos (vers le fond), false = de face
     dir: 'S', // orientation sur 8 directions (S, SE, E, NE, N, NW, W, SW)
@@ -46,6 +54,7 @@ export function setPath(w, points) {
   w.tz = w.path[1];
   w.hasTarget = n > 0;
   w.stuck = 0;
+  w.leg = '';
 }
 
 function lastWaypoint(w) {
@@ -57,6 +66,7 @@ function nextWaypoint(w) {
   w.tx = w.path[w.pathIdx * 2];
   w.tz = w.path[w.pathIdx * 2 + 1];
   w.stuck = 0;
+  w.leg = '';
 }
 
 export function clearTarget(w) {
@@ -94,6 +104,101 @@ function face(w, dx, dz, useHysteresis = true) {
   if (dz > FACE_THRESHOLD) w.away = true;
   else if (dz < -FACE_THRESHOLD || dx > FACE_THRESHOLD || dx < -FACE_THRESHOLD) w.away = false;
   w.dir = directionFromVector(dx, dz, w.dir, useHysteresis);
+}
+
+// Direction (en « effort » : profondeur divisée par depthFactor) ramenée sur un axe dessiné. axes : 8 ou 4.
+// Avec une direction donnée (clavier, stick) : l'axe le plus proche, avec l'hystérésis des 8 directions.
+function axisOfInput(w, ix, iz, axes) {
+  if (axes === 4) {
+    if (Math.abs(ix) >= Math.abs(iz)) return [Math.sign(ix), 0];
+    return [0, Math.sign(iz)];
+  }
+  return DIR_UNIT[directionFromVector(ix, iz, w.dir, true)];
+}
+
+// Le segment (x0, z0) → (x1, z1) est-il praticable ? (échantillons tous les 6 px)
+function clearLine(mask, x0, z0, x1, z1) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 6));
+  for (let i = 1; i <= n; i++) {
+    if (!isWalkable(mask, x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n)) return false;
+  }
+  return true;
+}
+
+// Trajet vers le point visé actuel, choisi une fois à son début (w.leg) parmi deux ordres possibles, le premier
+// praticable ; sinon en ligne directe (le chemin, pathfinding.js, l'est toujours).
+//  - 8 axes (héros) : 'ax' = le long de l'axe dominant puis en diagonale exacte ; 'd1' = diagonale puis ligne droite ;
+//  - 4 axes (mamie) : 'x' = le long du rayon puis en profondeur ; 'z' = l'inverse (trajet en L).
+// dx, ez : écart au point (ez en « effort » : profondeur ÷ depthFactor).
+function planLeg(w, mask, dx, ez, axes, k) {
+  const ax = Math.abs(dx);
+  const az = Math.abs(ez);
+  const sx = Math.sign(dx);
+  const sz = Math.sign(ez);
+  const ok = (cx, cz) => clearLine(mask, w.x, w.z, cx, cz) && clearLine(mask, cx, cz, w.tx, w.tz);
+  if (Math.min(ax, az) < AXIS_MIN) return 'free';
+  if (axes === 4) {
+    if (ok(w.tx, w.z)) return 'x';
+    if (ok(w.x, w.tz)) return 'z';
+    return 'free';
+  }
+  const m = Math.min(ax, az);
+  const straight = ax > az ? [w.x + sx * (ax - az), w.z] : [w.x, w.z + sz * (az - ax) * k];
+  if (ok(straight[0], straight[1])) return 'ax';
+  if (ok(w.x + sx * m, w.z + sz * m * k)) return 'd1';
+  return 'free';
+}
+
+// Vers un point : axe à suivre (mx, mz) et axe montré (fx, fz) ; keep : garder l'image actuelle (petit reste).
+// Trajet en L : la première branche s'arrête pile à l'aplomb du point (sans le dépasser ni revenir en arrière).
+function alignLeg(w, mask, preDx, preDz) {
+  if (w.leg === 'x' && preDx * (w.tx - w.x) < 0 && isWalkable(mask, w.tx, w.z)) {
+    w.x = w.tx;
+    w.vx = 0;
+  } else if (w.leg === 'z' && preDz * (w.tz - w.z) < 0 && isWalkable(mask, w.x, w.tz)) {
+    w.z = w.tz;
+    w.vz = 0;
+  }
+}
+
+const out = { mx: 0, mz: 0, fx: 0, fz: 0, keep: false };
+function set(mx, mz, fx = mx, fz = mz, keep = false) {
+  out.mx = mx;
+  out.mz = mz;
+  out.fx = fx;
+  out.fz = fz;
+  out.keep = keep;
+  return out;
+}
+function axisToTarget(w, mask, dx, ez, ux, uz, axes, k) {
+  const ax = Math.abs(dx);
+  const az = Math.abs(ez);
+  const sx = Math.sign(dx);
+  const sz = Math.sign(ez);
+  const dom = ax >= az ? [sx, 0] : [0, sz]; // axe dominant
+  if (Math.max(ax, az) < AXIS_MIN) return set(ux, uz, dom[0], dom[1], w.moving); // presque arrivé
+  if (!w.leg) w.leg = planLeg(w, mask, dx, ez, axes, k);
+  switch (w.leg) {
+    case 'x': // trajet en L, le long du rayon d'abord, jusqu'à l'aplomb exact du point (voir alignLeg)
+      return ax >= 0.5 ? set(sx, 0) : set(0, sz);
+    case 'z':
+      return az >= 0.5 ? set(0, sz) : set(sx, 0);
+    case 'ax': // ligne droite, puis diagonale engagée jusqu'au bout
+      if (Math.abs(ax - az) > AXIS_MIN && Math.min(ax, az) >= 1) return set(dom[0], dom[1]);
+      w.leg = 'diag';
+    // fallthrough
+    case 'diag':
+      if (Math.min(ax, az) < 1) return set(ux, uz, 0, 0, true); // petit reste : sans changer d'image
+      return set(sx * D, sz * D);
+    case 'd1': // diagonale, puis ligne droite
+      if (Math.min(ax, az) >= 1) return set(sx * D, sz * D);
+      w.leg = 'tail';
+    // fallthrough
+    case 'tail':
+      return set(dom[0], dom[1]);
+    default: // 'free' : en ligne directe, avec l'image de l'axe dominant
+      return set(ux, uz, dom[0], dom[1]);
+  }
 }
 
 // Rapproche la vitesse de la vitesse voulue, avec accélération ou freinage limités.
@@ -150,6 +255,7 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
   const s = Math.max(0.2, speedScale);
   const maxSpeed = p.maxSpeed * s;
   const decel = p.deceleration * s;
+  const axes = p.followDrawing ? (p.axes ?? 8) : 0;
   const ix = input.moveX;
   const iz = input.moveZ;
   let wantX = 0;
@@ -160,9 +266,17 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
     w.hasTarget = false;
     const len = Math.hypot(ix, iz);
     const k = len > 1 ? 1 / len : 1;
-    wantX = ix * k * maxSpeed;
-    wantZ = iz * k * maxSpeed * p.depthFactor;
-    face(w, ix * k, iz * k, smoothTurns);
+    let mx = ix * k;
+    let mz = iz * k;
+    if (axes) {
+      const [ax, az] = axisOfInput(w, ix, iz, axes);
+      const m = Math.min(1, len);
+      mx = ax * m;
+      mz = az * m;
+    }
+    wantX = mx * maxSpeed;
+    wantZ = mz * maxSpeed * p.depthFactor;
+    face(w, mx, mz, smoothTurns);
   } else if (w.hasTarget) {
     // Point intermédiaire atteint : on enchaîne sur le suivant sans s'arrêter.
     while (!lastWaypoint(w) && Math.hypot(w.tx - w.x, w.tz - w.z) <= WAYPOINT_RADIUS) nextWaypoint(w);
@@ -187,12 +301,27 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
       const speed = lastWaypoint(w) ? Math.min(maxSpeed, Math.sqrt(2 * decel * dist)) : maxSpeed;
       const ux = dx / dist;
       const uz = ez / dist;
-      wantX = ux * speed;
-      wantZ = uz * speed * p.depthFactor;
-      face(w, ux, uz, smoothTurns);
+      if (axes) {
+        const a = axisToTarget(w, mask, dx, ez, ux, uz, axes, p.depthFactor);
+        wantX = a.mx * speed;
+        wantZ = a.mz * speed * p.depthFactor;
+        if (!a.keep) face(w, a.fx, a.fz, smoothTurns);
+      } else {
+        wantX = ux * speed;
+        wantZ = uz * speed * p.depthFactor;
+        face(w, ux, uz, smoothTurns);
+      }
     }
   }
 
+  if (axes && (wantX !== 0 || wantZ !== 0)) {
+    // Suivre le dessin jusque dans les virages : la vitesse garde seulement sa part dans le nouvel axe (pas de virage
+    // arrondi, où le pied glisserait de biais) ; la feuille se retourne à l'angle.
+    const wl = Math.hypot(wantX, wantZ);
+    const along = Math.max(0, (w.vx * wantX + w.vz * wantZ) / wl);
+    w.vx = (wantX / wl) * along;
+    w.vz = (wantZ / wl) * along;
+  }
   steer(w, wantX, wantZ, p, dt, s);
 
   if (w.hasTarget && lastWaypoint(w)) {
@@ -212,7 +341,10 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
   }
 
   const before = w.hasTarget ? Math.hypot(w.tx - w.x, w.tz - w.z) : 0;
+  const preDx = w.tx - w.x;
+  const preDz = w.tz - w.z;
   const free = moveWithCollisions(w, mask, dt);
+  if (axes && w.hasTarget) alignLeg(w, mask, preDx, preDz);
 
   if (w.hasTarget) {
     const after = Math.hypot(w.tx - w.x, w.tz - w.z);
