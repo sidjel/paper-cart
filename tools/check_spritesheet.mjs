@@ -8,6 +8,10 @@
 //  2. Aucun bord coupé (haut, gauche, droite) dans les cases.
 //  3. Aucun doublon exact ni saut excessif dans chaque séquence (bouclage inclus pour les boucles) ;
 //     les quasi-copies ne sont signalées que dans les pauses (jamais pour retirer une image en mouvement).
+//  4. (séance 109, règle 1B de l'auteur) Aucun point presque noir sur le corps : dans la bande du buste
+//     (--body-band, part de la hauteur de la case, défaut 0.24,0.62), au plus --max-dark-px pixels opaques de
+//     luminosité < --dark-lum par image (défauts 20 et 30) ; sinon, plancher des noirs de l'outil (cutout.darkFloor).
+//     --body-band off : contrôle désactivé (personnage réellement vêtu de noir, à justifier).
 //
 // Exemple :
 //   node tools/check_spritesheet.mjs \
@@ -41,6 +45,9 @@ function parseArgs(argv) {
     frames: null,
     frameW: 0,
     frameH: 0,
+    bodyBand: [0.24, 0.62],
+    darkLum: 30,
+    maxDarkPx: 20,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -59,6 +66,11 @@ function parseArgs(argv) {
     else if (a === '--outline') args.outline = Number(next());
     else if (a === '--min-hole-px') args.minHolePx = Number(next());
     else if (a === '--max-jump') args.maxJumpRatio = Number(next());
+    else if (a === '--body-band') {
+      const v = next();
+      args.bodyBand = v === 'off' ? null : v.split(',').map(Number);
+    } else if (a === '--dark-lum') args.darkLum = Number(next());
+    else if (a === '--max-dark-px') args.maxDarkPx = Number(next());
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -105,7 +117,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto(origin);
-  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH }) => {
+  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH, bodyBand, darkLum, maxDarkPx }) => {
     const im = await new Promise((r, j) => {
       const el = new Image();
       el.onload = () => r(el);
@@ -128,6 +140,7 @@ try {
     const closedEyeWhites = [];
     const clippedEdges = [];
     const trimCut = [];
+    const darkBody = []; // points presque noirs sur le corps (contrôle 4)
 
     // Planche recadrée : le bord de chaque rectangle doit être entièrement transparent.
     if (frames) {
@@ -164,6 +177,18 @@ try {
       }
       const id = new Uint8ClampedArray(ctx.getImageData(0, 0, cellW, cellH).data);
       pixels.push(id);
+
+      // 4. Points presque noirs sur le corps (bande du buste)
+      if (bodyBand) {
+        let n = 0;
+        for (let y = Math.round(bodyBand[0] * cellH); y < Math.round(bodyBand[1] * cellH); y++) {
+          for (let x = 0; x < cellW; x++) {
+            const i = (y * cellW + x) * 4;
+            if (id[i + 3] >= 240 && 0.299 * id[i] + 0.587 * id[i + 1] + 0.114 * id[i + 2] < darkLum) n++;
+          }
+        }
+        if (n > maxDarkPx) darkBody.push({ cell: idx, darkPx: n });
+      }
 
       // 1. Contrôle bords coupés (haut, gauche, droite)
       let topClip = 0, leftClip = 0, rightClip = 0;
@@ -263,7 +288,7 @@ try {
       };
     });
 
-    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, seqReports };
+    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, darkBody, seqReports };
   }, {
     origin,
     cols: args.cols,
@@ -277,17 +302,21 @@ try {
     frames: args.frames,
     frameW: args.frameW,
     frameH: args.frameH,
+    bodyBand: args.bodyBand,
+    darkLum: args.darkLum,
+    maxDarkPx: args.maxDarkPx,
   });
 
   console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || badSeq.length > 0;
+  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,
       closedEyeWhites: report.closedEyeWhites.length,
       clippedEdges: report.clippedEdges.length,
       trimCut: report.trimCut.length,
+      darkBody: report.darkBody.length,
       badSeq,
     });
     process.exitCode = 1;
