@@ -19,6 +19,16 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 110 (suite) — 03/12/2026 — Tous les produits en origami, la pomme et trois nouveaux produits sur les présentoirs (Claude Code)
+
+**Ce que le joueur voit de nouveau** : tous les produits du rayon 1 sont les dessins origami de l'auteur (plus aucun produit provisoire), le rouleau de papier toilette aussi (rayon 2 et Panier) ; les présentoirs Maxi-Gouffre portent quatre produits à scanner dans leurs casiers : la pomme (choix 1A) et le chocolat sur le premier, une part de pizza et une fleur en pot sur le second.
+
+- **Remplacés** (images de l'auteur, détourées par `tools/build_props.mjs`, halo retiré) : lait, piles (paquet de 4), glace, plante, steak, œufs, céréales (« Céréales Fluo »), baguette, papier toilette. Tailles d'affichage gardant la forme de chaque dessin (`products.json`). SVG provisoires retirés (dossier `placeholder/produits/` vide).
+- **Ajoutés** (nouveaux produits `[TEMP]`, nom, description, force, propriétés et couleurs provisoires) : `chocolat` (alimentaire, 3, sucré et gras), `pizza` (alimentaire, 4, gras et croustillant), `fleur` (non alimentaire, 2, végétal).
+- **Présentoirs** : produits posés au milieu d'un casier (`looseProducts`, `on` = le présentoir, `lift` = hauteur de la tablette mesurée sur le dessin : 2ᵉ tablette 190, 3ᵉ 135 ; x = présentoir ± 44) ; on les scanne de face, devant le présentoir.
+- **Non utilisés** (gardés dans `_assets_stock/produits-v2/`) : glacière et mixeur (demande de l'auteur), deuxième banane jaune, banane verte, pile LR6 seule : ❓ question posée.
+- **Tests** : `npm test` (vitest 346 + knip) OK, construction OK, **série E2E complète : 145 réussis, 1 échec** (test du chariot A8 qui supposait « rien à scanner » vers x 900, où le chocolat du présentoir est maintenant à portée : test déplacé avant le présentoir, x 450) puis `a8.spec.js` relancé seul : 5 réussis. Vérifié sur captures du navigateur de test (produits sur les étagères et dans les casiers). Non vérifié : PC et téléphone réels (essai de l'auteur).
+
 ## Séance 110 — 03/12/2026 — Présentoirs Maxi-Gouffre bleus dans le rayon 1 (Claude Code)
 
 **Ce que le joueur voit de nouveau** : dans le rayon 1, les deux cartons provisoires Crousti-Gouffre sont remplacés par deux présentoirs origami Maxi-Gouffre bleus de l'auteur, de face, à la taille du héros et suivant la même perspective que lui ; la petite table et sa pomme ont disparu ; la banane, la bière, le fromage et la pomme sont les dessins origami de l'auteur (cartes du Panier comprises).

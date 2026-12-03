@@ -21,8 +21,8 @@
       "size": [260, 300]
     },
     "papier-toilette": {
-      "src": "art/placeholder/papier-toilette.svg",
-      "size": [80, 80]
+      "src": "art/objets/papier-toilette.webp",
+      "size": [78, 80]
     },
     "rayon2-lointain": {
       "src": "art/rayon-2/rayon2-lointain.webp",
@@ -170,7 +170,7 @@
       "id": "papier-toilette",
       "image": "papier-toilette",
       "at": [1700, 230],
-      "anchor": [40, 74],
+      "anchor": [39, 78],
       "depthRef": 232,
       "comment": "[TEMP] Rouleau de papier toilette caché sous la pile de cartons : visible et ramassable dès qu'elle tombe."
     },

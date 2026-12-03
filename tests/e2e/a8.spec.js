@@ -24,7 +24,7 @@ test('A8 : poussé devant le héros, il se retourne au demi-tour ; lâché, il r
   await expect(page.locator('.panier-count')).toHaveText('0/12');
   // Vers la droite, jusqu'à un endroit où rien n'est à scanner : le chariot est devant, à droite.
   await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.hero().x > 900);
+  await page.waitForFunction(() => window.paperCart.hero().x > 450); // avant les produits du présentoir n°1 (à portée dès x ≈ 536)
   await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(700);
   let h = await hero(page);

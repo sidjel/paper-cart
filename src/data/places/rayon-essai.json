@@ -370,8 +370,48 @@
     "exitAt": [2170, 220]
   },
   "looseProducts": {
-    "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient.",
+    "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient. Sur les présentoirs Maxi-Gouffre (séance 110) : lift = hauteur de la tablette au-dessus du sol (2ᵉ tablette 190, 3ᵉ tablette 135), x = milieu d'un casier (présentoir ± 44).",
     "items": [
+      {
+        "product": "pomme",
+        "at": [706, 110],
+        "lift": 190,
+        "scale": 0.7,
+        "on": "presentoir-maxi-1",
+        "standAt": [
+          [706, 40]
+        ]
+      },
+      {
+        "product": "chocolat",
+        "at": [794, 110],
+        "lift": 135,
+        "scale": 0.8,
+        "on": "presentoir-maxi-1",
+        "standAt": [
+          [794, 40]
+        ]
+      },
+      {
+        "product": "pizza",
+        "at": [2756, 110],
+        "lift": 135,
+        "scale": 0.8,
+        "on": "presentoir-maxi-2",
+        "standAt": [
+          [2756, 40]
+        ]
+      },
+      {
+        "product": "fleur",
+        "at": [2844, 110],
+        "lift": 190,
+        "scale": 0.62,
+        "on": "presentoir-maxi-2",
+        "standAt": [
+          [2844, 40]
+        ]
+      },
       {
         "product": "oeufs",
         "at": [1360, 120],
