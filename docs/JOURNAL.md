@@ -19,6 +19,15 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 (suite 4) — 03/12/2026 — Au doigt, le héros ne piétine plus contre la mamie ; fin des points noirs ; studio de capture (Claude Code)
+
+**Ce que le joueur voit de nouveau** : au doigt, le héros contourne la mamie ou s’arrête net à côté d’elle (plus de marche sur place collé à elle) ; plus de points noirs sur sa poitrine de profil ; dans la salle de test, on peut montrer la mamie à la place du héros, figer l’image, ralentir le temps jusqu’à ×0,05 et choisir un fond uni.
+
+- **Héros collé à elle au doigt** (retour de l’auteur sur téléphone ; mon correctif précédent ne couvrait que le clavier) : reproduit en simulation, doigt maintenu sur elle (ou sur son buste à l’écran) → 864 images sur 900 « en marche » sans avancer. `keepOut` réécrit : il glisse le long d’elle vers où il veut aller (par l’avant si l’étagère est derrière elle), et s’arrête net, jambes immobiles, si l’on touche la mamie elle-même. Test rouge avant, vert après. Leçon §15.
+- **Points noirs sur la poitrine** : la vidéo a une couture sombre au bord de la veste, qui varie d’une image à l’autre ; la netteté et le renfort 8C la rendaient noire (3 fois plus de pixels presque noirs qu’avant 8C). Nouveau réglage d’outil `cutout.darkFloor` (plancher des noirs, seulement dans le buste) : 0 pixel presque noir, couleurs 8C gardées. Image avant/après envoyée. Leçon §15.
+- **Salle de test** (barre du studio) : « Personnage : héros / mamie » (elle prend sa place, tournée comme lui, sur le tapis ou en marchant), « Arrêt sur image », « Temps ×1 → ×0,5 → ×0,25 → ×0,1 → ×0,05 » (tout le jeu ralentit, retournements compris), « Fond : quadrillé, noir, blanc, gris, rouge, vert, jaune, bleu », « ▴ Replier » (dégage la scène pour la capture). Outils de test seulement : rien ne change dans les vrais lieux.
+- **Tests** : `npm test` (vitest 339 + knip) OK, construction OK, **série E2E complète : 146 réussis**, nouveau `tests/e2e/studio.spec.js`. Vérifié dans le navigateur : la mamie figée en plein retournement sur fond gris, barre repliée. Non vérifié : téléphone (essai de l’auteur, au doigt).
+
 ## Séance 109 (suite 3) — 03/12/2026 — Le héros contourne la mamie ; elle ne glisse plus ; couleurs et vraies images de rotation (Claude Code)
 
 **Ce que le joueur voit de nouveau** : le héros ne reste plus bloqué devant la mamie ; ses pieds restent collés au sol quand elle marche ; ses couleurs sont plus vives et ses ombres plus sombres ; elle tourne vraiment sur elle-même (images de sa vidéo « tour ») au lieu de retourner sa feuille.

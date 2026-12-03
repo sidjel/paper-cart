@@ -6,9 +6,11 @@
 // sinon simple amincissement ; instantané si l'on réduit les animations.
 // Par défaut (config.mamie.turnStyle = 'images', choix 9B), elle tourne plutôt sur elle-même avec les vraies images de
 // sa vidéo « tour » (core/turnFrames.js), aux mêmes durées.
+// Salle de test libre (place.mamieStudio) : elle n'apparaît que choisie dans la barre du studio, à la place du héros
+// (core/wanderer.js, stepWandererStudio), pour la regarder marcher et se retourner de près.
 
 import { config } from '../config.js';
-import { createWanderer, keepOut, stepWanderer, wandererDir, wandererFrame } from '../core/wanderer.js';
+import { createWanderer, keepOut, stepWanderer, stepWandererStudio, wandererDir, wandererFrame } from '../core/wanderer.js';
 import { createPaperTurn, stepPaperTurn } from '../core/paperTurn.js';
 import { createTurnSequences, turnFrame } from '../core/turnFrames.js';
 import { worldToStageX, worldToStageY, scaleAt } from '../scene/projection.js';
@@ -35,6 +37,8 @@ export function createMamieWiring() {
   let lockX = 0;
   let lockZ = 0;
   let turns = 0; // retournements joués, pour les tests
+  let studio = false; // salle de test libre : elle remplace le héros quand on la choisit
+  let shown = true; // visible (toujours, hors salle de test)
   const fx = { lift: 0, brightness: 1 };
   const durations = { flip: 0, turn: 0 }; // ses durées de retournement (config.mamie), plus lentes que celles du héros
 
@@ -52,13 +56,19 @@ export function createMamieWiring() {
       mask = mk;
       shownFrame = -1;
       shownLevel = -1;
+      studio = Boolean(place.mamieStudio);
+      shown = !studio;
     },
     // hero : le héros (x, z), qui peut lui barrer la route.
-    step(hero, dt) {
+    // pose (salle de test seulement) : null (cachée) ou { dir, walking, dist } (core/wanderer.js, stepWandererStudio).
+    step(hero, dt, pose = null) {
       if (!state) return;
       durations.flip = config.mamie.turnDuration;
       durations.turn = config.mamie.turnDuration90;
-      if (turn.p >= 0 && config.mamie.turnInPlace) {
+      if (studio) {
+        shown = Boolean(pose);
+        if (pose) stepWandererStudio(state, hero.x, hero.z, pose.dir, pose.walking, pose.dist, config.mamie);
+      } else if (turn.p >= 0 && config.mamie.turnInPlace) {
         // Elle se retourne sur place, puis repart (la promenade attend la fin du retournement).
         const w = state.walker;
         w.prevX = w.x;
@@ -74,7 +84,7 @@ export function createMamieWiring() {
     },
     // Le héros ne la traverse pas (choix 2B) : son empreinte (pieds et canne) plus celle des pieds du héros.
     pushHero(hero) {
-      if (!state || (config.mamie.bodyX <= 0 && config.mamie.bodyZ <= 0)) return;
+      if (!state || studio || (config.mamie.bodyX <= 0 && config.mamie.bodyZ <= 0)) return;
       const w = state.walker;
       const s = scaleAt(proj, w.z);
       const rx = (config.walk.footRadiusX + config.mamie.bodyX) * s;
@@ -85,6 +95,13 @@ export function createMamieWiring() {
     // refs : profondeurs de référence du décor ; heroZ : profondeur du héros (le plus proche passe devant).
     render(alpha, refs, heroZ) {
       if (!state) return;
+      if (!shown) {
+        if (view.sprite.visible) view.sprite.visible = false;
+        if (view.shadow && view.shadow.container.visible) view.shadow.container.visible = false;
+        view.turn?.hide();
+        return;
+      }
+      if (view.shadow && !view.shadow.container.visible) view.shadow.container.visible = true;
       const w = state.walker;
       let x = w.prevX + (w.x - w.prevX) * alpha;
       let z = w.prevZ + (w.z - w.prevZ) * alpha;
@@ -162,7 +179,7 @@ export function createMamieWiring() {
     },
     info: () =>
       state
-        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active), turnImage: turn.p >= 0 && config.mamie.turnStyle === 'images' && seqs ? texIdx : -1 }
+        ? { shown, x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active), turnImage: turn.p >= 0 && config.mamie.turnStyle === 'images' && seqs ? texIdx : -1 }
         : null,
   };
 }

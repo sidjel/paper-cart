@@ -1054,6 +1054,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   pointer-events: auto;
 }
 .treadmill-bar[hidden] { display: none; }
+/* Barre repliée : seul le premier bouton reste (pour dégager la scène avant une capture). */
+.treadmill-bar.folded > :not(:first-child) { display: none; }
 .treadmill-btn,
 .treadmill-dir {
   padding: 5px 10px;

@@ -5,6 +5,7 @@
   "viewHeight": 1080,
   "treadmill": true,
   "treadmillPerspective": 0.00022,
+  "mamieStudio": "rayon-essai",
   "projection": {
     "comment": "Grand studio vertical et horizontal (5400×3240, vue 1080p) : perspective désactivée par défaut (scalePerDepth = 0) et activable à la volée.",
     "floorFrontY": 3180,

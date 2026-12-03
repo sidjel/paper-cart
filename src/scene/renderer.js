@@ -160,6 +160,11 @@ export async function createRenderer(container, { maxPixelRatio = 2, onContextLo
     };
   }
 
+  // Couleur unie derrière la scène (salle de test : fond choisi par l'auteur) ; null = couleur d'origine.
+  function setBackground(color) {
+    app.renderer.background.color = color ?? BG_COLOR;
+  }
+
   function destroy() {
     clearDissolve();
     canvas.removeEventListener('webglcontextlost', handleContextLost);
@@ -183,6 +188,7 @@ export async function createRenderer(container, { maxPixelRatio = 2, onContextLo
     resize,
     render,
     stats,
+    setBackground,
     destroy,
   };
 }

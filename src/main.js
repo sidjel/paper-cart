@@ -7,7 +7,7 @@ import { createStateMachine } from './core/state.js';
 import { createStepper } from './core/stepper.js';
 import { clampToBounds, updateMaskFootprint } from './core/walkmask.js';
 import { createWalker, setPath, stepWalker, clearTarget, faceProduct } from './core/movement.js';
-import { setTreadmillDirection, stepTreadmill, treadmillWalkConfig } from './core/treadmill.js';
+import { setTreadmillDirection, stepTreadmill, treadmillWalkConfig, TREADMILL_SLOW_FACTOR } from './core/treadmill.js';
 import { nearestProduct, inReach, pickTapped, approachPoint, approachStep, createScan, startScan, stepScan, scanProgress } from './core/scan.js';
 import { createBasket, addToBasket, removeFromBasket } from './core/cards.js';
 import objectsFile from './data/objects.json';
@@ -59,7 +59,14 @@ import heroData from './data/characters/heros-test.json';
 import catalog from './data/products.json';
 
 // Les lieux du jeu (données). Le lieu affiché change avec loadPlace / unloadPlace (plus bas).
-const PLACES = { [rayonEssai.id]: rayonEssai, [accueilPlace.id]: accueilPlace, [rayon2.id]: rayon2, [salleTest.id]: salleTest };
+// Salle de test libre : elle emprunte la mamie d'un lieu (place.mamieStudio, séance 109), mêmes images et données,
+// pour la montrer de près à la place du héros (barre du studio).
+function withStudioMamie(pl) {
+  const from = pl.mamieStudio ? { [rayonEssai.id]: rayonEssai }[pl.mamieStudio] : null;
+  if (!from?.mamie) return pl;
+  return { ...pl, mamie: { ...from.mamie, start: pl.spawn }, images: { ...pl.images, [from.mamie.image]: from.images[from.mamie.image] } };
+}
+const PLACES = { [rayonEssai.id]: rayonEssai, [accueilPlace.id]: accueilPlace, [rayon2.id]: rayon2, [salleTest.id]: withStudioMamie(salleTest) };
 let place = PLACES[startPlaceId(Object.keys(PLACES), accueilPlace.id)]; // la partie commence dans le hall d'accueil
 const VERSION = __VERSION__;
 const COMMIT = __COMMIT__;
@@ -147,6 +154,12 @@ const treadmill = createTreadmillUi(uiEl, {
   onPerspective(on) {
     if (!proj || !place) return;
     proj.perDepth = on ? (place.treadmillPerspective ?? 0.00022) : 0;
+    if (stage) render();
+  },
+  onBackground(color) {
+    // Fond uni (null : le fond quadrillé du studio).
+    renderer?.setBackground(color);
+    if (stage?.layers.fond) stage.layers.fond.visible = color === null;
     if (stage) render();
   },
 });
@@ -1012,9 +1025,28 @@ const camera = createCamera();
 let lastCamTime = -1;
 
 // Une image d'animation du personnage demande un son ou un effet (un pas : bruit + poussière).
+let heroHidden = false; // studio : la mamie est montrée à la place du héros
 function onFrameEvent(sound, effect) {
+  if (heroHidden) return; // studio : la mamie est montrée à sa place, le héros (caché) ne fait ni pas ni poussière
   if (sound) audio.play(sound);
   if (effect === 'poussiere') dust.spawn(shown.x, shown.y, walker.facing, shown.scale * heroData.scale, shown.level, shown.time);
+}
+
+// Salle de test : la mamie à la place du héros (barre du studio), tournée comme lui ; sur le tapis, elle marche à sa
+// propre vitesse (config.mamie.maxSpeed, ralentie comme le héros) ; sinon ses jambes suivent la distance du héros.
+function studioMamiePose(heroDist) {
+  const on = treadmill.mamie;
+  if (on !== heroHidden) {
+    heroHidden = on;
+    sprite.root.visible = !on;
+    sprite.setShadowVisible(!on);
+  }
+  if (!on) return null;
+  if (treadmill.active) {
+    const slow = treadmill.slow ? TREADMILL_SLOW_FACTOR : 1;
+    return { dir: walker.dir, walking: !treadmill.paused, dist: treadmill.paused ? 0 : config.mamie.maxSpeed * slow * stepper.step };
+  }
+  return { dir: walker.dir, walking: walker.moving, dist: walker.distance - heroDist };
 }
 
 function render() {
@@ -1130,7 +1162,7 @@ function frame(now) {
   const playing = sm.is('play') && !itemReveal.open;
   if (playing) {
     if (dragPending && !auto) onTarget(dragX, dragY);
-    const n = stepper.advance(dt / 1000);
+    const n = stepper.advance((dt / 1000) * treadmill.timeScale); // studio : ralenti ou arrêt sur image
     for (let i = 0; i < n; i++) {
       if (auto) {
         intent.moveX = 0;
@@ -1154,6 +1186,7 @@ function frame(now) {
       }
       places.stepEdge(intent, stepper.step);
       if (places.busy) break;
+      const heroDist = walker.distance;
       if (treadmill.active) {
         stepTreadmill(walker, intent, config.walk, treadmill, stepper.step);
       } else {
@@ -1163,7 +1196,7 @@ function frame(now) {
       chariot.step(mask, stepper.step); // le chariot poussé bute contre le décor, puis suit le héros
       pile.step(walker, intent, chariot.core(), stepper.step); // la pile de cartons, poussée à la main ou au chariot
       guard.step(walker, intent, stepper.step);
-      if (voices.asideP === 0) mamie.step(walker, stepper.step); // figée pendant un aparté, comme le temps du magasin
+      if (voices.asideP === 0) mamie.step(walker, stepper.step, studioMamiePose(heroDist)); // figée pendant un aparté, comme le temps du magasin
       stepPendingScan();
       onScanEvent(stepScan(scan, stepper.step, config.scan));
     }
