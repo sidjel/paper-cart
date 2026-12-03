@@ -204,3 +204,24 @@ describe('agent de sécurité : bouche fermée hors de sa bulle (séance 106, re
     expect(Math.abs(tq * 0.01 - total)).toBeLessThan(0.05);
   });
 });
+
+describe('agent de sécurité : lèvres entrouvertes (séance 106, 2ᵉ retour de l’auteur)', () => {
+  // Bouches vérifiées au gros plan : fermées sur 23, 24 et 30 ; lèvres entrouvertes sur 27, 29, 31 et 32.
+  const s = accueil.guard.sheet;
+  it('main tenue levée, bulle déjà écrite ou fermée : image 30 (même bras, bouche fermée), pas 32', () => {
+    const a = createGuardAnim();
+    let f = -1;
+    for (let k = 0; k < 600; k++) f = stepGuardAnim(a, s, 0.01, true, false);
+    expect(f).toBe(30);
+  });
+
+  it('en baissant le bras après la bulle : seulement des bouches fermées, sans va-et-vient du bras', () => {
+    const a = createGuardAnim();
+    for (let k = 0; k < 600; k++) stepGuardAnim(a, s, 0.01, true, false);
+    const seen = [];
+    for (let k = 0; k < 600; k++) seen.push(stepGuardAnim(a, s, 0.01, false, false));
+    const shown = seen.filter((f, i) => f !== seen[i - 1]);
+    for (const f of [25, 26, 27, 28, 29, 31, 32]) expect(shown).not.toContain(f);
+    expect(shown.slice(0, 3)).toEqual([30, 24, 23]);
+  });
+});
