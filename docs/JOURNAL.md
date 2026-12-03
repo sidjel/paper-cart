@@ -19,6 +19,38 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 107 — 03/12/2026 — Mamie origami qui flâne dans le rayon 1 (Claude Code)
+
+**Ce que le joueur voit de nouveau** : une mamie origami à canne vit dans le rayon 1. Au début, elle est de dos devant l'étagère ; puis elle se promène à son rythme dans tout le rayon (vers le fond comme vers l'avant), de profil (en miroir vers la gauche), de face quand elle vient vers nous, de dos quand elle s'éloigne. Souvent, elle va se planter devant l'étagère et reste de dos quelques secondes à regarder les produits. Si le héros lui barre la route, elle s'arrête, attend un peu, puis part ailleurs. Elle passe devant ou derrière le héros, le chariot et les présentoirs selon la profondeur.
+
+**Fait** :
+- **Vidéos** : la 1ʳᵉ vidéo n'avait que 2 pas de profil, sans boucle possible (signalé avant de générer). L'auteur a fourni 3 nouvelles vidéos (profil 15 s, face 6 s, dos 6 s ; prompts dans `_assets_stock/mamie_v1/prompt_video_marche.md`). Boucles trouvées par mesure de ressemblance : profil f153→183, face f74→106, dos f84→123.
+- **Planche** `public/art/rayon-essai/mamie-sheet.webp` (aperçu côte à côte et planche contact validés : « 1A 2A 3A 4A 5A, validé, intègre ») : `52` images (profil `15`, face `16`, dos `20`, pause de dos), `12` i/s (`0,083 s` ≤ `0,1 s`), recadrée `2150×3940` (**`8,47 Mpx`** au lieu de `16,46`). Contrôle `check_spritesheet` : `0` trou blanc, `0` bord coupé, `0` doublon, boucles sans saut (écart max/médian ≤ `1,49`).
+- **Outil** (`tools/build_npc_spritesheet.mjs`, documenté dans `tools/README.md`, réglages coupés par défaut : hôtesse et agent inchangés) : `cell.align: "video"` (un placement par vidéo), `loop` dans l'aperçu, et 5 réglages de détourage sur fond crème : `bgChromaMax` (le fond crème restait opaque), `tintTolBG` à sens unique (reflets pâles des cheveux plus bleutés que le fond ; le fond est moins bleu à gauche), `bgBlur` (grain), `holeFromRel` (trous vidés seulement dans le bas du corps : les facettes crème des cheveux étaient percées), `minIslandPx` (taches d'ombre isolées au sol). Diagnostic fait par carte des tests qui rejetaient chaque pixel, preuves visuelles avant/après sur fond magenta.
+- **Jeu** : `src/core/wanderer.js` (+ `tests/unit/wanderer.test.js`, 10 tests) : promenade à graine, même marche et même recherche de chemin que le héros, buts tirés dans la zone de marche, approche de l'étagère de dos et recul de face, pauses 2–5 s, haltes courtes, attente puis changement de but si le héros barre la route, vue selon la direction à l'écran (avec hystérésis), images qui avancent avec la distance parcourue (pieds qui ne glissent pas). `src/game/mamie.js` : affichage, miroir, niveau de profondeur recalculé (`.5` : entre les niveaux du héros) ; figée pendant un aparté et en pause. Données : bloc `mamie` de `rayon-essai.json`.
+- **Vitesse mesurée sur la vidéo** : le pied posé recule d'environ `205 px/s` pour une mamie de `1 052 px` ; à sa taille dans le jeu (`320 px` à l'avant), cela donne **`62 px/s`** (pas de mamie, le héros fait `520`).
+
+**Décisions prises seul (à confirmer)** :
+- **Approche de l'étagère** : sans elle, la vue de face n'apparaissait presque jamais (rayon très long, peu profond : trajets presque toujours de profil). Elle longe le rayon, s'avance de dos (`55 px`) vers l'étagère, et recule de face après sa pause.
+- **Le héros peut passer à travers elle** (aucune collision pour le héros ; seule elle s'arrête). **Pas d'ombre au sol** (comme l'agent et l'hôtesse).
+- Taille : `scale 0,5` (celle de l'aperçu validé), environ 84 % de la taille du héros.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **39/39 fichiers, 313/313 tests** + Knip `0` ; construction verte.
+- Série E2E complète (`npx playwright test`, PC + téléphone simulé + WebGL) : **136 réussis, 0 échec, 61 sautés** (9,2 min), dont le nouveau `tests/e2e/mamie.spec.js` (elle part de sa pause, marche, change d'image ; derrière le héros quand elle est plus loin).
+- Le garde-fou « attentes fixes dans les E2E » (`tests/unit/regles.test.js`) a refusé une attente fixe du nouveau test : remplacée par une attente en temps de jeu (`waitGameTime`). Relancés ensuite : `npm test` **39/39, 313/313** ; E2E mamie + fumée (`titre`, `autodiag`) **17 réussis, 0 échec** (3 sautés).
+- Comptages du rayon 1 : **`27,47 Mpx`, `120` images** (budget `40` / `160`), `76` nœuds (limite `85`), `36` sprites visibles (limite `40`), `0` élément, canevas ou texture créé en jeu.
+- Captures (navigateur de test, PC) : de face en reculant de l'étagère, de profil en miroir vers la gauche, derrière le héros et le chariot.
+- **Pas vérifié ici** : PC 4K réel, téléphone réel, diagnostic auto (lancé par l'auteur), ressenti de la vitesse.
+
+**Quoi essayer** : la regarder un moment (pauses, demi-tours, face/dos), se mettre sur sa route, passer devant et derrière elle, la regarder près des présentoirs et du chariot. Réglages ⚙ « Mamie : … » (vitesse, pauses, attente).
+
+**Réglages ajoutés (⚙ Personnage)** : `mamie.maxSpeed`, `acceleration`, `deceleration`, `depthFactor`, `arrivalRadius`, `animSpeed`, `pauseChance`, `pauseMin`, `pauseMax`, `stopMin`, `stopMax`, `waitMax`, `blockX`, `blockZ`.
+
+**À sauvegarder hors PC** : `_assets_stock/mamie_v1/` (vidéos, images de travail, réglages de l'outil), hors Git.
+
+**Proposition pour la suite** : lui donner une petite ombre au sol (et à l'agent et à l'hôtesse) si l'auteur trouve qu'elle « flotte ».
+
 ## Séance 106 — 03/12/2026 — Agent de sécurité origami animé, recadrage serré des planches PNJ (Claude Code)
 
 **Ce que le joueur voit de nouveau** : l'agent de sécurité du hall n'est plus un dessin provisoire : c'est le personnage origami de la vidéo de l'auteur, bras croisés, qui cligne des yeux de temps en temps. Quand le héros va vers les portiques, il décroise les bras et lève la main (« Stop ! ») à la vitesse de la vidéo, la tient levée pendant sa bulle (bouche qui bouge si la bulle s'écrit encore une fois le bras tendu), puis la baisse.

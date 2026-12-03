@@ -1,5 +1,5 @@
 // La vue PixiJS d'un lieu : tout ce qui est construit pour l'afficher (scène et calques, objets du décor,
-// produits et effets du scan, ondes du haut-parleur, agent, hôtesse, nuages, oiseaux, debug F4/F6),
+// produits et effets du scan, ondes du haut-parleur, agent, hôtesse, mamie, nuages, oiseaux, debug F4/F6),
 // et de quoi le défaire proprement en partant.
 // Le héros, sa poussière, le chariot et le repère au sol passent d'un lieu à l'autre (montés sur acteurs).
 
@@ -29,6 +29,8 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const guard = g ? createSheetView(images, g, acteurs, 'actor:guard') : null;
   const h = place.hotesse;
   const hotesse = h ? createSheetView(images, h, acteurs, 'actor:hotesse') : null;
+  const m = place.mamie;
+  const mamie = m ? createSheetView(images, m, acteurs, 'actor:mamie') : null; // niveau recalculé à chaque image (game/mamie.js)
 
   const depthRefs = props.map((p) => p.depthRef);
   let guardIdx = -1;
@@ -67,9 +69,11 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
     debugPerspective,
     guard,
     hotesse,
+    mamie,
     destroy() {
       guard?.destroy();
       hotesse?.destroy();
+      mamie?.destroy();
       products.destroy();
       debugPerspective.destroy();
       stage.destroy();
@@ -91,7 +95,7 @@ function createSheetFrames(rec, sheet) {
   }));
 }
 
-// Un PNJ animé par sa planche (agent de sécurité A6, hôtesse d'accueil A8) : un Sprite unique sur le
+// Un PNJ animé par sa planche (agent de sécurité A6, hôtesse d'accueil A8, mamie du rayon 1) : un Sprite unique sur le
 // calque acteurs, dont on échange la texture (sous-textures préparées ici).
 function createSheetView(images, d, parent, label) {
   const rec = images.get(d.image);

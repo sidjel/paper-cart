@@ -70,6 +70,23 @@ export const config = {
     blinkMax: 6, // écart maximal entre deux clignements d'yeux (s)
     doubleBlinkChance: 0.25, // probabilité d'un double clignement naturel (0 à 1)
   },
+  mamie: {
+    // Mamie qui flâne dans le rayon 1 (src/core/wanderer.js, séance 107).
+    maxSpeed: 62, // vitesse de marche (px de scène par seconde, à l'avant du rayon) ; 62 = son pas de la vidéo, pieds qui ne glissent pas
+    acceleration: 300, // démarrage en douceur (px/s²)
+    deceleration: 300, // arrêt en douceur (px/s²)
+    depthFactor: 0.8, // vitesse vers le fond ou vers l'avant (× vitesse de marche, comme le héros)
+    arrivalRadius: 4, // distance à laquelle elle est arrivée à son but (px)
+    animSpeed: 1, // vitesse des images de marche (× ; 1 = rythme de la vidéo à la vitesse prévue)
+    pauseChance: 0.5, // part des trajets qui finissent devant l'étagère, de dos (0 à 1)
+    pauseMin: 2, // pause devant l'étagère : durée minimale (s)
+    pauseMax: 5, // pause devant l'étagère : durée maximale (s)
+    stopMin: 0.4, // courte halte entre deux trajets : durée minimale (s)
+    stopMax: 1.2, // courte halte entre deux trajets : durée maximale (s)
+    waitMax: 1.5, // héros sur sa route : elle attend ça, puis choisit un autre but (s)
+    blockX: 110, // héros « sur sa route » : demi-largeur de la zone devant elle (px à échelle 1)
+    blockZ: 50, // héros « sur sa route » : demi-profondeur de la zone devant elle (px à échelle 1)
+  },
   places: {
     fade: 0.34, // changement de lieu : durée du fondu enchaîné pur (s) ; 0 = direct
     waitAfter: 0.3, // chargement plus long que ça (s) : un petit signe d'attente apparaît
@@ -281,6 +298,20 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'guard.animSpeed', label: 'Agent de sécurité : vitesse des animations (1 = vidéo)', min: 0, max: 2, step: 0.05, unit: '×' },
   { group: 'Personnage', key: 'guard.blinkMin', label: 'Agent de sécurité : délai min entre clignements', min: 1, max: 12, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'guard.blinkMax', label: 'Agent de sécurité : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'mamie.maxSpeed', label: 'Mamie : vitesse de marche (62 = son pas de la vidéo)', min: 20, max: 300, step: 2, unit: 'px/s' },
+  { group: 'Personnage', key: 'mamie.acceleration', label: 'Mamie : démarrage', min: 50, max: 3000, step: 50, unit: 'px/s²' },
+  { group: 'Personnage', key: 'mamie.deceleration', label: 'Mamie : arrêt', min: 50, max: 3000, step: 50, unit: 'px/s²' },
+  { group: 'Personnage', key: 'mamie.depthFactor', label: 'Mamie : vitesse vers le fond ou l’avant', min: 0.3, max: 1.5, step: 0.05, unit: '×' },
+  { group: 'Personnage', key: 'mamie.arrivalRadius', label: 'Mamie : distance d’arrivée à son but', min: 1, max: 30, step: 1, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.animSpeed', label: 'Mamie : vitesse des images de marche (1 = vidéo)', min: 0.3, max: 2, step: 0.05, unit: '×' },
+  { group: 'Personnage', key: 'mamie.pauseChance', label: 'Mamie : part des trajets finis devant l’étagère', min: 0, max: 1, step: 0.05 },
+  { group: 'Personnage', key: 'mamie.pauseMin', label: 'Mamie : pause devant l’étagère, min', min: 0.5, max: 15, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'mamie.pauseMax', label: 'Mamie : pause devant l’étagère, max', min: 0.5, max: 20, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'mamie.stopMin', label: 'Mamie : halte entre deux trajets, min', min: 0, max: 5, step: 0.1, unit: 's' },
+  { group: 'Personnage', key: 'mamie.stopMax', label: 'Mamie : halte entre deux trajets, max', min: 0, max: 8, step: 0.1, unit: 's' },
+  { group: 'Personnage', key: 'mamie.waitMax', label: 'Mamie : attente quand le héros lui barre la route', min: 0, max: 6, step: 0.1, unit: 's' },
+  { group: 'Personnage', key: 'mamie.blockX', label: 'Mamie : zone « héros sur sa route », largeur', min: 20, max: 300, step: 5, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.blockZ', label: 'Mamie : zone « héros sur sa route », profondeur', min: 10, max: 200, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },

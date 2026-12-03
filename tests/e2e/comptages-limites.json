@@ -1,6 +1,6 @@
 {
   "rayon-essai": {
-    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré : 75 nœuds PixiJS, 5 plans, 35 sprites visibles, 119 textures, 19,0 Mpx.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré (séance 107, avec la mamie) : 76 nœuds PixiJS, 5 plans, 36 sprites visibles, 120 textures, 27,47 Mpx.",
     "stageNodes": 85,
     "layers": 5,
     "visibleSprites": 40,

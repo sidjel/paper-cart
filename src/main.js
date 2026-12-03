@@ -30,6 +30,7 @@ import { createPileWiring } from './game/pile.js';
 import { createChariotWiring, CHARIOT_IMAGE, CHARIOT_SIZE } from './game/chariot.js';
 import { createGuardWiring } from './game/guard.js';
 import { createHotesseWiring } from './game/hotesse.js';
+import { createMamieWiring } from './game/mamie.js';
 import { exitTarget } from './core/places.js';
 import { quality } from './scene/quality.js';
 import { createVoices } from './game/voices.js';
@@ -511,6 +512,8 @@ const guard = createGuardWiring({
   back: (dx) => setPath(walker, [[walker.x + dx, walker.z]]),
 });
 const hotesse = createHotesseWiring();
+// Mamie qui flâne dans le rayon 1 (src/game/mamie.js).
+const mamie = createMamieWiring();
 const heroAside = voices.heroAside;
 
 function scanProduct(i) {
@@ -1029,6 +1032,7 @@ function render() {
   sprite.setLevel(shown.level);
   guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
   chariot.render(a, depthRefs);
+  mamie.render(a, depthRefs, z);
   pile.render(time);
   hud.setSkip(voices.canSkip() && !sm.is('pause') && !sm.is('menu'));
   // Le héros pousse : ses deux bras tendus vers la poignée, la Scanette rangée (sauf pendant un scan).
@@ -1158,6 +1162,7 @@ function frame(now) {
       chariot.step(mask, stepper.step); // le chariot poussé bute contre le décor, puis suit le héros
       pile.step(walker, intent, chariot.core(), stepper.step); // la pile de cartons, poussée à la main ou au chariot
       guard.step(walker, intent, stepper.step);
+      if (voices.asideP === 0) mamie.step(walker, stepper.step); // figée pendant un aparté, comme le temps du magasin
       stepPendingScan();
       onScanEvent(stepScan(scan, stepper.step, config.scan));
     }
@@ -1225,6 +1230,7 @@ async function start() {
       markTaken();
       guard.attach(place, view, proj);
       hotesse.attach(place, view);
+      mamie.attach(place, view, proj, mask);
       treadmill.setVisible(!!place.treadmill);
       chariot.attach(proj);
       pile.attach(place, view, here, mask);
@@ -1381,6 +1387,7 @@ async function start() {
     time: () => stepper.time,
     guard: () => guard.info(),
     hotesse: () => hotesse.info(),
+    mamie: () => mamie.info(),
     chariot: () => chariot.info(),
     pile: () => pile.info(),
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)

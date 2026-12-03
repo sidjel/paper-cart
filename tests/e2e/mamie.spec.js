@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test';
+import { waitGameTime } from './helpers.js';
+
+// Mamie qui flâne dans le rayon 1 (séance 107) : elle commence en pause de dos devant l'étagère, puis se
+// promène (logique détaillée et testée dans tests/unit/wanderer.test.js). Ici : elle est bien dans le jeu,
+// elle bouge, ses images changent, et elle passe derrière ou devant le héros selon la profondeur.
+// MAMIE_SHOTS=<dossier> : enregistre quelques captures pour une vérification à l'œil.
+
+let errors;
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('./?lieu=rayon-essai');
+  await page.waitForFunction(() => window.paperCart?.state() === 'title');
+  await page.evaluate(() => window.paperCart.startGame());
+  await page.waitForFunction(() => window.paperCart?.state() === 'play');
+  await page.evaluate(() => {
+    window.paperCart.equip();
+    window.paperCart.markSaid('rencontre');
+  });
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+const mamie = (page) => page.evaluate(() => window.paperCart.mamie());
+
+test('la mamie du rayon 1 commence en pause de dos, puis se promène en changeant d’image', async ({ page }, info) => {
+  const start = await mamie(page);
+  expect(start).not.toBeNull();
+  expect(start.view).toBe('back');
+  const shots = process.env.MAMIE_SHOTS;
+  // Le héros va vers elle (la caméra le suit), pour la voir à l'écran.
+  if (info.project.name === 'pc') {
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(() => window.paperCart.hero().x > 1350, null, { timeout: 10000 });
+    await page.keyboard.up('ArrowRight');
+  }
+  await page.waitForFunction(() => window.paperCart.mamie().mode === 'walk', null, { timeout: 15000 });
+  const frames = new Set();
+  const views = new Set();
+  let moved = 0;
+  let last = await mamie(page);
+  for (let i = 0; i < 16; i++) {
+    await waitGameTime(page, 0.4);
+    const m = await mamie(page);
+    frames.add(m.frame);
+    views.add(m.view);
+    moved += Math.hypot(m.x - last.x, m.z - last.z);
+    last = m;
+    if (shots && info.project.name === 'pc' && i % 4 === 0) await page.screenshot({ path: `${shots}/mamie-${i}.png` });
+  }
+  expect(moved).toBeGreaterThan(20); // elle a marché
+  expect(frames.size).toBeGreaterThan(3); // ses images de marche défilent
+});
+
+test('la mamie passe devant le héros quand elle est plus près, derrière sinon', async ({ page }) => {
+  const levels = await page.evaluate(() => {
+    const m = window.paperCart.mamie();
+    const h = window.paperCart.hero();
+    return { mz: m.z, ml: m.level, hz: h.z, hl: window.paperCart.levels().hero };
+  });
+  // Au départ, elle est au pied de l'étagère (plus loin que le héros) : derrière lui.
+  expect(levels.mz).toBeGreaterThan(levels.hz);
+  expect(levels.ml).toBeLessThan(levels.hl);
+});
