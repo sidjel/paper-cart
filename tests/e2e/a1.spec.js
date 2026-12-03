@@ -96,7 +96,7 @@ test('contourne le présentoir quand on touche derrière', async ({ page }, info
   expect(Math.abs(h.x - 750)).toBeLessThan(8);
   expect(Math.abs(h.z - 215)).toBeLessThan(8);
   const lv = await page.evaluate(() => window.paperCart.levels());
-  expect(lv.hero).toBeLessThan(lv['presentoir-crousti']);
+  expect(lv.hero).toBeLessThan(lv['presentoir-maxi-1']);
 });
 
 test('la pause fige le personnage', async ({ page }, info) => {
@@ -147,7 +147,7 @@ test('passe derrière le présentoir puis revient devant', async ({ page }, info
   await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(200);
   let lv = await page.evaluate(() => window.paperCart.levels());
-  expect(lv.hero).toBeLessThan(lv['presentoir-crousti']);
+  expect(lv.hero).toBeLessThan(lv['presentoir-maxi-1']);
   await page.screenshot({ path: `test-results/captures/a1-${info.project.name}-derriere.png` });
 
   // Contourner par la droite et redescendre devant.
@@ -159,7 +159,7 @@ test('passe derrière le présentoir puis revient devant', async ({ page }, info
   await page.keyboard.up('ArrowDown');
   await page.waitForTimeout(100);
   lv = await page.evaluate(() => window.paperCart.levels());
-  expect(lv.hero).toBeGreaterThan(lv['presentoir-crousti']);
+  expect(lv.hero).toBeGreaterThan(lv['presentoir-maxi-1']);
 });
 
 test('la feuille se retourne quand il change de côté', async ({ page }, info) => {

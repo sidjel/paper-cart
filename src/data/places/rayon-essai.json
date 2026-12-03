@@ -16,17 +16,13 @@
       "src": "art/rayon-essai/rayon-fond.webp",
       "size": [3600, 1080]
     },
-    "presentoir-crousti": {
-      "src": "art/placeholder/presentoir-crousti.svg",
-      "size": [290, 315]
+    "presentoir-maxi-face": {
+      "src": "art/rayon-essai/presentoir-maxi-face.webp",
+      "size": [643, 955]
     },
     "chariot": {
       "src": "art/placeholder/chariot.svg",
       "size": [335, 250]
-    },
-    "petite-table": {
-      "src": "art/placeholder/petite-table.svg",
-      "size": [230, 140]
     },
     "rayon-avant": {
       "src": "art/rayon-essai/rayon-avant.webp",
@@ -104,7 +100,7 @@
     },
     {
       "id": "acteurs",
-      "contains": "personnage, ombre, poussière, présentoirs, chariot, petite table, repère du point visé — triés par profondeur",
+      "contains": "personnage, ombre, poussière, présentoirs, chariot, repère du point visé — triés par profondeur",
       "hiddenBy": "le premier plan (rayon d'en face) en bas de l'écran"
     },
     {
@@ -198,12 +194,12 @@
     ],
     "obstacles": [
       {
-        "name": "Présentoir Crousti-Gouffre",
+        "name": "Présentoir Maxi-Gouffre n°1",
         "points": [
-          [662, 110],
-          [838, 110],
-          [838, 162],
-          [662, 162]
+          [622, 110],
+          [878, 110],
+          [878, 170],
+          [622, 170]
         ]
       },
       {
@@ -216,34 +212,25 @@
         ]
       },
       {
-        "name": "Présentoir Crousti-Gouffre n°2",
+        "name": "Présentoir Maxi-Gouffre n°2",
         "points": [
-          [2562, 110],
-          [2738, 110],
-          [2738, 162],
-          [2562, 162]
-        ]
-      },
-      {
-        "name": "Petite table de dégustation",
-        "points": [
-          [2960, 28],
-          [3140, 28],
-          [3140, 78],
-          [2960, 78]
+          [2672, 110],
+          [2928, 110],
+          [2928, 170],
+          [2672, 170]
         ]
       }
     ]
   },
   "props": [
     {
-      "id": "presentoir-crousti",
-      "image": "presentoir-crousti",
+      "id": "presentoir-maxi-1",
+      "image": "presentoir-maxi-face",
       "at": [750, 110],
-      "anchor": [135, 300],
+      "anchor": [321, 950],
       "depthRef": 140,
-      "scale": 0.80,
-      "comment": "at : point du sol sous le bord avant, au milieu. depthRef : profondeur à laquelle le personnage passe de devant à derrière."
+      "perspectiveScale": 0.46,
+      "comment": "Présentoir Maxi-Gouffre de l'auteur (séance 110), de face (les deux : choix de l'auteur). at : point du sol sous le bord avant, au milieu ; perspectiveScale : même loi de perspective que le héros (taille ≈ 1,15 × la mamie). depthRef : profondeur à laquelle le personnage passe de devant à derrière."
     },
     {
       "id": "chariot",
@@ -254,19 +241,13 @@
       "scale": 0.80
     },
     {
-      "id": "presentoir-crousti-2",
-      "image": "presentoir-crousti",
-      "at": [2650, 110],
-      "anchor": [135, 300],
+      "id": "presentoir-maxi-2",
+      "image": "presentoir-maxi-face",
+      "at": [2800, 110],
+      "anchor": [321, 950],
       "depthRef": 140,
-      "scale": 0.80
-    },
-    {
-      "id": "petite-table",
-      "image": "petite-table",
-      "at": [3050, 40],
-      "anchor": [115, 136],
-      "depthRef": 56
+      "perspectiveScale": 0.46,
+      "comment": "Même présentoir, de face ; x = 2800 (et non plus 2650) pour ne pas cacher la bière ni la plante à scanner sur l'étagère du fond."
     }
   ],
   "speakers": {
@@ -391,18 +372,6 @@
   "looseProducts": {
     "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient.",
     "items": [
-      {
-        "product": "pomme",
-        "at": [3050, 50],
-        "lift": 104,
-        "scale": 1.2,
-        "on": "petite-table",
-        "standAt": [
-          [2900, 50],
-          [3200, 50],
-          [3050, 130]
-        ]
-      },
       {
         "product": "oeufs",
         "at": [1360, 120],

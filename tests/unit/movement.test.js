@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { createWalker, setTarget, stepWalker } from '../../src/core/movement.js';
+import { createWalker, setPath, setTarget, stepWalker } from '../../src/core/movement.js';
 import { compileMask } from '../../src/core/walkmask.js';
+import { findPath } from '../../src/core/pathfinding.js';
+import { createProjection, scaleAt } from '../../src/scene/projection.js';
+import { config } from '../../src/config.js';
+import rayon from '../../src/data/places/rayon-essai.json';
 
 const P = { maxSpeed: 480, acceleration: 3600, deceleration: 4800, depthFactor: 0.8, arrivalRadius: 4 };
 const DT = 1 / 60;
@@ -189,6 +193,30 @@ describe('le déplacement suit le dessin (followDrawing)', () => {
     setTarget(w, 500, 340);
     for (let i = 0; i < 600 && w.hasTarget; i++) stepWalker(w, none, m, M, DT);
     expect(Math.hypot(w.x - 500, w.z - 340)).toBeLessThan(1);
+  });
+
+  it('long trajet en L, en profondeur d’abord : elle ne s’arrête pas au bout de la petite branche', () => {
+    // Séance 110 (bug) : la profondeur d'abord (le long du rayon, bloqué), puis 1 400 px le long du rayon. Pendant la
+    // petite branche, la distance (en ligne droite) au point ne baissait presque plus : « bloquée », elle abandonnait
+    // son trajet à mi-chemin (et s'arrêtait devant un pilier).
+    const m = compileMask({ area: [[0, 0], [2000, 0], [2000, 400], [0, 400]], obstacles: [{ points: [[800, 100], [1000, 100], [1000, 160], [800, 160]] }] });
+    const slow = { ...M, maxSpeed: 62, acceleration: 300, deceleration: 300 }; // allure de la mamie (config.mamie)
+    const w = createWalker(1900, 107);
+    setTarget(w, 300, 32);
+    for (let i = 0; i < 60 * 60 && w.hasTarget; i++) stepWalker(w, none, m, slow, DT);
+    expect(Math.hypot(w.x - 300, w.z - 32)).toBeLessThan(1);
+  });
+
+  it('contourner un meuble par son coin : le héros passe derrière au lieu de s’arrêter au coin', () => {
+    // Séance 110 (bug) : rayon 1, de devant le présentoir n°1 à derrière lui. Arrivé à 7 px du coin (rayon d'un point
+    // intermédiaire), il visait déjà le point suivant, juste derrière le coin : tout droit vers le fond, il butait
+    // contre le meuble et s'arrêtait là. Désormais il ne quitte un point intermédiaire que si la suite est dégagée.
+    const proj = createProjection(rayon.projection, config.scene);
+    const m = compileMask(rayon.walkMask, { rx: config.walk.footRadiusX, rz: config.walk.footRadiusZ, scaleAt: (z) => scaleAt(proj, z) });
+    const w = createWalker(750, 40);
+    setPath(w, findPath(m, 750, 40, 750, 215));
+    for (let i = 0; i < 600 && w.hasTarget; i++) stepWalker(w, none, m, { ...config.walk, followDrawing: true }, DT, scaleAt(proj, w.z));
+    expect(Math.hypot(w.x - 750, w.z - 215)).toBeLessThan(1);
   });
 
   it('réglage décoché : tout droit vers le point, comme avant', () => {

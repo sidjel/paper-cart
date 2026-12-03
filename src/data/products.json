@@ -5,10 +5,10 @@
       "category": "alimentaire",
       "name": "[TEMP] Banane",
       "description": "[TEMP] Courbée par nature, mûre par principe. Dans le panier, elle devient plus douce… puis plus molle.",
-      "image": "art/placeholder/produits/banane.svg",
+      "image": "art/produits/banane.webp",
       "size": [
-        58,
-        70
+        70,
+        67
       ],
       "power": 3,
       "stage": "mur",
@@ -150,10 +150,10 @@
       "category": "alimentaire",
       "name": "[TEMP] Bière",
       "description": "[TEMP] Pétille, mousse, et s'évente si on l'oublie.",
-      "image": "art/placeholder/produits/biere.svg",
+      "image": "art/produits/biere.webp",
       "size": [
-        50,
-        62
+        25,
+        70
       ],
       "power": 3,
       "stage": "frais",
@@ -190,10 +190,10 @@
       "category": "alimentaire",
       "name": "[TEMP] Fromage",
       "description": "[TEMP] Déjà mûr, de plus en plus odorant. Certains clients changent de rayon en le sentant.",
-      "image": "art/placeholder/produits/fromage.svg",
+      "image": "art/produits/fromage.webp",
       "size": [
-        58,
-        70
+        66,
+        60
       ],
       "power": 4,
       "stage": "mur",
@@ -210,10 +210,10 @@
       "category": "alimentaire",
       "name": "[TEMP] Pomme",
       "description": "[TEMP] Une pomme par jour éloigne le gérant. Peut-être.",
-      "image": "art/placeholder/produits/pomme.svg",
+      "image": "art/produits/pomme.webp",
       "size": [
-        58,
-        70
+        46,
+        60
       ],
       "power": 3,
       "stage": "frais",

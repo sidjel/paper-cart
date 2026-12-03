@@ -279,7 +279,12 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
     face(w, mx, mz, smoothTurns);
   } else if (w.hasTarget) {
     // Point intermédiaire atteint : on enchaîne sur le suivant sans s'arrêter.
-    while (!lastWaypoint(w) && Math.hypot(w.tx - w.x, w.tz - w.z) <= WAYPOINT_RADIUS) nextWaypoint(w);
+    // En trajet qui suit le dessin, seulement si la suite est dégagée d'ici (sinon, près du coin d'un meuble, il visait
+    // déjà le point d'après, derrière le coin, et butait contre le meuble, séance 110) : il finit d'abord d'aller au point.
+    while (
+      !lastWaypoint(w) && Math.hypot(w.tx - w.x, w.tz - w.z) <= WAYPOINT_RADIUS
+      && (!axes || clearLine(mask, w.x, w.z, w.path[w.pathIdx * 2 + 2], w.path[w.pathIdx * 2 + 3]))
+    ) nextWaypoint(w);
     // On mesure la distance « en effort » : la profondeur coûte plus cher si depthFactor < 1.
     const dx = w.tx - w.x;
     const ez = (w.tz - w.z) / p.depthFactor;
@@ -340,14 +345,17 @@ export function stepWalker(w, input, mask, p, dt, speedScale = 1, smoothTurns = 
     }
   }
 
-  const before = w.hasTarget ? Math.hypot(w.tx - w.x, w.tz - w.z) : 0;
+  // Distance restante : en trajet qui suit le dessin, horizontale + profondeur (sur la petite branche d'un L, la
+  // distance en ligne droite ne baisse presque plus et elle se croyait bloquée, séance 110).
+  const remain = axes ? () => Math.abs(w.tx - w.x) + Math.abs(w.tz - w.z) : () => Math.hypot(w.tx - w.x, w.tz - w.z);
+  const before = w.hasTarget ? remain() : 0;
   const preDx = w.tx - w.x;
   const preDz = w.tz - w.z;
   const free = moveWithCollisions(w, mask, dt);
   if (axes && w.hasTarget) alignLeg(w, mask, preDx, preDz);
 
   if (w.hasTarget) {
-    const after = Math.hypot(w.tx - w.x, w.tz - w.z);
+    const after = remain();
     // Bloqué contre un obstacle ou ne s'approche plus : on s'arrête là.
     w.stuck = !free || before - after < 0.01 ? w.stuck + 1 : 0;
     if (!free || w.stuck >= STUCK_STEPS) {

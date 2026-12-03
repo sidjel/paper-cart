@@ -23,6 +23,7 @@ const MIN_TRIP = 150; // longueur minimale d'un trajet (px du monde)
 const TRIES = 16; // tirages au plus pour trouver un but où l'on peut marcher
 const SHELF_NEAR = 24; // à cette distance de la ligne de l'étagère, il est « devant le rayon » (px du monde)
 const APPROACH = 55; // il s'avance vers l'étagère (de dos) et s'en écarte (de face) sur cette profondeur (px du monde)
+const WAIT_MIN = 0.3; // attente la plus courte (s) quand le héros lui a barré la route
 const RESUME = 1.35; // il ne repart que si le héros est sorti d'une zone plus grande que celle qui l'a arrêté (séance 108)
 const TAU = Math.PI * 2;
 const SLIDE_MIN = 0.2; // keepOut : en deçà (cosinus), il arrive pile de face et la contourne par l'avant
@@ -143,7 +144,10 @@ export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
     w.prevX = w.x;
     w.prevZ = w.z;
     w.moving = false;
-    if (st.mode === 'wait' && !heroInWay(st, hero, p, s, RESUME)) {
+    // Attente : au moins WAIT_MIN, même si le héros est déjà passé (héros qui file devant elle : sinon une image
+    // immobile d'une fraction de seconde au milieu de sa marche, séance 110).
+    const waited = st.mode === 'wait' ? p.waitMax - st.timer : 0;
+    if (st.mode === 'wait' && waited >= Math.min(WAIT_MIN, p.waitMax) && !heroInWay(st, hero, p, s, RESUME)) {
       st.mode = 'walk'; // la route est libre : il repart vers le même but
     } else {
       st.timer -= dt;

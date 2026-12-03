@@ -55,7 +55,7 @@ Outil unique lancé sur chaque planche avant présentation à l'auteur ou intég
 - vérifie l'absence de **trous blancs internes** au-delà du liseré papier blanc (avec zone yeux propre à chaque personnage via `--eye-box`), et contrôle les poses « yeux fermés » (`--no-eye-protect`) **sans aucune protection** (`0` pixel blanc toléré dans les yeux) ;
 - range à part (`outlineSlits`, informatif, sans échec) un blanc relié au liseré extérieur : fente étroite remplie par le liseré papier (entre les jambes, sous le bras) ; une fente refermée par un trait gris très fin reste comptée comme trou et se vérifie à l'œil (agent de sécurité, séance 106 : `38` fentes reconnues, `4` restantes de `35–76 px` vérifiées au zoom, choix 1A de l'auteur : liseré gardé) ;
 - vérifie qu'aucune case ne coupe le dessin sur les bords (`clippedEdges = []`) ;
-- (séance 109, règle de l'auteur) refuse les **points presque noirs sur le corps** (`darkBody = []`) : dans la bande du buste (`--body-band 0.24,0.62`, part de la hauteur de la case), au plus `--max-dark-px 20` pixels opaques de luminosité < `--dark-lum 30` par image ; sinon, régler le plancher des noirs de l'outil (`cutout.darkFloor`). `--body-band off` pour un vêtement vraiment noir, avec l'accord de l'auteur (ex. gilet de l'agent, col et lunettes de l'hôtesse : ❓ question posée séance 109) ;
+- (séance 109, règle de l'auteur) refuse les **points presque noirs sur le corps** (`darkBody = []`) : dans la bande du buste (`--body-band 0.24,0.62`, part de la hauteur de la case), au plus `--max-dark-px 20` pixels opaques de luminosité < `--dark-lum 30` par image ; sinon, régler le plancher des noirs de l'outil (`cutout.darkFloor`). `--body-band off` pour un vêtement vraiment noir, avec l'accord de l'auteur (✅ choix 1A de l'auteur, séance 110 : l'agent, gilet noir, et l'hôtesse, col et lunettes noirs, sont exemptés) ;
 - contrôle chaque séquence (`--seq` ou `--loop` avec bouclage fin → début) contre les doublons exacts et les sauts excessifs (`ratio max/médiane`), sans jamais retirer d'images intermédiaires en mouvement.
 
 ### Exemple d'usage (à la racine du dépôt)
@@ -210,3 +210,13 @@ Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.j
 - Ajouter `"trim": true` dans `cell` (recadrage serré, voir ci-dessus).
 - Renseigner `"eyeBoxRel"` propre au personnage (et `"blink": { "enabled": false }` si aucun clignement synthétisé n'est requis).
 - Contrôler systématiquement la planche produite avec `npm run check:spritesheet` avant de la présenter à l'auteur.
+
+## 6. Objets du décor (`tools/build_props.mjs`, séance 110)
+
+Pour un dessin d'objet (présentoir, meuble…) fourni sur un **fond en damier gris et blanc dessiné dans l'image** (pas de vraie transparence). L'outil retire le damier (gris neutre relié aux bords de la case ; le papier crème du dessin est légèrement chaud, rouge > bleu, et reste), garde le plus grand morceau d'un seul tenant (les traînées blanches du damier disparaissent), adoucit le bord, recadre, met à la hauteur voulue, retourne en miroir si demandé et écrit le WebP. Une image peut contenir plusieurs vues (`pieces`).
+
+```powershell
+npm run build:props -- --config _assets_stock/presentoir-maxi/props_config.json
+```
+
+Réglages (fichier hors dépôt, à côté du dessin) : `source`, `webpQuality`, `background` (`maxChroma` : écart maximal entre rouge, vert et bleu d'un pixel du damier, défaut 3 ; `minLum` : sa luminosité minimale, défaut 165), `previewDir` (copies PNG pour vérifier). Image déjà transparente mais entourée d'un halo de couleur (produits de la séance 110) : `"background": { "kind": "alpha", "minAlpha": 160 }` (les pixels moins opaques que `minAlpha` sont retirés), et `pieces` : `name`, `box` [x0, y0, x1, y1] dans l'image, `out`, `height` (0 = taille d'origine), `flip`. L'outil affiche la taille finale de chaque vue, à reporter dans `images` du lieu ; dans `props`, `anchor` = milieu du bas du dessin, `perspectiveScale` = même loi de perspective que le héros.
