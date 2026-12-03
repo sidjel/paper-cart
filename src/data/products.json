@@ -1,17 +1,17 @@
 {
-  "comment": "Catalogue des produits. Noms provisoires ([TEMP], affichés sans le préfixe). size : taille d'affichage sur l'étagère (pixels de scène). stage : stade de la carte obtenue (frais, mur, pourri). colors : teintes des confettis quand le produit se dissout. description : texte du dos de la carte (Panier : toucher une carte la retourne).",
+  "comment": "Catalogue des produits. Noms provisoires ([TEMP], affichés sans le préfixe). size : taille d'affichage sur l'étagère (pixels de scène). stage : stade de la carte obtenue (frais, mur, pourri). colors : teintes des confettis quand le produit se dissout. description : texte du dos de la carte (Panier : toucher une carte la retourne). stageImages : image du produit à un autre stade (prévu pour le vieillissement des cartes, pas encore utilisé ; banane verte fraîche → jaune mûre, choix 1A de l'auteur, séance 110).",
   "products": {
     "banane": {
       "category": "alimentaire",
       "name": "[TEMP] Banane",
-      "description": "[TEMP] Courbée par nature, mûre par principe. Dans le panier, elle devient plus douce… puis plus molle.",
-      "image": "art/produits/banane.webp",
+      "description": "[TEMP] Encore verte. Dans le panier, elle mûrit, devient plus douce… puis plus molle.",
+      "image": "art/produits/banane-verte.webp",
       "size": [
         70,
-        67
+        50
       ],
       "power": 3,
-      "stage": "mur",
+      "stage": "frais",
       "properties": [
         "organique",
         "sucré"
@@ -20,7 +20,10 @@
         "#e8c341",
         "#c9a12e",
         "#5b4433"
-      ]
+      ],
+      "stageImages": {
+        "mur": "art/produits/banane.webp"
+      }
     },
     "lait": {
       "category": "alimentaire",

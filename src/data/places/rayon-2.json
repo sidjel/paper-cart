@@ -13,11 +13,11 @@
   },
   "images": {
     "carton-haut": {
-      "src": "art/placeholder/carton-haut.svg",
+      "src": "art/rayon-2/carton-haut.webp",
       "size": [360, 100]
     },
     "cartons": {
-      "src": "art/placeholder/cartons.svg",
+      "src": "art/rayon-2/cartons.webp",
       "size": [260, 300]
     },
     "papier-toilette": {
@@ -164,7 +164,7 @@
       "at": [1700, 264],
       "anchor": [180, 382],
       "depthRef": 300,
-      "comment": "[TEMP] Le dernier carton posé juste sur le haut de la gondole origami, au-dessus de la pile tombée."
+      "comment": "Le dernier carton posé sur le haut de la gondole origami, au-dessus de la pile tombée (carton origami de l'auteur, séance 110)."
     },
     {
       "id": "papier-toilette",

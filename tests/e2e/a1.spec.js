@@ -357,8 +357,8 @@ test('A3 : s’approcher d’un produit le met en évidence, Entrée le scanne, 
   const card = page.locator('.panier .card');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Banane');
-  await expect(card).toContainText('Mûr');
-  await expect(card).toHaveClass(/stage-mur/);
+  await expect(card).toContainText('Frais'); // banane verte, fraîche (choix 1A, séance 110)
+  await expect(card).toHaveClass(/stage-frais/);
   await page.screenshot({ path: `test-results/captures/a3-${info.project.name}-panier.png` });
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => window.paperCart.state())).toBe('play');
@@ -401,7 +401,7 @@ test('Panier : petites cartes ; toucher une carte la retourne en grand (descript
   await expect.poll(() => page.locator('.card-flip').getAttribute('class')).not.toMatch(/anim-/); // animation finie
   const backCard = page.locator('.card-flip .card-back');
   await expect(backCard).toBeVisible();
-  await expect(backCard).toContainText('Courbée par nature');
+  await expect(backCard).toContainText('Encore verte');
   await expect(backCard).toContainText('Banane');
   const big = await backCard.boundingBox();
   expect(big.width).toBeGreaterThan(phone ? 130 : 250);
@@ -416,7 +416,7 @@ test('Panier : petites cartes ; toucher une carte la retourne en grand (descript
   if (phone) await page.locator('.card-flip').tap();
   else await page.locator('.card-flip').click();
   await expect(page.locator('.card-flip')).not.toHaveClass(/show-back/);
-  await expect(page.locator('.card-flip .card-front')).toContainText('Mûr');
+  await expect(page.locator('.card-flip .card-front')).toContainText('Frais');
   await expect.poll(() => page.locator('.card-flip').getAttribute('class')).toBe('card-flip'); // retournée
   // Toucher à côté : elle se referme (le Panier reste ouvert).
   if (phone) await page.touchscreen.tap(8, vp.height / 2);

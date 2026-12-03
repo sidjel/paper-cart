@@ -19,6 +19,15 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 110 (suite 2) — 03/12/2026 — Banane verte, cartons origami du rayon 2 (Claude Code)
+
+**Ce que le joueur voit de nouveau** : la banane du rayon 1 est verte (fraîche) ; dans le rayon 2, le tas de cartons à renverser et le carton resté en haut de l'étagère sont les cartons origami de l'auteur.
+
+- **Choix 1A, 2A, 3A** : banane verte = banane fraîche (`stage` « frais », dessin vert sur l'étagère et sur la carte) ; le dessin jaune est gardé comme image « mûre » (`stageImages.mur` dans `products.json`), pour le jour où les cartes vieilliront (pas encore construit : prototype du combat) ; pile LR6 seule et 2ᵉ banane jaune non utilisées.
+- **Cartons du rayon 2** : choisis dans la 1ʳᵉ image (kraft clair et ruban beige comme le décor, vues de face et de trois-quarts vues un peu d'en haut, comme le rayon) ; 4 vues détourées par `tools/build_props.mjs`, puis composées (FFmpeg) : tas de 3 cartons (deux au sol, un de travers par-dessus) → `public/art/rayon-2/cartons.webp`, carton du haut un peu de travers → `carton-haut.webp`. Même taille, même point d'appui et même chute qu'avant ; SVG retirés. Les 2ᵉ et 3ᵉ images (étiquettes « PAPER CART », couvercle) gardées dans `_assets_stock/cartons-v1/`.
+- **Chariot origami en 8 vues** (4ᵉ image) : reçu, rangé dans `_assets_stock/`, pas intégré (❓ question posée).
+- **Tests** : `npm test` (vitest 346 + knip) OK, construction OK ; E2E des parties touchées (a1, a8, comptages, titre, diagnostic auto, WebGL) : 3 échecs au 1ᵉʳ passage (tests qui attendaient l'ancienne banane « Mûr » et son ancienne description), mis à jour (« Frais », « Encore verte »), puis `a1.spec.js` relancé : 63 réussis. Vérifié sur captures du navigateur de test (rayon 2 : tas et carton du haut). Non vérifié : PC et téléphone réels.
+
 ## Séance 110 (suite) — 03/12/2026 — Tous les produits en origami, la pomme et trois nouveaux produits sur les présentoirs (Claude Code)
 
 **Ce que le joueur voit de nouveau** : tous les produits du rayon 1 sont les dessins origami de l'auteur (plus aucun produit provisoire), le rouleau de papier toilette aussi (rayon 2 et Panier) ; les présentoirs Maxi-Gouffre portent quatre produits à scanner dans leurs casiers : la pomme (choix 1A) et le chocolat sur le premier, une part de pizza et une fleur en pot sur le second.
