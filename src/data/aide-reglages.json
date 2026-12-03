@@ -145,7 +145,6 @@
     "mamie.blockX": "Mamie : largeur de la zone devant elle où le héros « lui barre la route » (à l'avant du rayon, plus petite au fond).",
     "mamie.blockZ": "Mamie : profondeur de cette même zone.",
     "mamie.bodyX": "Mamie : largeur de sa place au sol (pieds et canne). Le héros ne la traverse pas : il glisse autour. Largeur et profondeur à 0 : il passe à travers.",
-    "display.npcMipmaps": "Essai contre le scintillement des cheveux de la mamie : sa planche garde des versions réduites lissées, utilisées quand elle est petite à l'écran (un peu plus de mémoire graphique). Pris en compte au prochain chargement du rayon (WebGL seulement).",
     "mamie.bodyZ": "Mamie : profondeur de sa place au sol (contournée par le héros).",
     "places.waitAfter": "Changement de lieu : si le chargement dure plus que ce temps, trois petits points de papier apparaissent sur le volet de transition.",
     "places.prefetchDelay": "Délai après l'arrivée dans un lieu avant de pré-télécharger discrètement les images des lieux voisins dans le cache réseau.",

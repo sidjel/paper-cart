@@ -69,7 +69,7 @@ export function createMamieWiring() {
     },
     info: () =>
       state
-        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, mips: view.sprite.texture.source.mipLevelCount, gap, shadow: Boolean(view.shadow?.container.visible) }
+        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible) }
         : null,
   };
 }

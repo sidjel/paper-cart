@@ -276,6 +276,8 @@ try {
     floorFromRel: cfg.cutout?.floorFromRel ?? 1,
     floorLumMin: cfg.cutout?.floorLumMin ?? 0,
     floorChromaMax: cfg.cutout?.floorChromaMax ?? 50,
+    gradMax: cfg.cutout?.gradMax ?? 0,
+    outlineColor: cfg.cutout?.outlineColor ?? [251, 248, 238],
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -370,6 +372,18 @@ try {
       // cutCfg.floorLumMin > 0 : sous floorFromRel (part de la hauteur de l'image), tout pixel clair et peu coloré est
       // du sol (ombre de contact grise ou chaude sous les pieds) ; chaussures (sombres), jambes et canne (colorées) restent.
       const floorY0 = Math.round(h * cutCfg.floorFromRel);
+      // cutCfg.gradMax > 0 (séance 108) : le fond extérieur ne s'étend qu'à travers des zones lisses (écart de couleur
+      // entre voisins ≤ gradMax sur la copie lissée) : il s'arrête au contour du dessin, même quand l'intérieur a la
+      // couleur du fond (col crème, reflets clairs des cheveux), au lieu de l'effacer dans une image et pas dans l'autre.
+      const gradAt = (i) => {
+        const x = i % w, y = (i - x) / w;
+        if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return 0;
+        let g = 0;
+        for (let c = 0; c < 3; c++) {
+          g = Math.max(g, Math.abs(sd[(i + 1) * 4 + c] - sd[(i - 1) * 4 + c]) / 2, Math.abs(sd[(i + w) * 4 + c] - sd[(i - w) * 4 + c]) / 2);
+        }
+        return g;
+      };
       const isBgOuter = (k, tol = cutCfg.bgTolOuter) => {
         const r = sd[k], g = sd[k + 1], b = sd[k + 2];
         if (cutCfg.floorLumMin > 0 && (k >> 2) >= floorY0 * w) {
@@ -390,7 +404,11 @@ try {
       const bgMask = new Uint8Array(w * h);
       const q = new Int32Array(w * h);
       let qh = 0, qt = 0;
-      const push = (idx) => { if (bgMask[idx]) return; if (isBgOuter(idx * 4, cutCfg.bgTolOuter)) { bgMask[idx] = 1; q[qt++] = idx; } };
+      const push = (idx) => {
+        if (bgMask[idx]) return;
+        if (cutCfg.gradMax > 0 && idx < floorY0 * w && gradAt(idx) > cutCfg.gradMax) return; // contour : le fond s'arrête là
+        if (isBgOuter(idx * 4, cutCfg.bgTolOuter)) { bgMask[idx] = 1; q[qt++] = idx; }
+      };
       for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
       for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
       while (qh < qt) {
@@ -641,7 +659,7 @@ try {
       ctx.putImageData(id, 0, 0);
     }
 
-    function sharpenAndOutline(canvas, strength, outerR, innerR) {
+    function sharpenAndOutline(canvas, strength, outerR, innerR, color = [251, 248, 238]) {
       const w = canvas.width, h = canvas.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const src = ctx.getImageData(0, 0, w, h);
@@ -693,7 +711,7 @@ try {
             const dist = Math.sqrt(minD2);
             const alpha = dist <= rad - 1 ? 255 : Math.round(255 * Math.max(0, rad - dist));
             if (alpha > out[i + 3]) {
-              finalData[i] = 251; finalData[i + 1] = 248; finalData[i + 2] = 238; finalData[i + 3] = alpha;
+              finalData[i] = color[0]; finalData[i + 1] = color[1]; finalData[i + 2] = color[2]; finalData[i + 3] = alpha;
             }
           }
         }
@@ -770,7 +788,7 @@ try {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(cuts[i].canvas, cell.anchorX - g.centerX * scale, cell.anchorY - g.refY * scale, cuts[i].w * scale, cuts[i].h * scale);
       if (refBands) recalibrateHsl(c, it.kind === 'talk' ? talkBands : idleBands, refBands);
-      sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline);
+      sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline, cutCfg.outlineColor);
       cells.push(c);
     }
 

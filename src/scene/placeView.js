@@ -31,8 +31,6 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const h = place.hotesse;
   const hotesse = h ? createSheetView(images, h, acteurs, 'actor:hotesse') : null;
   const m = place.mamie;
-  // Mipmaps de sa planche (choix d'essai séance 108) : à poser avant le premier envoi au GPU ; WebGL seulement.
-  if (m?.mipmaps && config.display.npcMipmaps && renderer.isWebGL) images.get(m.image).texture.source.autoGenerateMipmaps = true;
   const mamie = m ? createSheetView(images, m, acteurs, 'actor:mamie') : null; // niveau recalculé à chaque image (game/mamie.js)
 
   const depthRefs = props.map((p) => p.depthRef);

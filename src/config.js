@@ -185,7 +185,6 @@ export const config = {
   },
   display: {
     reduceMotion: false, // réduire les animations (retournement instantané)
-    npcMipmaps: true, // planche de la mamie : versions réduites précalculées (mipmaps, WebGL), contre le scintillement des cheveux quand elle est petite à l'écran (séance 108) ; prise en compte au prochain chargement du lieu
     foregroundOpacity: 1, // opacité par défaut du rayon du premier plan (opaque + transparence dynamique quand le héros passe derrière)
     hallForegroundOpacity: 1, // opacité du premier plan du hall (plantes en pots Krita)
     behindPlantsOpacity: 0.45, // opacité des plantes quand le héros passe derrière
@@ -346,7 +345,6 @@ export const TUNABLES = [
     options: [['interactive', 'Petite (réactive)'], ['balanced', 'Moyenne'], ['playback', 'Grande (la plus stable)']],
   },
   { group: 'Son', key: 'audio.pauseMusic', label: 'Musique en pause', min: 0, max: 1, step: 0.05, unit: '×' },
-  { group: 'Affichage', key: 'display.npcMipmaps', label: 'Mamie : images réduites lissées (mipmaps)', type: 'bool' },
   { group: 'Affichage', key: 'display.foregroundOpacity', label: 'Opacité du rayon de devant', min: 0, max: 1, step: 0.05 },
   { group: 'Affichage', key: 'display.hallForegroundOpacity', label: 'Opacité du premier plan du hall', min: 0, max: 1, step: 0.05 },
   { group: 'Affichage', key: 'display.behindPlantsOpacity', label: 'Opacité du premier plan devant le héros', min: 0.15, max: 1, step: 0.05 },

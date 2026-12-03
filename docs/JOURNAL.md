@@ -19,6 +19,22 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 108 (suite) — 03/12/2026 — Mamie : fin du clignotement, liseré du héros pour tous les PNJ (Claude Code)
+
+**Ce que le joueur voit de nouveau** : la mamie ne clignote plus (ni cheveux, ni éclair sombre sur le torse de profil) ; la mamie, l'agent et l'hôtesse ont le même liseré que le héros (blanc, même épaisseur à l'écran).
+
+**Retour de l'auteur** (« je valide pas ») : 1) de dos à l'arrêt, encore en position de marche ; 2) clignotement des cheveux et du torse ; 3) le liseré des PNJ est-il celui du héros ? Réponses : 1C + un prompt d'image vers vidéo (marche puis arrêt) ; 2D (« la vidéo n'a pas de problème : ne pas effacer de blanc pour rien ») ; 3A.
+
+**Fait** :
+- **Clignotement (2)** : l'auteur avait raison. Carte des pixels effacés, image par image : le découpage effaçait, dans certaines images seulement, le col crème du chemisier et des reflets clairs des cheveux (même couleur que le fond crème) ; en jeu, l'étagère sombre se voyait à travers. Nouveau réglage d'outil `cutout.gradMax` : le fond s'arrête aux contours du dessin. Planche mamie reconstruite (`54` images, `2749×3330`, `9,15 Mpx`). Ma 1ʳᵉ piste (mipmaps) était fausse : retirée (réglage ⚙ supprimé).
+- **Liseré (3A)** : mesuré : héros blanc `≈ 3,6 px` de scène ; PNJ crème `≈ 2 px`. Nouveau réglage `cutout.outlineColor` ; mamie, agent et hôtesse reconstruits en blanc, `≈ 3,5 px` (agent : écart entre images `2 px` pour tenir dans `4 096 px`). Mêmes images, même ordre : rien d'autre ne change pour eux.
+- **De dos (1)** : la 1ʳᵉ image de la vidéo de dos a déjà le pied droit en avant (preuve envoyée) ; image actuelle gardée (1C). Prompt « de dos : marche puis arrêt, pieds joints » (6 s, mode références, Gemini Omni 1.2) ajouté à `_assets_stock/mamie_v1/prompt_video_marche.md`.
+- Doc : `tools/README.md` (`gradMax`, `outlineColor`, règle pour reproduire le liseré du héros), Leçon (`docs/ARCHITECTURE.md` §15), `CREDITS.md` (tailles des 3 planches). Comptages : rayon 1 `28,15 Mpx` / `120` images ; accueil `37,28 Mpx` / `124` (budgets `40` / `160`).
+
+**Preuves** : carte de diagnostic (col effacé dans 1 image sur 3 avant, 0 après) ; mesure du liseré (héros, mamie, agent) ; captures envoyées à l'auteur. Tests : `npm test` (319), construction, série E2E complète (137 réussis, 0 échec), puis après retrait des mipmaps `comptages`, `mamie`, `webgl`, `titre`, `autodiag` (30 réussis). Pas de test automatique pour un clignotement : **seul l'essai de l'auteur sur PC 4K et téléphone le prouvera**.
+
+**Question ouverte** : la marche utilise 1 image sur 2 de la vidéo (12 i/s). Passer à toutes les images (24 i/s) rendrait la marche plus fluide mais dépasserait le budget de `160` images du rayon 1 (≈ `171`) : décision de l'auteur.
+
 ## Séance 108 — 03/12/2026 — Mamie : comportement humain, poses immobiles, ombres au sol (Claude Code)
 
 **Ce que le joueur voit de nouveau** : quand la mamie s'arrête, elle se tient vraiment immobile, jambes parallèles (de dos, de face, de profil) ; elle ne s'arrête plus devant un pilier, seulement devant les produits ; quand le héros passe près d'elle, elle attend calmement au lieu de repartir et s'arrêter d'un pas ; le héros ne la traverse plus, il glisse autour d'elle ; la mamie et l'agent de sécurité ont une ombre au sol comme le héros ; plus de blanc sous ses pieds, cheveux lissés quand elle est petite à l'écran.

@@ -1,6 +1,6 @@
 {
   "rayon-essai": {
-    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré (séance 108, mamie avec son ombre au sol) : 79 nœuds PixiJS, 5 plans, 38 sprites visibles, 120 textures, 27,83 Mpx.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré (séance 108, mamie avec ombre et liseré du héros) : 79 nœuds PixiJS, 5 plans, 38 sprites visibles, 120 textures, 28,15 Mpx.",
     "stageNodes": 85,
     "layers": 5,
     "visibleSprites": 40,
@@ -13,7 +13,7 @@
     "renderTextures": 0
   },
   "accueil": {
-    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré (séance 108, agent avec son ombre au sol) : 75 nœuds PixiJS, 5 plans, 33 sprites visibles, 124 textures, 36,78 Mpx.",
+    "comment": "Budgets fixes (décision auteur 1A, 02/12/2026) : 40 Mpx et 160 images par lieu ; alarmes de dérive strictes inchangées (0 créé/canvas/DOM/pixelRead/renderTexture en jeu, layers/stageNodes). Mesuré (séance 108, agent avec ombre, agent et hôtesse au liseré du héros) : 75 nœuds PixiJS, 5 plans, 33 sprites visibles, 124 textures, 37,28 Mpx.",
     "stageNodes": 82,
     "layers": 5,
     "visibleSprites": 36,
