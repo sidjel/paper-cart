@@ -266,6 +266,11 @@ try {
     holeMinPx: cfg.cutout?.holeMinPx ?? 35,
     holeTol: cfg.cutout?.holeTol ?? 0,
     tintTol: cfg.cutout?.tintTol ?? 0,
+    bgChromaMax: cfg.cutout?.bgChromaMax ?? 22,
+    tintTolBG: cfg.cutout?.tintTolBG ?? 0,
+    bgBlur: cfg.cutout?.bgBlur ?? 0,
+    holeFromRel: cfg.cutout?.holeFromRel ?? 0,
+    minIslandPx: cfg.cutout?.minIslandPx ?? 0,
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -332,10 +337,34 @@ try {
       }
       br /= bc; bg /= bc; bb /= bc;
 
+      // cutCfg.bgBlur > 0 : la couleur est jugée sur une copie lissée (moyenne d'un carré de 2 × bgBlur + 1 px),
+      // pour que le grain de la vidéo ne fasse pas échouer des pixels du fond un par un (taches mouchetées).
+      let sd = d;
+      if (cutCfg.bgBlur > 0) {
+        const R = cutCfg.bgBlur, tmp = new Float32Array(w * h * 3);
+        sd = new Uint8ClampedArray(d.length);
+        for (let y = 0; y < h; y++) for (let c = 0; c < 3; c++) {
+          let acc = 0, n = 0;
+          for (let x = -R; x < w + R; x++) {
+            if (x + R < w) { acc += d[(y * w + x + R) * 4 + c]; n++; }
+            if (x - R - 1 >= 0) { acc -= d[(y * w + x - R - 1) * 4 + c]; n--; }
+            if (x >= 0 && x < w) tmp[(y * w + x) * 3 + c] = acc / n;
+          }
+        }
+        for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
+          let acc = 0, n = 0;
+          for (let y = -R; y < h + R; y++) {
+            if (y + R < h) { acc += tmp[((y + R) * w + x) * 3 + c]; n++; }
+            if (y - R - 1 >= 0) { acc -= tmp[((y - R - 1) * w + x) * 3 + c]; n--; }
+            if (y >= 0 && y < h) sd[(y * w + x) * 4 + c] = acc / n;
+          }
+        }
+      }
       const isBgOuter = (k, tol = cutCfg.bgTolOuter) => {
-        const r = d[k], g = d[k + 1], b = d[k + 2];
+        const r = sd[k], g = sd[k + 1], b = sd[k + 2];
         if (cutCfg.tintTol > 0 && (Math.abs((b - r) - (bb - br)) > cutCfg.tintTol || Math.abs((g - r) - (bg - br)) > cutCfg.tintTol)) return false; // teinte différente du fond (ex. chemise bleutée sur fond gris chaud)
-        return Math.abs(r - br) < tol && Math.abs(g - bg) < tol && Math.abs(b - bb) < tol && (Math.max(r, g, b) - Math.min(r, g, b)) < 22;
+        if (cutCfg.tintTolBG > 0 && (b - g) - (bb - bg) > cutCfg.tintTolBG) return false; // plus bleuté que le fond (ex. reflets pâles des cheveux gris sur fond crème) ; un seul sens : le fond peut être moins bleu sur un côté
+        return Math.abs(r - br) < tol && Math.abs(g - bg) < tol && Math.abs(b - bb) < tol && (Math.max(r, g, b) - Math.min(r, g, b)) < cutCfg.bgChromaMax;
       };
       // cutCfg.holeTol > 0 : un creux fermé est du fond s'il est proche de la couleur du fond (même test que
       // l'extérieur, fond ombré compris) ; sinon (défaut) seulement s'il est presque blanc (hôtesse).
@@ -376,7 +405,10 @@ try {
 
       const vis = new Uint8Array(w * h);
       let holesCleared = 0;
-      for (let y = topY + 10; y < h - 10; y++) {
+      // cutCfg.holeFromRel > 0 : les creux ne sont cherchés qu'à partir de cette part de la hauteur du personnage
+      // (ex. 0.5 : jambes et canne seulement ; les reflets pâles des cheveux ne sont jamais vidés).
+      const holeY0 = Math.max(topY + 10, Math.round(topY + cutCfg.holeFromRel * (h - topY)));
+      for (let y = holeY0; y < h - 10; y++) {
         for (let x = 2; x < w - 2; x++) {
           const idx = y * w + x;
           if (bgMask[idx] || vis[idx]) continue;
@@ -415,6 +447,25 @@ try {
         }
       }
       for (const [i, tag] of fringe) { d[i * 4 + 3] = 0; bgMask[i] = tag; }
+
+      // cutCfg.minIslandPx > 0 : retire les petits îlots opaques détachés du personnage (ombre au sol mouchetée).
+      if (cutCfg.minIslandPx > 0) {
+        const seen = new Uint8Array(w * h);
+        for (let i0 = 0; i0 < w * h; i0++) {
+          if (bgMask[i0] || seen[i0]) continue;
+          let ch = 0, ct = 0;
+          q[ct++] = i0; seen[i0] = 1;
+          while (ch < ct) {
+            const u = q[ch++];
+            const ux = u % w;
+            if (ux > 0 && !bgMask[u - 1] && !seen[u - 1]) { seen[u - 1] = 1; q[ct++] = u - 1; }
+            if (ux + 1 < w && !bgMask[u + 1] && !seen[u + 1]) { seen[u + 1] = 1; q[ct++] = u + 1; }
+            if (u >= w && !bgMask[u - w] && !seen[u - w]) { seen[u - w] = 1; q[ct++] = u - w; }
+            if (u + w < w * h && !bgMask[u + w] && !seen[u + w]) { seen[u + w] = 1; q[ct++] = u + w; }
+          }
+          if (ct < cutCfg.minIslandPx) for (let t = 0; t < ct; t++) { bgMask[q[t]] = 3; d[q[t] * 4 + 3] = 0; }
+        }
+      }
 
       ctx.putImageData(id, 0, 0);
       return { canvas: c, bgMask, w, h, holesCleared };
@@ -685,13 +736,19 @@ try {
         idle: agg(idleIndices),
         talk: talkIndices.length ? agg(talkIndices) : null,
       };
+    // cell.align === 'video' : un placement par vidéo source (médiane de ses images), toutes ramenées à la
+    // même hauteur (targetHeight) et au même point d'appui. Pour plusieurs vidéos cadrées différemment
+    // (ex. marches de profil, de face et de dos) : chaque marche sur place garde son mouvement, sans saut.
+    const byVideo = cell.align === 'video'
+      ? Object.fromEntries([...new Set(items.map((it) => it.video))].map((v) => [v, agg(items.map((it, i) => (it.video === v && !it.kind.startsWith('blink') ? i : -1)).filter((i) => i >= 0))]))
+      : null;
     const idleBands = refBands ? measureBands(cuts[0], ga.idle) : null;
     const talkBands = refBands && talkIndices.length ? measureBands(cuts[talkIndices[0]], ga.talk) : null;
 
     const cells = [];
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
-      const g = it.kind === 'talk' && ga.talk ? ga.talk : ga.idle;
+      const g = byVideo ? byVideo[it.video] : it.kind === 'talk' && ga.talk ? ga.talk : ga.idle;
       const scale = cell.targetHeight / g.refH;
       const c = document.createElement('canvas');
       c.width = cell.w; c.height = cell.h;
@@ -952,7 +1009,9 @@ try {
           if (seg.type === 'gesture') {
             const seq = sheetBlock.gestures[seg.gestureIndex];
             const lead = seg.leadSec ?? 0;
-            rightCell = localT < lead ? 0 : sampleSeq(seq, localT - lead + (seg.startSec ?? 0));
+            const total = seq.reduce((a, b) => a + b.dt, 0);
+            const st = localT - lead + (seg.startSec ?? 0);
+            rightCell = localT < lead ? 0 : sampleSeq(seq, seg.loop ? st % total : st); // loop : boucle de marche
           } else if (seg.type === 'talk') {
             const total = sheetBlock.talk.reduce((a, b) => a + b.dt, 0);
             rightCell = sampleSeq(sheetBlock.talk, localT % total);

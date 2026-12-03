@@ -185,6 +185,13 @@ Hôtesse (séance 106, intégrée au jeu) : `2 520 × 2 560` (`6,45 Mpx`) → `3
 - Aperçu : `preview.anchorFrac` (part du panneau au-dessus du point d'appui, défaut `0.74` ; `0.9` pour un personnage en pied) et `startSec` sur un segment `gesture` (commence au milieu du geste, ex. le retour d'un aller-retour).
 - Sans `cols` / `rows` (planche recadrée), la grille de référence de la planche contact est carrée.
 
+### Autres réglages (ajoutés pour la mamie, séance 107)
+- `cell.align: "video"` : un placement par vidéo source (médiane de ses images). Pour un PNJ fait de plusieurs vidéos à caméra fixe (marche de profil, de face, de dos) : chaque marche garde son mouvement réel, sans recentrage image par image.
+- `cutout.bgChromaMax` (défaut `22`) : écart maximal entre la plus forte et la plus faible des couleurs R, V, B pour qu'un pixel compte comme fond. À relever (ex. `40`) pour un fond crème ou chaud, sinon le fond reste opaque.
+- `cutout.tintTolBG` (défaut `0`, désactivé) : refuse aussi comme « fond » un pixel **plus bleuté** que le fond (écart bleu − vert qui dépasse celui du fond de plus de cette valeur ; un seul sens, car le fond crème peut être moins bleu sur un côté). Sur fond crème, sépare le fond des reflets pâles des cheveux gris, que `tintTol` seul laissait percer.
+- `cutout.bgBlur` (défaut `0`) : la couleur du fond est jugée sur une copie lissée (carré de `2 × bgBlur + 1` px) pour que le grain de la vidéo ne laisse pas de taches mouchetées ; le détourage reste net.
+- Aperçu, segment `loop: true` : le geste tourne en boucle pendant toute la durée du segment (boucle de marche).
+
 Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.json` (agent de sécurité, `41` images, `13,25 Mpx` recadrées au lieu de `19,96 Mpx`, sortie `public/art/accueil/agent-securite-sheet.webp`). Dans le lieu, son bloc `sheet` garde la première moitié du geste « Stop » (`raise`, jusqu'au sommet) et `talkFrom` (première image bras tendu) : le jeu rejoue la levée à l'envers pour baisser le bras (`src/core/guard.js`).
 
 ### Adapter pour un autre PNJ (ex. agent de sécurité)
