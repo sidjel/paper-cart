@@ -45,6 +45,11 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 **Réglages ajoutés (⚙)** : `guard.animSpeed`, `guard.blinkMin`, `guard.blinkMax`.
 
+**Correction après l'essai de l'auteur (« il ouvre la bouche alors que la bulle est fermée »)** :
+- Cause : dans la vidéo, il parle en levant la main ; 4 images de la levée ont la bouche ouverte (`25`, `26`, `28`, `31`, repérées au zoom sur les 41 bouches) et la descente les rejoue à l'envers après la bulle.
+- Correction : ces images sont marquées dans les données (`mouthOpen`) et ne sont montrées que pendant que sa bulle s'écrit ; sinon l'image bouche fermée voisine prend leur place et leur durée (le bras ne revient jamais en arrière ; bras déjà tendu sur ces images, écart minime).
+- Preuve : `tests/unit/guard.test.js` « bouche fermée hors de sa bulle » **rouge avant, vert après** ; Leçon ajoutée (`docs/ARCHITECTURE.md` §15). `npm test` **38/38 fichiers, 301/301** ; E2E de l'agent, des comptages et de fumée (`titre`, `autodiag`) : **40 réussis, 0 échec** (16 sautés). À revoir à l'œil par l'auteur sur PC.
+
 **Proposition pour la suite** : décider de la vitesse de levée (≈ 2 s jusqu'au bras tendu : la bouche bouge rarement car la bulle a fini de s'écrire avant).
 
 ## Séance 105 — 03/12/2026 — Outil générique de fabrication de planche PNJ (`tools/build_npc_spritesheet.mjs`)

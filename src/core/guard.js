@@ -63,6 +63,8 @@ export function stepGuard(s, g, hero, input, speed, dt, footRx = 0) {
 // - alerte (il interpelle ou crie « Stop ! ») : il lève la main en suivant `raise` à la vitesse de la vidéo
 //   (chaque image porte sa durée dt), puis la tient levée ; s'il parle une fois le bras tendu
 //   (position ≥ talkFrom), il passe sur sa boucle de parole ;
+// - mouthOpen (images de la levée où il parle dans la vidéo) : montrées seulement pendant que sa bulle
+//   s'écrit ; sinon remplacées par l'image bouche fermée la plus proche (même durée, bras presque identique) ;
 // - fin de l'alerte : il baisse le bras en rejouant `raise` à l'envers, depuis là où il en est (aucun saut,
 //   même si l'alerte revient en cours de route).
 // « Réduire les animations » (ou vitesse nulle) : pas de mouvement du bras, la pose « main levée » apparaît
@@ -77,6 +79,17 @@ export function createGuardAnim(seed = 20261203) {
 function scheduleBlink(anim, p) {
   const lo = Math.max(0.5, p.blinkMin ?? 3);
   anim.blinkWait = anim.rng.range(lo, Math.max(lo, p.blinkMax ?? 7));
+}
+
+// Image de la levée à montrer à la position pos : bouche fermée si la bulle ne s'écrit pas.
+// À égalité, l'image la plus haute (le bras ne revient jamais en arrière, à la montée comme à la descente).
+function raiseFrame(raise, pos, mouthOpen, talking) {
+  if (talking || !mouthOpen?.includes(raise[pos].f)) return raise[pos].f;
+  for (let k = 1; k < raise.length; k++) {
+    if (pos + k < raise.length && !mouthOpen.includes(raise[pos + k].f)) return raise[pos + k].f;
+    if (pos - k >= 0 && !mouthOpen.includes(raise[pos - k].f)) return raise[pos - k].f;
+  }
+  return raise[pos].f;
 }
 
 function stepTalk(anim, seq, d) {
@@ -96,6 +109,7 @@ export function stepGuardAnim(anim, sheet, dt, alert, talking, p = {}, reduceMot
   const top = raise.length - 1;
   const talkFrom = Math.min(top, sheet.talkFrom ?? top);
   const talk = sheet.talk?.length ? sheet.talk : null;
+  const mouth = sheet.mouthOpen;
   const speed = Math.max(0, p.animSpeed ?? 1);
   const d = Math.max(0, dt) * speed;
 
@@ -124,7 +138,7 @@ export function stepGuardAnim(anim, sheet, dt, alert, talking, p = {}, reduceMot
     if (alert) {
       anim.mode = 'arm';
       anim.pos = top;
-      return (anim.frame = raise[top].f);
+      return (anim.frame = raiseFrame(raise, top, mouth, talking));
     }
     anim.mode = 'idle';
     anim.pos = -1;
@@ -148,7 +162,7 @@ export function stepGuardAnim(anim, sheet, dt, alert, talking, p = {}, reduceMot
       }
       if (anim.pos === top) anim.elapsed = 0;
     }
-    return (anim.frame = raise[anim.pos].f);
+    return (anim.frame = raiseFrame(raise, anim.pos, mouth, talking));
   }
 
   if (anim.mode === 'arm') {
@@ -158,7 +172,7 @@ export function stepGuardAnim(anim, sheet, dt, alert, talking, p = {}, reduceMot
       anim.elapsed = Math.max(0, anim.elapsed - raise[anim.pos].dt);
       anim.pos--;
     }
-    if (anim.pos >= 0) return (anim.frame = raise[anim.pos].f);
+    if (anim.pos >= 0) return (anim.frame = raiseFrame(raise, anim.pos, mouth, talking));
     anim.mode = 'idle';
     anim.elapsed = 0;
     scheduleBlink(anim, p);

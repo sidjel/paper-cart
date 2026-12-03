@@ -175,3 +175,32 @@ describe('animation de l’agent de sécurité', () => {
     expect(s.talk[0].f).toBe(s.raise[s.raise.length - 1].f + 1); // la parole commence sur la main tenue levée
   });
 });
+
+describe('agent de sécurité : bouche fermée hors de sa bulle (séance 106, retour de l’auteur)', () => {
+  const s = accueil.guard.sheet;
+  const open = new Set(s.mouthOpen);
+  it('il lève puis baisse la main sans bulle en train de s’écrire : jamais une image bouche ouverte', () => {
+    const a = createGuardAnim();
+    const seen = [];
+    for (let k = 0; k < 600; k++) seen.push(stepGuardAnim(a, s, 0.01, true, false)); // alerte, bulle déjà écrite
+    for (let k = 0; k < 600; k++) seen.push(stepGuardAnim(a, s, 0.01, false, false)); // bulle fermée : il baisse le bras
+    expect(seen.filter((f) => open.has(f))).toEqual([]);
+    expect(a.frame).toBe(s.neutral);
+  });
+
+  it('pendant que sa bulle s’écrit, la levée garde ses images d’origine (il parle comme dans la vidéo)', () => {
+    const a = createGuardAnim();
+    const seen = [];
+    for (let k = 0; k < 400; k++) seen.push(stepGuardAnim(a, s, 0.01, true, true));
+    expect(seen.some((f) => open.has(f))).toBe(true);
+  });
+
+  it('la durée de la levée ne change pas : l’image de remplacement prend le temps de l’image remplacée', () => {
+    const quiet = createGuardAnim();
+    let tq = -1;
+    for (let k = 0; k < 600 && tq < 0; k++) if (stepGuardAnim(quiet, s, 0.01, true, false) >= 0 && quiet.pos === s.raise.length - 1) tq = k;
+    expect(tq).toBeGreaterThan(0);
+    const total = s.raise.slice(0, -1).reduce((acc, x) => acc + x.dt, 0);
+    expect(Math.abs(tq * 0.01 - total)).toBeLessThan(0.05);
+  });
+});

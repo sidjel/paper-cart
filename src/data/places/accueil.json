@@ -350,7 +350,7 @@
     ]
   },
   "guard": {
-    "comment": "Agent de sécurité origami (A6) posté devant les portes d'entrée vitrées à gauche ; barrier : x = x0 + z × slope. Planche recadrée tirée de la vidéo de l'auteur (41 images de cadre 540×880 px = 1:1 en 4K Fin : scale × scaleAt(z = 160) = 0,5 ; 12 i/s en mouvement) : raise = levée de la main (rejouée à l'envers pour la baisser), talkFrom = bras tendu, à partir de là il peut parler. post = stand : il est déjà à sa place à l'arrivée ; x = 575 pour que la main levée ne passe pas derrière le portique avant (séance 106).",
+    "comment": "Agent de sécurité origami (A6) posté devant les portes d'entrée vitrées à gauche ; barrier : x = x0 + z × slope. Planche recadrée tirée de la vidéo de l'auteur (41 images de cadre 540×880 px = 1:1 en 4K Fin : scale × scaleAt(z = 160) = 0,5 ; 12 i/s en mouvement) : raise = levée de la main (rejouée à l'envers pour la baisser), talkFrom = bras tendu, à partir de là il peut parler ; mouthOpen = images de la levée où il a la bouche ouverte (il parle dans la vidéo) : montrées seulement pendant que sa bulle s'écrit. post = stand : il est déjà à sa place à l'arrivée ; x = 575 pour que la main levée ne passe pas derrière le portique avant (séance 106).",
     "image": "agent-securite",
     "sheet": {
       "w": 540,
@@ -370,6 +370,7 @@
         { "f": 31, "dt": 0.25 }, { "f": 32, "dt": 0.5 }
       ],
       "talkFrom": 25,
+      "mouthOpen": [25, 26, 28, 31],
       "talk": [
         { "f": 33, "dt": 0.0833 }, { "f": 34, "dt": 0.0833 }, { "f": 35, "dt": 0.0833 }, { "f": 36, "dt": 0.0833 },
         { "f": 37, "dt": 0.0833 }, { "f": 38, "dt": 0.0833 }, { "f": 39, "dt": 0.0833 }, { "f": 40, "dt": 0.0833 },
