@@ -33,6 +33,8 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 **Preuves** : carte de diagnostic (col effacé dans 1 image sur 3 avant, 0 après) ; mesure du liseré (héros, mamie, agent) ; captures envoyées à l'auteur. Tests : `npm test` (319), construction, série E2E complète (137 réussis, 0 échec), puis après retrait des mipmaps `comptages`, `mamie`, `webgl`, `titre`, `autodiag` (30 réussis). Pas de test automatique pour un clignotement : **seul l'essai de l'auteur sur PC 4K et téléphone le prouvera**.
 
+**Incident CI** : la vérification en ligne de `17f9f15` a échoué (Knip : fonction exportée inutilisée, `groundShadowTextures`) ; ce commit n'a donc pas été publié. Mon filtre local cachait la sortie de Knip : corrigé en `6ca81a3` ; désormais je lis le code de sortie de `npm test`, pas seulement le résumé de Vitest.
+
 **Question ouverte** : la marche utilise 1 image sur 2 de la vidéo (12 i/s). Passer à toutes les images (24 i/s) rendrait la marche plus fluide mais dépasserait le budget de `160` images du rayon 1 (≈ `171`) : décision de l'auteur.
 
 ## Séance 108 — 03/12/2026 — Mamie : comportement humain, poses immobiles, ombres au sol (Claude Code)
