@@ -14,6 +14,7 @@ import { propLevels } from './depth.js';
 import { createBirds } from './birds.js';
 import { createClouds } from './clouds.js';
 import { sheetFrameRects } from '../core/sheet.js';
+import { createGroundShadow } from './character.js';
 
 export function createPlaceView(renderer, place, images, common, here, proj, config, getValue, mask = null) {
   const stage = createStage(renderer, place, images, getValue);
@@ -30,6 +31,8 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const h = place.hotesse;
   const hotesse = h ? createSheetView(images, h, acteurs, 'actor:hotesse') : null;
   const m = place.mamie;
+  // Mipmaps de sa planche (choix d'essai séance 108) : à poser avant le premier envoi au GPU ; WebGL seulement.
+  if (m?.mipmaps && config.display.npcMipmaps && renderer.isWebGL) images.get(m.image).texture.source.autoGenerateMipmaps = true;
   const mamie = m ? createSheetView(images, m, acteurs, 'actor:mamie') : null; // niveau recalculé à chaque image (game/mamie.js)
 
   const depthRefs = props.map((p) => p.depthRef);
@@ -101,6 +104,8 @@ function createSheetView(images, d, parent, label) {
   const rec = images.get(d.image);
   const frames = d.sheet ? createSheetFrames(rec, d.sheet) : [rec.texture];
   const size = d.sheet ? [d.sheet.w, d.sheet.h] : [rec.w, rec.h];
+  // shadow : [largeur, hauteur] de son ombre au sol à l'échelle 1 (choix 1A, séance 108), placée par game/*.js.
+  const shadow = d.shadow ? createGroundShadow(parent, d.shadow[0], d.shadow[1], `${label}:shadow`) : null;
   const sprite = new Sprite(frames[0]);
   sprite.label = label;
   sprite.anchor.set(d.anchor[0] / size[0], d.anchor[1] / size[1]);
@@ -113,7 +118,9 @@ function createSheetView(images, d, parent, label) {
     sprite,
     frames,
     size,
+    shadow,
     destroy() {
+      shadow?.destroy();
       if (d.sheet) for (const t of frames) t.destroy(false);
     },
   };

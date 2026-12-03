@@ -100,6 +100,7 @@ export function createGuardWiring(game) {
       view.sprite.x = fx;
       view.sprite.y = fy;
       view.sprite.scale.set((view.size[0] * s) / Math.max(1, tex.width), (view.size[1] * s) / Math.max(1, tex.height));
+      view.shadow?.place(fx, fy, scaleAt(proj, state.z), view.sprite.zIndex, config.character);
     },
     head: () => head,
     info: () => (state ? { x: state.x, z: state.z, warned: state.warned, pose, frame: shownFrame, mode: anim.mode } : null),

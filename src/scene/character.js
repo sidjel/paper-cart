@@ -54,6 +54,59 @@ function createRadialTexture(cw, ch, stops) {
   return Texture.from(c);
 }
 
+// Textures radiales des ombres au sol, générées une seule fois au démarrage et partagées par le héros et les PNJ
+// (agent, mamie : choix 1A, séance 108). Jamais détruites (les lieux ne détruisent pas les textures).
+let groundShadow = null;
+export function groundShadowTextures() {
+  if (!groundShadow) {
+    groundShadow = {
+      outer: createRadialTexture(256, 128, [
+        [0, 'rgba(40, 32, 22, 0.50)'],
+        [0.58, 'rgba(40, 32, 22, 0.26)'],
+        [1, 'rgba(40, 32, 22, 0)'],
+      ]),
+      contact: createRadialTexture(128, 64, [
+        [0, 'rgba(18, 14, 10, 1)'],
+        [1, 'rgba(18, 14, 10, 0)'],
+      ]),
+    };
+  }
+  return groundShadow;
+}
+
+// Ombre au sol d'un PNJ, comme celle du héros (large + contact), préparée avec le lieu : w, h = taille à l'échelle 1
+// de la perspective. place() ne touche qu'aux transformations ; elle ne change pas de taille selon la pose.
+export function createGroundShadow(parent, w, h, label) {
+  const tex = groundShadowTextures();
+  const container = new Container();
+  container.label = label;
+  const outer = new Sprite(tex.outer);
+  outer.anchor.set(0.5, 0.5);
+  outer.width = w;
+  outer.height = h;
+  const contact = new Sprite(tex.contact);
+  contact.anchor.set(0.5, 0.5);
+  contact.width = w * 0.66;
+  contact.height = h * 0.56;
+  container.addChild(outer, contact);
+  parent.addChild(container);
+  return {
+    container,
+    // x, y : point d'appui à l'écran ; s : échelle de la perspective ; level : niveau du PNJ (l'ombre juste dessous).
+    place(x, y, s, level, settings) {
+      container.x = x;
+      container.y = y;
+      container.scale.set(s * settings.shadowSize);
+      container.alpha = settings.shadowOpacity;
+      contact.alpha = settings.contactShadow;
+      container.zIndex = level - 0.01;
+    },
+    destroy() {
+      container.destroy({ children: true, texture: false, textureSource: false });
+    },
+  };
+}
+
 // settings : config.character ; display : config.display (réduire les animations, profil) ;
 // onFrameEvent(son, effet) : une image d'animation demande un son et/ou un effet (un pas, de la poussière).
 export function createCharacterSprite(data, images, parent, settings, display, onFrameEvent, { isWebGL = true } = {}) {
@@ -63,15 +116,7 @@ export function createCharacterSprite(data, images, parent, settings, display, o
   const shadowH = (data.shadow?.height ?? 28) * data.scale;
 
   // Double ombre radiale au sol (ex. deux dégradés CSS de .shadow) : outer + contact réglable en direct.
-  const outerShadowTex = createRadialTexture(256, 128, [
-    [0, 'rgba(40, 32, 22, 0.50)'],
-    [0.58, 'rgba(40, 32, 22, 0.26)'],
-    [1, 'rgba(40, 32, 22, 0)'],
-  ]);
-  const contactShadowTex = createRadialTexture(128, 64, [
-    [0, 'rgba(18, 14, 10, 1)'],
-    [1, 'rgba(18, 14, 10, 0)'],
-  ]);
+  const { outer: outerShadowTex, contact: contactShadowTex } = groundShadowTextures();
 
   const shadowContainer = new Container();
   shadowContainer.label = 'hero:shadow';

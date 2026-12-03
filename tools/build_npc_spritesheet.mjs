@@ -259,7 +259,9 @@ try {
   const page = await browser.newPage();
   await page.goto(origin);
 
-  const itemsWithUrl = items.map((it) => ({ ...it, url: `${origin}/v/${it.video}/f_${pad4(it.srcF)}.png` }));
+  // sources.videos.<clé>.cutout (facultatif) : réglages de détourage propres à une vidéo (ex. fond plus blanc), qui
+  // remplacent ceux de cutout pour ses images seulement.
+  const itemsWithUrl = items.map((it) => ({ ...it, url: `${origin}/v/${it.video}/f_${pad4(it.srcF)}.png`, cut: cfg.sources.videos[it.video]?.cutout ?? null }));
   const cutCfg = {
     bgTolOuter: cfg.cutout?.bgTolOuter ?? 30,
     bgTolFringe: cfg.cutout?.bgTolFringe ?? 42,
@@ -271,6 +273,9 @@ try {
     bgBlur: cfg.cutout?.bgBlur ?? 0,
     holeFromRel: cfg.cutout?.holeFromRel ?? 0,
     minIslandPx: cfg.cutout?.minIslandPx ?? 0,
+    floorFromRel: cfg.cutout?.floorFromRel ?? 1,
+    floorLumMin: cfg.cutout?.floorLumMin ?? 0,
+    floorChromaMax: cfg.cutout?.floorChromaMax ?? 50,
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -319,7 +324,9 @@ try {
       return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
     }
 
-    function cutout(im, kind) {
+    const baseCutCfg = cutCfg;
+    function cutout(im, kind, over = null) {
+      const cutCfg = over ? { ...baseCutCfg, ...over } : baseCutCfg;
       const w = im.width, h = im.height;
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
@@ -360,8 +367,14 @@ try {
           }
         }
       }
+      // cutCfg.floorLumMin > 0 : sous floorFromRel (part de la hauteur de l'image), tout pixel clair et peu coloré est
+      // du sol (ombre de contact grise ou chaude sous les pieds) ; chaussures (sombres), jambes et canne (colorées) restent.
+      const floorY0 = Math.round(h * cutCfg.floorFromRel);
       const isBgOuter = (k, tol = cutCfg.bgTolOuter) => {
         const r = sd[k], g = sd[k + 1], b = sd[k + 2];
+        if (cutCfg.floorLumMin > 0 && (k >> 2) >= floorY0 * w) {
+          return 0.3 * r + 0.59 * g + 0.11 * b >= cutCfg.floorLumMin && Math.max(r, g, b) - Math.min(r, g, b) < cutCfg.floorChromaMax;
+        }
         if (cutCfg.tintTol > 0 && (Math.abs((b - r) - (bb - br)) > cutCfg.tintTol || Math.abs((g - r) - (bg - br)) > cutCfg.tintTol)) return false; // teinte différente du fond (ex. chemise bleutée sur fond gris chaud)
         if (cutCfg.tintTolBG > 0 && (b - g) - (bb - bg) > cutCfg.tintTolBG) return false; // plus bleuté que le fond (ex. reflets pâles des cheveux gris sur fond crème) ; un seul sens : le fond peut être moins bleu sur un côté
         return Math.abs(r - br) < tol && Math.abs(g - bg) < tol && Math.abs(b - bb) < tol && (Math.max(r, g, b) - Math.min(r, g, b)) < cutCfg.bgChromaMax;
@@ -713,7 +726,7 @@ try {
         continue;
       }
       const im = await load(it.url);
-      const cut = cutout(im, it.kind === 'talk' ? 'talk' : 'idle');
+      const cut = cutout(im, it.kind === 'talk' ? 'talk' : 'idle', it.cut);
       totalHolesCleared += cut.holesCleared;
       cuts.push(cut);
       ms.push(measureFrame(cut, it.kind === 'talk' ? 'talk' : 'idle', cropMode));

@@ -3,7 +3,7 @@
 // l'agent et à l'hôtesse, elle change de profondeur : son niveau d'affichage est recalculé comme celui du héros.
 
 import { config } from '../config.js';
-import { createWanderer, stepWanderer, wandererFrame } from '../core/wanderer.js';
+import { createWanderer, keepOut, stepWanderer, wandererFrame } from '../core/wanderer.js';
 import { worldToStageX, worldToStageY, scaleAt } from '../scene/projection.js';
 import { actorLevel } from '../scene/depth.js';
 
@@ -15,6 +15,7 @@ export function createMamieWiring() {
   let mask = null;
   let shownFrame = -1;
   let shownLevel = -1;
+  let gap = Infinity; // distance du héros à son empreinte après le dernier pas (1 = au bord ; < 1 = dedans), pour les tests
 
   return {
     attach(place, v, pr, mk) {
@@ -30,6 +31,16 @@ export function createMamieWiring() {
     step(hero, dt) {
       if (!state) return;
       stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
+    },
+    // Le héros ne la traverse pas (choix 2B) : son empreinte (pieds et canne) plus celle des pieds du héros.
+    pushHero(hero) {
+      if (!state || (config.mamie.bodyX <= 0 && config.mamie.bodyZ <= 0)) return;
+      const w = state.walker;
+      const s = scaleAt(proj, w.z);
+      const rx = (config.walk.footRadiusX + config.mamie.bodyX) * s;
+      const rz = (config.walk.footRadiusZ + config.mamie.bodyZ) * s;
+      keepOut(hero, w.x, w.z, rx, rz, mask);
+      gap = Math.hypot((hero.x - w.x) / rx, (hero.z - w.z) / rz);
     },
     // refs : profondeurs de référence du décor ; heroZ : profondeur du héros (le plus proche passe devant).
     render(alpha, refs, heroZ) {
@@ -54,10 +65,11 @@ export function createMamieWiring() {
         shownLevel = level;
         view.sprite.zIndex = level;
       }
+      view.shadow?.place(view.sprite.x, view.sprite.y, scaleAt(proj, z), level, config.character);
     },
     info: () =>
       state
-        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel }
+        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, mips: view.sprite.texture.source.mipLevelCount, gap, shadow: Boolean(view.shadow?.container.visible) }
         : null,
   };
 }

@@ -63,3 +63,30 @@ test('la mamie passe devant le héros quand elle est plus près, derrière sinon
   expect(levels.mz).toBeGreaterThan(levels.hz);
   expect(levels.ml).toBeLessThan(levels.hl);
 });
+
+test('le héros ne traverse pas la mamie : il la contourne (choix 2B) ; elle a son ombre au sol (1A)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'au clavier, sur PC');
+  const m0 = await mamie(page);
+  expect(m0.shadow).toBe(true);
+  // Le héros fonce vers elle au clavier pendant quelques secondes de jeu, en la visant sans cesse.
+  let minGap = Infinity;
+  const held = new Set();
+  const hold = async (keys) => {
+    for (const k of held) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k); }
+    for (const k of keys) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); }
+  };
+  for (let i = 0; i < 40; i++) {
+    const { h, m } = await page.evaluate(() => ({ h: window.paperCart.hero(), m: window.paperCart.mamie() }));
+    if (Number.isFinite(m.gap)) minGap = Math.min(minGap, m.gap);
+    const keys = [];
+    if (m.x - h.x > 8) keys.push('ArrowRight');
+    else if (h.x - m.x > 8) keys.push('ArrowLeft');
+    if (m.z - h.z > 4) keys.push('ArrowUp');
+    else if (h.z - m.z > 4) keys.push('ArrowDown');
+    await hold(keys);
+    await waitGameTime(page, 0.25);
+  }
+  await hold([]);
+  expect(minGap).toBeGreaterThan(0.97); // jamais dans son empreinte (au bord, à l'arrondi près)
+  expect(minGap).toBeLessThan(1.6); // il est bien venu la toucher
+});

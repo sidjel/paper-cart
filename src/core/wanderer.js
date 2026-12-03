@@ -3,7 +3,10 @@
 // marche et la même recherche de chemin que le héros (movement.js, pathfinding.js). Choix de l'auteur (1A à 4A) :
 //  - il se promène dans tout le rayon, profondeur comprise (data.roam) ;
 //  - souvent, il va se planter devant l'étagère du fond (data.pauseLine) et reste de dos quelques secondes ;
-//  - si le héros lui barre la route, il s'arrête, attend un peu, puis choisit un autre but ;
+//  - si le héros lui barre la route, il s'arrête, attend un peu, puis choisit un autre but ; il ne repart vers
+//    le même but que si le héros s'est franchement écarté (sinon il repartait d'un pas pour s'arrêter aussitôt :
+//    l'image passait de « immobile » à « marche » une fraction de seconde, séance 108) ;
+//  - le héros ne le traverse pas : il est remis au bord de son empreinte et le contourne (keepOut, choix 2B) ;
 //  - sa vue suit sa direction : profil (retourné en miroir vers la gauche), face (vers l'avant) ou dos.
 // Les images de marche avancent avec la distance parcourue : à la vitesse prévue (p.maxSpeed), elles
 // défilent exactement au rythme de la vidéo, et les pieds ne glissent pas au sol.
@@ -19,6 +22,8 @@ const MIN_TRIP = 150; // longueur minimale d'un trajet (px du monde)
 const TRIES = 16; // tirages au plus pour trouver un but où l'on peut marcher
 const SHELF_NEAR = 24; // à cette distance de la ligne de l'étagère, il est « devant le rayon » (px du monde)
 const APPROACH = 55; // il s'avance vers l'étagère (de dos) et s'en écarte (de face) sur cette profondeur (px du monde)
+const RESUME = 1.35; // il ne repart que si le héros est sorti d'une zone plus grande que celle qui l'a arrêté (séance 108)
+const DODGE = 0.4; // keepOut : part de déviation sur le côté quand le héros arrive pile de face (pour qu'il passe)
 
 // data : bloc du lieu (start, seed, roam [x0, z0, x1, z1], pauseLine { z, x: [[x0, x1], …] }).
 // Départ sur la ligne de l'étagère : il commence en pause, de dos, devant les produits.
@@ -94,12 +99,13 @@ export function wandererGo(st, data, mask, p) {
 }
 
 // Le héros est-il sur la route, juste devant ? (ellipse au sol adaptée à la perspective s, et du côté où l'on va)
-export function heroInWay(st, hero, p, s) {
+// grow : agrandit la zone (RESUME, pour décider de repartir).
+export function heroInWay(st, hero, p, s, grow = 1) {
   const w = st.walker;
   const dx = hero.x - w.x;
   const dz = hero.z - w.z;
-  const ex = dx / (p.blockX * s);
-  const ez = dz / (p.blockZ * s);
+  const ex = dx / (p.blockX * s * grow);
+  const ez = dz / (p.blockZ * s * grow);
   if (ex * ex + ez * ez > 1) return false;
   return (w.tx - w.x) * dx + (w.tz - w.z) * dz > 0;
 }
@@ -134,7 +140,7 @@ export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
     w.prevX = w.x;
     w.prevZ = w.z;
     w.moving = false;
-    if (st.mode === 'wait' && !heroInWay(st, hero, p, s)) {
+    if (st.mode === 'wait' && !heroInWay(st, hero, p, s, RESUME)) {
       st.mode = 'walk'; // la route est libre : il repart vers le même but
     } else {
       st.timer -= dt;
@@ -158,6 +164,33 @@ export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
   const nominal = p.maxSpeed * (st.view === 'side' ? 1 : p.depthFactor);
   st.animT += ((w.distance - before) / Math.max(1, nominal)) * p.animSpeed;
   if (!w.hasTarget) arrive(st, data, p);
+}
+
+// Le héros (w : { x, z, prevX, prevZ }) ne traverse pas le PNJ : s'il entre dans son empreinte au sol (ellipse de
+// centre cx, cz et de demi-axes rx, rz), il est remis au bord, du côté d'où il vient ; arrivé pile de face, il est
+// dévié vers l'avant (ou vers le côté où il penche) pour glisser autour. Si ce bord n'est pas praticable, il reste
+// où il était. Renvoie true si le héros a été déplacé.
+export function keepOut(w, cx, cz, rx, rz, mask) {
+  const ex = (w.x - cx) / rx;
+  const ez = (w.z - cz) / rz;
+  const d = Math.hypot(ex, ez);
+  if (d >= 1) return false;
+  let ux = d > 1e-6 ? ex / d : w.prevX >= cx ? 1 : -1;
+  let uz = d > 1e-6 ? ez / d : 0;
+  if (Math.abs(uz) < DODGE) {
+    uz = (uz > 0 ? 1 : -1) * DODGE; // vers l'avant (z < 0) par défaut : le fond est souvent l'étagère
+    ux = (ux >= 0 ? 1 : -1) * Math.sqrt(1 - DODGE * DODGE);
+  }
+  const nx = cx + ux * rx;
+  const nz = cz + uz * rz;
+  if (isWalkable(mask, nx, nz)) {
+    w.x = nx;
+    w.z = nz;
+  } else {
+    w.x = w.prevX;
+    w.z = w.prevZ;
+  }
+  return true;
 }
 
 // Image de la planche à montrer. sheet : { fps, walk: { side, front, back } (listes d'images), stand: { side,

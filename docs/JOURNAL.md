@@ -19,6 +19,27 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 108 — 03/12/2026 — Mamie : comportement humain, poses immobiles, ombres au sol (Claude Code)
+
+**Ce que le joueur voit de nouveau** : quand la mamie s'arrête, elle se tient vraiment immobile, jambes parallèles (de dos, de face, de profil) ; elle ne s'arrête plus devant un pilier, seulement devant les produits ; quand le héros passe près d'elle, elle attend calmement au lieu de repartir et s'arrêter d'un pas ; le héros ne la traverse plus, il glisse autour d'elle ; la mamie et l'agent de sécurité ont une ombre au sol comme le héros ; plus de blanc sous ses pieds, cheveux lissés quand elle est petite à l'écran.
+
+**Réponses de l'auteur** : 1A (ombre au sol sous la mamie, l'agent et l'hôtesse), 2B (le héros la contourne) ; bugs signalés : jambes en marche à l'arrêt, pause devant un pilier, cheveux qui clignotent, éclair noir sur le torse de profil, blanc sous les pieds.
+
+**Fait** :
+- **Planche** (`54` images, `2676×3299`, `8,83 Mpx`) : poses immobiles = 1ʳᵉ image de chaque vidéo de marche (elle y est immobile, jambes parallèles, même fond) ; l'ombre claire du sol retirée au détourage (nouvelle règle « sol clair et peu coloré = fond » en bas de l'image). La vidéo « tour » a été essayée puis écartée : fond plus blanc, cheveux mangés par le détourage.
+- **Outil** : `cutout.floorFromRel` / `floorLumMin` / `floorChromaMax` et réglages de détourage par vidéo (`sources.videos.<clé>.cutout`), coupés par défaut (agent et hôtesse inchangés) ; documentés dans `tools/README.md` (avec `holeFromRel` et `minIslandPx`, oubliés en séance 107).
+- **Comportement** (`src/core/wanderer.js`) : elle ne repart que si le héros sort d'une zone 1,35 × plus grande que celle qui l'a arrêtée (fin du va-et-vient marche ⇄ attente) ; pauses seulement devant les produits (`pauseLine` `x 790–1770` et `2570–3380`, piliers exclus) ; haltes au hasard dans l'allée (`z ≤ 150`).
+- **2B** : `keepOut` (`src/core/wanderer.js`) remet le héros au bord de l'empreinte de la mamie et le fait glisser autour (dévié vers l'avant s'il arrive pile de face) ; réglages ⚙ « Mamie : empreinte au sol » (largeur `30`, profondeur `14`).
+- **1A** : ombre au sol (même texture que le héros, générée une fois au démarrage, mêmes réglages ⚙ opacité / contact / taille, taille fixe quelle que soit la pose) sous la mamie et l'agent. **Pas sous l'hôtesse** : elle est derrière le comptoir, ses pieds ne sont pas dessinés (son image s'arrête à la taille) ; une ombre y serait cachée par le comptoir.
+- **Cheveux** : mipmaps (versions réduites lissées) sur la planche de la mamie, WebGL seulement, interrupteur ⚙ « Mamie : images réduites lissées (mipmaps) » (pris en compte au prochain chargement du rayon).
+- Leçon ajoutée (`docs/ARCHITECTURE.md` §15). Comptages : rayon 1 `79` nœuds, `38` sprites, `120` images, `27,83 Mpx` ; accueil `75` nœuds, `36,78 Mpx` (budgets `40 Mpx` / `160` respectés).
+
+**Preuves** : 6 nouveaux tests dans `tests/unit/wanderer.test.js`, **rouges avant la correction** (2 attentes éclair en 20 min simulées ; pauses à `x 1902` au pied d'un pilier ; `keepOut` absent) et verts après ; `tests/e2e/mamie.spec.js` : nouveau test « le héros ne traverse pas la mamie ; elle a son ombre » (PC, au clavier) ; captures WebGL regardées (ombres sous l'agent et la mamie). Tests lancés : `npm test` (39 fichiers, 319 tests), construction, série E2E complète en local (137 réussis, 62 ignorés selon l’appareil, 0 échec), `comptages.spec.js`.
+
+**Non vérifié ici** : l'éclair noir sur le torse de profil n'a pas été reproduit (planche propre, image par image) ; le scintillement des cheveux et cet éclair ne seront prouvés disparus que par l'essai de l'auteur sur PC 4K et téléphone. Les temps du navigateur de test ne comptent pas.
+
+**À essayer** : la regarder s'arrêter (de dos devant les produits, de face en reculant), passer tout près d'elle au clavier et au clic, comparer les cheveux avec l'interrupteur mipmaps (⚙ Affichage, puis recharger le rayon).
+
 ## Séance 107 — 03/12/2026 — Mamie origami qui flâne dans le rayon 1 (Claude Code)
 
 **Ce que le joueur voit de nouveau** : une mamie origami à canne vit dans le rayon 1. Au début, elle est de dos devant l'étagère ; puis elle se promène à son rythme dans tout le rayon (vers le fond comme vers l'avant), de profil (en miroir vers la gauche), de face quand elle vient vers nous, de dos quand elle s'éloigne. Souvent, elle va se planter devant l'étagère et reste de dos quelques secondes à regarder les produits. Si le héros lui barre la route, elle s'arrête, attend un peu, puis part ailleurs. Elle passe devant ou derrière le héros, le chariot et les présentoirs selon la profondeur.

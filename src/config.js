@@ -86,6 +86,8 @@ export const config = {
     waitMax: 1.5, // héros sur sa route : elle attend ça, puis choisit un autre but (s)
     blockX: 110, // héros « sur sa route » : demi-largeur de la zone devant elle (px à échelle 1)
     blockZ: 50, // héros « sur sa route » : demi-profondeur de la zone devant elle (px à échelle 1)
+    bodyX: 30, // empreinte au sol de la mamie (pieds et canne), demi-largeur (px à échelle 1) : le héros la contourne
+    bodyZ: 14, // empreinte au sol de la mamie, demi-profondeur (px à échelle 1)
   },
   places: {
     fade: 0.34, // changement de lieu : durée du fondu enchaîné pur (s) ; 0 = direct
@@ -183,6 +185,7 @@ export const config = {
   },
   display: {
     reduceMotion: false, // réduire les animations (retournement instantané)
+    npcMipmaps: true, // planche de la mamie : versions réduites précalculées (mipmaps, WebGL), contre le scintillement des cheveux quand elle est petite à l'écran (séance 108) ; prise en compte au prochain chargement du lieu
     foregroundOpacity: 1, // opacité par défaut du rayon du premier plan (opaque + transparence dynamique quand le héros passe derrière)
     hallForegroundOpacity: 1, // opacité du premier plan du hall (plantes en pots Krita)
     behindPlantsOpacity: 0.45, // opacité des plantes quand le héros passe derrière
@@ -312,6 +315,8 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'mamie.waitMax', label: 'Mamie : attente quand le héros lui barre la route', min: 0, max: 6, step: 0.1, unit: 's' },
   { group: 'Personnage', key: 'mamie.blockX', label: 'Mamie : zone « héros sur sa route », largeur', min: 20, max: 300, step: 5, unit: 'px' },
   { group: 'Personnage', key: 'mamie.blockZ', label: 'Mamie : zone « héros sur sa route », profondeur', min: 10, max: 200, step: 5, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.bodyX', label: 'Mamie : empreinte au sol (contournée par le héros), largeur', min: 0, max: 100, step: 2, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.bodyZ', label: 'Mamie : empreinte au sol, profondeur', min: 0, max: 60, step: 1, unit: 'px' },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },
@@ -341,6 +346,7 @@ export const TUNABLES = [
     options: [['interactive', 'Petite (réactive)'], ['balanced', 'Moyenne'], ['playback', 'Grande (la plus stable)']],
   },
   { group: 'Son', key: 'audio.pauseMusic', label: 'Musique en pause', min: 0, max: 1, step: 0.05, unit: '×' },
+  { group: 'Affichage', key: 'display.npcMipmaps', label: 'Mamie : images réduites lissées (mipmaps)', type: 'bool' },
   { group: 'Affichage', key: 'display.foregroundOpacity', label: 'Opacité du rayon de devant', min: 0, max: 1, step: 0.05 },
   { group: 'Affichage', key: 'display.hallForegroundOpacity', label: 'Opacité du premier plan du hall', min: 0, max: 1, step: 0.05 },
   { group: 'Affichage', key: 'display.behindPlantsOpacity', label: 'Opacité du premier plan devant le héros', min: 0.15, max: 1, step: 0.05 },

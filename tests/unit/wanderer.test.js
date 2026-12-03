@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createWanderer, heroInWay, stepWanderer, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
+import { createWanderer, heroInWay, keepOut, stepWanderer, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
 import { setPath } from '../../src/core/movement.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
 import { createProjection, scaleAt } from '../../src/scene/projection.js';
@@ -160,5 +160,75 @@ describe('mamie qui flâne (wanderer)', () => {
       const gz = st.walker.path[(n - 1) * 2 + 1];
       expect(isWalkable(mask, gx, gz)).toBe(true);
     }
+  });
+});
+
+// Séance 108 : retours de l'auteur sur la mamie (comportement humain, pas de clignotement).
+describe('mamie : comportement cohérent (séance 108)', () => {
+  // Piliers du décor du rayon 1, mesurés sur rayon-fond.webp (x du monde), élargis de la demi-largeur de la mamie.
+  const PILLARS = [[560, 780], [1780, 2020], [2340, 2560]];
+  const nearPillar = (x) => PILLARS.some(([a, b]) => x > a && x < b);
+
+  it('héros qui va et vient près d’elle : elle ne repart pas pour s’arrêter aussitôt (pas d’images qui clignotent)', () => {
+    // Avant correction : au bord de la zone du héros, elle repartait d'un pas puis s'arrêtait (marche ⇄ attente),
+    // et l'image passait de « immobile » à « marche » une fraction de seconde (4 fois en 20 min simulées).
+    const st = createWanderer(data);
+    let waitSince = -1;
+    let blips = 0; // attentes de moins de 0,25 s au milieu d'une marche : une image immobile glissée entre deux pas
+    let prev = st.mode;
+    for (let i = 0; i < 60 * 1200; i++) {
+      const t = i * DT;
+      step(st, { x: 1500 + 700 * Math.sin(t * 0.3), z: 60 + 100 * Math.sin(t * 0.17) });
+      if (prev !== 'wait' && st.mode === 'wait') waitSince = i;
+      if (prev === 'wait' && st.mode === 'walk' && (i - waitSince) * DT < 0.25) blips++;
+      prev = st.mode;
+    }
+    expect(blips).toBe(0);
+  });
+
+  it('elle ne s’arrête jamais devant un pilier (ni pause devant le rayon, ni halte au fond)', () => {
+    const st = createWanderer(data);
+    const bad = [];
+    for (let i = 0; i < 60 * 600; i++) {
+      step(st);
+      const w = st.walker;
+      if ((st.mode === 'pause' || st.mode === 'stop') && w.z > 150 && nearPillar(w.x)) bad.push([Math.round(w.x), Math.round(w.z), st.mode]);
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+  });
+
+  it('immobile (attente, halte, pause) : toujours une image immobile, jamais une image de marche', () => {
+    const st = createWanderer(data);
+    const stills = new Set([...Object.values(data.sheet.stand), data.sheet.pause]);
+    for (let i = 0; i < 60 * 300; i++) {
+      step(st, { x: 1500 + 700 * Math.sin(i * DT * 0.3), z: 60 + 100 * Math.sin(i * DT * 0.17) });
+      if (!st.walker.moving) expect(stills.has(wandererFrame(st, data.sheet))).toBe(true);
+    }
+  });
+});
+
+describe('le héros contourne la mamie (keepOut, choix 2B)', () => {
+  it('un héros entré dans son empreinte est remis au bord, du côté d’où il vient', () => {
+    const w = { x: 1010, z: 30, prevX: 1000, prevZ: 30 };
+    expect(keepOut(w, 1050, 30, 60, 25, mask)).toBe(true);
+    expect(Math.hypot((w.x - 1050) / 60, (w.z - 30) / 25)).toBeCloseTo(1, 5);
+    expect(w.x).toBeLessThan(1050);
+  });
+
+  it('de face, pile au milieu : il est dévié sur le côté et finit par passer (il ne reste pas bloqué)', () => {
+    const w = { x: 900, z: 30, prevX: 900, prevZ: 30 };
+    for (let i = 0; i < 400; i++) {
+      w.prevX = w.x;
+      w.prevZ = w.z;
+      w.x += 4; // il pousse tout droit vers la droite
+      keepOut(w, 1050, 30, 60, 25, mask);
+    }
+    expect(w.x).toBeGreaterThan(1150); // il est passé de l'autre côté
+  });
+
+  it('hors de son empreinte : rien ne change', () => {
+    const w = { x: 900, z: 30, prevX: 900, prevZ: 30 };
+    expect(keepOut(w, 1050, 30, 60, 25, mask)).toBe(false);
+    expect(w.x).toBe(900);
   });
 });
