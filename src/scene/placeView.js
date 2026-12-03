@@ -15,6 +15,7 @@ import { createBirds } from './birds.js';
 import { createClouds } from './clouds.js';
 import { sheetFrameRects } from '../core/sheet.js';
 import { createGroundShadow } from './character.js';
+import { createSheetTurn } from './sheetTurn.js';
 
 export function createPlaceView(renderer, place, images, common, here, proj, config, getValue, mask = null) {
   const stage = createStage(renderer, place, images, getValue);
@@ -31,7 +32,8 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const h = place.hotesse;
   const hotesse = h ? createSheetView(images, h, acteurs, 'actor:hotesse') : null;
   const m = place.mamie;
-  const mamie = m ? createSheetView(images, m, acteurs, 'actor:mamie') : null; // niveau recalculé à chaque image (game/mamie.js)
+  // Niveau recalculé à chaque image ; elle se retourne comme le héros (séance 109) : maillage papier sous WebGL.
+  const mamie = m ? createSheetView(images, m, acteurs, 'actor:mamie', renderer.isWebGL) : null;
 
   const depthRefs = props.map((p) => p.depthRef);
   let guardIdx = -1;
@@ -85,20 +87,24 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
 // Découpe la planche d'un PNJ en sous-textures, une seule fois au chargement (0 allocation en jeu).
 // Planche recadrée (sheet.frames) : chaque Texture garde son cadre complet (orig) et sa position d'origine
 // (trim), donc le même point d'appui d'une image à l'autre. kx, ky : planche réduite au chargement (Léger).
-function createSheetFrames(rec, sheet) {
+// flat : textures sans recadrage (juste l'image, pour le maillage papier, qui lirait sinon les images voisines de la
+// planche autour du dessin) ; leur place dans le cadre est donnée par sheetRects (px du dessin).
+function createSheetFrames(rec, sheet, flat = false) {
   const kx = rec.texture.width / Math.max(1, rec.w);
   const ky = rec.texture.height / Math.max(1, rec.h);
   return sheetFrameRects(sheet, kx, ky).map(({ frame, orig, trim }) => new Texture({
     source: rec.texture.source,
     frame: new Rectangle(frame.x, frame.y, frame.w, frame.h),
-    orig: new Rectangle(0, 0, orig.w, orig.h),
-    trim: trim ? new Rectangle(trim.x, trim.y, trim.w, trim.h) : undefined,
+    orig: flat ? undefined : new Rectangle(0, 0, orig.w, orig.h),
+    trim: !flat && trim ? new Rectangle(trim.x, trim.y, trim.w, trim.h) : undefined,
   }));
 }
+const sheetRects = (sheet) => sheetFrameRects(sheet).map(({ orig, trim }) => (trim ? [trim.x, trim.y, trim.w, trim.h] : [0, 0, orig.w, orig.h]));
 
 // Un PNJ animé par sa planche (agent de sécurité A6, hôtesse d'accueil A8, mamie du rayon 1) : un Sprite unique sur le
-// calque acteurs, dont on échange la texture (sous-textures préparées ici).
-function createSheetView(images, d, parent, label) {
+// calque acteurs, dont on échange la texture (sous-textures préparées ici). turn : prépare aussi son retournement
+// papier 2.5D (scene/sheetTurn.js), pour un PNJ qui change de direction.
+function createSheetView(images, d, parent, label, turn = false) {
   const rec = images.get(d.image);
   const frames = d.sheet ? createSheetFrames(rec, d.sheet) : [rec.texture];
   const size = d.sheet ? [d.sheet.w, d.sheet.h] : [rec.w, rec.h];
@@ -112,14 +118,21 @@ function createSheetView(images, d, parent, label) {
     sprite.y = d.at[1];
   }
   parent.addChild(sprite);
+  const flat = turn && d.sheet ? createSheetFrames(rec, d.sheet, true) : null;
+  const paperTurn = turn ? createSheetTurn(parent, size, d.anchor, flat?.[0] ?? frames[0], label) : null;
   return {
     sprite,
     frames,
     size,
     shadow,
+    turn: paperTurn,
+    flat: flat ?? frames, // images pour le maillage papier
+    rects: flat ? sheetRects(d.sheet) : null, // leur place dans le cadre
     destroy() {
       shadow?.destroy();
+      paperTurn?.destroy();
       if (d.sheet) for (const t of frames) t.destroy(false);
+      if (flat) for (const t of flat) t.destroy(false);
     },
   };
 }

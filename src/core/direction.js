@@ -67,3 +67,23 @@ export function needsPaperFlip(prevDir, nextDir, flipOnFrontBack = false) {
   }
   return false;
 }
+
+// Angle réel (en degrés : 0, 45, 90, 135 ou 180) entre deux directions sur l'anneau des 8 directions.
+export function turnAngleDeg(fromDir, toDir) {
+  const a = SECTOR_INDEX[fromDir];
+  const b = SECTOR_INDEX[toDir];
+  if (a === undefined || b === undefined || a === b) return 0;
+  let diff = (b - a + 8) % 8;
+  if (diff > 4) diff = 8 - diff;
+  return diff * 45;
+}
+
+// Sens de rotation (+1 ou -1) entre deux directions sur l'anneau des 8 directions.
+export function turnDirectionSign(fromDir, toDir) {
+  const a = SECTOR_INDEX[fromDir];
+  const b = SECTOR_INDEX[toDir];
+  if (a === undefined || b === undefined || a === b) return 1;
+  let diff = (b - a + 8) % 8;
+  if (diff > 4) diff -= 8;
+  return diff >= 0 ? 1 : -1;
+}

@@ -19,6 +19,15 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 (suite) — 03/12/2026 — La mamie se retourne comme le héros (Claude Code)
+
+**Ce que le joueur voit de nouveau** : quand la mamie change de direction, sa feuille de papier se retourne comme celle du héros (torsion, reflet, chant cartonné, petite ombre portée, léger soulèvement) au lieu de changer d’image d’un coup.
+
+- Choix de l’auteur : 4A (marche gardée à 12 i/s), 6A (réglages ⚙ « Personnage » partagés par le héros et les PNJ), 7A (pas de rebond ajouté à la marche de la mamie, sa vidéo bouge déjà). Demande générale : tous les PNJ ont les mêmes effets que le héros, en 3 étapes (`docs/SUIVI.md`) ; ceci est l’étape 1.
+- Logique : `src/core/paperTurn.js` (même règle que le héros : demi-tour 0,18 s, virage 0,13 s, instantané si « réduire les animations », figé en pause) + `wandererDir` ; `turnAngleDeg` / `turnDirectionSign` déplacés de `scene/paperFlip.js` vers `core/direction.js` (le héros les importe de là, sans autre changement).
+- Affichage : `src/scene/sheetTurn.js` réutilise le maillage du héros (`paperFlip.js`), préparé avec le lieu (WebGL : +4 nœuds dans le rayon 1, sous le plafond de 85) ; profil Léger et repli Canvas : simple amincissement. Bug trouvé pendant la construction (captures) : sur la planche recadrée, le maillage lisait les images voisines (bandes sur les côtés) → textures sans recadrage pour le maillage (Leçon §15).
+- **Tests** : `npm test` (vitest 326 + knip) OK, construction OK, **série E2E complète : 138 réussis** (dont le nouveau test WebGL « la mamie se retourne », sur la vraie carte graphique). Vérifié à l’œil sur captures WebGL ralenties (`MAMIE_SHOTS`) : dos → face et profil, sans bandes. Non vérifié : PC 4K et téléphone (essai de l’auteur).
+
 ## Séance 109 — 03/12/2026 — Mamie : vraie pose immobile de dos, pieds joints (Claude Code)
 
 **Ce que le joueur voit de nouveau** : quand la mamie s’arrête de dos devant l’étagère, elle est vraiment immobile, pieds joints (avant : jambes en position de marche).

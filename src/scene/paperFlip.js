@@ -10,30 +10,10 @@
 import { MeshPlane } from 'pixi.js';
 import { flipWidth } from './animation.js';
 
+// turnAngleDeg / turnDirectionSign : logique pure, dans core/direction.js (partagée avec les PNJ, séance 109).
+
 const STRIPS = 24;
 const EDGE_TINT = 0xe8dfd0; // chant cartonné crème chaud (WebGL uniquement)
-const SECTOR_IDX = { E: 0, NE: 1, N: 2, NW: 3, W: 4, SW: 5, S: 6, SE: 7 };
-
-// Angle réel (en degrés : 0, 45, 90, 135 ou 180) entre deux directions sur l'anneau des 8 directions.
-export function turnAngleDeg(fromDir, toDir) {
-  const a = SECTOR_IDX[fromDir];
-  const b = SECTOR_IDX[toDir];
-  if (a === undefined || b === undefined || a === b) return 0;
-  let diff = (b - a + 8) % 8;
-  if (diff > 4) diff = 8 - diff;
-  return diff * 45;
-}
-
-// Sens de rotation (+1 ou -1) entre deux directions sur l'anneau des 8 directions.
-export function turnDirectionSign(fromDir, toDir) {
-  const a = SECTOR_IDX[fromDir];
-  const b = SECTOR_IDX[toDir];
-  if (a === undefined || b === undefined || a === b) return 1;
-  let diff = (b - a + 8) % 8;
-  if (diff > 4) diff -= 8;
-  return diff >= 0 ? 1 : -1;
-}
-
 // Largeur minimale au creux du pivot selon l'angle réel du virage :
 // 45° reste lisible (~0.50), 90° pivot marqué (~0.28), 135° (~0.14), 180° tranche fine.
 export function minWidthForAngle(angleDeg, edgeThickness) {
@@ -115,7 +95,7 @@ export function createPaperFlipRenderer(parent, [w, h], firstTex, { isWebGL = tr
   }
 
   // Déforme les 50 sommets du MeshPlane (et du chant décalé) pour l'image courante du pivot.
-  // opts : { p, fromTex, fromFlip, toTex, toFlip, turnSign, angleDeg, edgeThickness, twist, shadow, sheen, shadowScale, shadowBase, shadowVisible }
+  // opts : { p, fromTex, fromFlip, toTex, toFlip, turnSign, angleDeg, edgeThickness, twist, shadow, sheen, shadowScale, shadowBase, shadowVisible, fromRect, toRect }
   function draw(opts) {
     const {
       p,
@@ -132,6 +112,8 @@ export function createPaperFlipRenderer(parent, [w, h], firstTex, { isWebGL = tr
       shadowScale = 1,
       shadowBase = [120, 28],
       shadowVisible = true,
+      fromRect = null,
+      toRect = null,
     } = opts;
 
     const c = Math.max(0, Math.min(1, p));
@@ -159,13 +141,22 @@ export function createPaperFlipRenderer(parent, [w, h], firstTex, { isWebGL = tr
     const edgeDir = turnSign * (secondHalf ? 1 : -1);
     const showEdge = edgeBasePx * sinP >= 0.6;
 
+    // Planche recadrée (PNJ, séance 109) : l'image (texture sans recadrage, rien autour) n'occupe qu'une partie
+    // rect [x, y, largeur, hauteur] du cadre w × h ; les sommets couvrent cette partie, la déformation reste
+    // calculée sur le cadre entier. Sans rect (héros, images entières) : inchangé.
+    const rect = secondHalf ? toRect : fromRect;
+    const u0 = rect ? rect[0] / w : 0;
+    const u1 = rect ? (rect[0] + rect[2]) / w : 1;
+    const v0 = rect ? rect[1] / h : 0;
+    const v1 = rect ? (rect[1] + rect[3]) / h : 1;
+
     const pos = plane.geometry.getBuffer('aPosition');
     const data = pos.data;
     const edgePos = showEdge ? edgePlane.geometry.getBuffer('aPosition') : null;
     const edgeData = edgePos ? edgePos.data : null;
 
     for (let row = 0; row <= STRIPS; row++) {
-      const v = row / STRIPS;
+      const v = v0 + (row / STRIPS) * (v1 - v0);
       const pk = Math.max(0, Math.min(1, prog + (v - 0.5) * 0.22 * effTwist * sinP));
       const sinT = Math.sin(pk * Math.PI);
       const perspScale = 1 + (0.5 - v) * 0.085 * effTwist * sin2P;
@@ -181,9 +172,11 @@ export function createPaperFlipRenderer(parent, [w, h], firstTex, { isWebGL = tr
       const leftX = cx + shiftX - halfW;
       const rightX = cx + shiftX + halfW;
       const i0 = row * 4;
-      data[i0] = flipX < 0 ? rightX : leftX;
+      const ax = flipX < 0 ? rightX : leftX;
+      const bx = flipX < 0 ? leftX : rightX;
+      data[i0] = ax + (bx - ax) * u0;
       data[i0 + 1] = y;
-      data[i0 + 2] = flipX < 0 ? leftX : rightX;
+      data[i0 + 2] = ax + (bx - ax) * u1;
       data[i0 + 3] = y;
 
       if (edgeData) {

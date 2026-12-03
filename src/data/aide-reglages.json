@@ -8,7 +8,7 @@
     "walk.arrivalRadius": "Distance à laquelle on considère qu'il est arrivé au point touché. Plus petit : il s'arrête pile ; plus grand : un peu avant.",
     "walk.footRadiusX": "Demi-largeur de l'empreinte des chaussures au sol (à taille normale, ajustée selon la profondeur). Empêche les pieds et les épaules de rentrer dans les murs, piliers et montants d'arche.",
     "walk.footRadiusZ": "Demi-profondeur de l'empreinte des chaussures au sol (à taille normale, ajustée selon la profondeur). Empêche les talons de mordre sur le bas des murs et des meubles.",
-    "character.flipDuration": "Durée du retournement de la feuille de papier quand il change de côté. 0 : retournement instantané.",
+    "character.flipDuration": "Durée du retournement de la feuille de papier quand il change de côté. 0 : retournement instantané. Tous les réglages du retournement valent aussi pour les personnages qui marchent (la mamie du rayon 1).",
     "character.edgeThickness": "Épaisseur de la feuille vue de profil, au milieu du retournement. Plus grand : la tranche reste plus visible.",
     "character.flipOnFrontBack": "La feuille se retourne aussi quand il passe de face à dos (vers le fond).",
     "character.flipAllDirs": "Joue le retournement de la feuille de papier sur tous les changements de direction (y compris profil → face et cardinale ↔ diagonale), directement sans passer par une vue intermédiaire.",

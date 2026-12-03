@@ -201,3 +201,11 @@ export function wandererFrame(st, sheet) {
   const seq = sheet.walk[st.view];
   return seq[Math.floor(st.animT * sheet.fps) % seq.length];
 }
+
+// Direction montrée, sur les 8 directions du héros (pour le retournement papier, core/paperTurn.js) :
+// profil = E (vers la droite) ou W (vers la gauche, image en miroir), face = S, dos = N.
+export function wandererDir(st) {
+  if (st.view === 'front') return 'S';
+  if (st.view === 'back') return 'N';
+  return st.facing < 0 && st.mode !== 'pause' ? 'W' : 'E';
+}

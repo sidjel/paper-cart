@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createWanderer, heroInWay, keepOut, stepWanderer, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
+import { createWanderer, heroInWay, keepOut, stepWanderer, wandererDir, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
 import { setPath } from '../../src/core/movement.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
 import { createProjection, scaleAt } from '../../src/scene/projection.js';
@@ -230,5 +230,21 @@ describe('le héros contourne la mamie (keepOut, choix 2B)', () => {
     const w = { x: 900, z: 30, prevX: 900, prevZ: 30 };
     expect(keepOut(w, 1050, 30, 60, 25, mask)).toBe(false);
     expect(w.x).toBe(900);
+  });
+});
+
+describe('mamie : direction montrée pour le retournement papier (séance 109)', () => {
+  it('profil droit = E, profil gauche = W, face = S, dos = N ; en pause, de dos', () => {
+    const st = createWanderer(rayon.mamie);
+    expect(st.mode).toBe('pause');
+    expect(wandererDir(st)).toBe('N');
+    Object.assign(st, { mode: 'walk', view: 'side', facing: 1 });
+    expect(wandererDir(st)).toBe('E');
+    st.facing = -1;
+    expect(wandererDir(st)).toBe('W');
+    st.view = 'front';
+    expect(wandererDir(st)).toBe('S');
+    st.view = 'back';
+    expect(wandererDir(st)).toBe('N');
   });
 });

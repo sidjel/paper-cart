@@ -1,11 +1,19 @@
 // Mamie qui flâne dans le rayon 1 (séance 107), branchée sur le jeu : sa promenade est dans core/wanderer.js,
 // son Sprite et les images de sa planche sont construits avec le lieu (scene/placeView.js). Contrairement à
 // l'agent et à l'hôtesse, elle change de profondeur : son niveau d'affichage est recalculé comme celui du héros.
+// Quand elle change de direction, sa feuille se retourne comme celle du héros (séance 109, choix 6A : mêmes
+// réglages ⚙ « Personnage ») : maillage papier 2.5D (torsion, reflet, ombre portée) sous WebGL hors profil Léger,
+// sinon simple amincissement ; instantané si l'on réduit les animations.
 
 import { config } from '../config.js';
-import { createWanderer, keepOut, stepWanderer, wandererFrame } from '../core/wanderer.js';
+import { createWanderer, keepOut, stepWanderer, wandererDir, wandererFrame } from '../core/wanderer.js';
+import { createPaperTurn, stepPaperTurn } from '../core/paperTurn.js';
 import { worldToStageX, worldToStageY, scaleAt } from '../scene/projection.js';
 import { actorLevel } from '../scene/depth.js';
+import { flipEffects, flipWidth } from '../scene/animation.js';
+import { minWidthForAngle, shouldUsePaperFlip25d } from '../scene/paperFlip.js';
+
+const mirrorOf = (dir) => (dir === 'W' ? -1 : 1); // profil vers la gauche : image en miroir
 
 export function createMamieWiring() {
   let data = null;
@@ -16,11 +24,19 @@ export function createMamieWiring() {
   let shownFrame = -1;
   let shownLevel = -1;
   let gap = Infinity; // distance du héros à son empreinte après le dernier pas (1 = au bord ; < 1 = dedans), pour les tests
+  let turn = null; // retournement de la feuille (core/paperTurn.js)
+  let fromIdx = -1; // image de la planche montrée au début du retournement (première moitié)
+  let texIdx = 0; // image de la planche affichée
+  let turns = 0; // retournements joués, pour les tests
+  const fx = { lift: 0, brightness: 1 };
 
   return {
     attach(place, v, pr, mk) {
       data = place.mamie ?? null;
       state = data ? createWanderer(data) : null;
+      turn = state ? createPaperTurn(wandererDir(state)) : null;
+      fromIdx = -1;
+      texIdx = 0;
       view = v.mamie;
       proj = pr;
       mask = mk;
@@ -31,6 +47,11 @@ export function createMamieWiring() {
     step(hero, dt) {
       if (!state) return;
       stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
+      stepPaperTurn(turn, wandererDir(state), dt, config.character, config.display.reduceMotion);
+      if (turn.p === 0) {
+        fromIdx = texIdx; // l'image montrée juste avant de se retourner
+        turns++;
+      }
     },
     // Le héros ne la traverse pas (choix 2B) : son empreinte (pieds et canne) plus celle des pieds du héros.
     pushHero(hero) {
@@ -49,27 +70,64 @@ export function createMamieWiring() {
       const x = w.prevX + (w.x - w.prevX) * alpha;
       const z = w.prevZ + (w.z - w.prevZ) * alpha;
       const s = scaleAt(proj, z) * data.scale;
+      const ps = scaleAt(proj, z);
       const idx = Math.min(view.frames.length - 1, wandererFrame(state, data.sheet));
-      if (idx !== shownFrame) {
-        shownFrame = idx;
-        view.sprite.texture = view.frames[idx];
-      }
-      const tex = view.sprite.texture;
-      const flip = state.view === 'side' && state.facing < 0 && state.mode !== 'pause' ? -1 : 1; // profil vers la gauche : en miroir
-      view.sprite.x = worldToStageX(proj, x);
-      view.sprite.y = worldToStageY(proj, z);
-      view.sprite.scale.set((flip * view.size[0] * s) / Math.max(1, tex.width), (view.size[1] * s) / Math.max(1, tex.height));
+      const turning = turn.p >= 0;
+      const firstHalf = turning && turn.p < 0.5;
+      // Première moitié du retournement : l'image d'avant ; ensuite, l'image de la nouvelle direction.
+      texIdx = firstHalf && fromIdx >= 0 ? fromIdx : idx;
+      const tex = view.frames[texIdx];
+      if (tex !== view.sprite.texture) view.sprite.texture = tex;
+      if (!firstHalf) shownFrame = idx;
+      const footX = worldToStageX(proj, x);
+      const footY = worldToStageY(proj, z);
       // Entre deux objets du décor : sous le héros s'il est plus près, au-dessus sinon (niveaux .5, entre ceux du héros).
       const level = actorLevel(refs, z) - 1 + (z < heroZ ? 2.5 : 0.5);
       if (level !== shownLevel) {
         shownLevel = level;
         view.sprite.zIndex = level;
       }
-      view.shadow?.place(view.sprite.x, view.sprite.y, scaleAt(proj, z), level, config.character);
+      view.shadow?.place(footX, footY, ps, level, config.character);
+      const st = config.character;
+      if (turning && !config.display.reduceMotion) flipEffects(fx, turn.p);
+      else fx.lift = 0;
+      const liftY = footY - fx.lift * s; // la feuille se soulève un peu pendant le retournement (comme le héros)
+      if (turning && view.turn && shouldUsePaperFlip25d(st.paperFlip25d, true, config.display.profile)) {
+        view.sprite.visible = false;
+        view.turn.draw({
+          p: turn.p,
+          fromTex: view.flat[fromIdx >= 0 ? fromIdx : idx],
+          fromRect: view.rects?.[fromIdx >= 0 ? fromIdx : idx],
+          fromFlip: mirrorOf(turn.fromDir),
+          toTex: view.flat[idx],
+          toRect: view.rects?.[idx],
+          toFlip: mirrorOf(turn.toDir),
+          sign: turn.sign,
+          angle: turn.angle,
+          x: footX,
+          y: liftY,
+          s,
+          level,
+          footX,
+          footY,
+          ps,
+          shadowBase: data.shadow ?? [130, 32],
+          settings: st,
+        });
+        return;
+      }
+      view.turn?.hide();
+      view.sprite.visible = true;
+      // Sans maillage (profil Léger, repli Canvas) : la feuille s'amincit puis s'élargit.
+      const thin = turning ? flipWidth(turn.p, minWidthForAngle(turn.angle, st.edgeThickness)) : 1;
+      const flip = mirrorOf(turn.shownDir) * thin;
+      view.sprite.x = footX;
+      view.sprite.y = liftY;
+      view.sprite.scale.set((flip * view.size[0] * s) / Math.max(1, tex.width), (view.size[1] * s) / Math.max(1, tex.height));
     },
     info: () =>
       state
-        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible) }
+        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active) }
         : null,
   };
 }

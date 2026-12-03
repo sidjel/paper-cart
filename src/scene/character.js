@@ -10,8 +10,8 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { bodyMotion, compileAnimation, flipEffects, flipWidth, frameIndex, frameSrc } from './animation.js';
 import { createPoses } from './poses.js';
-import { createPaperFlipRenderer, flipProgress, minWidthForAngle, shouldUsePaperFlip25d, turnAngleDeg, turnDirectionSign } from './paperFlip.js';
-import { directionToView, needsPaperFlip } from '../core/direction.js';
+import { createPaperFlipRenderer, flipProgress, minWidthForAngle, shouldUsePaperFlip25d } from './paperFlip.js';
+import { directionToView, needsPaperFlip, turnAngleDeg, turnDirectionSign } from '../core/direction.js';
 
 export function characterImageEntries(data, rasterScale) {
   const entries = [];
@@ -57,7 +57,7 @@ function createRadialTexture(cw, ch, stops) {
 // Textures radiales des ombres au sol, générées une seule fois au démarrage et partagées par le héros et les PNJ
 // (agent, mamie : choix 1A, séance 108). Jamais détruites (les lieux ne détruisent pas les textures).
 let groundShadow = null;
-function groundShadowTextures() {
+export function groundShadowTextures() {
   if (!groundShadow) {
     groundShadow = {
       outer: createRadialTexture(256, 128, [

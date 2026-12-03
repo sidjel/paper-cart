@@ -115,3 +115,46 @@ test('WebGL : retournement 2.5D de la feuille sans erreur console', async ({ pag
   await expect.poll(() => page.evaluate(() => window.paperCart.scene().hero.flipping), { timeout: 10_000 }).toBe(false);
   expect(await page.evaluate(() => window.paperCart.scene().hero.flipScaleX)).toBeLessThan(-0.9);
 });
+
+// Séance 109 (choix 6A) : la mamie se retourne comme le héros, avec le même maillage papier 2.5D sous WebGL.
+// MAMIE_SHOTS=<dossier> : retournement ralenti (4 s) et captures pendant le pivot, pour une vérification à l'œil.
+test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur console', async ({ page }) => {
+  test.setTimeout(90_000);
+  const shots = process.env.MAMIE_SHOTS;
+  await page.goto('./?lieu=rayon-essai');
+  await page.waitForFunction(() => window.paperCart?.state() === 'title', null, { timeout: 20_000 });
+  await page.evaluate(() => window.paperCart.startGame());
+  await page.waitForFunction(() => window.paperCart?.state() === 'play', null, { timeout: 20_000 });
+  await page.evaluate(() => {
+    window.paperCart.equip();
+    window.paperCart.markSaid('arrivee');
+    window.paperCart.markSaid('rencontre');
+  });
+  requireWebGL(await page.evaluate(() => window.paperCart.scene()));
+  if (shots) await page.evaluate(() => {
+    window.paperCart.set('character.flipDuration', 4);
+    window.paperCart.set('character.turnFlipDuration', 4);
+  });
+  await page.evaluate(() => {
+    window.__mamie25d = 0;
+    window.__mamieStop = false;
+    const watch = () => {
+      if (window.paperCart?.mamie?.()?.turn25d) window.__mamie25d++;
+      if (!window.__mamieStop) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  // Le héros s'approche (la caméra le suit) ; elle quitte sa pause de dos et se retourne pour partir.
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => window.paperCart.hero().x > 1350, null, { timeout: 10_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.waitForFunction(() => window.paperCart.mamie().turns > 0, null, { timeout: 30_000 });
+  if (shots) {
+    for (const [i, p] of [0.15, 0.35, 0.47, 0.53, 0.7, 0.9].entries()) {
+      await page.waitForFunction((q) => window.paperCart.mamie().turnP >= q || !window.paperCart.mamie().turning, p, { timeout: 10_000 });
+      await page.screenshot({ path: `${shots}/mamie-tour-${i}.png` });
+    }
+  }
+  await page.waitForFunction(() => window.__mamie25d > 0, null, { timeout: 30_000 });
+  await page.evaluate(() => { window.__mamieStop = true; });
+});

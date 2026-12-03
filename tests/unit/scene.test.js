@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { compileAnimation, frameIndex, flipEffects, flipWidth } from '../../src/scene/animation.js';
-import { flipElasticScale, flipProgress, minWidthForAngle, shouldUsePaperFlip25d, turnAngleDeg, turnDirectionSign } from '../../src/scene/paperFlip.js';
+import { flipElasticScale, flipProgress, minWidthForAngle, shouldUsePaperFlip25d } from '../../src/scene/paperFlip.js';
+import { turnAngleDeg, turnDirectionSign } from '../../src/core/direction.js';
 import { propLevels, actorLevel } from '../../src/scene/depth.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
 import { createWalker, stepWalker } from '../../src/core/movement.js';
