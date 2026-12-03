@@ -19,6 +19,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 — 03/12/2026 — Mamie : vraie pose immobile de dos, pieds joints (Claude Code)
+
+**Ce que le joueur voit de nouveau** : quand la mamie s’arrête de dos devant l’étagère, elle est vraiment immobile, pieds joints (avant : jambes en position de marche).
+
+- Vidéo de l’auteur « de dos, marche puis arrêt » (prompt de la séance 108, Gemini Omni, image vers vidéo) : immobile pieds joints dès 4 s ; image 150 retenue. Copiée dans `_assets_stock/mamie_v1/mamie_dos_arret.mp4` (hors Git).
+- Outil : nouvelle source `backStill` dans `mamie_config.json` (hors Git), pose neutre = cette image ; retrait des petits îlots plus fort pour cette seule source (`minIslandPx 4000` : un point blanc restait à gauche des jambes). Même hauteur et même point d’appui que la marche de dos (vérifié à l’œil sur la planche).
+- Planche reconstruite : toujours `54` images, `2747×3332` (`9,15 Mpx`) ; les numéros d’images ne changent pas (`stand.back` et `pause` = 0).
+- **Tests** : `npm test` (vitest + knip) OK, construction OK, E2E `mamie`, `comptages`, `titre`, `autodiag`, `webgl` : 30 réussis. En jeu (navigateur) : elle démarre bien en pause de dos sur la nouvelle image, sans erreur ; l’image elle-même vérifiée à l’œil sur la planche. Non vérifié : PC 4K et téléphone (essai de l’auteur).
+- ❓ Question posée : animation de demi-tour quand elle change de direction.
+
+
 ## Séance 108 (suite) — 03/12/2026 — Mamie : fin du clignotement, liseré du héros pour tous les PNJ (Claude Code)
 
 **Ce que le joueur voit de nouveau** : la mamie ne clignote plus (ni cheveux, ni éclair sombre sur le torse de profil) ; la mamie, l'agent et l'hôtesse ont le même liseré que le héros (blanc, même épaisseur à l'écran).
