@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createWanderer, heroInWay, keepOut, stepWanderer, wandererDir, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
-import { setPath } from '../../src/core/movement.js';
+import { createWanderer, heroInWay, keepOut, stepWanderer, stepWandererStudio, wandererDir, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
+import { createWalker, setPath, stepWalker } from '../../src/core/movement.js';
+import { findPath } from '../../src/core/pathfinding.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
 import { createProjection, scaleAt } from '../../src/scene/projection.js';
 import { config } from '../../src/config.js';
@@ -275,10 +276,68 @@ describe('le héros contourne la mamie (keepOut, choix 2B)', () => {
     expect(v.hasTarget).toBe(true); // un but plus loin est gardé : il la contourne pour y aller
   });
 
+  // Séance 109 (essai de l'auteur au doigt, sur téléphone) : doigt maintenu, la cible est recalculée à chaque image ;
+  // le héros piétinait collé à elle (jambes en marche, sans avancer) au lieu de la contourner ou de s'arrêter.
+  function finger(cx, cz, hx, hz, tx, tz) {
+    const s = scaleAt(proj, cz);
+    const rx = (config.walk.footRadiusX + config.mamie.bodyX) * s;
+    const rz = (config.walk.footRadiusZ + config.mamie.bodyZ) * s;
+    const w = createWalker(hx, hz);
+    let treading = 0; // images où il « marche » sans avancer
+    let minGap = Infinity;
+    for (let i = 0; i < 900; i++) {
+      setPath(w, findPath(mask, w.x, w.z, tx, tz)); // doigt maintenu : nouvelle cible à chaque image
+      stepWalker(w, { moveX: 0, moveZ: 0 }, mask, config.walk, DT, scaleAt(proj, w.z));
+      keepOut(w, cx, cz, rx, rz, mask);
+      minGap = Math.min(minGap, Math.hypot((w.x - cx) / rx, (w.z - cz) / rz));
+      if (w.moving && Math.hypot(w.x - w.prevX, w.z - w.prevZ) < 0.05) treading++;
+    }
+    return { treading, minGap, reached: Math.hypot(w.x - tx, w.z - tz) < 6 };
+  }
+
+  it('doigt maintenu sur elle : le héros s’arrête à son bord, jambes immobiles (il ne piétine pas)', () => {
+    for (const [cx, cz] of [[1700, 245], [1100, 200], [1800, -50]]) {
+      for (const side of [-1, 1]) {
+        const r = finger(cx, cz, cx - side * 250, cz, cx, cz);
+        expect(r.treading).toBe(0);
+        expect(r.minGap).toBeGreaterThan(0.97);
+      }
+    }
+  });
+
+  it('doigt maintenu au-delà d’elle ou derrière elle : il la contourne et arrive', () => {
+    const shelf = data.pauseLine.z;
+    const s = scaleAt(proj, shelf);
+    for (const side of [-1, 1]) {
+      // Elle est au pied de l'étagère, le héros arrive le long de l'étagère, derrière sa ligne.
+      for (const off of [8, 16]) {
+        const z = shelf + off * s;
+        expect(finger(1700, shelf, 1700 - side * 250, z, 1700 + side * 250, z).reached).toBe(true);
+      }
+      // Elle est dans l'allée : le doigt est derrière elle (sur son buste à l'écran).
+      expect(finger(1100, 60, 1100 - side * 250, 60, 1100, 110).reached).toBe(true);
+      expect(finger(1800, -50, 1800 - side * 250, -50, 1800 + side * 250, -50).reached).toBe(true);
+    }
+  });
+
   it('hors de son empreinte : rien ne change', () => {
     const w = { x: 900, z: 30, prevX: 900, prevZ: 30 };
     expect(keepOut(w, 1050, 30, 60, 25, mask)).toBe(false);
     expect(w.x).toBe(900);
+  });
+});
+
+describe('mamie dans la salle de test (séance 109)', () => {
+  it('à la place du héros, tournée comme lui ; ses jambes défilent au rythme de la distance', () => {
+    const st = createWanderer(data);
+    stepWandererStudio(st, 500, 600, 'N', false, 0, p);
+    expect([st.walker.x, st.walker.z, st.view, st.mode]).toEqual([500, 600, 'back', 'stop']);
+    expect(wandererFrame(st, data.sheet)).toBe(data.sheet.stand.back);
+    stepWandererStudio(st, 500, 600, 'W', true, p.stride, p);
+    expect([st.view, st.facing, wandererDir(st)]).toEqual(['side', -1, 'W']);
+    expect(st.animT).toBeCloseTo(p.animSpeed, 5); // un pas de vidéo pour une longueur de pas
+    stepWandererStudio(st, 500, 600, 'SE', true, 0, p);
+    expect([st.view, wandererDir(st)]).toEqual(['front', 'S']);
   });
 });
 

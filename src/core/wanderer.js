@@ -6,7 +6,7 @@
 //  - si le héros lui barre la route, il s'arrête, attend un peu, puis choisit un autre but ; il ne repart vers
 //    le même but que si le héros s'est franchement écarté (sinon il repartait d'un pas pour s'arrêter aussitôt :
 //    l'image passait de « immobile » à « marche » une fraction de seconde, séance 108) ;
-//  - le héros ne le traverse pas : il est remis au bord de son empreinte et le contourne (keepOut, choix 2B) ;
+//  - le héros ne le traverse pas : il glisse le long de son empreinte et le contourne (keepOut, choix 2B) ;
 //  - sa vue suit sa direction : profil (retourné en miroir vers la gauche), face (vers l'avant) ou dos.
 // Les images de marche avancent avec la distance parcourue (ramenée à l'échelle 1, movement.js) : quand le corps avance
 // de p.stride (le pas mesuré sur les pieds de la vidéo), la vidéo avance d'une seconde ; le pied posé reste ainsi
@@ -24,7 +24,8 @@ const TRIES = 16; // tirages au plus pour trouver un but où l'on peut marcher
 const SHELF_NEAR = 24; // à cette distance de la ligne de l'étagère, il est « devant le rayon » (px du monde)
 const APPROACH = 55; // il s'avance vers l'étagère (de dos) et s'en écarte (de face) sur cette profondeur (px du monde)
 const RESUME = 1.35; // il ne repart que si le héros est sorti d'une zone plus grande que celle qui l'a arrêté (séance 108)
-const DODGE = 0.4; // keepOut : part de déviation sur le côté quand le héros arrive pile de face (pour qu'il passe)
+const TAU = Math.PI * 2;
+const SLIDE_MIN = 0.2; // keepOut : en deçà (cosinus), il arrive pile de face et la contourne par l'avant
 const TARGET_IN = 1.15; // keepOut : un point visé dans son empreinte (un peu élargie) est abandonné au contact
 
 // data : bloc du lieu (start, seed, roam [x0, z0, x1, z1], pauseLine { z, x: [[x0, x1], …] }).
@@ -168,29 +169,58 @@ export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
   if (!w.hasTarget) arrive(st, data, p);
 }
 
-// Le héros (w : { x, z, prevX, prevZ, hasTarget, tx, tz }) ne traverse pas le PNJ : s'il entre dans son empreinte
-// au sol (ellipse de centre cx, cz et de demi-axes rx, rz), il est remis au bord, du côté d'où il vient ; arrivé pile
-// de face, il est dévié vers l'avant (ou vers le côté où il penche) pour glisser autour.
-// Si l'on ne peut pas passer derrière elle (elle est au pied de l'étagère) et que le héros arrive par derrière ou de
-// face, il glisse le long de son bord vers l'avant, à sa vitesse, et la contourne par devant (séance 109 : il restait
-// bloqué, poussé vers l'étagère puis remis à sa place à chaque pas). Un point visé (clic, toucher) dans son empreinte
-// est abandonné : il s'arrête au bord au lieu de tourner autour d'elle. Renvoie true si le héros a été déplacé.
+// Le héros (w : walker de core/movement.js) ne traverse pas le PNJ : s'il entre dans son empreinte au sol (ellipse de
+// centre cx, cz et de demi-axes rx, rz), il glisse le long de son bord, à sa vitesse, pour la contourner : du côté où il
+// veut aller (son point visé, sinon son pas), et par l'avant s'il arrive pile de face (séance 109 : poussé tout droit
+// vers l'arrière, il restait collé à elle, jambes en marche). Il s'arrête net, jambes immobiles, au bord :
+//  - si son point visé (clic, doigt posé sur elle ou glissé jusqu'à elle) est dans son empreinte (un peu élargie) ;
+//  - si le bord est fermé des deux côtés ; fermé d'un côté seulement (étagère derrière elle), il passe par l'autre
+//    s'il veut aller au-delà d'elle (sur le côté), et sinon s'arrête (il ne lui tourne pas autour sans fin).
+// Renvoie true si le héros a été déplacé.
 export function keepOut(w, cx, cz, rx, rz, mask) {
   const ex = (w.x - cx) / rx;
   const ez = (w.z - cz) / rz;
-  const d = Math.hypot(ex, ez);
-  if (d >= 1) return false;
-  if (w.hasTarget && Math.hypot((w.tx - cx) / rx, (w.tz - cz) / rz) < TARGET_IN) w.hasTarget = false;
-  let ux = d > 1e-6 ? ex / d : w.prevX >= cx ? 1 : -1;
-  let uz = d > 1e-6 ? ez / d : 0;
-  const backBlocked = !isWalkable(mask, cx, cz + rz);
-  if (backBlocked && uz > -DODGE) {
-    // Contourner par l'avant : un pas le long du bord, vers l'avant (angle vers −90°), plus grand si besoin.
-    const side = ux < 0 ? 1 : -1;
-    const a0 = Math.atan2(uz, ux);
-    let da = Math.max(0.5, Math.hypot(w.x - w.prevX, w.z - w.prevZ)) / ((rx + rz) / 2);
-    for (let i = 0; i < 6; i++, da *= 2) {
-      const a = a0 + side * da;
+  if (Math.hypot(ex, ez) >= 1) return false;
+  const halt = () => {
+    w.x = w.prevX;
+    w.z = w.prevZ;
+    w.vx = 0;
+    w.vz = 0;
+    w.moving = false;
+    return true;
+  };
+  if (w.hasTarget && Math.hypot((w.tx - cx) / rx, (w.tz - cz) / rz) < TARGET_IN) {
+    w.hasTarget = false;
+    return halt();
+  }
+  const a0 = Math.hypot(ex, ez) > 1e-6 ? Math.atan2(ez, ex) : Math.atan2((w.prevZ - cz) / rz, (w.prevX - cx) / rx);
+  // Où il veut aller : vers son point visé, sinon dans le sens de son pas.
+  const gx = w.hasTarget ? w.tx - w.x : w.x - w.prevX;
+  const gz = w.hasTarget ? w.tz - w.z : w.z - w.prevZ;
+  const tx = -Math.sin(a0) * rx; // tangente au bord, dans le sens où l'angle grandit
+  const tz = Math.cos(a0) * rz;
+  const along = (gx * tx + gz * tz) / (Math.hypot(gx, gz) * Math.hypot(tx, tz) || 1);
+  let sign;
+  if (Math.abs(along) > SLIDE_MIN) sign = along > 0 ? 1 : -1;
+  else if (Math.abs(Math.cos(a0)) > 0.05) sign = Math.cos(a0) > 0 ? -1 : 1; // pile de face : par l'avant (z plus petit)
+  else sign = (gx || w.x - cx) > 0 ? (Math.sin(a0) < 0 ? 1 : -1) : Math.sin(a0) < 0 ? -1 : 1; // devant ou derrière elle : vers le côté visé
+  const step = Math.max(0.5, Math.hypot(w.x - w.prevX, w.z - w.prevZ)) / ((rx + rz) / 2);
+  const beyond = w.hasTarget ? Math.abs(w.tx - cx) > rx : Math.abs(gx) > Math.abs(gz); // il veut passer à côté d'elle
+  if (beyond) {
+    // Pour passer de l'autre côté d'elle : par l'avant si l'on ne peut pas passer derrière (étagère), et inversement.
+    const aT = (w.hasTarget ? w.tx - cx : gx) > 0 ? 0 : Math.PI; // le côté où il veut aller
+    const route = (sg) => {
+      const turn = (a) => (((sg * (a - a0)) % TAU) + TAU) % TAU; // angle à parcourir dans ce sens jusqu'à a
+      const end = turn(aT);
+      return { back: turn(Math.PI / 2) < end, front: turn(-Math.PI / 2) < end };
+    };
+    const blocked = (r) => (r.back && !isWalkable(mask, cx, cz + rz)) || (r.front && !isWalkable(mask, cx, cz - rz));
+    if (blocked(route(sign)) && !blocked(route(-sign))) sign = -sign;
+  }
+  for (const sg of beyond ? [sign, -sign] : [sign]) {
+    let da = step;
+    for (let i = 0; i < 3; i++, da *= 2) {
+      const a = a0 + sg * da;
       const nx = cx + Math.cos(a) * rx;
       const nz = cz + Math.sin(a) * rz;
       if (isWalkable(mask, nx, nz)) {
@@ -199,24 +229,8 @@ export function keepOut(w, cx, cz, rx, rz, mask) {
         return true;
       }
     }
-    w.x = w.prevX;
-    w.z = w.prevZ;
-    return true;
   }
-  if (Math.abs(uz) < DODGE) {
-    uz = (uz > 0 ? 1 : -1) * DODGE; // vers l'avant (z < 0) par défaut
-    ux = (ux >= 0 ? 1 : -1) * Math.sqrt(1 - DODGE * DODGE);
-  }
-  const nx = cx + ux * rx;
-  const nz = cz + uz * rz;
-  if (isWalkable(mask, nx, nz)) {
-    w.x = nx;
-    w.z = nz;
-  } else {
-    w.x = w.prevX;
-    w.z = w.prevZ;
-  }
-  return true;
+  return halt();
 }
 
 // Image de la planche à montrer. sheet : { fps, walk: { side, front, back } (listes d'images), stand: { side,
@@ -226,6 +240,26 @@ export function wandererFrame(st, sheet) {
   if (st.mode !== 'walk' || !st.walker.moving) return sheet.stand[st.view];
   const seq = sheet.walk[st.view];
   return seq[Math.floor(st.animT * sheet.fps) % seq.length];
+}
+
+// Salle de test libre (séance 109, demande de l'auteur) : la mamie remplace le héros à sa place (x, z), tournée vers
+// dir (8 directions du héros ; ses 3 vues : dos vers le fond, face vers l'avant, profil sinon). walking : elle marche
+// (sur place sur le tapis) ; dist : distance parcourue pendant ce pas (px à l'échelle 1), qui fait défiler ses jambes
+// comme en promenade (même pas, config.mamie.stride).
+export function stepWandererStudio(st, x, z, dir, walking, dist, p) {
+  const w = st.walker;
+  w.prevX = w.x;
+  w.prevZ = w.z;
+  w.x = x;
+  w.z = z;
+  if (dir === 'N' || dir === 'NE' || dir === 'NW') st.view = 'back';
+  else if (dir === 'S' || dir === 'SE' || dir === 'SW') st.view = 'front';
+  else st.view = 'side';
+  if (dir.includes('E')) st.facing = 1;
+  else if (dir.includes('W')) st.facing = -1;
+  st.mode = walking ? 'walk' : 'stop';
+  w.moving = walking;
+  if (walking) st.animT += (dist / Math.max(1, p.stride)) * p.animSpeed;
 }
 
 // Direction montrée, sur les 8 directions du héros (pour le retournement papier, core/paperTurn.js) :
