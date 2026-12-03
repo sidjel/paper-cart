@@ -66,3 +66,105 @@ node tools/check_spritesheet.mjs `
   --seq gauche:0,12,13,14,15,16,17,18,19,20,19,18,17,16,15,14,13,12,0 `
   --loop parole:63,64,65,66,67,68,69,70,71,70,69,68,67,66,65,64
 ```
+
+---
+
+## 5. Fabrication complète d'une planche PNJ (`tools/build_npc_spritesheet.mjs`)
+
+Outil générique unique pour tout PNJ origami (buste derrière un comptoir via `"cropMode": "bust"`, ou personnage debout en pied comme l'agent de sécurité via `"cropMode": "full"`). Sans chemin personnel ni dépendance nouvelle (Node + FFmpeg + Chromium Playwright).
+
+Ce qu'il fait en une passe :
+1. Extrait les images natives de chaque vidéo via FFmpeg (si le dossier d'extraction est vide) ;
+2. Détoure sur fond uni + vide tous les trous blancs internes fermés (zone yeux propre au personnage) ;
+3. Peint optionnellement les 2 poses de clignement en haute résolution (`mi-clos`, `fermé`) avant réduction avec la teinte de peau échantillonnée localement ;
+4. Recadre et aligne toutes les cases à la taille exacte 4K `Fin` (1:1), recalibre les teintes HSL sur l'image de référence, applique la netteté 3×3 et le liseré papier blanc ;
+5. Calcule automatiquement les durées exactes par image (`|Δf| / ips`), exporte la planche WebP, la planche contact, le zoom clignement, le bloc JSON `sheet` prêt pour `src/data/places/*.json`, et (en option) les aperçus animés côte à côte `.gif` / `.webp` (vidéo source `×1` vs PNJ en décor `×1`).
+
+### Commande
+```powershell
+npm run build:npc -- --config _assets_stock/<personnage>/<personnage>_config.json
+# Option --no-preview pour sauter la génération des aperçus côte à côte
+```
+
+### Exemple exact utilisé pour l'hôtesse d'accueil (`public/art/accueil/hotesse-sheet.webp`)
+Reproduit la planche `2 520 × 2 560 px` (`72` images `9×8`, `280 × 320 px` = 1:1 en 4K `Fin`, `12 i/s` en mouvement) à l'identique (même SHA-256) :
+```json
+{
+  "sources": {
+    "fps": 24,
+    "reference": "_assets_stock/hotesse_v1/hotesse_face.jpg",
+    "videos": {
+      "idle": {
+        "video": "_assets_stock/hotesse_v1/blonde_regarde.mp4",
+        "framesDir": "_assets_stock/hotesse_v1/work_regarde/all_frames"
+      },
+      "talk": {
+        "video": "_assets_stock/hotesse_v1/blonde_qui_parle.mp4",
+        "framesDir": "_assets_stock/hotesse_v1/work_parle/all_frames"
+      }
+    }
+  },
+  "cell": {
+    "w": 280, "h": 320, "cols": 9, "rows": 8,
+    "targetHeight": 294, "anchorX": 116, "anchorY": 306,
+    "cropMode": "bust"
+  },
+  "cutout": {
+    "bgTolOuter": 30, "bgTolFringe": 42, "holeMinPx": 35,
+    "eyeBoxRel": { "dx": 0.18, "y1": 0.15, "y2": 0.42 },
+    "sharpen": 0.65, "outerOutline": 4.8, "innerOutline": 3.0,
+    "bustRatioIdle": 0.36, "bustRatioTalk": 0.50
+  },
+  "hslCalibration": { "enabled": true },
+  "blink": {
+    "enabled": true,
+    "skinSample": [352, 188, 372, 202],
+    "lenses": [
+      { "cx": 325, "cy": 179, "rx": 24.5, "ry": 24.0, "tilt": -0.10 },
+      { "cx": 395, "cy": 166, "rx": 25.0, "ry": 24.5, "tilt": -0.12 }
+    ],
+    "halfLidFrac": 0.50, "fullLidFrac": 0.68,
+    "durations": { "half": 0.04, "full": 0.07 },
+    "zoomRect": [66, 62, 96, 72]
+  },
+  "sequences": {
+    "neutral": { "video": "idle", "f": 93 },
+    "gestures": [
+      { "name": "Droite", "video": "idle", "mode": "pingpong", "frames": [49, 47, 45, 43, 41, 39, 37, 35, 33], "holdFrames": 10 },
+      { "name": "Gauche", "video": "idle", "mode": "pingpong", "frames": [53, 55, 57, 59, 61, 63, 65, 67, 69], "holdFrames": 8 },
+      {
+        "name": "Cheveux", "video": "idle", "mode": "forward",
+        "frames": [95, 97, 99, 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 127, 129, 131, 133, 135, 137, 139, 141, 143, 145, 165, 167, 169, 171, 173, 175, 177, 179, 181, 183, 185, 187, 189, 191, 193, 195, 197, 199],
+        "endFrame": 201
+      }
+    ],
+    "talk": { "video": "talk", "mode": "pingpong", "frames": [120, 122, 124, 126, 128, 130, 132, 134, 136] }
+  },
+  "outputs": {
+    "sheetWebp": "public/art/accueil/hotesse-sheet.webp",
+    "webpQuality": 92,
+    "contactPng": "_assets_stock/hotesse_v1/planche_contact.png",
+    "zoomBlinkPng": "_assets_stock/hotesse_v1/zoom_clignement.png",
+    "sheetJson": "_assets_stock/hotesse_v1/hotesse_sheet.json"
+  },
+  "preview": {
+    "background": "public/art/accueil/accueil-fond.webp",
+    "at": [1326, 718], "scale": 0.5, "panel": [360, 264], "fps": 25,
+    "outDir": "_assets_stock/hotesse_v1/previews",
+    "clips": [
+      {
+        "name": "comparatif_parole",
+        "segments": [
+          { "type": "talk", "video": "talk", "srcStart": 120, "srcEnd": 184, "duration": 2.68, "srcCropY": 20, "srcCropH": 740, "label": "Parole (12 i/s · ×1)" },
+          { "type": "idle", "video": "talk", "srcFixed": 152, "duration": 0.88, "srcCropY": 20, "srcCropH": 740, "label": "Fin de bulle → neutre" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Adapter pour un autre PNJ (ex. agent de sécurité)
+- Mettre `"cropMode": "full"` (mesure sommet de la tête → semelles au sol, `anchorY` au niveau des pieds) et adapter `w`, `h`, `targetHeight` à la taille réelle en 4K `Fin`.
+- Renseigner `"eyeBoxRel"` propre au personnage (et `"blink": { "enabled": false }` si aucun clignement synthétisé n'est requis).
+- Contrôler systématiquement la planche produite avec `npm run check:spritesheet` avant de la présenter à l'auteur.

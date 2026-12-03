@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 105 — 03/12/2026 — Outil générique de fabrication de planche PNJ (`tools/build_npc_spritesheet.mjs`)
+
+**Fait** :
+- **`tools/build_npc_spritesheet.mjs`** (`npm run build:npc -- --config <json>`, sans chemin personnel ni dépendance nouvelle) : réunit extraction FFmpeg, détourage fond uni + vidage des trous internes fermés (zone yeux propre au personnage), clignements haute résolution (teinte peau locale), recadrage buste (`cropMode: "bust"`) ou en pied (`cropMode: "full"` pour l'agent de sécurité), recalibrage HSL, netteté 3×3, liseré papier blanc, durées exactes tirées des numéros vidéo, planche WebP, planche contact, zoom clignement, bloc JSON `sheet` et aperçus côte à côte `.gif` / `.webp`.
+- **`tools/README.md`** : documentation complète + exemple JSON exact utilisé pour l'hôtesse d'accueil + guide d'adaptation pour l'agent de sécurité.
+- **Vérification de reproduction** : `npm run build:npc -- --config _assets_stock/hotesse_v1/hotesse_config.json` reproduit `public/art/accueil/hotesse-sheet.webp` **octet pour octet** (même SHA-256 `60192B0C...7AF2FD6A3`, `364` trous blancs vidés) et génère l'aperçu côte à côte `.gif` / `.webp`.
+
+**Vérifié en local (PC Windows)** :
+- `npm test` (Vitest `37/37`, `287/287` + Knip `0`), `npm run build`, et E2E de fumée (`titre.spec.js`, `autodiag.spec.js`) : **100 % verts**, `0` erreur console.
+
+**Prochaine étape** : remplacer l'agent de sécurité provisoire par son sprite origami (Claude Code prend la suite avec `tools/build_npc_spritesheet.mjs` et `tools/check_spritesheet.mjs`).
+
+---
+
 ## Séance 104 (clôture) — 03/12/2026 — Preuve A5a ×100, règles `DIRECTION_ARTISTIQUE`, budgets fixes `40 Mpx / 160` images et seuil PC `≤ 1 s`
 
 **Fait** :

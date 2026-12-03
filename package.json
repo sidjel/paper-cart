@@ -15,6 +15,7 @@
     "test": "vitest run && knip",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "build:npc": "node tools/build_npc_spritesheet.mjs",
     "check:spritesheet": "node tools/check_spritesheet.mjs"
   },
   "dependencies": {
