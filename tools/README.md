@@ -167,13 +167,23 @@ Reproduit la planche `2 520 × 2 560 px` (`72` images `9×8`, `280 × 320 px` = 
 ### Recadrage serré par image (`"trim": true` dans `cell`)
 Réduit le poids de la planche sans rien changer à l'affichage :
 - chaque case (`w × h`, déjà alignée sur le point d'appui) est rognée au plus près de son dessin (pixels non transparents + `trimPad` px transparents, défaut `1`) ;
-- les rectangles sont rangés en étagères sur une planche compacte (écart `trimGutter` px entre deux images, défaut `4`, positions arrondies à `trimAlign`, défaut `2`, pour que le profil `Léger` réduit de moitié ne mélange jamais deux images voisines) ; la largeur retenue est celle qui donne la plus petite surface (≤ `4 096 px` de côté) ;
+- les rectangles sont rangés en étagères sur une planche compacte (écart `trimGutter` px entre deux images, défaut `4`, positions arrondies à `trimAlign`, défaut `2`, pour que le profil `Léger` réduit de moitié ne mélange jamais deux images voisines) ; deux rangements sont essayés pour chaque largeur (tri par hauteur, ou tri par largeur posé sur la première étagère où l'image tient, utile quand toutes les images ont la même hauteur) et la plus petite surface l'emporte (≤ `4 096 px` de côté ; sinon l'outil s'arrête avec la surface utile à réduire) ;
 - le bloc `sheet` ne contient plus `cols` / `rows` mais `frames: [[x, y, w, h, ox, oy], …]` : rectangle sur la planche + position d'origine dans le cadre `w × h`. Le jeu crée une `Texture` PixiJS avec `orig` (cadre complet) et `trim` (position d'origine) : **même cadre, même point d'appui, aucun saut** ;
 - la console affiche le gain (`Mpx` avant / après).
 
 Contrôle : `node tools/check_spritesheet.mjs --sheet <planche> --frames <fichier.json>` (au lieu de `--cols` / `--rows`) replace chaque image dans son cadre avant les contrôles habituels et vérifie en plus que le bord de chaque rectangle est entièrement transparent (`trimCut = []`, sinon le recadrage a coupé le dessin).
 
 Hôtesse (séance 106) : `2 520 × 2 560` (`6,45 Mpx`) → `3 397 × 1 582` (`5,37 Mpx`), **−1,08 Mpx (−17 %)** ; gain limité car le buste remplit déjà presque toute la hauteur de sa case (`310–314 / 320 px`), seule la largeur se resserre. Les 72 images replacées dans leur cadre ont **0 px d'écart** de contour et de centre avec la planche en grille (seul le bruit de compression WebP diffère). Un personnage en pied, plus étroit que sa case, gagne bien davantage.
+
+### Autres réglages (ajoutés pour l'agent de sécurité, séance 106)
+- `cell.align: "neutral"` : toutes les images (parole comprise) reçoivent le placement de la pose neutre. À utiliser quand tout vient d'une seule vidéo à caméra fixe : le mouvement réel (ex. un pas en avant) est gardé tel quel, sans recentrage image par image ni saut entre deux séquences.
+- `cutout.holeTol` (défaut `0`) : un creux fermé est vidé s'il est proche de la couleur du fond, ombre comprise (comme l'extérieur) ; à `0`, seulement s'il est presque blanc (réglage de l'hôtesse).
+- `cutout.tintTol` (défaut `0`) : refuse comme « fond » un pixel dont la teinte s'écarte de celle du fond (ex. chemise gris-bleu sur fond gris chaud) ; permet d'élargir `bgTolOuter` pour enlever l'ombre au sol sans percer les vêtements clairs.
+- Gestes `pingpong` : un écart `≥ pauseMinFrames` (défaut `6`) entre deux numéros vidéo compte comme une pause (quasi-copies fusionnées) dans le résumé, comme en mode `forward`.
+- Aperçu : `preview.anchorFrac` (part du panneau au-dessus du point d'appui, défaut `0.74` ; `0.9` pour un personnage en pied) et `startSec` sur un segment `gesture` (commence au milieu du geste, ex. le retour d'un aller-retour).
+- Sans `cols` / `rows` (planche recadrée), la grille de référence de la planche contact est carrée.
+
+Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.json` (agent de sécurité, `41` images, `13,25 Mpx` recadrées au lieu de `19,96 Mpx`).
 
 ### Adapter pour un autre PNJ (ex. agent de sécurité)
 - Mettre `"cropMode": "full"` (mesure sommet de la tête → semelles au sol, `anchorY` au niveau des pieds) et adapter `w`, `h`, `targetHeight` à la taille réelle en 4K `Fin`.

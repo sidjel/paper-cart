@@ -46,7 +46,7 @@ function ensureExtracted(videoPath, outDir) {
   if (!existsSync(videoPath)) {
     throw new Error(`Vidéo source introuvable : ${videoPath}`);
   }
-  execFileSync(FFMPEG, ['-y', '-i', videoPath, '-vsync', '0', resolve(outDir, 'f_%04d.png')], { stdio: 'inherit' });
+  execFileSync(FFMPEG, ['-y', '-i', videoPath, '-fps_mode', 'passthrough', resolve(outDir, 'f_%04d.png')], { stdio: 'inherit' });
   return readdirSync(outDir).filter((f) => /^f_\d{4}\.png$/.test(f)).length;
 }
 
@@ -104,13 +104,13 @@ function buildPlanFromConfig(cfg) {
       const n = g.frames.length;
       for (let i = 0; i < n - 1; i++) {
         const df = Math.abs(g.frames[i + 1] - g.frames[i]);
-        steps.push({ f: startIdx + i, dt: round4(df / fps), df });
+        steps.push({ f: startIdx + i, dt: round4(df / fps), df, pause: df >= (g.pauseMinFrames ?? 6) });
       }
       const holdDf = g.holdFrames ?? (n >= 2 ? Math.abs(g.frames[n - 1] - g.frames[n - 2]) : 2);
       steps.push({ f: startIdx + n - 1, dt: round4(holdDf / fps), df: holdDf, pause: true });
       for (let i = n - 2; i >= 0; i--) {
         const df = Math.abs(g.frames[i + 1] - g.frames[i]);
-        steps.push({ f: startIdx + i, dt: round4(df / fps), df });
+        steps.push({ f: startIdx + i, dt: round4(df / fps), df, pause: df >= (g.pauseMinFrames ?? 6) });
       }
     } else {
       // Séquence avant : dur_i = (f_{i+1} - f_i) / fps
@@ -176,7 +176,7 @@ function buildPlanFromConfig(cfg) {
     });
   }
 
-  const cols = cfg.cell.cols;
+  const cols = cfg.cell.cols ?? Math.ceil(Math.sqrt(items.length)); // grille de référence (planche contact, gain du recadrage)
   const rows = cfg.cell.rows ?? Math.ceil(items.length / cols);
   const sheetBlock = {
     cols,
@@ -264,6 +264,8 @@ try {
     bgTolOuter: cfg.cutout?.bgTolOuter ?? 30,
     bgTolFringe: cfg.cutout?.bgTolFringe ?? 42,
     holeMinPx: cfg.cutout?.holeMinPx ?? 35,
+    holeTol: cfg.cutout?.holeTol ?? 0,
+    tintTol: cfg.cutout?.tintTol ?? 0,
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -332,9 +334,12 @@ try {
 
       const isBgOuter = (k, tol = cutCfg.bgTolOuter) => {
         const r = d[k], g = d[k + 1], b = d[k + 2];
+        if (cutCfg.tintTol > 0 && (Math.abs((b - r) - (bb - br)) > cutCfg.tintTol || Math.abs((g - r) - (bg - br)) > cutCfg.tintTol)) return false; // teinte différente du fond (ex. chemise bleutée sur fond gris chaud)
         return Math.abs(r - br) < tol && Math.abs(g - bg) < tol && Math.abs(b - bb) < tol && (Math.max(r, g, b) - Math.min(r, g, b)) < 22;
       };
-      const isBgHole = (k) => {
+      // cutCfg.holeTol > 0 : un creux fermé est du fond s'il est proche de la couleur du fond (même test que
+      // l'extérieur, fond ombré compris) ; sinon (défaut) seulement s'il est presque blanc (hôtesse).
+      const isBgHole = cutCfg.holeTol > 0 ? (k) => isBgOuter(k, cutCfg.holeTol) : (k) => {
         const r = d[k], g = d[k + 1], b = d[k + 2];
         const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
         return minC >= 224 && (maxC - minC) <= 16 && Math.abs(r - br) <= 22 && Math.abs(g - bg) <= 22 && Math.abs(b - bb) <= 22;
@@ -671,10 +676,15 @@ try {
       refH: median(idxs.map((i) => ms[i].refH)),
       centerX: median(idxs.map((i) => ms[i].centerX)),
     });
-    const ga = {
-      idle: agg(idleIndices),
-      talk: talkIndices.length ? agg(talkIndices) : null,
-    };
+    // cell.align === 'neutral' : toutes les images (parole comprise) reçoivent le même placement que
+    // la pose neutre (même vidéo, caméra fixe) → le mouvement de la vidéo est gardé tel quel, sans
+    // recentrage image par image ni saut entre deux séquences (personnage en pied, une seule vidéo).
+    const ga = cell.align === 'neutral'
+      ? { idle: ms[0], talk: ms[0] }
+      : {
+        idle: agg(idleIndices),
+        talk: talkIndices.length ? agg(talkIndices) : null,
+      };
     const idleBands = refBands ? measureBands(cuts[0], ga.idle) : null;
     const talkBands = refBands && talkIndices.length ? measureBands(cuts[talkIndices[0]], ga.talk) : null;
 
@@ -719,29 +729,61 @@ try {
         const ox = Math.max(0, x1 - pad), oy = Math.max(0, y1 - pad);
         return { ox, oy, w: Math.min(cell.w, x2 + 1 + pad) - ox, h: Math.min(cell.h, y2 + 1 + pad) - oy };
       });
-      // Rangement en étagères (images triées par hauteur), largeur choisie pour la plus petite surface.
+      // Rangement en étagères, deux façons essayées pour chaque largeur de planche (la plus petite
+      // surface l'emporte) : (1) images triées par hauteur, étagères remplies dans l'ordre ;
+      // (2) images triées par largeur, chacune posée sur la première étagère où elle tient
+      // (équilibre les largeurs quand toutes les images ont presque la même hauteur).
       const up = (v) => Math.ceil(v / align) * align;
-      const order = boxes.map((b, i) => i).sort((a, b) => boxes[b].h - boxes[a].h || boxes[b].w - boxes[a].w || a - b);
-      const pack = (W) => {
+      const byH = boxes.map((b, i) => i).sort((a, b) => boxes[b].h - boxes[a].h || boxes[b].w - boxes[a].w || a - b);
+      const byW = boxes.map((b, i) => i).sort((a, b) => boxes[b].w - boxes[a].w || boxes[b].h - boxes[a].h || a - b);
+      const finish = (shelves) => {
         const pos = new Array(boxes.length);
-        let x = 0, y = 0, shelfH = 0, usedW = 0;
-        for (const i of order) {
-          const b = boxes[i];
-          if (x > 0 && x + b.w > W) { x = 0; y = up(y + shelfH + gut); shelfH = 0; }
-          pos[i] = { x, y };
-          usedW = Math.max(usedW, x + b.w);
-          shelfH = Math.max(shelfH, b.h);
-          x = up(x + b.w + gut);
+        let y = 0, usedW = 0, H = 0;
+        for (const s of shelves) {
+          let x = 0;
+          for (const i of s.items) {
+            pos[i] = { x, y };
+            usedW = Math.max(usedW, x + boxes[i].w);
+            x = up(x + boxes[i].w + gut);
+          }
+          H = y + s.h;
+          y = up(y + s.h + gut);
         }
-        return { pos, W: usedW, H: y + shelfH };
+        return { pos, W: usedW, H };
+      };
+      const packInOrder = (W) => {
+        const shelves = [];
+        let cur = null;
+        for (const i of byH) {
+          const b = boxes[i];
+          if (!cur || (cur.x > 0 && cur.x + b.w > W)) { cur = { items: [], x: 0, h: 0 }; shelves.push(cur); }
+          cur.items.push(i);
+          cur.h = Math.max(cur.h, b.h);
+          cur.x = up(cur.x + b.w + gut);
+        }
+        return finish(shelves);
+      };
+      const packFirstFit = (W) => {
+        const shelves = [];
+        for (const i of byW) {
+          const b = boxes[i];
+          let s = shelves.find((t) => t.x + b.w <= W);
+          if (!s) { s = { items: [], x: 0, h: 0 }; shelves.push(s); }
+          s.items.push(i);
+          s.h = Math.max(s.h, b.h);
+          s.x = up(s.x + b.w + gut);
+        }
+        return finish(shelves);
       };
       const maxW = Math.max(...boxes.map((b) => b.w));
       let best = null;
       for (let W = maxW; W <= 4096; W += align) {
-        const p = pack(W);
-        if (p.H > 4096) continue;
-        if (!best || p.W * p.H < best.W * best.H || (p.W * p.H === best.W * best.H && Math.abs(p.W - p.H) < Math.abs(best.W - best.H))) best = p;
+        for (const p of [packInOrder(W), packFirstFit(W)]) {
+          if (p.H > 4096) continue;
+          if (!best || p.W * p.H < best.W * best.H || (p.W * p.H === best.W * best.H && Math.abs(p.W - p.H) < Math.abs(best.W - best.H))) best = p;
+        }
       }
+      if (!best) throw new Error(`Recadrage serré : impossible de ranger ${boxes.length} images dans 4 096 × 4 096 px (surface utile ${(boxes.reduce((s, b) => s + b.w * b.h, 0) / 1e6).toFixed(2)} Mpx, plus grande image ${Math.max(...boxes.map((b) => b.w))} × ${Math.max(...boxes.map((b) => b.h))} px) : réduire le nombre d'images ou leur taille.`);
       sheet.width = best.W;
       sheet.height = best.H;
       const sctx = sheet.getContext('2d');
@@ -803,7 +845,7 @@ try {
       const [ax, ay] = previewCfg.at;
       const sc = previewCfg.scale ?? 0.5;
       const cropX = ax - PW / 2;
-      const cropY = ay - Math.round(PH * 0.74);
+      const cropY = ay - Math.round(PH * (previewCfg.anchorFrac ?? 0.74));
       window.__npcPanels = cells.map((c) => {
         const pc = document.createElement('canvas');
         pc.width = PW; pc.height = PH;
@@ -910,7 +952,7 @@ try {
           if (seg.type === 'gesture') {
             const seq = sheetBlock.gestures[seg.gestureIndex];
             const lead = seg.leadSec ?? 0;
-            rightCell = localT < lead ? 0 : sampleSeq(seq, localT - lead);
+            rightCell = localT < lead ? 0 : sampleSeq(seq, localT - lead + (seg.startSec ?? 0));
           } else if (seg.type === 'talk') {
             const total = sheetBlock.talk.reduce((a, b) => a + b.dt, 0);
             rightCell = sampleSeq(sheetBlock.talk, localT % total);
