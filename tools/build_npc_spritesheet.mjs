@@ -282,6 +282,7 @@ try {
     // gamma, brightness, rgb: [×r, ×g, ×b] } ; par source, sources.videos.<clé>.cutout.match (même forme) est appliqué
     // avant, pour accorder une vidéo aux autres. Même effet que le filtre eq de ffmpeg (contraste et gamma sur la clarté, saturation sur la couleur).
     grade: cfg.cutout?.grade ?? null,
+    darkFloor: cfg.cutout?.darkFloor ?? null,
     eyeBoxRel: cfg.cutout?.eyeBoxRel ?? { dx: 0.18, y1: 0.15, y2: 0.42 },
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
@@ -713,6 +714,32 @@ try {
       ctx.putImageData(im, 0, 0);
     }
 
+    // Plancher des noirs (séance 109) : dans une bande de l'image (fromRel → toRel de la hauteur de la case), les
+    // pixels opaques plus sombres que `knee` sont relevés en douceur vers `lum` (même ajout sur R, V, B) : les coutures sombres
+    // de la vidéo, accentuées par la netteté et le contraste, ne deviennent pas des points noirs qui clignotent.
+    function darkFloorCanvas(canvas, f) {
+      if (!f) return;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const im = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = im.data;
+      const lum = f.lum ?? 40, knee = f.knee ?? 80;
+      const y0 = Math.round((f.fromRel ?? 0) * canvas.height), y1 = Math.round((f.toRel ?? 1) * canvas.height);
+      for (let y = y0; y < y1; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const i = (y * canvas.width + x) * 4;
+          if (d[i + 3] < 240) continue;
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (l >= knee) continue;
+          const nl = lum + (l * (knee - lum)) / knee;
+          const add = nl - l; // relevé à part égale sur R, V, B : la couleur ne s'emballe pas (un facteur rendait les coutures rouges)
+          d[i] = Math.min(255, Math.round(d[i] + add));
+          d[i + 1] = Math.min(255, Math.round(d[i + 1] + add));
+          d[i + 2] = Math.min(255, Math.round(d[i + 2] + add));
+        }
+      }
+      ctx.putImageData(im, 0, 0);
+    }
+
     function sharpenAndOutline(canvas, strength, outerR, innerR, color = [251, 248, 238]) {
       const w = canvas.width, h = canvas.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -845,6 +872,7 @@ try {
       gradeCanvas(c, it.cut?.match); // accord d'une vidéo aux autres (ex. vidéo « tour » plus mauve), puis
       gradeCanvas(c, cutCfg.grade); // la retouche commune à toutes les images
       sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline, cutCfg.outlineColor);
+      darkFloorCanvas(c, cutCfg.darkFloor); // après la netteté, qui creusait encore les coutures
       cells.push(c);
     }
 
