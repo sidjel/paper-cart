@@ -2,7 +2,7 @@
 // son Sprite et les images de sa planche sont construits avec le lieu (scene/placeView.js). Contrairement à
 // l'agent et à l'hôtesse, elle change de profondeur : son niveau d'affichage est recalculé comme celui du héros.
 // Quand elle change de direction, sa feuille se retourne comme celle du héros (séance 109, choix 6A : mêmes
-// réglages ⚙ « Personnage ») : maillage papier 2.5D (torsion, reflet, ombre portée) sous WebGL hors profil Léger,
+// réglages ⚙ « Personnage », sauf ses durées, plus lentes : config.mamie.turnDuration*) : maillage papier 2.5D (torsion, reflet, ombre portée) sous WebGL hors profil Léger,
 // sinon simple amincissement ; instantané si l'on réduit les animations.
 
 import { config } from '../config.js';
@@ -29,6 +29,7 @@ export function createMamieWiring() {
   let texIdx = 0; // image de la planche affichée
   let turns = 0; // retournements joués, pour les tests
   const fx = { lift: 0, brightness: 1 };
+  const durations = { flip: 0, turn: 0 }; // ses durées de retournement (config.mamie), plus lentes que celles du héros
 
   return {
     attach(place, v, pr, mk) {
@@ -46,8 +47,17 @@ export function createMamieWiring() {
     // hero : le héros (x, z), qui peut lui barrer la route.
     step(hero, dt) {
       if (!state) return;
-      stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
-      stepPaperTurn(turn, wandererDir(state), dt, config.character, config.display.reduceMotion);
+      durations.flip = config.mamie.turnDuration;
+      durations.turn = config.mamie.turnDuration90;
+      if (turn.p >= 0 && config.mamie.turnInPlace) {
+        // Elle se retourne sur place, puis repart (la promenade attend la fin du retournement).
+        const w = state.walker;
+        w.prevX = w.x;
+        w.prevZ = w.z;
+      } else {
+        stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
+      }
+      stepPaperTurn(turn, wandererDir(state), dt, config.character, config.display.reduceMotion, durations);
       if (turn.p === 0) {
         fromIdx = texIdx; // l'image montrée juste avant de se retourner
         turns++;

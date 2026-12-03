@@ -90,3 +90,18 @@ test('le héros ne traverse pas la mamie : il la contourne (choix 2B) ; elle a s
   expect(minGap).toBeGreaterThan(0.97); // jamais dans son empreinte (au bord, à l'arrondi près)
   expect(minGap).toBeLessThan(1.6); // il est bien venu la toucher
 });
+
+test('la mamie se retourne lentement, sur place, puis repart (séance 109)', async ({ page }) => {
+  await page.waitForFunction(() => window.paperCart.mamie().turning, null, { timeout: 30_000 });
+  const a = await mamie(page);
+  await waitGameTime(page, 0.15);
+  const b = await mamie(page);
+  if (b.turning) {
+    expect(b.x).toBe(a.x); // elle ne glisse pas pendant qu'elle se retourne
+    expect(b.z).toBe(a.z);
+  }
+  // Elle se retourne plus lentement que le héros (0,18 s) : encore en train de tourner un peu plus tard.
+  expect(a.turnP).toBeLessThan(0.5);
+  await waitGameTime(page, 1);
+  expect((await mamie(page)).turning).toBe(false);
+});

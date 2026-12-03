@@ -132,8 +132,8 @@ test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur c
   });
   requireWebGL(await page.evaluate(() => window.paperCart.scene()));
   if (shots) await page.evaluate(() => {
-    window.paperCart.set('character.flipDuration', 4);
-    window.paperCart.set('character.turnFlipDuration', 4);
+    window.paperCart.set('mamie.turnDuration', 4);
+    window.paperCart.set('mamie.turnDuration90', 4);
   });
   await page.evaluate(() => {
     window.__mamie25d = 0;

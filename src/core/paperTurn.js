@@ -1,4 +1,5 @@
 // Retournement de la feuille de papier quand un personnage change de direction (effet « Paper Mario »).
+// Durées propres à un PNJ possibles (paramètre durations) : la mamie se retourne lentement (demande de l'auteur).
 // Logique pure, avancée au pas de temps du jeu (figée en pause). Même règle que le héros (scene/character.js),
 // pour que les PNJ aient les mêmes effets que lui (choix 6A de l'auteur, séance 109 : réglages ⚙ partagés) :
 //  - demi-tour franc (gauche ↔ droite, ou face ↔ dos si settings.flipOnFrontBack) : settings.flipDuration ;
@@ -22,17 +23,20 @@ export function createPaperTurn(dir = 'S') {
 }
 
 // Durée du retournement entre deux directions (0 = changement instantané).
-export function paperTurnDuration(fromDir, toDir, settings, reduceMotion = false) {
+// durations : { flip, turn } propres au personnage (la mamie se retourne plus lentement que le héros, séance 109) ;
+// sans elles, celles du héros (settings.flipDuration, settings.turnFlipDuration).
+export function paperTurnDuration(fromDir, toDir, settings, reduceMotion = false, durations = null) {
   if (reduceMotion || fromDir === toDir) return 0;
-  if (needsPaperFlip(fromDir, toDir, settings.flipOnFrontBack)) return settings.flipDuration;
-  return settings.flipAllDirs ? (settings.turnFlipDuration ?? 0.12) : 0;
+  if (needsPaperFlip(fromDir, toDir, settings.flipOnFrontBack)) return durations ? durations.flip : settings.flipDuration;
+  if (!settings.flipAllDirs) return 0;
+  return durations ? durations.turn : (settings.turnFlipDuration ?? 0.12);
 }
 
 // Avance le retournement de dt secondes vers la direction voulue (targetDir). Un retournement commencé va à son
 // terme ; si la direction voulue a encore changé entre-temps, le suivant part de là où il s'est arrêté.
-export function stepPaperTurn(st, targetDir, dt, settings, reduceMotion = false) {
+export function stepPaperTurn(st, targetDir, dt, settings, reduceMotion = false, durations = null) {
   if (st.p < 0 && targetDir !== st.shownDir) {
-    const dur = paperTurnDuration(st.shownDir, targetDir, settings, reduceMotion);
+    const dur = paperTurnDuration(st.shownDir, targetDir, settings, reduceMotion, durations);
     if (dur <= 0) {
       st.shownDir = targetDir;
       return st;

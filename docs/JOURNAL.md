@@ -19,6 +19,15 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 (suite 2) — 03/12/2026 — La mamie se retourne lentement ; mesure des couleurs (Claude Code)
+
+**Ce que le joueur voit de nouveau** : la mamie s’arrête et se retourne lentement (0,6 s pour un demi-tour, 0,45 s pour un quart de tour ; le héros : 0,18 et 0,13 s), puis repart.
+
+- Demande de l’auteur : un retournement plus lent que celui du héros (décision récente, qui remplace le partage des durées de 6A ; les autres effets restent partagés). Réglages ⚙ `mamie.turnDuration`, `mamie.turnDuration90`, `mamie.turnInPlace` (elle s’arrête le temps de se retourner : sinon, avec une image figée plus longtemps, elle glisserait).
+- **Couleurs mesurées** (veste rose, par vue ; saturation et clarté en %) : la planche reprend fidèlement ses vidéos (écart < 1 point). De dos, la veste est plus claire (clarté 55) que de profil (49) : écart présent dans les vidéos elles-mêmes, et identique à l’image de référence de l’auteur (57). De dos, elle paraît plus pâle surtout parce qu’on ne voit ni visage ni peau (saturation d’ensemble 22 contre 27 de profil et 30 de face). Par rapport au héros : ses ombres sont bien moins sombres (5 % les plus sombres à 23–27 contre 10–12 pour le héros, 7 pour l’agent, 16 pour l’hôtesse) et ses couleurs bien moins vives (22–30 contre 66) : c’est le style pastel de la vidéo et de la référence, pas une erreur de l’outil. Image de comparaison A/B/C (couleurs d’origine, léger renfort, fort renfort) montrée à l’auteur : ❓ choix en attente.
+- Vidéo « tour » regardée : vraies images de rotation (face → profil → dos), mais veste plus mauve et fond plus blanc que les vidéos de marche ❓ (question posée).
+- **Tests** : `npm test` OK, E2E `mamie` (nouveau : « se retourne lentement, sur place »), `webgl`, `comptages`, `titre`, `autodiag` : 31 réussis. CI de `9821850` : verte. Non vérifié : PC 4K et téléphone.
+
 ## Séance 109 (suite) — 03/12/2026 — La mamie se retourne comme le héros (Claude Code)
 
 **Ce que le joueur voit de nouveau** : quand la mamie change de direction, sa feuille de papier se retourne comme celle du héros (torsion, reflet, chant cartonné, petite ombre portée, léger soulèvement) au lieu de changer d’image d’un coup.

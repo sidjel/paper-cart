@@ -48,6 +48,24 @@ describe('retournement papier des PNJ (même règle que le héros)', () => {
     expect(st.shownDir).toBe('W');
   });
 
+  it('un PNJ peut avoir ses propres durées, plus lentes (la mamie, séance 109)', () => {
+    const slow = { flip: 0.6, turn: 0.45 };
+    expect(paperTurnDuration('E', 'W', SET, false, slow)).toBe(0.6);
+    expect(paperTurnDuration('N', 'S', SET, false, slow)).toBe(0.6);
+    expect(paperTurnDuration('E', 'S', SET, false, slow)).toBe(0.45);
+    expect(paperTurnDuration('E', 'S', { ...SET, flipAllDirs: false }, false, slow)).toBe(0);
+    expect(paperTurnDuration('E', 'W', SET, true, slow)).toBe(0);
+    const st = createPaperTurn('N');
+    let steps = 0;
+    stepPaperTurn(st, 'S', DT, SET, false, slow);
+    while (st.p >= 0 && steps < 200) {
+      stepPaperTurn(st, 'S', DT, SET, false, slow);
+      steps++;
+    }
+    expect(steps).toBeGreaterThanOrEqual(35); // ≈ 0,6 s à 60 i/s (le héros : 0,18 s)
+    expect(st.shownDir).toBe('S');
+  });
+
   it('réduire les animations : changement de direction immédiat, sans retournement', () => {
     const st = createPaperTurn('N');
     const seen = run(st, 'S', 0.1, SET, true);
