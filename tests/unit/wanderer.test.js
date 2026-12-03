@@ -82,7 +82,22 @@ describe('mamie qui flâne (wanderer)', () => {
     expect(a).toEqual(b);
   });
 
-  it('à la vitesse prévue, la marche de profil défile au rythme de la vidéo (12 i/s)', () => {
+  it('le pied posé ne glisse pas : le corps avance d’un pas (stride × perspective) par seconde de vidéo (séance 109)', () => {
+    for (const z of [-80, 30, 140]) {
+      const st = createWanderer({ ...data, start: [1000, z] });
+      st.mode = 'walk';
+      setPath(st.walker, [[2400, z]]);
+      const s = scaleAt(proj, z);
+      for (let i = 0; i < 120; i++) step(st);
+      const t0 = st.animT;
+      const x0 = st.walker.x;
+      for (let i = 0; i < 60; i++) step(st);
+      // Le pied posé recule de p.stride × s px de scène par seconde de vidéo : le corps doit avancer d'autant.
+      expect((st.walker.x - x0) / (st.animT - t0)).toBeCloseTo((p.stride * s) / p.animSpeed, 1);
+    }
+  });
+
+  it('à la vitesse prévue, la marche de profil défile au rythme maxSpeed / stride de la vidéo', () => {
     const st = createWanderer({ ...data, start: [1000, 30] });
     st.mode = 'walk';
     setPath(st.walker, [[2400, 30]]);
@@ -93,7 +108,7 @@ describe('mamie qui flâne (wanderer)', () => {
     for (let i = 0; i < 60; i++) step(st);
     expect(st.view).toBe('side');
     expect(st.walker.x - x0).toBeCloseTo(p.maxSpeed * s, 0); // vitesse × perspective, en 1 s
-    expect(st.animT - t0).toBeCloseTo(p.animSpeed, 2); // 1 s de vidéo par seconde de marche
+    expect(st.animT - t0).toBeCloseTo((p.animSpeed * p.maxSpeed) / p.stride, 2); // ses jambes, plus lentes que la vidéo
   });
 
   it('vers l’avant : de face ; vers le fond : de dos ; vers la gauche : profil retourné', () => {
@@ -224,6 +239,40 @@ describe('le héros contourne la mamie (keepOut, choix 2B)', () => {
       keepOut(w, 1050, 30, 60, 25, mask);
     }
     expect(w.x).toBeGreaterThan(1150); // il est passé de l'autre côté
+  });
+
+  // Séance 109 (essai de l'auteur) : le héros restait bloqué devant elle, jambes en marche, quand il longeait l'étagère
+  // derrière sa ligne : il était poussé vers l'étagère (pas praticable) puis remis à sa place, à chaque pas.
+  it('elle est au pied de l’étagère : le héros qui la longe par derrière la contourne par devant, dans les deux sens', () => {
+    const cx = data.start[0];
+    const cz = data.pauseLine.z;
+    const s = scaleAt(proj, cz);
+    const rx = (config.walk.footRadiusX + config.mamie.bodyX) * s;
+    const rz = (config.walk.footRadiusZ + config.mamie.bodyZ) * s;
+    let backZ = cz;
+    for (let z = cz; z < cz + 40; z++) if (isWalkable(mask, cx - 200, z)) backZ = z; // le plus près possible de l'étagère
+    expect(backZ).toBeGreaterThan(cz); // on peut marcher un peu derrière sa ligne
+    for (const dir of [1, -1]) {
+      for (const z0 of [backZ, cz + (backZ - cz) / 2]) {
+        const w = { x: cx - dir * 200, z: z0, prevX: cx - dir * 200, prevZ: z0 };
+        for (let i = 0; i < 600; i++) {
+          w.prevX = w.x;
+          w.prevZ = w.z;
+          if (isWalkable(mask, w.x + dir * 3, w.z)) w.x += dir * 3; // il pousse tout droit
+          keepOut(w, cx, cz, rx, rz, mask);
+        }
+        expect(dir * (w.x - cx)).toBeGreaterThan(rx); // il est passé de l'autre côté
+      }
+    }
+  });
+
+  it('un point visé (clic, toucher) dans son empreinte est abandonné au contact : il ne tourne pas autour d’elle', () => {
+    const w = { x: 1000, z: 30, prevX: 995, prevZ: 30, hasTarget: true, tx: 1050, tz: 32 };
+    keepOut(w, 1050, 30, 60, 25, mask);
+    expect(w.hasTarget).toBe(false);
+    const v = { x: 1000, z: 30, prevX: 995, prevZ: 30, hasTarget: true, tx: 1300, tz: 30 };
+    keepOut(v, 1050, 30, 60, 25, mask);
+    expect(v.hasTarget).toBe(true); // un but plus loin est gardé : il la contourne pour y aller
   });
 
   it('hors de son empreinte : rien ne change', () => {

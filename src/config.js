@@ -72,7 +72,9 @@ export const config = {
   },
   mamie: {
     // Mamie qui flâne dans le rayon 1 (src/core/wanderer.js, séance 107).
-    maxSpeed: 62, // vitesse de marche (px de scène par seconde, à l'avant du rayon) ; 62 = son pas de la vidéo, pieds qui ne glissent pas
+    maxSpeed: 62, // vitesse de marche (px de scène par seconde, à l'avant du rayon) ; ses jambes vont à maxSpeed / stride du rythme de la vidéo
+    stride: 84, // son pas dans la vidéo de profil : le pied posé recule de 84 px de scène par seconde de vidéo, à l'échelle 1 (mesuré séance 109 : 14 px du cadre par image à 12 i/s × 0,5)
+    footLock: true, // pieds collés au sol : sa position à l'écran n'avance qu'à chaque nouvelle image de marche (12 fois par seconde), comme ses jambes
     acceleration: 300, // démarrage en douceur (px/s²)
     deceleration: 300, // arrêt en douceur (px/s²)
     depthFactor: 0.8, // vitesse vers le fond ou vers l'avant (× vitesse de marche, comme le héros)
@@ -86,8 +88,9 @@ export const config = {
     waitMax: 1.5, // héros sur sa route : elle attend ça, puis choisit un autre but (s)
     blockX: 110, // héros « sur sa route » : demi-largeur de la zone devant elle (px à échelle 1)
     blockZ: 50, // héros « sur sa route » : demi-profondeur de la zone devant elle (px à échelle 1)
-    turnDuration: 0.6, // durée de son demi-tour (gauche ↔ droite, face ↔ dos) : plus lent que le héros (s, séance 109)
-    turnDuration90: 0.45, // durée de son quart de tour (ex. profil → face) (s)
+    turnDuration: 0.9, // durée de son demi-tour (gauche ↔ droite, face ↔ dos) : plus lent que le héros (s, séance 109)
+    turnDuration90: 0.5, // durée de son quart de tour (ex. profil → face) (s)
+    turnStyle: 'images', // 'images' : elle tourne sur elle-même avec les vraies images de sa vidéo « tour » (choix 9B) ; 'papier' : sa feuille se retourne comme le héros
     turnInPlace: true, // elle s'arrête le temps de se retourner, puis repart (sinon elle glisse pendant le retournement)
     bodyX: 30, // empreinte au sol de la mamie (pieds et canne), demi-largeur (px à échelle 1) : le héros la contourne
     bodyZ: 14, // empreinte au sol de la mamie, demi-profondeur (px à échelle 1)
@@ -303,7 +306,9 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'guard.animSpeed', label: 'Agent de sécurité : vitesse des animations (1 = vidéo)', min: 0, max: 2, step: 0.05, unit: '×' },
   { group: 'Personnage', key: 'guard.blinkMin', label: 'Agent de sécurité : délai min entre clignements', min: 1, max: 12, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'guard.blinkMax', label: 'Agent de sécurité : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
-  { group: 'Personnage', key: 'mamie.maxSpeed', label: 'Mamie : vitesse de marche (62 = son pas de la vidéo)', min: 20, max: 300, step: 2, unit: 'px/s' },
+  { group: 'Personnage', key: 'mamie.maxSpeed', label: 'Mamie : vitesse de marche', min: 20, max: 300, step: 2, unit: 'px/s' },
+  { group: 'Personnage', key: 'mamie.stride', label: 'Mamie : son pas dans la vidéo (pieds qui ne glissent pas)', min: 30, max: 200, step: 1, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.footLock', label: 'Mamie : pieds collés au sol (avance image par image)', type: 'bool' },
   { group: 'Personnage', key: 'mamie.acceleration', label: 'Mamie : démarrage', min: 50, max: 3000, step: 50, unit: 'px/s²' },
   { group: 'Personnage', key: 'mamie.deceleration', label: 'Mamie : arrêt', min: 50, max: 3000, step: 50, unit: 'px/s²' },
   { group: 'Personnage', key: 'mamie.depthFactor', label: 'Mamie : vitesse vers le fond ou l’avant', min: 0.3, max: 1.5, step: 0.05, unit: '×' },
@@ -312,6 +317,10 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'mamie.turnDuration', label: 'Mamie : durée du demi-tour (retournement)', min: 0, max: 2, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'mamie.turnDuration90', label: 'Mamie : durée du quart de tour (retournement)', min: 0, max: 2, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'mamie.turnInPlace', label: 'Mamie : s’arrête pour se retourner', type: 'bool' },
+  {
+    group: 'Personnage', key: 'mamie.turnStyle', label: 'Mamie : façon de se retourner', type: 'choice',
+    options: [['images', 'Vraies images (elle tourne)'], ['papier', 'Feuille de papier (comme le héros)']],
+  },
   { group: 'Personnage', key: 'mamie.pauseChance', label: 'Mamie : part des trajets finis devant l’étagère', min: 0, max: 1, step: 0.05 },
   { group: 'Personnage', key: 'mamie.pauseMin', label: 'Mamie : pause devant l’étagère, min', min: 0.5, max: 15, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'mamie.pauseMax', label: 'Mamie : pause devant l’étagère, max', min: 0.5, max: 20, step: 0.5, unit: 's' },

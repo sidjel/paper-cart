@@ -105,3 +105,19 @@ test('la mamie se retourne lentement, sur place, puis repart (séance 109)', asy
   await waitGameTime(page, 1);
   expect((await mamie(page)).turning).toBe(false);
 });
+
+// Choix 9B : par défaut elle tourne sur elle-même avec les vraies images de sa vidéo « tour », pas avec la feuille.
+test('la mamie se retourne avec ses vraies images de rotation (séance 109)', async ({ page }) => {
+  await page.waitForFunction(() => window.paperCart.mamie().turning, null, { timeout: 30_000 });
+  const seen = new Set();
+  while ((await mamie(page)).turning) {
+    const m = await mamie(page);
+    if (m.turning) {
+      expect(m.turn25d).toBe(false); // pas de feuille de papier
+      seen.add(m.turnImage);
+    }
+    await waitGameTime(page, 0.05);
+  }
+  const rotation = [...seen].filter((f) => f >= 54 && f <= 62); // images 54 à 62 de sa planche : la vidéo « tour »
+  expect(rotation.length).toBeGreaterThanOrEqual(2);
+});

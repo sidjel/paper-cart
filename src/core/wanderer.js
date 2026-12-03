@@ -8,8 +8,9 @@
 //    l'image passait de « immobile » à « marche » une fraction de seconde, séance 108) ;
 //  - le héros ne le traverse pas : il est remis au bord de son empreinte et le contourne (keepOut, choix 2B) ;
 //  - sa vue suit sa direction : profil (retourné en miroir vers la gauche), face (vers l'avant) ou dos.
-// Les images de marche avancent avec la distance parcourue : à la vitesse prévue (p.maxSpeed), elles
-// défilent exactement au rythme de la vidéo, et les pieds ne glissent pas au sol.
+// Les images de marche avancent avec la distance parcourue (ramenée à l'échelle 1, movement.js) : quand le corps avance
+// de p.stride (le pas mesuré sur les pieds de la vidéo), la vidéo avance d'une seconde ; le pied posé reste ainsi
+// immobile au sol (séance 109 : le rythme était calé sur la vitesse, 62, au lieu du pas, 84 : le pied glissait).
 
 import { createWalker, setPath, stepWalker } from './movement.js';
 import { findPath } from './pathfinding.js';
@@ -24,6 +25,7 @@ const SHELF_NEAR = 24; // à cette distance de la ligne de l'étagère, il est �
 const APPROACH = 55; // il s'avance vers l'étagère (de dos) et s'en écarte (de face) sur cette profondeur (px du monde)
 const RESUME = 1.35; // il ne repart que si le héros est sorti d'une zone plus grande que celle qui l'a arrêté (séance 108)
 const DODGE = 0.4; // keepOut : part de déviation sur le côté quand le héros arrive pile de face (pour qu'il passe)
+const TARGET_IN = 1.15; // keepOut : un point visé dans son empreinte (un peu élargie) est abandonné au contact
 
 // data : bloc du lieu (start, seed, roam [x0, z0, x1, z1], pauseLine { z, x: [[x0, x1], …] }).
 // Départ sur la ligne de l'étagère : il commence en pause, de dos, devant les produits.
@@ -161,24 +163,48 @@ export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
   const before = w.distance;
   stepWalker(w, STILL, mask, p, dt, s, false);
   turn(st, w.vx, w.vz, k);
-  const nominal = p.maxSpeed * (st.view === 'side' ? 1 : p.depthFactor);
+  const nominal = p.stride * (st.view === 'side' ? 1 : p.depthFactor);
   st.animT += ((w.distance - before) / Math.max(1, nominal)) * p.animSpeed;
   if (!w.hasTarget) arrive(st, data, p);
 }
 
-// Le héros (w : { x, z, prevX, prevZ }) ne traverse pas le PNJ : s'il entre dans son empreinte au sol (ellipse de
-// centre cx, cz et de demi-axes rx, rz), il est remis au bord, du côté d'où il vient ; arrivé pile de face, il est
-// dévié vers l'avant (ou vers le côté où il penche) pour glisser autour. Si ce bord n'est pas praticable, il reste
-// où il était. Renvoie true si le héros a été déplacé.
+// Le héros (w : { x, z, prevX, prevZ, hasTarget, tx, tz }) ne traverse pas le PNJ : s'il entre dans son empreinte
+// au sol (ellipse de centre cx, cz et de demi-axes rx, rz), il est remis au bord, du côté d'où il vient ; arrivé pile
+// de face, il est dévié vers l'avant (ou vers le côté où il penche) pour glisser autour.
+// Si l'on ne peut pas passer derrière elle (elle est au pied de l'étagère) et que le héros arrive par derrière ou de
+// face, il glisse le long de son bord vers l'avant, à sa vitesse, et la contourne par devant (séance 109 : il restait
+// bloqué, poussé vers l'étagère puis remis à sa place à chaque pas). Un point visé (clic, toucher) dans son empreinte
+// est abandonné : il s'arrête au bord au lieu de tourner autour d'elle. Renvoie true si le héros a été déplacé.
 export function keepOut(w, cx, cz, rx, rz, mask) {
   const ex = (w.x - cx) / rx;
   const ez = (w.z - cz) / rz;
   const d = Math.hypot(ex, ez);
   if (d >= 1) return false;
+  if (w.hasTarget && Math.hypot((w.tx - cx) / rx, (w.tz - cz) / rz) < TARGET_IN) w.hasTarget = false;
   let ux = d > 1e-6 ? ex / d : w.prevX >= cx ? 1 : -1;
   let uz = d > 1e-6 ? ez / d : 0;
+  const backBlocked = !isWalkable(mask, cx, cz + rz);
+  if (backBlocked && uz > -DODGE) {
+    // Contourner par l'avant : un pas le long du bord, vers l'avant (angle vers −90°), plus grand si besoin.
+    const side = ux < 0 ? 1 : -1;
+    const a0 = Math.atan2(uz, ux);
+    let da = Math.max(0.5, Math.hypot(w.x - w.prevX, w.z - w.prevZ)) / ((rx + rz) / 2);
+    for (let i = 0; i < 6; i++, da *= 2) {
+      const a = a0 + side * da;
+      const nx = cx + Math.cos(a) * rx;
+      const nz = cz + Math.sin(a) * rz;
+      if (isWalkable(mask, nx, nz)) {
+        w.x = nx;
+        w.z = nz;
+        return true;
+      }
+    }
+    w.x = w.prevX;
+    w.z = w.prevZ;
+    return true;
+  }
   if (Math.abs(uz) < DODGE) {
-    uz = (uz > 0 ? 1 : -1) * DODGE; // vers l'avant (z < 0) par défaut : le fond est souvent l'étagère
+    uz = (uz > 0 ? 1 : -1) * DODGE; // vers l'avant (z < 0) par défaut
     ux = (ux >= 0 ? 1 : -1) * Math.sqrt(1 - DODGE * DODGE);
   }
   const nx = cx + ux * rx;

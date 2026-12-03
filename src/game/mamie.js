@@ -4,10 +4,13 @@
 // Quand elle change de direction, sa feuille se retourne comme celle du héros (séance 109, choix 6A : mêmes
 // réglages ⚙ « Personnage », sauf ses durées, plus lentes : config.mamie.turnDuration*) : maillage papier 2.5D (torsion, reflet, ombre portée) sous WebGL hors profil Léger,
 // sinon simple amincissement ; instantané si l'on réduit les animations.
+// Par défaut (config.mamie.turnStyle = 'images', choix 9B), elle tourne plutôt sur elle-même avec les vraies images de
+// sa vidéo « tour » (core/turnFrames.js), aux mêmes durées.
 
 import { config } from '../config.js';
 import { createWanderer, keepOut, stepWanderer, wandererDir, wandererFrame } from '../core/wanderer.js';
 import { createPaperTurn, stepPaperTurn } from '../core/paperTurn.js';
+import { createTurnSequences, turnFrame } from '../core/turnFrames.js';
 import { worldToStageX, worldToStageY, scaleAt } from '../scene/projection.js';
 import { actorLevel } from '../scene/depth.js';
 import { flipEffects, flipWidth } from '../scene/animation.js';
@@ -25,8 +28,12 @@ export function createMamieWiring() {
   let shownLevel = -1;
   let gap = Infinity; // distance du héros à son empreinte après le dernier pas (1 = au bord ; < 1 = dedans), pour les tests
   let turn = null; // retournement de la feuille (core/paperTurn.js)
+  let seqs = null; // ses vraies images de rotation (core/turnFrames.js), préparées à l'entrée dans le lieu
   let fromIdx = -1; // image de la planche montrée au début du retournement (première moitié)
   let texIdx = 0; // image de la planche affichée
+  let lockFrame = -1; // pieds collés au sol : image de marche à laquelle sa position affichée a été prise
+  let lockX = 0;
+  let lockZ = 0;
   let turns = 0; // retournements joués, pour les tests
   const fx = { lift: 0, brightness: 1 };
   const durations = { flip: 0, turn: 0 }; // ses durées de retournement (config.mamie), plus lentes que celles du héros
@@ -36,8 +43,10 @@ export function createMamieWiring() {
       data = place.mamie ?? null;
       state = data ? createWanderer(data) : null;
       turn = state ? createPaperTurn(wandererDir(state)) : null;
+      seqs = data ? createTurnSequences(data.sheet) : null;
       fromIdx = -1;
       texIdx = 0;
+      lockFrame = -1;
       view = v.mamie;
       proj = pr;
       mask = mk;
@@ -77,15 +86,31 @@ export function createMamieWiring() {
     render(alpha, refs, heroZ) {
       if (!state) return;
       const w = state.walker;
-      const x = w.prevX + (w.x - w.prevX) * alpha;
-      const z = w.prevZ + (w.z - w.prevZ) * alpha;
-      const s = scaleAt(proj, z) * data.scale;
-      const ps = scaleAt(proj, z);
+      let x = w.prevX + (w.x - w.prevX) * alpha;
+      let z = w.prevZ + (w.z - w.prevZ) * alpha;
       const idx = Math.min(view.frames.length - 1, wandererFrame(state, data.sheet));
       const turning = turn.p >= 0;
-      const firstHalf = turning && turn.p < 0.5;
+      // Pieds collés au sol (config.mamie.footLock) : en marchant, sa position affichée n'avance qu'à chaque nouvelle
+      // image (12 fois par seconde), d'un pas d'image, comme ses jambes : le pied posé ne glisse pas entre deux images.
+      if (config.mamie.footLock && state.mode === 'walk' && w.moving) {
+        if (idx !== lockFrame) {
+          lockFrame = idx;
+          lockX = x;
+          lockZ = z;
+        }
+        x = lockX;
+        z = lockZ;
+      } else {
+        lockFrame = -1;
+      }
+      const s = scaleAt(proj, z) * data.scale;
+      const ps = scaleAt(proj, z);
+      // Vraies images de rotation (choix 9B) : l'image du moment, éventuellement en miroir ; ni feuille ni soulèvement.
+      const real = turning && config.mamie.turnStyle === 'images' ? turnFrame(seqs, turn) : null;
+      const firstHalf = turning && !real && turn.p < 0.5;
       // Première moitié du retournement : l'image d'avant ; ensuite, l'image de la nouvelle direction.
-      texIdx = firstHalf && fromIdx >= 0 ? fromIdx : idx;
+      if (real) texIdx = Math.min(view.frames.length - 1, real[0]);
+      else texIdx = firstHalf && fromIdx >= 0 ? fromIdx : idx;
       const tex = view.frames[texIdx];
       if (tex !== view.sprite.texture) view.sprite.texture = tex;
       if (!firstHalf) shownFrame = idx;
@@ -99,10 +124,10 @@ export function createMamieWiring() {
       }
       view.shadow?.place(footX, footY, ps, level, config.character);
       const st = config.character;
-      if (turning && !config.display.reduceMotion) flipEffects(fx, turn.p);
+      if (turning && !real && !config.display.reduceMotion) flipEffects(fx, turn.p);
       else fx.lift = 0;
       const liftY = footY - fx.lift * s; // la feuille se soulève un peu pendant le retournement (comme le héros)
-      if (turning && view.turn && shouldUsePaperFlip25d(st.paperFlip25d, true, config.display.profile)) {
+      if (turning && !real && view.turn && shouldUsePaperFlip25d(st.paperFlip25d, true, config.display.profile)) {
         view.sprite.visible = false;
         view.turn.draw({
           p: turn.p,
@@ -129,15 +154,15 @@ export function createMamieWiring() {
       view.turn?.hide();
       view.sprite.visible = true;
       // Sans maillage (profil Léger, repli Canvas) : la feuille s'amincit puis s'élargit.
-      const thin = turning ? flipWidth(turn.p, minWidthForAngle(turn.angle, st.edgeThickness)) : 1;
-      const flip = mirrorOf(turn.shownDir) * thin;
+      const thin = turning && !real ? flipWidth(turn.p, minWidthForAngle(turn.angle, st.edgeThickness)) : 1;
+      const flip = real ? (real[1] ? -1 : 1) : mirrorOf(turn.shownDir) * thin;
       view.sprite.x = footX;
       view.sprite.y = liftY;
       view.sprite.scale.set((flip * view.size[0] * s) / Math.max(1, tex.width), (view.size[1] * s) / Math.max(1, tex.height));
     },
     info: () =>
       state
-        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active) }
+        ? { x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active), turnImage: turn.p >= 0 && config.mamie.turnStyle === 'images' && seqs ? texIdx : -1 }
         : null,
   };
 }

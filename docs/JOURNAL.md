@@ -19,6 +19,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 109 (suite 3) — 03/12/2026 — Le héros contourne la mamie ; elle ne glisse plus ; couleurs et vraies images de rotation (Claude Code)
+
+**Ce que le joueur voit de nouveau** : le héros ne reste plus bloqué devant la mamie ; ses pieds restent collés au sol quand elle marche ; ses couleurs sont plus vives et ses ombres plus sombres ; elle tourne vraiment sur elle-même (images de sa vidéo « tour ») au lieu de retourner sa feuille.
+
+- **Héros bloqué** (retour de l’auteur, prouvé par un test rouge avant, vert après) : quand elle est au pied de l’étagère, l’arrière de son empreinte déborde dans le décor ; un héros qui la longeait par derrière était renvoyé à sa place à chaque pas. Il glisse maintenant le long d’elle, par devant. Leçon §15.
+- **Elle glissait** (« quel réglage ? ») : ses jambes allaient au rythme de sa vitesse (62) au lieu de son vrai pas, mesuré sur ses pieds dans la vidéo (84). Réglages ⚙ `mamie.stride` (son pas, 84) et `mamie.footLock` (pieds collés : elle n’avance à l’écran qu’à chaque nouvelle image, comme ses jambes). Dérive du pied posé : 1,4 px par image avant, ±0,2 après. Leçon §15.
+- **Couleurs (8C)** : renfort fort (contraste 1,2, saturation 1,4, gamma 0,9) dans l’outil (`cutout.grade`) : ombres 14–19 (avant 23–27, héros 10–12), saturation 35–45 (avant 22–30).
+- **Rotation (9B)** : 9 images de la vidéo « tour » (face → profil droit ; profil gauche → dos), couleurs accordées aux vidéos de marche (`cutout.match`), cheveux protégés (`cutout.closeTop`). Les autres quarts de tour s’en déduisent en miroir et à l’envers (`src/core/turnFrames.js`). Réglage ⚙ `mamie.turnStyle` (vraies images / feuille de papier). Durées allongées pour que les images défilent à peu près au rythme de sa marche : demi-tour 0,9 s (avant 0,6), quart de tour 0,5 s (avant 0,45). Défaut connu : sur les images vers le dos, la canne est cachée.
+- Planche : 63 images, `3929×2658`, `10,44 Mpx` ; rayon 1 ≈ 129 images, ≈ 29,4 Mpx (budgets 160 / 40).
+- **Tests** : `npm test` (vitest 336 + knip) OK, construction OK, **série E2E complète : 142 réussis** (nouveaux : « vraies images de rotation » ; WebGL papier en option). Vérifié à l’œil sur captures WebGL ralenties : dos → profil → face fluide. Non vérifié : PC 4K et téléphone (essai de l’auteur).
+
 ## Séance 109 (suite 2) — 03/12/2026 — La mamie se retourne lentement ; mesure des couleurs (Claude Code)
 
 **Ce que le joueur voit de nouveau** : la mamie s’arrête et se retourne lentement (0,6 s pour un demi-tour, 0,45 s pour un quart de tour ; le héros : 0,18 et 0,13 s), puis repart.
