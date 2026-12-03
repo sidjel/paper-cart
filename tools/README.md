@@ -164,7 +164,19 @@ Reproduit la planche `2 520 × 2 560 px` (`72` images `9×8`, `280 × 320 px` = 
 }
 ```
 
+### Recadrage serré par image (`"trim": true` dans `cell`)
+Réduit le poids de la planche sans rien changer à l'affichage :
+- chaque case (`w × h`, déjà alignée sur le point d'appui) est rognée au plus près de son dessin (pixels non transparents + `trimPad` px transparents, défaut `1`) ;
+- les rectangles sont rangés en étagères sur une planche compacte (écart `trimGutter` px entre deux images, défaut `4`, positions arrondies à `trimAlign`, défaut `2`, pour que le profil `Léger` réduit de moitié ne mélange jamais deux images voisines) ; la largeur retenue est celle qui donne la plus petite surface (≤ `4 096 px` de côté) ;
+- le bloc `sheet` ne contient plus `cols` / `rows` mais `frames: [[x, y, w, h, ox, oy], …]` : rectangle sur la planche + position d'origine dans le cadre `w × h`. Le jeu crée une `Texture` PixiJS avec `orig` (cadre complet) et `trim` (position d'origine) : **même cadre, même point d'appui, aucun saut** ;
+- la console affiche le gain (`Mpx` avant / après).
+
+Contrôle : `node tools/check_spritesheet.mjs --sheet <planche> --frames <fichier.json>` (au lieu de `--cols` / `--rows`) replace chaque image dans son cadre avant les contrôles habituels et vérifie en plus que le bord de chaque rectangle est entièrement transparent (`trimCut = []`, sinon le recadrage a coupé le dessin).
+
+Hôtesse (séance 106) : `2 520 × 2 560` (`6,45 Mpx`) → `3 397 × 1 582` (`5,37 Mpx`), **−1,08 Mpx (−17 %)** ; gain limité car le buste remplit déjà presque toute la hauteur de sa case (`310–314 / 320 px`), seule la largeur se resserre. Les 72 images replacées dans leur cadre ont **0 px d'écart** de contour et de centre avec la planche en grille (seul le bruit de compression WebP diffère). Un personnage en pied, plus étroit que sa case, gagne bien davantage.
+
 ### Adapter pour un autre PNJ (ex. agent de sécurité)
 - Mettre `"cropMode": "full"` (mesure sommet de la tête → semelles au sol, `anchorY` au niveau des pieds) et adapter `w`, `h`, `targetHeight` à la taille réelle en 4K `Fin`.
+- Ajouter `"trim": true` dans `cell` (recadrage serré, voir ci-dessus).
 - Renseigner `"eyeBoxRel"` propre au personnage (et `"blink": { "enabled": false }` si aucun clignement synthétisé n'est requis).
 - Contrôler systématiquement la planche produite avec `npm run check:spritesheet` avant de la présenter à l'auteur.

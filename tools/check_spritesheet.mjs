@@ -13,6 +13,11 @@
 //     --cols 9 --rows 8 --outline 5 \
 //     --eye-box 44,54,188,146 --no-eye-protect 2 \
 //     --loop parole:63,64,65,66,67,68,69,70,71,70,69,68,67,66,65,64
+//
+// Planche recadrée serrée (build_npc_spritesheet.mjs avec cell.trim) : remplacer --cols/--rows par
+// --frames <fichier.json> (bloc `sheet` avec w, h et frames [[x, y, w, h, ox, oy], ...]) ; chaque image
+// est replacée dans son cadre d'origine avant les contrôles, et le bord de chaque rectangle recadré
+// doit être entièrement transparent (sinon le recadrage a coupé le dessin : `trimCut`).
 
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -31,6 +36,9 @@ function parseArgs(argv) {
     noEyeProtect: new Set(),
     seqs: [],
     maxJumpRatio: 2.5,
+    frames: null,
+    frameW: 0,
+    frameH: 0,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -39,6 +47,13 @@ function parseArgs(argv) {
     else if (a === '--cols') args.cols = Number(next());
     else if (a === '--rows') args.rows = Number(next());
     else if (a === '--count') args.count = Number(next());
+    else if (a === '--frames') {
+      const j = JSON.parse(readFileSync(resolve(next()), 'utf8'));
+      const sh = j.sheet ?? j;
+      args.frames = sh.frames;
+      args.frameW = sh.w;
+      args.frameH = sh.h;
+    }
     else if (a === '--outline') args.outline = Number(next());
     else if (a === '--min-hole-px') args.minHolePx = Number(next());
     else if (a === '--max-jump') args.maxJumpRatio = Number(next());
@@ -54,6 +69,7 @@ function parseArgs(argv) {
     console.error('Usage : node tools/check_spritesheet.mjs --sheet <chemin> --cols <N> --rows <M> [--outline 5] [--eye-box x1,y1,x2,y2] [--no-eye-protect 2] [--seq nom:0,1,...] [--loop nom:...]');
     process.exit(2);
   }
+  if (args.frames) args.count = args.frames.length;
   if (!args.count) args.count = args.cols * args.rows;
   return args;
 }
@@ -87,15 +103,15 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto(origin);
-  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs }) => {
+  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH }) => {
     const im = await new Promise((r, j) => {
       const el = new Image();
       el.onload = () => r(el);
       el.onerror = j;
       el.src = `${origin}/sheet`;
     });
-    const cellW = Math.floor(im.width / cols);
-    const cellH = Math.floor(im.height / rows);
+    const cellW = frames ? frameW : Math.floor(im.width / cols);
+    const cellH = frames ? frameH : Math.floor(im.height / rows);
     const borderDist = Math.ceil(outline) + 2;
     const noProt = new Set(noEyeProtect);
 
@@ -108,12 +124,41 @@ try {
     const whiteHoles = [];
     const closedEyeWhites = [];
     const clippedEdges = [];
+    const trimCut = [];
+
+    // Planche recadrée : le bord de chaque rectangle doit être entièrement transparent.
+    if (frames) {
+      const ac = document.createElement('canvas');
+      ac.width = im.width;
+      ac.height = im.height;
+      const actx = ac.getContext('2d', { willReadFrequently: true });
+      actx.drawImage(im, 0, 0);
+      const ad = actx.getImageData(0, 0, im.width, im.height).data;
+      const op = (x, y) => ad[(y * im.width + x) * 4 + 3] > 8;
+      frames.forEach(([x, y, w, h, ox, oy], idx) => {
+        let n = 0;
+        for (let i = 0; i < w; i++) {
+          if (oy > 0 && op(x + i, y)) n++;
+          if (oy + h < cellH && op(x + i, y + h - 1)) n++;
+        }
+        for (let j = 0; j < h; j++) {
+          if (ox > 0 && op(x, y + j)) n++;
+          if (ox + w < cellW && op(x + w - 1, y + j)) n++;
+        }
+        if (n > 0) trimCut.push({ cell: idx, opaqueBorderPx: n });
+      });
+    }
 
     for (let idx = 0; idx < count; idx++) {
       const col = idx % cols;
       const row = Math.floor(idx / cols);
       ctx.clearRect(0, 0, cellW, cellH);
-      ctx.drawImage(im, col * cellW, row * cellH, cellW, cellH, 0, 0, cellW, cellH);
+      if (frames) {
+        const [fx, fy, fw, fh, ox, oy] = frames[idx];
+        ctx.drawImage(im, fx, fy, fw, fh, ox, oy, fw, fh);
+      } else {
+        ctx.drawImage(im, col * cellW, row * cellH, cellW, cellH, 0, 0, cellW, cellH);
+      }
       const id = new Uint8ClampedArray(ctx.getImageData(0, 0, cellW, cellH).data);
       pixels.push(id);
 
@@ -211,7 +256,7 @@ try {
       };
     });
 
-    return { width: im.width, height: im.height, cellW, cellH, count, whiteHoles, closedEyeWhites, clippedEdges, seqReports };
+    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, closedEyeWhites, clippedEdges, trimCut, seqReports };
   }, {
     origin,
     cols: args.cols,
@@ -222,16 +267,20 @@ try {
     eyeBox: args.eyeBox,
     noEyeProtect: [...args.noEyeProtect],
     seqs: args.seqs,
+    frames: args.frames,
+    frameW: args.frameW,
+    frameH: args.frameH,
   });
 
   console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || badSeq.length > 0;
+  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,
       closedEyeWhites: report.closedEyeWhites.length,
       clippedEdges: report.clippedEdges.length,
+      trimCut: report.trimCut.length,
       badSeq,
     });
     process.exitCode = 1;

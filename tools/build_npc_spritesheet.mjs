@@ -5,7 +5,8 @@
 //  1. Extraction des images natives vidéo via FFmpeg (si non déjà extraites) ;
 //  2. Détourage fond uni + vidage des trous internes fermés (zone yeux propre au personnage) ;
 //  3. Clignements haute résolution (mi-clos, fermé) peints avant réduction avec teinte peau locale ;
-//  4. Recadrage serré (buste ou corps entier) à la taille exacte 4K Fin (1:1) ;
+//  4. Cadrage (buste ou corps entier) à la taille exacte 4K Fin (1:1) ; option `cell.trim` :
+//     recadrage serré de chaque image sur une planche compacte (cadre propre + position d'origine) ;
 //  5. Recalibrage HSL par bandes sur l'image de référence + netteté 3×3 + liseré papier blanc ;
 //  6. Calcul automatique des durées exactes par image depuis les numéros vidéo (|Δf| / ips) ;
 //  7. Export planche WebP + planche contact + zoom clignement + JSON prêt pour places/*.json ;
@@ -272,7 +273,11 @@ try {
   };
   const hslCfg = cfg.hslCalibration ?? { enabled: Boolean(refPath) };
 
-  const res = await page.evaluate(async ({ origin, hasRef, hasBg, items, cell, cols, rows, cutCfg, hslCfg, blinkCfg, previewCfg }) => {
+  const trimCfg = cfg.cell.trim
+    ? { pad: cfg.cell.trimPad ?? 1, gutter: cfg.cell.trimGutter ?? 4, align: cfg.cell.trimAlign ?? 2 }
+    : null;
+
+  const res = await page.evaluate(async ({ origin, hasRef, hasBg, items, cell, cols, rows, cutCfg, hslCfg, blinkCfg, previewCfg, trimCfg }) => {
     const load = (src) => new Promise((r, j) => { const im = new Image(); im.onload = () => r(im); im.onerror = j; im.src = src; });
 
     function rgbToHsl(r, g, b) {
@@ -689,11 +694,68 @@ try {
       cells.push(c);
     }
 
+    // Recadrage serré par image (option cell.trim) : chaque case est rognée au plus près de son
+    // dessin (alpha > 0, + `trimPad` px transparents), puis rangée sur une planche compacte. Chaque
+    // image garde son cadre propre (w × h) et sa position d'origine (ox, oy) : le jeu la replace au
+    // même endroit, même point d'appui, aucun saut (Texture PixiJS avec `orig` + `trim`).
+    let trimFrames = null;
     const sheet = document.createElement('canvas');
-    sheet.width = cols * cell.w;
-    sheet.height = rows * cell.h;
-    const sctx = sheet.getContext('2d');
-    for (let i = 0; i < cells.length; i++) sctx.drawImage(cells[i], (i % cols) * cell.w, Math.floor(i / cols) * cell.h);
+    if (trimCfg) {
+      const pad = trimCfg.pad;
+      const gut = trimCfg.gutter;
+      const align = trimCfg.align;
+      const boxes = cells.map((cv) => {
+        const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cell.w, cell.h).data;
+        let x1 = cell.w, y1 = cell.h, x2 = -1, y2 = -1;
+        for (let y = 0; y < cell.h; y++) {
+          for (let x = 0; x < cell.w; x++) {
+            if (d[(y * cell.w + x) * 4 + 3] > 0) {
+              if (x < x1) x1 = x; if (x > x2) x2 = x;
+              if (y < y1) y1 = y; if (y > y2) y2 = y;
+            }
+          }
+        }
+        if (x2 < 0) return { ox: 0, oy: 0, w: 1, h: 1 };
+        const ox = Math.max(0, x1 - pad), oy = Math.max(0, y1 - pad);
+        return { ox, oy, w: Math.min(cell.w, x2 + 1 + pad) - ox, h: Math.min(cell.h, y2 + 1 + pad) - oy };
+      });
+      // Rangement en étagères (images triées par hauteur), largeur choisie pour la plus petite surface.
+      const up = (v) => Math.ceil(v / align) * align;
+      const order = boxes.map((b, i) => i).sort((a, b) => boxes[b].h - boxes[a].h || boxes[b].w - boxes[a].w || a - b);
+      const pack = (W) => {
+        const pos = new Array(boxes.length);
+        let x = 0, y = 0, shelfH = 0, usedW = 0;
+        for (const i of order) {
+          const b = boxes[i];
+          if (x > 0 && x + b.w > W) { x = 0; y = up(y + shelfH + gut); shelfH = 0; }
+          pos[i] = { x, y };
+          usedW = Math.max(usedW, x + b.w);
+          shelfH = Math.max(shelfH, b.h);
+          x = up(x + b.w + gut);
+        }
+        return { pos, W: usedW, H: y + shelfH };
+      };
+      const maxW = Math.max(...boxes.map((b) => b.w));
+      let best = null;
+      for (let W = maxW; W <= 4096; W += align) {
+        const p = pack(W);
+        if (p.H > 4096) continue;
+        if (!best || p.W * p.H < best.W * best.H || (p.W * p.H === best.W * best.H && Math.abs(p.W - p.H) < Math.abs(best.W - best.H))) best = p;
+      }
+      sheet.width = best.W;
+      sheet.height = best.H;
+      const sctx = sheet.getContext('2d');
+      trimFrames = boxes.map((b, i) => {
+        const { x, y } = best.pos[i];
+        sctx.drawImage(cells[i], b.ox, b.oy, b.w, b.h, x, y, b.w, b.h);
+        return [x, y, b.w, b.h, b.ox, b.oy];
+      });
+    } else {
+      sheet.width = cols * cell.w;
+      sheet.height = rows * cell.h;
+      const sctx = sheet.getContext('2d');
+      for (let i = 0; i < cells.length; i++) sctx.drawImage(cells[i], (i % cols) * cell.w, Math.floor(i / cols) * cell.h);
+    }
 
     // Planche contact (miniatures lisibles)
     const TW = Math.min(180, Math.round(cell.w * 0.55));
@@ -756,6 +818,9 @@ try {
 
     return {
       totalHolesCleared,
+      trimFrames,
+      sheetW: sheet.width,
+      sheetH: sheet.height,
       sheetPng: sheet.toDataURL('image/png').split(',')[1],
       contactPng: contact.toDataURL('image/png').split(',')[1],
       zoomPng,
@@ -772,7 +837,22 @@ try {
     hslCfg,
     blinkCfg: cfg.blink?.enabled === false ? null : (cfg.blink ?? null),
     previewCfg: args.skipPreview ? null : (cfg.preview ?? null),
+    trimCfg,
   });
+
+  // Recadrage serré : la planche devient compacte, le bloc `sheet` décrit chaque image
+  // ([x, y, w, h, ox, oy] : rectangle sur la planche + position dans son cadre d'origine w × h).
+  let outW = sheetW, outH = sheetH;
+  if (res.trimFrames) {
+    outW = res.sheetW;
+    outH = res.sheetH;
+    delete sheetBlock.cols;
+    delete sheetBlock.rows;
+    sheetBlock.frames = res.trimFrames;
+    const gridMpx = sheetMpx;
+    const trimMpx = Number(((outW * outH) / 1e6).toFixed(2));
+    console.log(`Recadrage serré : ${outW}×${outH} px (${trimMpx} Mpx) au lieu de ${sheetW}×${sheetH} px (${gridMpx} Mpx) → gain ${(gridMpx - trimMpx).toFixed(2)} Mpx (${Math.round((1 - trimMpx / gridMpx) * 100)} %)`);
+  }
 
   // Écriture des sorties principales
   const sheetWebp = resolve(cfg.outputs.sheetWebp);
@@ -798,7 +878,7 @@ try {
   if (cfg.outputs.sheetJson) {
     const p = resolve(cfg.outputs.sheetJson);
     mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, JSON.stringify({ size: [sheetW, sheetH], sheet: sheetBlock }, null, 2));
+    writeFileSync(p, JSON.stringify({ size: [outW, outH], sheet: sheetBlock }, null, 2));
   }
 
   // Aperçus côte à côte optionnels (vidéo source ×1 à gauche vs PNJ en décor ×1 à droite)
