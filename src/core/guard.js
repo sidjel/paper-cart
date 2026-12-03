@@ -13,6 +13,8 @@
 // hero : le marcheur (core/movement.js), lu seulement (x, z, hasTarget, tx).
 // input : commandes du pas (moveX < 0 : vers la gauche).
 
+import { createRng } from './rng.js';
+
 // x de la barrière à la profondeur z (elle est en biais).
 export function barrierX(g, z) {
   return g.barrier.x0 + z * g.barrier.slope;
@@ -53,4 +55,139 @@ export function stepGuard(s, g, hero, input, speed, dt, footRx = 0) {
     return 'stop';
   }
   return null;
+}
+
+// ── Animation de l'agent (séance 106) : planche tirée de la vidéo de l'auteur (outil tools/build_npc_spritesheet.mjs).
+// sheet (données du lieu) : { neutral, blink: [{ f, dt }], raise: [{ f, dt }], talkFrom, talk: [{ f, dt }] }.
+// - au repos : bras croisés (image neutre), avec un clignement de temps en temps (hasard à graine) ;
+// - alerte (il interpelle ou crie « Stop ! ») : il lève la main en suivant `raise` à la vitesse de la vidéo
+//   (chaque image porte sa durée dt), puis la tient levée ; s'il parle une fois le bras tendu
+//   (position ≥ talkFrom), il passe sur sa boucle de parole ;
+// - fin de l'alerte : il baisse le bras en rejouant `raise` à l'envers, depuis là où il en est (aucun saut,
+//   même si l'alerte revient en cours de route).
+// « Réduire les animations » (ou vitesse nulle) : pas de mouvement du bras, la pose « main levée » apparaît
+// directement pendant l'alerte ; pas de clignement ; la parole tourne à mi-vitesse (comme l'hôtesse).
+
+const EPS = 1e-9; // évite qu'un cumul décimal reste juste sous une durée
+
+export function createGuardAnim(seed = 20261203) {
+  return { mode: 'idle', pos: -1, step: 0, elapsed: 0, blinkWait: -1, frame: 0, rng: createRng(seed) };
+}
+
+function scheduleBlink(anim, p) {
+  const lo = Math.max(0.5, p.blinkMin ?? 3);
+  anim.blinkWait = anim.rng.range(lo, Math.max(lo, p.blinkMax ?? 7));
+}
+
+function stepTalk(anim, seq, d) {
+  anim.elapsed += d;
+  let n = 0;
+  while (anim.elapsed + EPS >= seq[anim.step].dt && n++ < 64) {
+    anim.elapsed = Math.max(0, anim.elapsed - seq[anim.step].dt);
+    anim.step = (anim.step + 1) % seq.length;
+  }
+  return (anim.frame = seq[anim.step].f);
+}
+
+export function stepGuardAnim(anim, sheet, dt, alert, talking, p = {}, reduceMotion = false) {
+  const neutral = sheet?.neutral ?? 0;
+  const raise = sheet?.raise;
+  if (!raise?.length) return (anim.frame = neutral);
+  const top = raise.length - 1;
+  const talkFrom = Math.min(top, sheet.talkFrom ?? top);
+  const talk = sheet.talk?.length ? sheet.talk : null;
+  const speed = Math.max(0, p.animSpeed ?? 1);
+  const d = Math.max(0, dt) * speed;
+
+  // Parole : bras tendu et bouche qui bouge, tant que sa bulle s'écrit.
+  const canTalk = talk && talking && alert && (reduceMotion ? speed > 0 : anim.pos >= talkFrom);
+  if (canTalk) {
+    if (anim.mode !== 'talk') {
+      anim.mode = 'talk';
+      anim.step = 0;
+      anim.elapsed = 0;
+      anim.pos = top;
+      return (anim.frame = talk[0].f);
+    }
+    return stepTalk(anim, talk, reduceMotion ? d * 0.5 : d);
+  }
+  if (anim.mode === 'talk') {
+    // Fin de la parole : retour sur la main tenue levée (même image que le début de la boucle).
+    anim.mode = 'arm';
+    anim.pos = top;
+    anim.elapsed = 0;
+  }
+
+  if (reduceMotion || speed <= 0) {
+    anim.elapsed = 0;
+    anim.blinkWait = -1;
+    if (alert) {
+      anim.mode = 'arm';
+      anim.pos = top;
+      return (anim.frame = raise[top].f);
+    }
+    anim.mode = 'idle';
+    anim.pos = -1;
+    return (anim.frame = neutral);
+  }
+
+  if (alert) {
+    if (anim.mode !== 'arm') {
+      anim.mode = 'arm'; // un clignement en cours s'arrête
+      anim.pos = -1;
+      anim.elapsed = 0;
+    }
+    if (anim.pos < 0) {
+      anim.pos = 0;
+      anim.elapsed = 0;
+    } else {
+      anim.elapsed += d;
+      while (anim.pos < top && anim.elapsed + EPS >= raise[anim.pos].dt) {
+        anim.elapsed = Math.max(0, anim.elapsed - raise[anim.pos].dt);
+        anim.pos++;
+      }
+      if (anim.pos === top) anim.elapsed = 0;
+    }
+    return (anim.frame = raise[anim.pos].f);
+  }
+
+  if (anim.mode === 'arm') {
+    // Il baisse le bras : la levée jouée à l'envers.
+    anim.elapsed += d;
+    while (anim.pos >= 0 && anim.elapsed + EPS >= raise[anim.pos].dt) {
+      anim.elapsed = Math.max(0, anim.elapsed - raise[anim.pos].dt);
+      anim.pos--;
+    }
+    if (anim.pos >= 0) return (anim.frame = raise[anim.pos].f);
+    anim.mode = 'idle';
+    anim.elapsed = 0;
+    scheduleBlink(anim, p);
+    return (anim.frame = neutral);
+  }
+
+  // Au repos : un clignement de temps en temps.
+  const blink = sheet.blink;
+  if (anim.mode === 'blink' && blink?.length) {
+    anim.elapsed += d;
+    while (anim.step < blink.length && anim.elapsed + EPS >= blink[anim.step].dt) {
+      anim.elapsed = Math.max(0, anim.elapsed - blink[anim.step].dt);
+      anim.step++;
+    }
+    if (anim.step < blink.length) return (anim.frame = blink[anim.step].f);
+    anim.mode = 'idle';
+    anim.step = 0;
+    anim.elapsed = 0;
+    scheduleBlink(anim, p);
+    return (anim.frame = neutral);
+  }
+  anim.mode = 'idle';
+  if (anim.blinkWait < 0) scheduleBlink(anim, p);
+  anim.blinkWait -= d;
+  if (anim.blinkWait <= 0 && blink?.length) {
+    anim.mode = 'blink';
+    anim.step = 0;
+    anim.elapsed = 0;
+    return (anim.frame = blink[0].f);
+  }
+  return (anim.frame = neutral);
 }

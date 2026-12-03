@@ -11,9 +11,9 @@ import { createSpeakerWaves } from './speakers.js';
 import { createDebugMask } from './debugMask.js';
 import { createDebugPerspective } from './debugPerspective.js';
 import { propLevels } from './depth.js';
-import { createPoses } from './poses.js';
 import { createBirds } from './birds.js';
 import { createClouds } from './clouds.js';
+import { sheetFrameRects } from '../core/sheet.js';
 
 export function createPlaceView(renderer, place, images, common, here, proj, config, getValue, mask = null) {
   const stage = createStage(renderer, place, images, getValue);
@@ -26,9 +26,9 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   });
 
   const g = place.guard;
-  const guard = g ? createGuardView(images, g, acteurs) : null;
+  const guard = g ? createSheetView(images, g, acteurs, 'actor:guard') : null;
   const h = place.hotesse;
-  const hotesse = h ? createHotesseView(images, h, acteurs) : null;
+  const hotesse = h ? createSheetView(images, h, acteurs, 'actor:hotesse') : null;
 
   const depthRefs = props.map((p) => p.depthRef);
   let guardIdx = -1;
@@ -68,7 +68,8 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
     guard,
     hotesse,
     destroy() {
-      hotesse?.destroy?.();
+      guard?.destroy();
+      hotesse?.destroy();
       products.destroy();
       debugPerspective.destroy();
       stage.destroy();
@@ -76,59 +77,40 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   };
 }
 
-// L'agent de sécurité (A6) : un Sprite unique sur le calque acteurs, ses deux poses gérées par poses.js.
-function createGuardView(images, g, parent) {
-  const rec = images.get(g.image);
-  const size = [rec.w, rec.h];
-  const sprite = new Sprite(rec.texture);
-  sprite.label = 'actor:guard';
-  sprite.anchor.set(g.anchor[0] / size[0], g.anchor[1] / size[1]);
-  const poses = createPoses(images, sprite);
-  const idle = poses.texture(g.image);
-  const stop = poses.texture(g.stopImage);
-  poses.show(idle);
-  parent.addChild(sprite);
-  return { sprite, idle, stop, poses, size };
+// Découpe la planche d'un PNJ en sous-textures, une seule fois au chargement (0 allocation en jeu).
+// Planche recadrée (sheet.frames) : chaque Texture garde son cadre complet (orig) et sa position d'origine
+// (trim), donc le même point d'appui d'une image à l'autre. kx, ky : planche réduite au chargement (Léger).
+function createSheetFrames(rec, sheet) {
+  const kx = rec.texture.width / Math.max(1, rec.w);
+  const ky = rec.texture.height / Math.max(1, rec.h);
+  return sheetFrameRects(sheet, kx, ky).map(({ frame, orig, trim }) => new Texture({
+    source: rec.texture.source,
+    frame: new Rectangle(frame.x, frame.y, frame.w, frame.h),
+    orig: new Rectangle(0, 0, orig.w, orig.h),
+    trim: trim ? new Rectangle(trim.x, trim.y, trim.w, trim.h) : undefined,
+  }));
 }
 
-// L'hôtesse d'accueil (A8) : un Sprite unique sur le calque acteurs (derrière le héros via depthRef).
-// Si h.sheet est présent, découpe la planche unique en sous-textures une seule fois au chargement (0 allocation en jeu).
-function createHotesseView(images, h, parent) {
-  const rec = images.get(h.image);
-  let frames;
-  let size;
-  let ownedFrames = false;
-  if (h.sheet) {
-    const { cols, rows, w: sw, h: sh } = h.sheet;
-    const kx = rec.texture.width / Math.max(1, rec.w);
-    const ky = rec.texture.height / Math.max(1, rec.h);
-    frames = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        frames.push(new Texture({
-          source: rec.texture.source,
-          frame: new Rectangle(c * sw * kx, r * sh * ky, sw * kx, sh * ky),
-        }));
-      }
-    }
-    size = [sw, sh];
-    ownedFrames = true;
-  } else {
-    frames = [rec.texture];
-    size = [rec.w, rec.h];
-  }
+// Un PNJ animé par sa planche (agent de sécurité A6, hôtesse d'accueil A8) : un Sprite unique sur le
+// calque acteurs, dont on échange la texture (sous-textures préparées ici).
+function createSheetView(images, d, parent, label) {
+  const rec = images.get(d.image);
+  const frames = d.sheet ? createSheetFrames(rec, d.sheet) : [rec.texture];
+  const size = d.sheet ? [d.sheet.w, d.sheet.h] : [rec.w, rec.h];
   const sprite = new Sprite(frames[0]);
-  sprite.label = 'actor:hotesse';
-  sprite.anchor.set(h.anchor[0] / size[0], h.anchor[1] / size[1]);
-  sprite.x = h.at[0];
-  sprite.y = h.at[1];
+  sprite.label = label;
+  sprite.anchor.set(d.anchor[0] / size[0], d.anchor[1] / size[1]);
+  if (d.at) {
+    sprite.x = d.at[0];
+    sprite.y = d.at[1];
+  }
   parent.addChild(sprite);
   return {
     sprite,
     frames,
     size,
     destroy() {
-      if (ownedFrames) for (const t of frames) t.destroy(false);
+      if (d.sheet) for (const t of frames) t.destroy(false);
     },
   };
 }

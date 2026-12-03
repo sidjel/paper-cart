@@ -57,7 +57,10 @@ export const config = {
     customName: '', // le nom tapé par le joueur (choix « Autre »)
   },
   guard: {
-    speed: 260, // agent de sécurité du hall : vitesse de marche, quand il va de son poste à sa place au début (px/s)
+    speed: 260, // agent de sécurité du hall : vitesse de marche, quand il va de son poste à sa place au début (px/s ; sans effet tant que post = stand)
+    animSpeed: 1, // vitesse de ses animations (lever et baisser la main, parole, clignements ; multiplicateur, 1 = vitesse exacte de la vidéo)
+    blinkMin: 3, // écart minimal entre deux clignements d'yeux (s)
+    blinkMax: 7, // écart maximal entre deux clignements d'yeux (s)
   },
   hotesse: {
     animSpeed: 1, // hôtesse d'accueil : vitesse globale des gestes, clignements et parole (multiplicateur ; 1 = vitesse exacte de la vidéo)
@@ -275,6 +278,9 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'hotesse.blinkMin', label: 'Hôtesse : délai min entre clignements', min: 1, max: 12, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'hotesse.blinkMax', label: 'Hôtesse : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'hotesse.doubleBlinkChance', label: 'Hôtesse : chance de double clignement', min: 0, max: 1, step: 0.05 },
+  { group: 'Personnage', key: 'guard.animSpeed', label: 'Agent de sécurité : vitesse des animations (1 = vidéo)', min: 0, max: 2, step: 0.05, unit: '×' },
+  { group: 'Personnage', key: 'guard.blinkMin', label: 'Agent de sécurité : délai min entre clignements', min: 1, max: 12, step: 0.5, unit: 's' },
+  { group: 'Personnage', key: 'guard.blinkMax', label: 'Agent de sécurité : délai max entre clignements', min: 2, max: 15, step: 0.5, unit: 's' },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },

@@ -1056,7 +1056,7 @@ test('doigt qui glisse : le héros suit, et le chemin n’est calculé qu’une 
   expect(h.x).toBeGreaterThan(600); // il a suivi le doigt
 });
 
-test('A6 : l’agent va une fois au milieu ; il interpelle le héros (figé), puis « Stop ! » et le héros fait demi-tour s’il force', async ({ page }, info) => {
+test('A6 : l’agent est à sa place ; il interpelle le héros (figé), puis « Stop ! » et le héros fait demi-tour s’il force', async ({ page }, info) => {
   test.setTimeout(60_000);
   await page.evaluate(() => {
     window.paperCart.markSaid('arrivee'); // l'accueil du haut-parleur et ses pensées ont leurs propres tests
@@ -1065,8 +1065,8 @@ test('A6 : l’agent va une fois au milieu ; il interpelle le héros (figé), pu
   const guard = () => page.evaluate(() => window.paperCart.guard());
   const said = async () => (await page.evaluate(() => window.paperCart.journal())).join(' ');
   expect((await hero(page)).x).toBeGreaterThan(1000); // la partie commence à droite des portiques
-  // Au début, l'agent va de son poste à sa place, au milieu (hall 2600 px : x = 680), puis ne bouge plus.
-  await expect.poll(async () => Math.round((await guard()).x), { timeout: 15000 }).toBe(680);
+  // L'agent est déjà à sa place à l'arrivée (x = 575 : sa main levée ne passe pas derrière le portique avant), puis ne bouge plus.
+  await expect.poll(async () => Math.round((await guard()).x), { timeout: 15000 }).toBe(575);
   const z0 = (await guard()).z;
   // Vers la gauche : il lève le bras et parle (bulle au-dessus de lui) ; le héros sursaute et s'arrête.
   await page.keyboard.down('ArrowLeft');
@@ -1104,5 +1104,5 @@ test('A6 : l’agent va une fois au milieu ; il interpelle le héros (figé), pu
   expect(minX).toBeGreaterThan(700);
   await page.screenshot({ path: `test-results/captures/a6-${info.project.name}-stop.png` });
   const gd = await guard();
-  expect([Math.round(gd.x), gd.z]).toEqual([680, z0]); // l'agent n'a pas bougé
+  expect([Math.round(gd.x), gd.z]).toEqual([575, z0]); // l'agent n'a pas bougé
 });

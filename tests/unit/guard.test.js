@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { barrierX, createGuard, stepGuard } from '../../src/core/guard.js';
+import { barrierX, createGuard, createGuardAnim, stepGuard, stepGuardAnim } from '../../src/core/guard.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
 import { createProjection, scaleAt } from '../../src/scene/projection.js';
 import { config } from '../../src/config.js';
@@ -81,7 +81,7 @@ describe('agent de sécurité', () => {
     expect(barrierX(d, d.stand[1]) - d.stand[0]).toBeGreaterThanOrEqual(180); // en retrait de la barrière
     expect(accueil.spawn[0]).toBeGreaterThan(barrierX(d, accueil.spawn[1]));
     expect(isWalkable(mask, ...accueil.spawn)).toBe(true);
-    expect(accueil.images[d.image] && accueil.images[d.stopImage]).toBeTruthy();
+    expect(accueil.images[d.image]).toBeTruthy();
   });
 
   it('avec l’empreinte des pieds active, forcer contre le bord gauche du hall déclenche toujours « Stop ! »', () => {
@@ -97,5 +97,81 @@ describe('agent de sécurité', () => {
     const h = hero(minX, z);
     expect(stepGuard(s, d, h, left, 300, 1 / 60, footRx)).toBe('warn');
     expect(stepGuard(s, d, h, left, 300, 1 / 60, footRx)).toBe('stop');
+  });
+});
+
+// Planche réduite pour les essais : 0 neutre, 1-2 clignement, 3..7 levée (6 = bras tendu, 7 = sommet), 8-9 parole.
+const sheet = {
+  neutral: 0,
+  blink: [{ f: 1, dt: 0.04 }, { f: 2, dt: 0.07 }, { f: 1, dt: 0.04 }],
+  raise: [{ f: 3, dt: 0.1 }, { f: 4, dt: 0.1 }, { f: 5, dt: 0.1 }, { f: 6, dt: 0.3 }, { f: 7, dt: 0.5 }],
+  talkFrom: 3,
+  talk: [{ f: 8, dt: 0.1 }, { f: 9, dt: 0.1 }],
+};
+const play = (a, sec, alert, talking, p = {}, rm = false) => {
+  const seen = [];
+  for (let k = 0; k < Math.round(sec * 100); k++) seen.push(stepGuardAnim(a, sheet, 0.01, alert, talking, p, rm));
+  return seen;
+};
+const dedupe = (arr) => arr.filter((f, i) => f !== arr[i - 1]);
+
+describe('animation de l’agent de sécurité', () => {
+  it('au repos : bras croisés, avec un clignement de temps en temps (hasard à graine, même suite à chaque fois)', () => {
+    const a = createGuardAnim(1);
+    const seen = play(a, 20, false, false, { blinkMin: 3, blinkMax: 7 });
+    expect(seen.filter((f) => f === 2).length).toBeGreaterThan(0);
+    expect(new Set(seen)).toEqual(new Set([0, 1, 2]));
+    expect(play(createGuardAnim(1), 20, false, false, { blinkMin: 3, blinkMax: 7 })).toEqual(seen);
+  });
+
+  it('alerte : il lève la main image par image à la vitesse de la vidéo, puis la tient levée', () => {
+    const a = createGuardAnim();
+    const seen = play(a, 0.25, true, false);
+    expect(dedupe(seen)).toEqual([3, 4, 5]); // 0,1 s par image
+    expect(dedupe(play(a, 2, true, false))).toEqual([5, 6, 7]);
+    expect(dedupe(play(a, 2, true, false))).toEqual([7]); // tenue au sommet
+  });
+
+  it('il ne parle (bouche qui bouge) qu’une fois le bras tendu, puis revient sur la main levée', () => {
+    const a = createGuardAnim();
+    const early = play(a, 0.25, true, true);
+    expect(early.some((f) => f >= 8)).toBe(false); // le bras se lève encore
+    const talk = play(a, 1, true, true);
+    expect(talk.some((f) => f === 8) && talk.some((f) => f === 9)).toBe(true);
+    expect(play(a, 0.01, true, false)).toEqual([7]); // bulle écrite : main tenue
+  });
+
+  it('fin de l’alerte : il baisse le bras en rejouant la levée à l’envers, puis revient au repos', () => {
+    const a = createGuardAnim();
+    play(a, 3, true, false);
+    const down = play(a, 2, false, false);
+    expect(dedupe(down)).toEqual([7, 6, 5, 4, 3, 0]);
+  });
+
+  it('une nouvelle alerte pendant qu’il baisse le bras : il remonte depuis là où il en est, sans saut', () => {
+    const a = createGuardAnim();
+    play(a, 3, true, false);
+    play(a, 0.85, false, false); // il est redescendu à l’image 5 (0,5 s sur 7, 0,3 s sur 6)
+    expect(a.frame).toBe(5);
+    expect(dedupe(play(a, 1, true, false))[0]).toBe(5);
+  });
+
+  it('« Réduire les animations » : la main levée apparaît directement, ni levée ni clignement, parole à mi-vitesse', () => {
+    const a = createGuardAnim();
+    expect(new Set(play(a, 20, false, false, {}, true))).toEqual(new Set([0]));
+    expect(play(a, 0.01, true, false, {}, true)).toEqual([7]);
+    const talk = play(a, 0.39, true, true, {}, true);
+    expect(dedupe(talk)).toEqual([8, 9]); // 0,2 s par image au lieu de 0,1
+    expect(play(a, 0.01, false, false, {}, true)).toEqual([0]);
+  });
+
+  it('les données de l’accueil : levée tirée de la vidéo (≤ 0,1 s entre deux images en mouvement), images dans la planche', () => {
+    const s = accueil.guard.sheet;
+    expect(s.frames.length).toBeGreaterThan(0);
+    const all = [s.neutral, ...s.blink.map((x) => x.f), ...s.raise.map((x) => x.f), ...s.talk.map((x) => x.f)];
+    for (const f of all) expect(f).toBeLessThan(s.frames.length);
+    for (const st of s.raise.slice(0, s.talkFrom)) expect(st.dt).toBeLessThanOrEqual(0.1);
+    for (const st of s.talk) expect(st.dt).toBeLessThanOrEqual(0.1);
+    expect(s.talk[0].f).toBe(s.raise[s.raise.length - 1].f + 1); // la parole commence sur la main tenue levée
   });
 });

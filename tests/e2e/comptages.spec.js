@@ -193,7 +193,7 @@ test('hall : les changements de pose (héros, agent) ne créent aucun nœud ni c
     window.paperCart.markSaid('arrivee');
     for (const [k, v] of [['narrator.speed', 400], ['narrator.timedMin', 1], ['narrator.timedPerChar', 0.005]]) window.paperCart.set(k, v);
   });
-  await page.waitForTimeout(2500); // l'agent va à sa place
+  await page.waitForTimeout(2500); // le temps que tout soit en place
   const nodesBefore = await page.evaluate(() => {
     const c = window.__hallPoses;
     new MutationObserver((list) => {

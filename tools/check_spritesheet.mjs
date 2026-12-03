@@ -3,6 +3,8 @@
 // Contrôle automatiquement avant intégration :
 //  1. Aucun blanc pur interne au-delà du liseré papier (zones protégées propres au personnage ;
 //     poses « yeux fermés » testées SANS protection des yeux : 0 pixel blanc toléré dans les yeux).
+//     Un blanc relié au liseré extérieur (fente étroite remplie par le liseré, ex. entre les jambes) est
+//     rangé à part dans `outlineSlits` (informatif, ne fait pas échouer le contrôle).
 //  2. Aucun bord coupé (haut, gauche, droite) dans les cases.
 //  3. Aucun doublon exact ni saut excessif dans chaque séquence (bouclage inclus pour les boucles) ;
 //     les quasi-copies ne sont signalées que dans les pauses (jamais pour retirer une image en mouvement).
@@ -122,6 +124,7 @@ try {
 
     const pixels = [];
     const whiteHoles = [];
+    const outlineSlits = []; // fentes étroites remplies par le liseré papier (blanc relié au liseré extérieur) : informatif
     const closedEyeWhites = [];
     const clippedEdges = [];
     const trimCut = [];
@@ -211,20 +214,24 @@ try {
         for (let x = 0; x < cellW; x++) {
           const i = y * cellW + x;
           if (vis[i] || dist[i] < borderDist || !isPureWhite(i * 4)) continue;
-          let ch = 0, ct = 0, cnt = 0, sx = 0, sy = 0;
+          let ch = 0, ct = 0, cnt = 0, sx = 0, sy = 0, slit = false;
           q[ct++] = i; vis[i] = 1;
           while (ch < ct) {
             const u = q[ch++]; cnt++;
             const ux = u % cellW, uy = (u - ux) / cellW;
             sx += ux; sy += uy;
             for (const v of [ux > 0 ? u - 1 : -1, ux + 1 < cellW ? u + 1 : -1, uy > 0 ? u - cellW : -1, uy + 1 < cellH ? u + cellW : -1]) {
-              if (v < 0 || vis[v] || dist[v] < borderDist) continue;
+              if (v < 0 || vis[v]) continue;
+              if (dist[v] < borderDist) {
+                if (dist[v] > 0 && Math.min(id[v * 4], id[v * 4 + 1], id[v * 4 + 2]) >= 220) slit = true; // le blanc continue dans le liseré extérieur (crème 251,248,238 compris)
+                continue;
+              }
               if (isPureWhite(v * 4)) { vis[v] = 1; q[ct++] = v; }
             }
           }
           const cx = Math.round(sx / cnt), cy = Math.round(sy / cnt);
           const inEyes = !noProt.has(idx) && eyeBox && cx >= eyeBox[0] && cx <= eyeBox[2] && cy >= eyeBox[1] && cy <= eyeBox[3];
-          if (cnt >= minHolePx && !inEyes) whiteHoles.push({ cell: idx, px: cnt, cx, cy });
+          if (cnt >= minHolePx && !inEyes) (slit ? outlineSlits : whiteHoles).push({ cell: idx, px: cnt, cx, cy });
         }
       }
     }
@@ -256,7 +263,7 @@ try {
       };
     });
 
-    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, closedEyeWhites, clippedEdges, trimCut, seqReports };
+    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, seqReports };
   }, {
     origin,
     cols: args.cols,

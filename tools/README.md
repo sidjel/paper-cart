@@ -53,14 +53,16 @@ Extrait toutes les images natives d'une vidéo d'animation, sélectionne un cycl
 
 Outil unique lancé sur chaque planche avant présentation à l'auteur ou intégration dans le jeu :
 - vérifie l'absence de **trous blancs internes** au-delà du liseré papier blanc (avec zone yeux propre à chaque personnage via `--eye-box`), et contrôle les poses « yeux fermés » (`--no-eye-protect`) **sans aucune protection** (`0` pixel blanc toléré dans les yeux) ;
+- range à part (`outlineSlits`, informatif, sans échec) un blanc relié au liseré extérieur : fente étroite remplie par le liseré papier (entre les jambes, sous le bras) ; une fente refermée par un trait gris très fin reste comptée comme trou et se vérifie à l'œil (agent de sécurité, séance 106 : `38` fentes reconnues, `4` restantes de `35–76 px` vérifiées au zoom, choix 1A de l'auteur : liseré gardé) ;
 - vérifie qu'aucune case ne coupe le dessin sur les bords (`clippedEdges = []`) ;
 - contrôle chaque séquence (`--seq` ou `--loop` avec bouclage fin → début) contre les doublons exacts et les sauts excessifs (`ratio max/médiane`), sans jamais retirer d'images intermédiaires en mouvement.
 
 ### Exemple d'usage (à la racine du dépôt)
+Planche recadrée de l'hôtesse utilisée par le jeu (`--frames` : voir « Recadrage serré » plus bas ; une planche en grille se contrôle avec `--cols 9 --rows 8` à la place) :
 ```powershell
 node tools/check_spritesheet.mjs `
   --sheet public/art/accueil/hotesse-sheet.webp `
-  --cols 9 --rows 8 --outline 5 `
+  --frames _assets_stock/hotesse_v1/hotesse_sheet.json --outline 5 `
   --eye-box 44,54,188,146 --no-eye-protect 2 `
   --seq droite:0,3,4,5,6,7,8,9,10,11,10,9,8,7,6,5,4,3,0 `
   --seq gauche:0,12,13,14,15,16,17,18,19,20,19,18,17,16,15,14,13,12,0 `
@@ -87,7 +89,7 @@ npm run build:npc -- --config _assets_stock/<personnage>/<personnage>_config.jso
 ```
 
 ### Exemple exact utilisé pour l'hôtesse d'accueil (`public/art/accueil/hotesse-sheet.webp`)
-Reproduit la planche `2 520 × 2 560 px` (`72` images `9×8`, `280 × 320 px` = 1:1 en 4K `Fin`, `12 i/s` en mouvement) à l'identique (même SHA-256) :
+Sans `"trim"`, reproduit la planche en grille `2 520 × 2 560 px` (`72` images `9×8`, `280 × 320 px` = 1:1 en 4K `Fin`, `12 i/s` en mouvement) à l'identique (même SHA-256). Le jeu utilise depuis la séance 106 la version recadrée : même réglage avec `"trim": true` dans `cell` (`_assets_stock/hotesse_v1/hotesse_config.json`, sortie directe dans `public/art/accueil/hotesse-sheet.webp`) :
 ```json
 {
   "sources": {
@@ -173,7 +175,7 @@ Réduit le poids de la planche sans rien changer à l'affichage :
 
 Contrôle : `node tools/check_spritesheet.mjs --sheet <planche> --frames <fichier.json>` (au lieu de `--cols` / `--rows`) replace chaque image dans son cadre avant les contrôles habituels et vérifie en plus que le bord de chaque rectangle est entièrement transparent (`trimCut = []`, sinon le recadrage a coupé le dessin).
 
-Hôtesse (séance 106) : `2 520 × 2 560` (`6,45 Mpx`) → `3 397 × 1 582` (`5,37 Mpx`), **−1,08 Mpx (−17 %)** ; gain limité car le buste remplit déjà presque toute la hauteur de sa case (`310–314 / 320 px`), seule la largeur se resserre. Les 72 images replacées dans leur cadre ont **0 px d'écart** de contour et de centre avec la planche en grille (seul le bruit de compression WebP diffère). Un personnage en pied, plus étroit que sa case, gagne bien davantage.
+Hôtesse (séance 106, intégrée au jeu) : `2 520 × 2 560` (`6,45 Mpx`) → `3 397 × 1 582` (`5,37 Mpx`), **−1,08 Mpx (−17 %)** ; gain limité car le buste remplit déjà presque toute la hauteur de sa case (`310–314 / 320 px`), seule la largeur se resserre. Les 72 images replacées dans leur cadre ont **0 px d'écart** de contour et de centre avec la planche en grille (seul le bruit de compression WebP diffère). Un personnage en pied, plus étroit que sa case, gagne bien davantage.
 
 ### Autres réglages (ajoutés pour l'agent de sécurité, séance 106)
 - `cell.align: "neutral"` : toutes les images (parole comprise) reçoivent le placement de la pose neutre. À utiliser quand tout vient d'une seule vidéo à caméra fixe : le mouvement réel (ex. un pas en avant) est gardé tel quel, sans recentrage image par image ni saut entre deux séquences.
@@ -183,7 +185,7 @@ Hôtesse (séance 106) : `2 520 × 2 560` (`6,45 Mpx`) → `3 397 × 1 582` (`5,
 - Aperçu : `preview.anchorFrac` (part du panneau au-dessus du point d'appui, défaut `0.74` ; `0.9` pour un personnage en pied) et `startSec` sur un segment `gesture` (commence au milieu du geste, ex. le retour d'un aller-retour).
 - Sans `cols` / `rows` (planche recadrée), la grille de référence de la planche contact est carrée.
 
-Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.json` (agent de sécurité, `41` images, `13,25 Mpx` recadrées au lieu de `19,96 Mpx`).
+Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.json` (agent de sécurité, `41` images, `13,25 Mpx` recadrées au lieu de `19,96 Mpx`, sortie `public/art/accueil/agent-securite-sheet.webp`). Dans le lieu, son bloc `sheet` garde la première moitié du geste « Stop » (`raise`, jusqu'au sommet) et `talkFrom` (première image bras tendu) : le jeu rejoue la levée à l'envers pour baisser le bras (`src/core/guard.js`).
 
 ### Adapter pour un autre PNJ (ex. agent de sécurité)
 - Mettre `"cropMode": "full"` (mesure sommet de la tête → semelles au sol, `anchorY` au niveau des pieds) et adapter `w`, `h`, `targetHeight` à la taille réelle en 4K `Fin`.

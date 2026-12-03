@@ -19,6 +19,34 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 106 — 03/12/2026 — Agent de sécurité origami animé, recadrage serré des planches PNJ (Claude Code)
+
+**Ce que le joueur voit de nouveau** : l'agent de sécurité du hall n'est plus un dessin provisoire : c'est le personnage origami de la vidéo de l'auteur, bras croisés, qui cligne des yeux de temps en temps. Quand le héros va vers les portiques, il décroise les bras et lève la main (« Stop ! ») à la vitesse de la vidéo, la tient levée pendant sa bulle (bouche qui bouge si la bulle s'écrit encore une fois le bras tendu), puis la baisse.
+
+**Fait** :
+- **Outil** (`tools/build_npc_spritesheet.mjs`, commits `597443b` et `fcd7ac2`) : recadrage serré par image (`"trim": true`), réglages pour un personnage en pied (`align: "neutral"`, `holeTol`, `tintTol`, pauses des allers-retours, aperçu `anchorFrac` / `startSec`), extraction compatible FFmpeg 9.1. Contrôle (`tools/check_spritesheet.mjs`) : `--frames`, `trimCut`, `megapixels`, et `outlineSlits` (fentes remplies par le liseré, informatif).
+- **Agent** (aperçu côte à côte validé par l'auteur) : planche recadrée `public/art/accueil/agent-securite-sheet.webp` (`41` images, cadre `540×880` = 1:1 en 4K `Fin`, `13,25 Mpx` au lieu de `19,96 Mpx`), 12 i/s en mouvement (une image vidéo sur deux : `0,083 s` ≤ `0,1 s` ; 10 i/s exacts impossibles avec une vidéo à 24 i/s), quasi-copies fusionnées seulement main tenue levée. Logique dans `src/core/guard.js` (`stepGuardAnim` : repos + clignements à graine, levée, parole à partir du bras tendu, baisse = levée à l'envers depuis là où il en est, « Réduire les animations » = main levée directe sans mouvement).
+- **Hôtesse** recadrée : `2520×2560` (`6,45 Mpx`) → `3397×1582` (`5,37 Mpx`), **−1,08 Mpx (−17 %)**, `0 px` d'écart de contour et de centre avec l'ancienne planche (preuve en séance, images replacées dans leur cadre).
+- **Jeu** : `src/core/sheet.js` (découpe grille ou recadrée, profil `Léger` compris) + `createSheetView` commun dans `src/scene/placeView.js` (Textures PixiJS `orig` + `trim` : même cadre, même point d'appui) ; `src/game/guard.js` joue la planche ; dessins provisoires `agent-securite*.svg` retirés ; `CREDITS.md` à jour.
+- **Accueil mesuré** : `36,78 Mpx` et `124` images (budget fixe `40` / `160`) ; `0` nœud, canevas ou élément créé en jeu.
+
+**Décisions prises seul (à confirmer)** :
+- « Validé, intègre » pris comme les 3 recommandations : **1A** liseré gardé dans les fentes étroites, **2A** clignement tel quel, **3A** l'agent est déjà à sa place à l'arrivée (`post = stand` ; la logique de déplacement reste dans le code, pilotée par les données).
+- **Place de l'agent `x 680 → 575`** : sa main levée s'étend de `136 px` vers la droite et passait derrière le portique avant (capture). À 575, la main se voit devant les portes vitrées (captures PC, téléphone, WebGL).
+
+**Vérifié en local (PC Windows)** :
+- `npm test` : **38/38 fichiers, 298/298 tests** + Knip `0` ; `npm run build` vert.
+- Série E2E complète en local (`npx playwright test --reporter=dot`, PC + téléphone simulé + WebGL) : **132/132 verts, 0 échec, 61 sautés** (8,0 min) ; tests de l'agent (A6) et des comptages mis à jour (place `x = 575`).
+- Captures pendant le « Stop ! » (canevas PC, téléphone simulé, WebGL local) : main visible, bulle au-dessus de la tête, taille cohérente avec le héros et l'hôtesse.
+- Contrôle des planches : hôtesse **OK** ; agent : `0` bord coupé, `0` coupure du recadrage, yeux fermés OK, séquences sans doublon (stop `2,15`, parole `2,09`), `38` fentes de liseré reconnues, **`4` petites zones blanches restantes (`35–76 px`)** vérifiées au zoom : liseré refermé par un trait gris (pas du fond) ; le contrôle reste donc en échec sur ce seul point.
+- **Pas vérifié ici** : PC 4K réel, téléphone réel (Oppo Reno 2), diagnostic auto (lancé par l'auteur).
+
+**Quoi essayer** : aller vers les portiques (bulle, main levée, retour), forcer contre la barrière (« Stop ! »), ⚙ « Agent de sécurité : vitesse des animations » (1 = vidéo), « Réduire les animations ».
+
+**Réglages ajoutés (⚙)** : `guard.animSpeed`, `guard.blinkMin`, `guard.blinkMax`.
+
+**Proposition pour la suite** : décider de la vitesse de levée (≈ 2 s jusqu'au bras tendu : la bouche bouge rarement car la bulle a fini de s'écrire avant).
+
 ## Séance 105 — 03/12/2026 — Outil générique de fabrication de planche PNJ (`tools/build_npc_spritesheet.mjs`)
 
 **Fait** :

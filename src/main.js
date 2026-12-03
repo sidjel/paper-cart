@@ -1027,7 +1027,7 @@ function render() {
   const emotion = voices.emotion(walker.moving);
   sprite.render(shown.x, shown.y, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
   sprite.setLevel(shown.level);
-  guard.render(a);
+  guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
   chariot.render(a, depthRefs);
   pile.render(time);
   hud.setSkip(voices.canSkip() && !sm.is('pause') && !sm.is('menu'));
