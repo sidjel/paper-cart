@@ -57,7 +57,7 @@ function createRadialTexture(cw, ch, stops) {
 // Textures radiales des ombres au sol, générées une seule fois au démarrage et partagées par le héros et les PNJ
 // (agent, mamie : choix 1A, séance 108). Jamais détruites (les lieux ne détruisent pas les textures).
 let groundShadow = null;
-export function groundShadowTextures() {
+function groundShadowTextures() {
   if (!groundShadow) {
     groundShadow = {
       outer: createRadialTexture(256, 128, [
