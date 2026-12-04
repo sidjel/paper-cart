@@ -12,6 +12,12 @@
 //     (--body-band, part de la hauteur de la case, défaut 0.24,0.62), au plus --max-dark-px pixels opaques de
 //     luminosité < --dark-lum par image (défauts 20 et 30) ; sinon, plancher des noirs de l'outil (cutout.darkFloor).
 //     --body-band off : contrôle désactivé (personnage réellement vêtu de noir, à justifier).
+//  5. (séance 111) Même personnage d'une vue à l'autre (profil, face, dos tirés de vidéos différentes) :
+//     --views profil:1-15,face:16-31,dos:32-51 (images de chaque vue). Pour chaque vue : hauteur du dessin
+//     (écart max --max-view-height, défaut 0.03 = 3 %) et couleur dominante de chaque bande du corps
+//     (--view-bands, part de la hauteur du dessin, défaut 0.32-0.55,0.64-0.82 : haut et bas des vêtements),
+//     écart de couleur max --max-view-de (défaut 6, ΔE ; ~2 = à peine visible, > 6 = nettement différent).
+//     Informatif (ne fait pas échouer) : largeur de la tête (12 % du haut) rapportée à la hauteur, par vue.
 //
 // Exemple :
 //   node tools/check_spritesheet.mjs \
@@ -48,6 +54,10 @@ function parseArgs(argv) {
     bodyBand: [0.24, 0.62],
     darkLum: 30,
     maxDarkPx: 20,
+    views: null,
+    viewBands: [[0.32, 0.55], [0.64, 0.82]],
+    maxViewDe: 6,
+    maxViewHeight: 0.03,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -71,6 +81,15 @@ function parseArgs(argv) {
       args.bodyBand = v === 'off' ? null : v.split(',').map(Number);
     } else if (a === '--dark-lum') args.darkLum = Number(next());
     else if (a === '--max-dark-px') args.maxDarkPx = Number(next());
+    else if (a === '--views') {
+      args.views = next().split(',').map((v) => {
+        const [name, range] = v.split(':');
+        const [a0, a1] = range.split('-').map(Number);
+        return { name, frames: Array.from({ length: a1 - a0 + 1 }, (_, k) => a0 + k) };
+      });
+    } else if (a === '--view-bands') args.viewBands = next().split(',').map((b) => b.split('-').map(Number));
+    else if (a === '--max-view-de') args.maxViewDe = Number(next());
+    else if (a === '--max-view-height') args.maxViewHeight = Number(next());
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -117,7 +136,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto(origin);
-  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH, bodyBand, darkLum, maxDarkPx }) => {
+  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH, bodyBand, darkLum, maxDarkPx, views, viewBands }) => {
     const im = await new Promise((r, j) => {
       const el = new Image();
       el.onload = () => r(el);
@@ -288,7 +307,68 @@ try {
       };
     });
 
-    return { width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, darkBody, seqReports };
+    // 5. Même personnage d'une vue à l'autre : hauteur, couleur dominante par bande, largeur de la tête.
+    const lab = ([r, g, b]) => {
+      const lin = (v) => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; };
+      const R = lin(r), G = lin(g), B = lin(b);
+      const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const X = f((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505), Y = f(0.2126 * R + 0.7152 * G + 0.0722 * B), Z = f((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089);
+      return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+    };
+    const viewReports = (views ?? []).map((v) => {
+      const per = v.frames.map((idx) => {
+        const id = pixels[idx];
+        let top = cellH, bot = -1;
+        for (let y = 0; y < cellH; y++) for (let x = 0; x < cellW; x++) if (id[(y * cellW + x) * 4 + 3] > 200) { if (y < top) top = y; bot = y; }
+        const H = bot - top + 1;
+        let hl = cellW, hr = -1;
+        for (let y = top; y < top + 0.12 * H; y++) for (let x = 0; x < cellW; x++) if (id[(y * cellW + x) * 4 + 3] > 200) { if (x < hl) hl = x; if (x > hr) hr = x; }
+        // couleur dominante : teinte la plus fréquente de la bande (histogramme de 24 teintes, pixels colorés seulement,
+        // liseré blanc exclu), puis moyenne de tous les pixels de cette famille de teinte (±22,5°), parties claires et
+        // ombrées comprises (une vue de profil a plus d'ombre : la comparer à sa seule partie la plus fréquente tromperait).
+        const bands = viewBands.map(([a, z]) => {
+          const px = [];
+          const hist = new Array(24).fill(0);
+          for (let y = Math.round(top + a * H); y < top + z * H; y++) {
+            for (let x = 0; x < cellW; x++) {
+              const k = (y * cellW + x) * 4;
+              if (id[k + 3] < 240) continue;
+              const r = id[k], g = id[k + 1], b = id[k + 2];
+              const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+              if (mx === 0 || (mx - mn) / mx < 0.12) continue;
+              const h = mx === r ? (((g - b) / (mx - mn)) * 60 + 360) % 360 : mx === g ? ((b - r) / (mx - mn)) * 60 + 120 : ((r - g) / (mx - mn)) * 60 + 240;
+              hist[Math.floor(h / 15) % 24]++;
+              px.push([h, r, g, b]);
+            }
+          }
+          const peak = (hist.indexOf(Math.max(...hist)) + 0.5) * 15;
+          const sum = [0, 0, 0, 0];
+          for (const [h, r, g, b] of px) {
+            const d = Math.abs(((h - peak + 540) % 360) - 180);
+            if (d <= 22.5) { sum[0]++; sum[1] += r; sum[2] += g; sum[3] += b; }
+          }
+          return sum[0] ? [sum[1] / sum[0], sum[2] / sum[0], sum[3] / sum[0]] : [0, 0, 0];
+        });
+        return { H, head: (hr - hl + 1) / H, bands };
+      });
+      const avg = (fn) => per.reduce((t, p) => t + fn(p), 0) / per.length;
+      return {
+        name: v.name,
+        height: Math.round(avg((p) => p.H)),
+        headWidthRel: Number(avg((p) => p.head).toFixed(3)),
+        bands: viewBands.map((_, j) => [0, 1, 2].map((c) => Math.round(avg((p) => p.bands[j][c])))),
+      };
+    });
+    const viewGaps = [];
+    for (let i = 0; i < viewReports.length; i++) {
+      for (let j = i + 1; j < viewReports.length; j++) {
+        const A = viewReports[i], B = viewReports[j];
+        const de = A.bands.map((c, k) => { const p = lab(c), q = lab(B.bands[k]); return Number(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(1)); });
+        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)) });
+      }
+    }
+
+    return { viewReports, viewGaps, width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, darkBody, seqReports };
   }, {
     origin,
     cols: args.cols,
@@ -305,11 +385,17 @@ try {
     bodyBand: args.bodyBand,
     darkLum: args.darkLum,
     maxDarkPx: args.maxDarkPx,
+    views: args.views,
+    viewBands: args.viewBands,
   });
 
   console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const failed = report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
+  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.deltaE.some((d) => d > args.maxViewDe));
+  for (const g of report.viewGaps) {
+    if (g.headRatio < 0.85) console.warn(`À vérifier : tête ${g.views} de largeur différente (rapport ${g.headRatio}) — vient-elle de la vidéo ?`);
+  }
+  const failed = badViews.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,
@@ -318,6 +404,7 @@ try {
       trimCut: report.trimCut.length,
       darkBody: report.darkBody.length,
       badSeq,
+      badViews,
     });
     process.exitCode = 1;
   }

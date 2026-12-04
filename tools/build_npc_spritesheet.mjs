@@ -700,10 +700,31 @@ try {
       const im = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const d = im.data;
       const con = g.contrast ?? 1, sat = g.saturation ?? 1, inv = 1 / (g.gamma ?? 1), bri = g.brightness ?? 0;
-      const [kr, kg, kb] = g.rgb ?? [1, 1, 1];
       const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      // Gains R, V, B par ligne : `rgb` partout, sauf dans les bandes `bands` [{ from, to, rgb }] (part de la hauteur de
+      // la case), raccordées en douceur sur `blend` px (accord d'une vidéo aux autres zone par zone : ex. de profil, la
+      // veste et la jupe plus sombres et plus orangées que de face et de dos, mais pas les cheveux — séance 111). Dans
+      // une bande, le gain ne touche que les couleurs franches (saturation ≥ `bandSat`, en douceur en dessous) : les
+      // blancs et les gris (col de chemisier, cheveux) restent tels quels.
+      const base = g.rgb ?? [1, 1, 1];
+      const H = canvas.height, blend = g.blend ?? 12, bandSat = g.bandSat ?? 0.2;
+      const rowGain = Array.from({ length: H }, (_, y) => {
+        let k = base;
+        for (const bd of g.bands ?? []) {
+          const y0 = bd.from * H, y1 = bd.to * H;
+          const w = Math.min(1, Math.max(0, Math.min(y - y0 + blend / 2, y1 - y + blend / 2) / blend));
+          if (w > 0) k = k.map((v, j) => v + (bd.rgb[j] - v) * w);
+        }
+        return k === base ? null : k;
+      });
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] === 0) continue;
+        let [kr, kg, kb] = base;
+        const rk = rowGain[Math.floor(i / 4 / canvas.width)];
+        if (rk) {
+          const mx = Math.max(d[i], d[i + 1], d[i + 2]), sw = mx ? Math.min(1, (mx - Math.min(d[i], d[i + 1], d[i + 2])) / mx / bandSat) : 0;
+          kr += (rk[0] - kr) * sw; kg += (rk[1] - kg) * sw; kb += (rk[2] - kb) * sw;
+        }
         const r = (d[i] / 255) * kr, gg = (d[i + 1] / 255) * kg, b = (d[i + 2] / 255) * kb;
         const y = 0.299 * r + 0.587 * gg + 0.114 * b;
         const y2 = Math.pow(clamp((y - 0.5) * con + 0.5 + bri), inv);
