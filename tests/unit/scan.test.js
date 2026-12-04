@@ -150,7 +150,7 @@ describe('cartes et Panier', () => {
   });
   it('les produits du rayon existent au catalogue et sont scannables depuis le sol', () => {
     const m = compileMask(place.walkMask);
-    expect(place.shelfProducts.items.length).toBe(10);
+    expect(place.shelfProducts.items.length).toBe(5); // séance 114 : « Petit-déjeuner & Épicerie », sans les produits frais
     for (const it of place.shelfProducts.items) {
       expect(catalog.products[it.product]).toBeDefined();
       // il existe un point praticable au pied de l'étagère, à portée du produit

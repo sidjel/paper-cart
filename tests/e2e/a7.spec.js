@@ -77,11 +77,11 @@ test('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son pr
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await scanState()).active, { timeout: 12000 }).toBe(false);
   await expect(page.locator('.panier-count')).toHaveText('1/1');
-  // Retour au rayon 7 : le steak (x 1440, reach === 4) ; le panier est plein → échanger la carte des œufs.
+  // Retour au rayon 7 : la bière (x 2640, reach === 4) ; le panier est plein → échanger la carte des œufs.
   await page.evaluate(() => window.paperCart.useExit('vers-rayon-a'));
   await arrivedIn(page, 'rayon-essai');
   const before = (await page.evaluate(() => window.paperCart.products())).length;
-  await walkHorizontalUntil(page, 1440, (idx) => window.paperCart.scanState().reach === idx, 4);
+  await walkHorizontalUntil(page, 2640, (idx) => window.paperCart.scanState().reach === idx, 4);
   expect((await scanState()).reach).toBe(4);
   await page.keyboard.press('Enter');
   await page.locator('.confirm button', { hasText: 'Oui' }).click();
@@ -89,7 +89,7 @@ test('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son pr
   await expect(page.locator('.panier')).toBeHidden();
   await expect.poll(async () => (await page.evaluate(() => window.paperCart.products())).length, { timeout: 12000 }).toBe(before + 1);
   const added = (await page.evaluate(() => window.paperCart.products())).at(-1);
-  expect(added).toEqual({ id: 'oeufs', x: 1440, scanned: false }); // les œufs, à la place du steak, prêts à scanner
+  expect(added).toEqual({ id: 'oeufs', x: 2640, scanned: false }); // les œufs, à la place de la bière, prêts à scanner
   expect(await page.evaluate(() => window.paperCart.scene().products.items.filter((p) => p.visible).length)).toBeGreaterThan(0);
   await page.screenshot({ path: `test-results/captures/a7-${info.project.name}-echange.png` });
 });

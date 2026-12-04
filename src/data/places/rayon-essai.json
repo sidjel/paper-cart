@@ -1,6 +1,6 @@
 {
   "id": "rayon-essai",
-  "name": "[TEMP] Rayon 1 — Essentiels & Surprises (origami V2)",
+  "name": "[TEMP] Rayon 1 — Petit-déjeuner & Épicerie (origami V2)",
   "size": [3600, 1080],
   "projection": {
     "comment": "Perspective exacte à point de fuite réel (horizonY=324, sol plat) : scale = (y - 324) / (933 - 324). Sans plafond prématuré (maxScale=2.0), le héros grandit en continu en s'approchant du Plan 1 (z=-680, scale=1.82) sans jamais donner d'effet de creux.",
@@ -386,7 +386,7 @@
     "exitAt": [2170, 220]
   },
   "looseProducts": {
-    "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient. Sur les présentoirs Maxi-Gouffre (séance 110) : lift = hauteur de la tablette au-dessus du sol (2ᵉ tablette 196, 3ᵉ tablette 136 ; séance 112 : nouveau dessin à fond de casiers en verre), x = milieu d'un casier (présentoir ± 44).",
+    "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient. Sur les présentoirs Maxi-Gouffre (séance 110) : lift = hauteur de la tablette au-dessus du sol (2ᵉ tablette 196, 3ᵉ tablette 136 ; séance 112 : nouveau dessin à fond de casiers en verre), x = milieu d'un casier (présentoir ± 44). Séance 114 (choix 1A 3A 4A de l'auteur : un vrai magasin rangé, rayon 1 « Petit-déjeuner & Épicerie », les produits frais attendent un futur rayon Frais & Surgelés) : la pizza est retirée, les œufs quittent le chariot abandonné (posés au-dessus de son bord, ils semblaient flotter) pour le présentoir n°2 ; la fleur en pot y reste, seule touche incongrue voulue.",
     "items": [
       {
         "product": "pomme",
@@ -409,7 +409,7 @@
         ]
       },
       {
-        "product": "pizza",
+        "product": "oeufs",
         "at": [2756, 110],
         "lift": 136,
         "scale": 1,
@@ -427,22 +427,11 @@
         "standAt": [
           [2844, 40]
         ]
-      },
-      {
-        "product": "oeufs",
-        "at": [1360, 120],
-        "lift": 128,
-        "scale": 0.9,
-        "on": "chariot",
-        "standAt": [
-          [1205, 120],
-          [1360, 200]
-        ]
       }
     ]
   },
   "shelfProducts": {
-    "comment": "Produits à scanner : at = [x, y] sur la scène, y = dessus de la tablette origami (486, 588 ou 692). On les scanne depuis le pied de l'étagère.",
+    "comment": "Produits à scanner : at = [x, y] sur la scène, y = dessus de la tablette origami (486, 588 ou 692). On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie ») : steak, glace et fromage retirés (frais : futur rayon Frais & Surgelés), pile et plante retirées (elles sont au rayon 2, « Entretien & Bric-à-brac »).",
     "items": [
       {
         "product": "banane",
@@ -461,28 +450,8 @@
         "at": [1260, 486]
       },
       {
-        "product": "steak",
-        "at": [1440, 588]
-      },
-      {
-        "product": "pile",
-        "at": [1620, 692]
-      },
-      {
-        "product": "glace",
-        "at": [1760, 486]
-      },
-      {
         "product": "biere",
         "at": [2640, 588]
-      },
-      {
-        "product": "plante",
-        "at": [2960, 486]
-      },
-      {
-        "product": "fromage",
-        "at": [3380, 588]
       }
     ]
   },
