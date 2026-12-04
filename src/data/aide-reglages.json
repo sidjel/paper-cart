@@ -144,7 +144,6 @@
     "mamie.turnDuration": "Mamie : durée de son retournement de feuille sur un demi-tour (gauche ↔ droite, face ↔ dos). Plus long que le héros : elle se retourne lentement. 0 : instantané.",
     "mamie.turnDuration90": "Mamie : durée de son retournement sur un quart de tour (ex. profil → face). 0 : instantané.",
     "mamie.turnInPlace": "Mamie : elle s'arrête le temps de se retourner, puis repart. Décoché : elle continue d'avancer pendant le retournement (elle glisse un peu, son image étant figée).",
-    "mamie.turnStyle": "Mamie : « Vraies images » : elle tourne sur elle-même avec des images tirées de sa vidéo (face, profil, dos). « Feuille de papier » : sa feuille se retourne comme celle du héros (torsion, reflet). Les durées ci-dessus valent pour les deux.",
     "mamie.pauseChance": "Mamie : part des trajets qui finissent devant l'étagère du fond, où elle reste de dos à regarder les produits. 0 : jamais ; 1 : toujours.",
     "mamie.pauseMin": "Mamie : durée minimale d'une pause devant l'étagère (tirée au hasard à graine entre min et max).",
     "mamie.pauseMax": "Mamie : durée maximale d'une pause devant l'étagère.",

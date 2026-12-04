@@ -118,7 +118,6 @@ test('WebGL : retournement 2.5D de la feuille sans erreur console', async ({ pag
 
 // Séance 109 (choix 6A) : la mamie se retourne comme le héros, avec le même maillage papier 2.5D sous WebGL.
 // MAMIE_SHOTS=<dossier> : retournement ralenti (4 s) et captures pendant le pivot, pour une vérification à l'œil
-// (MAMIE_STYLE=images : ses vraies images de rotation, choix 9B, au lieu de la feuille).
 test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur console', async ({ page }) => {
   test.setTimeout(90_000);
   const shots = process.env.MAMIE_SHOTS;
@@ -132,8 +131,6 @@ test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur c
     window.paperCart.markSaid('rencontre');
   });
   requireWebGL(await page.evaluate(() => window.paperCart.scene()));
-  const style = process.env.MAMIE_STYLE ?? 'papier';
-  await page.evaluate((s) => window.paperCart.set('mamie.turnStyle', s), style);
   if (shots) await page.evaluate(() => {
     window.paperCart.set('mamie.turnDuration', 4);
     window.paperCart.set('mamie.turnDuration90', 4);
@@ -158,6 +155,6 @@ test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur c
       await page.screenshot({ path: `${shots}/mamie-tour-${i}.png` });
     }
   }
-  if (style === 'papier') await page.waitForFunction(() => window.__mamie25d > 0, null, { timeout: 30_000 });
+  await page.waitForFunction(() => window.__mamie25d > 0, null, { timeout: 30_000 });
   await page.evaluate(() => { window.__mamieStop = true; });
 });

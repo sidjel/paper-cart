@@ -93,7 +93,6 @@ export const config = {
     blockZ: 50, // héros « sur sa route » : demi-profondeur de la zone devant elle (px à échelle 1)
     turnDuration: 0.9, // durée de son demi-tour (gauche ↔ droite, face ↔ dos) : plus lent que le héros (s, séance 109)
     turnDuration90: 0.5, // durée de son quart de tour (ex. profil → face) (s)
-    turnStyle: 'images', // 'images' : elle tourne sur elle-même avec les vraies images de sa vidéo « tour » (choix 9B) ; 'papier' : sa feuille se retourne comme le héros
     turnInPlace: true, // elle s'arrête le temps de se retourner, puis repart (sinon elle glisse pendant le retournement)
     bodyX: 30, // empreinte au sol de la mamie (pieds et canne), demi-largeur (px à échelle 1) : le héros la contourne
     bodyZ: 14, // empreinte au sol de la mamie, demi-profondeur (px à échelle 1)
@@ -323,10 +322,6 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'mamie.turnDuration', label: 'Mamie : durée du demi-tour (retournement)', min: 0, max: 2, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'mamie.turnDuration90', label: 'Mamie : durée du quart de tour (retournement)', min: 0, max: 2, step: 0.05, unit: 's' },
   { group: 'Personnage', key: 'mamie.turnInPlace', label: 'Mamie : s’arrête pour se retourner', type: 'bool' },
-  {
-    group: 'Personnage', key: 'mamie.turnStyle', label: 'Mamie : façon de se retourner', type: 'choice',
-    options: [['images', 'Vraies images (elle tourne)'], ['papier', 'Feuille de papier (comme le héros)']],
-  },
   { group: 'Personnage', key: 'mamie.pauseChance', label: 'Mamie : part des trajets finis devant l’étagère', min: 0, max: 1, step: 0.05 },
   { group: 'Personnage', key: 'mamie.pauseMin', label: 'Mamie : pause devant l’étagère, min', min: 0.5, max: 15, step: 0.5, unit: 's' },
   { group: 'Personnage', key: 'mamie.pauseMax', label: 'Mamie : pause devant l’étagère, max', min: 0.5, max: 20, step: 0.5, unit: 's' },
