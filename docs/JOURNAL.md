@@ -19,6 +19,14 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite 3) — 04/12/2026 — Mamie : plus d'ombre en trop sous le pied levé, de dos (Claude Code)
+
+**Ce que le joueur voit de nouveau** : de dos, plus de tache sombre au sol à côté des chaussures de la mamie quand elle lève le pied.
+
+- **Choix de l'auteur** : 1A (règle « un correctif d'image se vérifie aussi hors de sa zone visée », inscrite dans `GEMINI.md`) ; 2B (retouche à la main de l'ombre) ; question 3 (ombre des produits) réexpliquée.
+- **Fait** : gomme manuelle dans l'outil (`cell.erase`) sur les 4 images où l'ombre de la vidéo se voyait (36, 37, 46, 55), zones relevées sur une grille et vérifiées au zoom (la zone de l'image 37 mordait la chaussure : réduite). Contrôle obligatoire des vues : réussi.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E mamie, WebGL, salle de test, comptages, titre, diagnostic auto : 37 réussis, 0 échec. Vérifié au zoom sur grille. Non vérifié : PC et téléphone réels.
+
 ## Séance 112 (suite 2) — 04/12/2026 — Mamie : plus de zones blanches au cou ; le contrôle obligatoire les voit (Claude Code)
 
 **Ce que le joueur voit de nouveau** : entre les cheveux et les épaules de la mamie, plus de tache blanche ni crème (de dos, de profil, de face) : on voit le décor à travers, bordé d'un liseré fin.

@@ -908,6 +908,13 @@ try {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(cuts[i].canvas, cell.anchorX - g.centerX * scale, cell.anchorY - g.refY * scale, cuts[i].w * scale, cuts[i].h * scale);
+      // Gomme manuelle (séance 112, choix 2B de l'auteur) : cell.erase [{ cell, rects: [[x0, y0, x1, y1]] }] (coordonnées de
+      // la case, indices de la planche) : rend transparent ce que la vidéo a laissé et qu'aucun réglage ne sépare du dessin
+      // (ex. ombre portée du pied levé, de dos). Avant le liseré, qui suit alors le nouveau contour.
+      for (const er of cell.erase ?? []) {
+        if (er.cell !== i) continue;
+        for (const [x0, y0, x1, y1] of er.rects) ctx.clearRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+      }
       if (refBands) recalibrateHsl(c, it.kind === 'talk' ? talkBands : idleBands, refBands);
       gradeCanvas(c, it.cut?.match); // accord d'une vidéo aux autres (ex. vidéo « tour » plus mauve), puis
       gradeCanvas(c, cutCfg.grade); // la retouche commune à toutes les images
