@@ -30,7 +30,7 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
   - profil (même conversation, « change only the viewpoint ») ;
   - retouche si le fond n'est pas transparent ;
   - les deux images à joindre, numérotées par rôle.
-- **Retour de l'auteur (1A, 2A)** : lumière du rayon d'essai du haut, douce (✅ inscrit dans ) ; profil = un présentoir posé de côté dans un rayon. **Prompts v2** : plus de piques sur le dessus (panneau à coins arrondis, liseré doré), fond des casiers en plexiglas : pixels entièrement transparents avec de fins bords et reflets, pour voir un personnage passer derrière.
+- **Retour de l'auteur (1A, 2A)** : lumière du rayon d'essai du haut, douce (✅ inscrit dans `docs/DIRECTION_ARTISTIQUE.md`) ; profil = un présentoir posé de côté dans un rayon. **Prompts v2** : plus de piques sur le dessus (panneau à coins arrondis, liseré doré), fond des casiers en plexiglas : pixels entièrement transparents avec de fins bords et reflets, pour voir un personnage passer derrière.
 - **Règle** : la règle des prompts de `GEMINI.md` couvre maintenant aussi les images (ChatGPT Images, Nano Banana). Résumé de la documentation OpenAI : `tools/README.md` §6.
 - **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E comptages, titre, diagnostic auto : 22 réussis, 0 échec. Prompts non essayés dans ChatGPT (fait par l'auteur).
 
