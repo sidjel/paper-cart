@@ -15,11 +15,11 @@ describe('lieux : sorties et fondu', () => {
     for (const [a, b] of [['rayon-essai', 'rayon-2'], ['rayon-2', 'rayon-essai']]) {
       const ways = PLACES[a].exits.items.filter((e) => e.to === b);
       expect(ways.length, `${a} → ${b}`).toBe(1);
+      // On arrive en face, au milieu du passage du retour (séance 114 : l'arche du rayon 1 est à x 2030 et
+      // l'ouverture du rayon 2 à x 2170 ; chaque lieu a ses propres x, c'est le passage d'en face qui compte).
       for (const e of ways) {
-        const mid = (e.zone[0] + e.zone[2]) / 2;
-        expect(e.arrive[0]).toBe(mid); // même x : on arrive en face du passage
-        // et le passage du retour est au même x
-        expect(PLACES[b].exits.items.some((r) => r.to === a && (r.zone[0] + r.zone[2]) / 2 === mid)).toBe(true);
+        const back = PLACES[b].exits.items.find((r) => r.to === a);
+        expect(e.arrive[0]).toBe((back.zone[0] + back.zone[2]) / 2);
       }
     }
   });
@@ -134,7 +134,7 @@ describe('passages au doigt (séance 67)', () => {
     expect(exitTarget(rayon2.exits.items, 1500, -200)).toBe(null); // ailleurs : on marche, simplement
     expect(exitTarget(rayon2.exits.items, 2170, 100)).toBe(null); // le sol devant l'ouverture : on marche
     const aOut = rayon.exits.items.find((e) => e.id === 'vers-rayon2-a');
-    expect(exitTarget(rayon.exits.items, 2170, 600)).toEqual([(aOut.zone[0] + aOut.zone[2]) / 2, (aOut.zone[1] + aOut.zone[3]) / 2]); // l'arche centrale, au fond
+    expect(exitTarget(rayon.exits.items, 2030, 600)).toEqual([(aOut.zone[0] + aOut.zone[2]) / 2, (aOut.zone[1] + aOut.zone[3]) / 2]); // l'arche centrale, au fond
     expect(exitTarget(rayon.exits.items, 1000, 600)).toBe(null); // l'étagère : comme avant
     // Hall d'accueil (2600 px) : cliquer dans l'allée entre les deux piliers NE redirige PAS vers la sortie droite.
     expect(exitTarget(accueil.exits.items, 1970, 320)).toBe(null);

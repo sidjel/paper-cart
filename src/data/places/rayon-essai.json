@@ -182,15 +182,15 @@
   },
   "spawn": [300, 60],
   "walkMask": {
-    "comment": "x : le long du rayon ; z : profondeur (276 = au pied des étagères du fond et piliers d'arche, -680 = tout devant contre la gondole Plan 1 en perspective exacte sol plat horizonY=324). Arche centrale ouverte sur toute la largeur visuelle (x 1995–2340, prolongée jusqu'à z=335). Mur biais gauche suivi au pixel près.",
+    "comment": "x : le long du rayon ; z : profondeur (276 = au pied des étagères du fond et piliers d'arche, -680 = tout devant contre la gondole Plan 1 en perspective exacte sol plat horizonY=324). Arche centrale ouverte sur toute la largeur visuelle (x 1855–2205, prolongée jusqu'à z=335 ; séance 114 : décalée de 140 vers la gauche avec le décor aux tablettes vides). Mur biais gauche suivi au pixel près.",
     "area": [
       [-340, -680],
       [3555, -680],
       [3555, 276],
-      [2345, 276],
-      [2345, 345],
-      [1995, 345],
-      [1995, 276],
+      [2205, 276],
+      [2205, 345],
+      [1855, 345],
+      [1855, 276],
       [555, 276],
       [130, 244],
       [0, 228],
@@ -383,7 +383,7 @@
     "chariotTurnShort": [1920, -60],
     "eightDir": { "center": [2150, 20], "rx": 160, "rz": 110 },
     "sweepAt": [3260, 140],
-    "exitAt": [2170, 220]
+    "exitAt": [2030, 220]
   },
   "looseProducts": {
     "comment": "[ESSAI] Produits posés ailleurs que sur l'étagère du fond : on les scanne de profil, de face ou de dos selon où l'on se tient. Sur les présentoirs Maxi-Gouffre (séance 110) : lift = hauteur de la tablette au-dessus du sol (2ᵉ tablette 196, 3ᵉ tablette 136 ; séance 112 : nouveau dessin à fond de casiers en verre), x = milieu d'un casier (présentoir ± 44). Séance 114 (choix 1A 3A 4A de l'auteur : un vrai magasin rangé, rayon 1 « Petit-déjeuner & Épicerie », les produits frais attendent un futur rayon Frais & Surgelés) : la pizza est retirée, les œufs quittent le chariot abandonné (posés au-dessus de son bord, ils semblaient flotter) pour le présentoir n°2 ; la fleur en pot y reste, seule touche incongrue voulue.",
@@ -461,7 +461,7 @@
   },
   "aisleEndX": 3360,
   "exits": {
-    "comment": "Sorties : zone = [x1, z1, x2, z2] au sol ; une seule grande arche centrale (x = 2170) mène au rayon 2, et la sortie gauche ramène à l'accueil.",
+    "comment": "Sorties : zone = [x1, z1, x2, z2] au sol ; une seule grande arche centrale (x = 2030) mène au rayon 2, et la sortie gauche ramène à l'accueil.",
     "items": [
       {
         "id": "vers-accueil",
@@ -475,11 +475,11 @@
       },
       {
         "id": "vers-rayon2-a",
-        "zone": [2010, 305, 2330, 345],
+        "zone": [1870, 305, 2190, 345],
         "to": "rayon-2",
         "arrive": [2170, -150],
         "facing": 1,
-        "reach": [1995, 285, 2345, 2000]
+        "reach": [1855, 285, 2205, 2000]
       }
     ]
   }

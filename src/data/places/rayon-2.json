@@ -214,13 +214,13 @@
     ]
   },
   "exits": {
-    "comment": "Passage unique vers le rayon 1 : au sol, devant, au même x (2170) que l'arche centrale du rayon 1 et l'ouverture « ↓ RAYON 1 ».",
+    "comment": "Passage unique vers le rayon 1 : au sol, devant, sous l'ouverture « ↓ RAYON 1 » ; on arrive au rayon 1 sous son arche centrale (x 2030).",
     "items": [
       {
         "id": "vers-rayon-a",
         "zone": [2055, -285, 2285, -225],
         "to": "rayon-essai",
-        "arrive": [2170, 220],
+        "arrive": [2030, 220],
         "facing": 1,
         "reach": [2045, -285, 2295, -60]
       }

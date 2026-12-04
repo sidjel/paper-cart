@@ -49,15 +49,15 @@ function minEllipseEdgeDist2(poly, x, z, rx, rz) {
 describe('empreinte des pieds au sol (séance 102)', () => {
   it('reproduit les 4 cas des captures : les pieds ne peuvent plus mordre sur l’arche, les piliers ni le mur bleu', () => {
     const mRayon = compileMask(rayon.walkMask, heroFootprint(rayon));
-    // Capture 1 : montant gauche de l'arche (x = 1995) → le centre ne peut pas s'y coller
-    expect(isWalkable(mRayon, 2002, 310)).toBe(false);
+    // Capture 1 : montant gauche de l'arche (x = 1855 depuis la séance 114) → le centre ne peut pas s'y coller
+    expect(isWalkable(mRayon, 1862, 310)).toBe(false);
     // Capture 2 : pied du pilier gauche de l'arche (z = 276) → le talon ne monte plus sur le pilier
-    expect(isWalkable(mRayon, 1900, 274)).toBe(false);
+    expect(isWalkable(mRayon, 1760, 274)).toBe(false);
     // Captures 3 & 4 : mur bleu gauche et pilier « ← Accueil »
     expect(isWalkable(mRayon, 200, 247)).toBe(false);
     expect(isWalkable(mRayon, 550, 274)).toBe(false);
     // Et juste devant, à bonne distance des murs, on marche normalement
-    expect(isWalkable(mRayon, 2170, 310)).toBe(true);
+    expect(isWalkable(mRayon, 2030, 310)).toBe(true);
     expect(isWalkable(mRayon, 1900, 240)).toBe(true);
 
     const mAccueil = compileMask(accueil.walkMask, heroFootprint(accueil));

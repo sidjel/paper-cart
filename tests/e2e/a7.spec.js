@@ -25,9 +25,9 @@ const arrivedIn = (page, id) => page.waitForFunction((p) => window.paperCart.pla
 
 test('A7 : par l’ouverture de gauche, en marchant, on arrive dans le rayon 2 en face ; vers l’avant, on revient', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'clavier : PC');
-  // Aller sous l'ouverture de gauche (x 2040–2300), puis vers le fond.
+  // Aller sous l'arche centrale (x 1855–2205), puis vers le fond.
   await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.hero().x > 2150, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.paperCart.hero().x > 2010, null, { timeout: 10000 });
   await page.keyboard.up('ArrowRight');
   await page.keyboard.down('ArrowUp');
   await arrivedIn(page, 'rayon-2');
@@ -44,7 +44,7 @@ test('A7 : par l’ouverture de gauche, en marchant, on arrive dans le rayon 2 e
   await page.keyboard.down('ArrowDown');
   await arrivedIn(page, 'rayon-essai');
   await page.keyboard.up('ArrowDown');
-  expect((await hero(page)).x).toBe(2170);
+  expect((await hero(page)).x).toBe(2030);
 });
 
 test('A7 : le passage central mène en face dans le rayon 2, et retour', async ({ page }) => {
@@ -54,7 +54,7 @@ test('A7 : le passage central mène en face dans le rayon 2, et retour', async (
   await page.evaluate(() => window.paperCart.useExit('vers-rayon-a'));
   await arrivedIn(page, 'rayon-essai');
   const h = await hero(page);
-  expect([h.x, h.z]).toEqual([2170, 220]);
+  expect([h.x, h.z]).toEqual([2030, 220]);
 });
 
 test('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son produit prend la place du produit scanné', async ({ page }, info) => {
@@ -131,9 +131,9 @@ test('A7 au doigt : toucher l’ouverture du rayon de devant (en bas de l’écr
   const pt = await page.evaluate(() => window.paperCart.worldToClient(2170, -190));
   await page.touchscreen.tap(pt.x, Math.min(vp.height - 4, pt.y));
   await arrivedIn(page, 'rayon-essai');
-  expect((await hero(page)).x).toBe(2170);
+  expect((await hero(page)).x).toBe(2030);
   // Et dans l'autre sens : toucher l'ouverture de l'étagère du fond.
-  const op = await page.evaluate(() => window.paperCart.worldToClient(2170, 500));
+  const op = await page.evaluate(() => window.paperCart.worldToClient(2030, 500));
   await page.touchscreen.tap(op.x, op.y);
   await arrivedIn(page, 'rayon-2');
 });

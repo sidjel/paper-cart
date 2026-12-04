@@ -216,9 +216,9 @@ describe('coins rentrants du sol : aucun détour absurde (séance 98)', () => {
   });
 
   it('rayon 1 : aller vers l’arche centrale depuis la droite ne redescend pas vers le présentoir', () => {
-    const path = findPath(mask, 2380, 255, 2170, 315);
+    const path = findPath(mask, 2380, 255, 2030, 315);
     for (const [, z] of path) expect(z).toBeGreaterThanOrEqual(235);
-    expect(pathLength(2380, 255, path)).toBeLessThan(250);
+    expect(pathLength(2380, 255, path)).toBeLessThan(390);
   });
 
   it('rayon 2 : aller vers l’ouverture retour depuis la droite ne remonte pas vers la pile de cartons', () => {
