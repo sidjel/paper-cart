@@ -164,10 +164,10 @@
       "cooldown": 90,
       "comment": "le héros change de lieu sans son chariot (il l'a lâché derrière lui)"
     },
-    "pile_tombe": {
+    "carton_ouvert": {
       "strong": true,
       "once": true,
-      "comment": "une pile de cartons tombe (A8), la première fois"
+      "comment": "le héros ouvre le carton du rayon 2 (séance 113, choix 5A), la première fois"
     },
     "prise_papier_toilette": {
       "voice": "pensee",
@@ -549,9 +549,9 @@
       "text": "[TEMP] Vous avez oublié quelque chose, cher Client. Quelque chose avec des roues."
     },
     {
-      "id": "pile_tombe_1",
-      "trigger": "pile_tombe",
-      "text": "[TEMP] Incident au rayon 8 : chute de cartons. Un employé va intervenir. Il n'y a pas d'employé."
+      "id": "carton_ouvert_1",
+      "trigger": "carton_ouvert",
+      "text": "[TEMP] Rappel : l'ouverture des colis est réservée au personnel. Il n'y a pas de personnel."
     },
     {
       "id": "prise_papier_toilette_1",

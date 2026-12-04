@@ -22,10 +22,10 @@ describe('état du monde', () => {
     expect(here.pickups.map((p) => p.id)).toEqual(['scanette', 'panier']);
     expect(buildPickups(place, 264)).toEqual([]); // plus de présentoir dans le rayon
     expect(buildProducts(accueil, catalog, stageY)).toEqual([]); // pas de produit dans le hall
-    // Rayon 2 : le rouleau sous la pile de cartons (A8), indisponible tant qu'elle est debout.
+    // Rayon 2 : le rouleau caché dans le carton (séance 113), indisponible tant qu'il n'est pas ouvert.
     const pt = buildPickups(rayon2, 264, stageY);
     expect(pt).toHaveLength(1);
-    expect(pt[0]).toMatchObject({ id: 'papier_toilette', x: 1700, z: 230, scanned: true });
+    expect(pt[0]).toMatchObject({ id: 'papier_toilette', x: 2080, z: 251, scanned: true });
   });
   it('le monde se souvient : en revenant dans un lieu, un produit scanné est toujours scanné', () => {
     const w = createWorld();

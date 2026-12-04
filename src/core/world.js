@@ -34,8 +34,8 @@ export function buildProducts(place, catalog, stageY) {
 }
 
 // Objets à prendre : au présentoir (au fond, backZ, contre l'étagère ; on s'y présente de face), et posés
-// au sol (place.pickups : at = [x, z] ; stageY(z) : hauteur sur la scène). Un objet caché par une pile de
-// cartons (place.pile.hides) n'est pas disponible tant qu'elle n'est pas tombée (scanned : indisponible).
+// au sol (place.pickups : at = [x, z] ; stageY(z) : hauteur sur la scène). Un objet caché dans un
+// carton (place.carton.hides) n'est pas disponible tant qu'il n'est pas ouvert (scanned : indisponible).
 export function buildPickups(place, backZ, stageY) {
   const deskZ = place.accueil?.z ?? backZ;
   const desk = (place.accueil?.items ?? []).map((it) => {
@@ -45,7 +45,7 @@ export function buildPickups(place, backZ, stageY) {
     };
   });
   const floor = (place.pickups?.items ?? []).map((it) => ({
-    id: it.id, x: it.at[0], z: it.at[1], loose: true, scanned: place.pile?.hides === it.id, standAt: it.standAt, y: stageY(it.at[1]), w: it.w, h: it.h,
+    id: it.id, x: it.at[0], z: it.at[1], loose: true, scanned: place.carton?.hides === it.id, standAt: it.standAt, y: stageY(it.at[1]), w: it.w, h: it.h,
   }));
   return [...desk, ...floor];
 }

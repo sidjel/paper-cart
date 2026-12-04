@@ -43,7 +43,7 @@ export function createAudio(settings, base = '') {
   const FAMILY = {
     pas: 'pas', blip: 'texte', blipHeros: 'texte', froissement: 'papier', retourne: 'papier',
     bip: 'scanner', aspire: 'scanner', carte: 'scanner', prise: 'scanner',
-    grince: 'chariot', chute: 'chariot', annonce: 'voix', ding: 'voix',
+    grince: 'chariot', annonce: 'voix', ding: 'voix',
     aparte: 'aparte', corbeau: 'ambiance', portes: 'ambiance', menu: 'ui',
   };
   const FAMILY_LIMITS = { pas: 2, texte: 3, papier: 2, scanner: 4, voix: 2, aparte: 1, ambiance: 2, ui: 3 };
@@ -363,14 +363,6 @@ export function createAudio(settings, base = '') {
     tone('sawtooth', 2250, 1750, t + 0.1, 0.12, 0.016);
   }
 
-  // [TEMP] Une pile de cartons tombe : trois chocs sourds.
-  function chute() {
-    const t = ctx.currentTime;
-    tone('triangle', 140, 70, t, 0.18, 0.3);
-    tone('triangle', 120, 60, t + 0.12, 0.2, 0.26);
-    tone('triangle', 100, 50, t + 0.27, 0.26, 0.22);
-  }
-
   // [TEMP] Annonce au haut-parleur : « ding-dong » de magasin, deux notes douces.
   function annonce() {
     const t = ctx.currentTime;
@@ -508,7 +500,7 @@ export function createAudio(settings, base = '') {
   }
 
   const menu = () => tone('triangle', 620, 760, ctx.currentTime, 0.045, 0.14);
-  const SOUNDS = { pas: step, bip, aspire, carte, retourne, prise, decouverte, grince, chute, annonce, blip, froissement, blipHeros, aparte, corbeau, portes, ding, menu };
+  const SOUNDS = { pas: step, bip, aspire, carte, retourne, prise, decouverte, grince, annonce, blip, froissement, blipHeros, aparte, corbeau, portes, ding, menu };
 
   return {
     // Appelé au premier geste du joueur.

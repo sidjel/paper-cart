@@ -124,12 +124,12 @@ export const config = {
     bumpCount: 3, // chocs contre le décor avant que le haut-parleur s'en mêle…
     bumpWindow: 4, // …en moins de tant de secondes
   },
-  pile: {
-    reach: 30, // distance à laquelle on touche la pile (devant le héros, ou devant le chariot) (px)
-    handTime: 1.5, // à la main (ou chariot poussé doucement) : temps à pousser avant qu'elle tombe (s)
-    ramSpeed: 260, // élan du chariot qui la renverse d'un coup (vitesse du héros, px/s)
-    fallTime: 0.45, // durée de la chute (s)
-    wobble: 4, // vacillement pendant qu'on pousse (degrés)
+  carton: {
+    reach: [170, 80], // à côté du carton : écart en x et en profondeur où l'on peut l'ouvrir (px du monde)
+    holdTime: 0.6, // temps à maintenir le bouton d'action pour l'ouvrir (s) (choix 2B de l'auteur)
+    decay: 2, // relâché : vitesse à laquelle la jauge redescend (× la vitesse de remplissage)
+    openTime: 0.4, // durée de l'ouverture des rabats (s)
+    shake: 3, // tremblement du carton pendant l'effort (degrés ; 0 = immobile)
   },
   access: {
     textSize: 'normale', // taille du texte de l'interface : petite, normale, grande
@@ -371,10 +371,10 @@ export const TUNABLES = [
   { group: 'Chariot', key: 'chariot.speed', label: 'Vitesse en poussant (× marche)', min: 0.4, max: 1.2, step: 0.05 },
   { group: 'Chariot', key: 'chariot.weight', label: 'Lourdeur (démarrage, freinage ; petit = lourd)', min: 0.1, max: 1, step: 0.05 },
   { group: 'Chariot', key: 'chariot.flipTime', label: 'Retournement du chariot', min: 0, max: 0.8, step: 0.05, unit: 's' },
-  { group: 'Pile de cartons', key: 'pile.handTime', label: 'À la main : temps pour la renverser', min: 0.3, max: 5, step: 0.1, unit: 's' },
-  { group: 'Pile de cartons', key: 'pile.ramSpeed', label: 'Élan du chariot pour la renverser d’un coup', min: 50, max: 500, step: 10, unit: 'px/s' },
-  { group: 'Pile de cartons', key: 'pile.fallTime', label: 'Durée de la chute', min: 0.1, max: 1.5, step: 0.05, unit: 's' },
-  { group: 'Pile de cartons', key: 'pile.wobble', label: 'Vacillement', min: 0, max: 12, step: 0.5, unit: '°' },
+  { group: 'Carton qui s’ouvre', key: 'carton.holdTime', label: 'Temps à maintenir le bouton pour l’ouvrir', min: 0.1, max: 3, step: 0.05, unit: 's' },
+  { group: 'Carton qui s’ouvre', key: 'carton.decay', label: 'Relâché : vitesse de la jauge qui redescend', min: 0.5, max: 6, step: 0.5, unit: '×' },
+  { group: 'Carton qui s’ouvre', key: 'carton.openTime', label: 'Durée de l’ouverture', min: 0.1, max: 1.5, step: 0.05, unit: 's' },
+  { group: 'Carton qui s’ouvre', key: 'carton.shake', label: 'Tremblement pendant l’effort', min: 0, max: 10, step: 0.5, unit: '°' },
   { group: 'Chariot', key: 'chariot.drift', label: 'Roue folle (0 = réparée)', min: 0, max: 80, step: 2, unit: 'px/s' },
   { group: 'Chariot', key: 'chariot.size', label: 'Taille du chariot', min: 0.4, max: 1.4, step: 0.05 },
   { group: 'Chariot', key: 'chariot.range', label: 'Portée pour le prendre ou le lâcher', min: 50, max: 350, step: 10, unit: 'px' },

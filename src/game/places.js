@@ -8,7 +8,7 @@ import { config } from '../config.js';
 import { compileMask } from '../core/walkmask.js';
 import { clearTarget } from '../core/movement.js';
 import { enterPlace, buildProducts, buildPickups } from '../core/world.js';
-import { createPile } from '../core/pile.js';
+import { createCarton } from '../core/carton.js';
 import { exitAt, edgeBounds, edgeTouched, createEdgeWalk, stepEdgeWalk, createTransition, stepTransition, placeReady, transitionDissolve, showWait, shouldPrefetch, neighborImageUrls } from '../core/places.js';
 import { assetStats, computeRasterScale, loadImages, releaseImages } from '../scene/assets.js';
 import { createProjection, scaleAt, worldToStageY } from '../scene/projection.js';
@@ -84,7 +84,7 @@ export function createPlaces(ui, renderer, game) {
     const here = enterPlace(game.world, nextPlace.id, () => ({
       products: buildProducts(nextPlace, game.catalog, (z) => worldToStageY(nextProj, z)),
       pickups: buildPickups(nextPlace, back, (z) => worldToStageY(nextProj, z)),
-      pile: nextPlace.pile ? createPile() : null,
+      carton: nextPlace.carton ? createCarton() : null,
     }));
     const nextView = createPlaceView(renderer, nextPlace, nextImages, game.commonImages(), here, nextProj, config, game.getValue, mask);
     return { place: nextPlace, images: nextImages, proj: nextProj, mask, here, view: nextView };

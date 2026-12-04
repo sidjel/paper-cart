@@ -54,6 +54,8 @@ export function createInput({ surface, ui, settings, onAction, onTarget, onDoubl
       }
       return intent;
     },
+    // Bouton d'action maintenu au clavier ou à la manette (le bouton à l'écran : ui/hud.js).
+    actionHeld: () => keyboard.actionHeld() || gamepad.actionHeld(),
     clear,
   };
 }

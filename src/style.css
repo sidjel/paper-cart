@@ -686,6 +686,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   pointer-events: none;
   transition: opacity 0.15s;
 }
+.scan-button { overflow: hidden; isolation: isolate; }
+/* Jauge d'effort (ouvrir le carton en maintenant le bouton) : sous le texte, animée par transform seulement. */
+.scan-button .hold-fill { position: absolute; inset: 0; z-index: -1; background: rgb(61 53 42 / 0.3); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
 .scan-button small { display: block; font-size: calc(10px * var(--ts, 1)); font-weight: 400; }
 #ui > .scan-button.visible { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .panier-button.bump, .scanette-button.bump, .item-reveal-card.pop { animation: none; } }

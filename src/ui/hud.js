@@ -26,7 +26,7 @@ const HELP = {
   pad: 'Stick gauche ou croix : marcher.<br>A : scanner un produit · Y : Panier · X : lâcher ou pousser le chariot · Select : passer les dialogues · B : retour · Start : pause.<br>Dans les menus : croix pour choisir, A pour valider, LB/RB pour changer d’onglet.',
 };
 const HINT = { touch: 'Touche le sol pour marcher', keys: 'ZQSD, flèches ou clic pour marcher', pad: 'Stick gauche pour marcher' };
-const LABEL = { scanner: 'Scanner', prendre: 'Prendre', parler: 'Parler', echanger: 'Échanger', lacher: 'Lâcher', pousser: 'Pousser' };
+const LABEL = { scanner: 'Scanner', prendre: 'Prendre', ouvrir: 'Ouvrir', parler: 'Parler', echanger: 'Échanger', lacher: 'Lâcher', pousser: 'Pousser' };
 const SKIP_KEY = { touch: '', keys: 'Tab', pad: 'Select' };
 const KEY = { touch: '', keys: 'Entrée', pad: 'A' };
 
@@ -90,6 +90,21 @@ export function createHud(root, { version, onAction, device, muted, dev = true }
     scanBtn.blur();
     onAction('action');
   });
+  // Maintenu au doigt ou à la souris (ouvrir le carton) ; jauge d'effort dans le bouton (préparée une fois).
+  let held = false;
+  const holdFill = document.createElement('span');
+  holdFill.className = 'hold-fill';
+  let shownFill = -1;
+  scanBtn.addEventListener('pointerdown', (e) => {
+    held = true;
+    scanBtn.setPointerCapture?.(e.pointerId);
+  });
+  const release = () => {
+    held = false;
+  };
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) scanBtn.addEventListener(ev, release);
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => document.hidden && release());
 
   const hint = document.createElement('div');
   hint.className = 'hint';
@@ -126,14 +141,15 @@ export function createHud(root, { version, onAction, device, muted, dev = true }
   // Texte du bouton d'action : son nom, et la touche qui le déclenche sur l'appareil utilisé.
   function labelAction() {
     const label = LABEL[shownAction] ?? 'Scanner';
-    const key = KEY[shownDevice];
-    scanBtn.replaceChildren(label);
+    // Ouvrir le carton : il faut maintenir le bouton (dit sous le nom, sur tous les appareils).
+    const key = shownAction === 'ouvrir' ? `maintenir ${KEY[shownDevice]}`.trim() : KEY[shownDevice];
+    scanBtn.replaceChildren(holdFill, label);
     if (key) {
       const small = document.createElement('small');
       small.textContent = key;
       scanBtn.append(' ', small);
     }
-    scanBtn.setAttribute('aria-label', `${label} (Entrée, Espace, bouton A)`);
+    scanBtn.setAttribute('aria-label', `${label} (${shownAction === 'ouvrir' ? 'maintenir ' : ''}Entrée, Espace, bouton A)`);
   }
   let skipShown = false;
   function showDevice() {
@@ -162,7 +178,16 @@ export function createHud(root, { version, onAction, device, muted, dev = true }
       hintGone = true;
       hint.classList.add('gone');
     },
-    // Bouton d'action au doigt : 'scanner', 'prendre', 'pousser', 'lacher' ou '' (caché).
+    // Bouton d'action à l'écran maintenu (le carton s'ouvre en maintenant le bouton).
+    actionHeld: () => held,
+    // Jauge d'effort dans le bouton d'action (0 à 1) ; transform seulement, réécrite si elle change.
+    setHold(p) {
+      const v = Math.round(p * 100) / 100;
+      if (v === shownFill) return;
+      shownFill = v;
+      holdFill.style.transform = `scaleX(${v})`;
+    },
+    // Bouton d'action au doigt : 'scanner', 'prendre', 'ouvrir', 'pousser', 'lacher' ou '' (caché).
     setAction(kind) {
       scanBtn.classList.toggle('visible', kind !== '');
       if (!kind || kind === shownAction) return;

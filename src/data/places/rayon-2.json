@@ -12,13 +12,13 @@
     "maxScale": 2.0
   },
   "images": {
-    "carton-haut": {
-      "src": "art/rayon-2/carton-haut.webp",
-      "size": [360, 100]
+    "carton-ferme": {
+      "src": "art/rayon-2/carton-ferme.webp",
+      "size": [264, 144]
     },
-    "cartons": {
-      "src": "art/rayon-2/cartons.webp",
-      "size": [260, 300]
+    "carton-ouvert": {
+      "src": "art/rayon-2/carton-ouvert.webp",
+      "size": [264, 144]
     },
     "papier-toilette": {
       "src": "art/objets/papier-toilette.webp",
@@ -92,7 +92,7 @@
     },
     {
       "id": "acteurs",
-      "contains": "personnage, ombre, poussière, pile de cartons, rouleau de papier toilette, chariot, repère du point visé — triés par profondeur",
+      "contains": "personnage, ombre, poussière, carton qui s'ouvre, rouleau de papier toilette, chariot, repère du point visé — triés par profondeur",
       "hiddenBy": "la gondole de devant en bas de l'écran"
     },
     {
@@ -154,45 +154,39 @@
       [45, 232]
     ],
     "obstacles": [
-      { "name": "Pile de cartons", "points": [[1590, 165], [1810, 165], [1810, 282], [1590, 282]] }
+      { "name": "Carton", "points": [[2030, 244], [2130, 244], [2130, 282], [2030, 282]] }
     ]
   },
   "props": [
     {
-      "id": "carton-haut",
-      "image": "carton-haut",
-      "at": [1700, 264],
-      "anchor": [180, 382],
-      "depthRef": 300,
-      "comment": "Le dernier carton posé sur le haut de la gondole origami, au-dessus de la pile tombée (carton origami de l'auteur, séance 110)."
+      "id": "carton",
+      "image": "carton-ferme",
+      "openImage": "carton-ouvert",
+      "at": [2080, 250],
+      "anchor": [132, 143],
+      "depthRef": 250,
+      "perspectiveScale": 0.96,
+      "comment": "Carton « MAXI GOUFFRE » qui s'ouvre (séance 113 ; 6A : au fond, devant l'arche « Réserve (fermé) », un peu à gauche de l'arrivée du rayon 1 (on l'ouvre de côté : de face, le héros le cache) ; 10A : à hauteur du genou du héros). Fermé et ouvert : même cadre, même point d'appui (milieu du bas). [TEMP] 1re et dernière image de la vidéo d'ouverture."
     },
     {
       "id": "papier-toilette",
       "image": "papier-toilette",
-      "at": [1700, 230],
-      "anchor": [39, 78],
-      "depthRef": 232,
-      "comment": "[TEMP] Rouleau de papier toilette caché sous la pile de cartons : visible et ramassable dès qu'elle tombe."
-    },
-    {
-      "id": "cartons",
-      "image": "cartons",
-      "at": [1700, 215],
-      "anchor": [130, 292],
-      "depthRef": 215,
-      "comment": "Tas de cartons tombés du haut de l'étagère (A8), à renverser à la main ou au chariot : obstacle « Pile de cartons »."
+      "at": [2080, 251],
+      "anchor": [39, 122],
+      "depthRef": 249,
+      "perspectiveScale": 0.8,
+      "comment": "[TEMP] Rouleau de papier toilette caché dans le carton : il apparaît dans le carton ouvert (choix 3B), un 2e appui le prend."
     }
   ],
-  "pile": {
-    "comment": "A8 (séances 75-76) : pile de cartons à renverser, au chariot avec élan ou à la main (plus lentement). Cache le rouleau de papier toilette.",
-    "prop": "cartons",
-    "obstacle": "Pile de cartons",
+  "carton": {
+    "comment": "Carton qui s'ouvre (séance 113, choix 1A de l'auteur : remplace la pile de cartons) : on maintient le bouton d'action devant lui (2B) ; il cache le rouleau de papier toilette.",
+    "prop": "carton",
     "hides": "papier_toilette",
     "hidesProp": "papier-toilette"
   },
   "pickups": {
     "comment": "Objets à prendre posés au sol (pas des produits : on ne les scanne pas).",
-    "items": [{ "id": "papier_toilette", "at": [1700, 230], "w": 80, "h": 80, "standAt": [[1700, 150]] }]
+    "items": [{ "id": "papier_toilette", "at": [2080, 251], "w": 44, "h": 60, "standAt": [[2180, 240]] }]
   },
   "speakers": {
     "comment": "Haut-parleurs origami du plafond (mêmes x que le Rayon 1).",
@@ -213,7 +207,7 @@
     "exitAt": [2170, -140]
   },
   "shelfProducts": {
-    "comment": "[TEMP] 6 produits du rayon 2 calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher la pile de cartons (x=1700) ni l'arche centrale.",
+    "comment": "[TEMP] 6 produits du rayon 2 calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher le carton (x=2170) ni l'arche centrale.",
     "items": [
       { "product": "pile", "at": [820, 588] },
       { "product": "plante", "at": [1140, 486] },

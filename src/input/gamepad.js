@@ -98,6 +98,8 @@ export function createGamepad(onAction, settings, onUsed = () => {}) {
         buttons[k] = false;
       }
     },
+    // A maintenu (après un retour au repos exigé) : ouvrir le carton en maintenant le bouton.
+    actionHeld: () => wasDown[0] && !latched,
     read(out) {
       out.moveX += x;
       out.moveZ += z;

@@ -27,6 +27,9 @@ export function createProps(place, images, parent, proj) {
     sprite.y = y;
     sprite.zIndex = levels[i];
     if (def.fadeZ) sprite.alpha = 0;
+    // openImage : 2e image préchargée (même cadre, même point d'appui), montrée par setOpen (carton ouvert).
+    const closedTex = img.texture;
+    const openTex = def.openImage ? images.get(def.openImage).texture : null;
     parent.addChild(sprite);
     const prop = {
       id: def.id,
@@ -47,6 +50,10 @@ export function createProps(place, images, parent, proj) {
       },
       setVisible(v) {
         sprite.visible = Boolean(v);
+      },
+      setOpen(open) {
+        const tex = open && openTex ? openTex : closedTex;
+        if (sprite.texture !== tex) sprite.texture = tex;
       },
       setLevel(lv) {
         sprite.zIndex = lv;

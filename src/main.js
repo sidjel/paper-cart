@@ -26,7 +26,7 @@ import { focusOwner, heroFree, inGame } from './core/focus.js';
 import { assetStats, computeRasterScale, loadImages, setMaxTextureSize } from './scene/assets.js';
 import { createRenderer } from './scene/renderer.js';
 import { createPlaces } from './game/places.js';
-import { createPileWiring } from './game/pile.js';
+import { createCartonWiring } from './game/carton.js';
 import { createChariotWiring, CHARIOT_IMAGE, CHARIOT_SIZE } from './game/chariot.js';
 import { createGuardWiring } from './game/guard.js';
 import { createHotesseWiring } from './game/hotesse.js';
@@ -276,6 +276,7 @@ let pickupReach = -1;
 let shownPush = false; // le héros est montré en train de pousser
 let chariotAction = ''; // 'pousser', 'lacher' ou '' (bouton d'action)
 let hotesseAction = ''; // 'parler', 'echanger' ou '' (bouton d'action devant le comptoir)
+let cartonAction = false; // le carton fermé est à portée (bouton « Ouvrir »)
 const BLOCKED_LINE = { sans_scanette: 'sans_scanette', sans_panier: 'sans_panier', plein: 'panier_plein' };
 
 // Action (Entrée, Espace, A, bouton) : prendre ce qui est à portée au présentoir, sinon scanner, sinon hôtesse ou chariot.
@@ -286,6 +287,7 @@ function tryScan() {
     takePickup(k);
     return;
   }
+  if (carton.reachable(walker)) return; // le carton s'ouvre en maintenant le bouton (boucle de jeu)
   const i = nearestProduct(productState, walker, config.scan);
   if (i >= 0) {
     tryScanProduct(i);
@@ -365,16 +367,21 @@ function talkHotesse() {
   hud.playerMoved();
 }
 
-// Pile de cartons (A8) : poussée à la main ou renversée par l'élan du chariot.
-const pile = createPileWiring({
-  onPush: () => audio.play('froissement'),
-  onFall() {
-    audio.play('chute');
+// Carton qui s'ouvre (rayon 2, séance 113) : on maintient le bouton d'action devant lui.
+const carton = createCartonWiring({
+  onEffort(at) {
+    audio.play('froissement');
+    faceProduct(walker, at[0], at[1], config.scan.awayDepth); // le héros se tourne vers le carton
+  },
+  onOpen() {
+    audio.play('retourne');
     vibrate('fort');
-    say('pile_tombe');
+    say('carton_ouvert');
   },
   owns: (id) => !!gear[id],
 });
+// Bouton d'action maintenu (clavier, manette, bouton à l'écran), seulement quand le héros a la main.
+const actionHeld = () => !scan.active && !heroAside() && !voices.waitingAnswer() && (input.actionHeld() || hud.actionHeld());
 
 // Lâcher ou pousser le chariot, s'il est à côté (bouton d'action loin des produits, R, X, double toucher).
 function toggleChariot() {
@@ -445,7 +452,7 @@ function takePickup(k) {
   if (!takeItem(gear, pickupState, k)) return;
   if (it.id === 'scanette') sprite.setHeld('scanette', true);
   basketUi.addObject(it.id);
-  pile.taken(it.id);
+  carton.taken(it.id);
   audio.play('decouverte');
   vibrate('fort');
   marker.hide();
@@ -1065,7 +1072,7 @@ function render() {
   guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
   chariot.render(a, depthRefs);
   mamie.render(a, depthRefs, z);
-  pile.render(time);
+  carton.render(time);
   hud.setSkip(voices.canSkip() && !sm.is('pause') && !sm.is('menu'));
   // Le héros pousse : ses deux bras tendus vers la poignée, la Scanette rangée (sauf pendant un scan).
   const pushing = chariot.pushing && !scan.active;
@@ -1079,19 +1086,22 @@ function render() {
   // Au présentoir, ce qu'on peut prendre passe avant les produits.
   const free = sm.is('play') && !scan.active && !heroAside(); // pendant une conversation : ni repère ni bouton « Scanner »
   const pk = free ? nearestProduct(pickupState, walker, config.scan) : -1;
-  const reach = free && pk < 0 ? nearestProduct(productState, walker, config.scan) : -1;
+  const co = free && pk < 0 && carton.reachable(walker); // le carton fermé, à ouvrir (bouton maintenu)
+  const reach = free && pk < 0 && !co ? nearestProduct(productState, walker, config.scan) : -1;
   const asideP = voices.asideP;
   if (asideP === 0) storeTime = time; // pendant un aparté, le temps du magasin est figé
   hotesse.render(storeTime, voices.typing() && voices.narrator.voice === 'hotesse', config.display.reduceMotion);
   if (pk >= 0) products.markAt(1000 + pk, pickupState[pk].x, pickupState[pk].y - pickupState[pk].h, storeTime);
   else products.setMarker(reach, storeTime);
   // Rien à prendre ni à scanner : hôtesse d'accueil, sinon lâcher ou pousser le chariot.
-  const ha = free && pk < 0 && reach < 0 ? hotesse.action(walker, gear) : '';
-  const ca = free && pk < 0 && reach < 0 && !ha ? chariot.action() : '';
-  if (reach !== highlighted || pk !== pickupReach || ha !== hotesseAction || ca !== chariotAction) {
+  const ha = free && pk < 0 && !co && reach < 0 ? hotesse.action(walker, gear) : '';
+  const ca = free && pk < 0 && !co && reach < 0 && !ha ? chariot.action() : '';
+  hud.setHold(co ? carton.progress() : 0);
+  if (reach !== highlighted || pk !== pickupReach || co !== cartonAction || ha !== hotesseAction || ca !== chariotAction) {
     hotesseAction = ha;
     chariotAction = ca;
-    hud.setAction(pk >= 0 ? 'prendre' : reach >= 0 ? 'scanner' : ha || ca);
+    cartonAction = co;
+    hud.setAction(pk >= 0 ? 'prendre' : co ? 'ouvrir' : reach >= 0 ? 'scanner' : ha || ca);
     highlighted = reach;
     pickupReach = pk;
   }
@@ -1194,7 +1204,7 @@ function frame(now) {
         mamie.pushHero(walker); // le héros ne traverse pas la mamie : il la contourne (choix 2B, séance 108)
       }
       chariot.step(mask, stepper.step); // le chariot poussé bute contre le décor, puis suit le héros
-      pile.step(walker, intent, chariot.core(), stepper.step); // la pile de cartons, poussée à la main ou au chariot
+      carton.step(walker, !auto && actionHeld(), stepper.step); // le carton s'ouvre en maintenant le bouton d'action
       guard.step(walker, intent, stepper.step);
       if (voices.asideP === 0) mamie.step(walker, stepper.step, studioMamiePose(heroDist)); // figée pendant un aparté, comme le temps du magasin
       stepPendingScan();
@@ -1267,7 +1277,7 @@ async function start() {
       mamie.attach(place, view, proj, mask);
       treadmill.setVisible(!!place.treadmill);
       chariot.attach(proj);
-      pile.attach(place, view, here, mask);
+      carton.attach(place, view, here);
       ({ stage, props, depthRefs, products, speakerWaves, debugMask, debugPerspective, clouds, birds } = view);
       fgLayers = place.layers
         .filter((l) => l.occluders?.length)
@@ -1281,6 +1291,7 @@ async function start() {
       pickupReach = -2;
       hotesseAction = '';
       chariotAction = '';
+      cartonAction = false;
       pendingScan = -1;
       camera.ready = false;
       lastCamTime = -1;
@@ -1423,7 +1434,7 @@ async function start() {
     hotesse: () => hotesse.info(),
     mamie: () => mamie.info(),
     chariot: () => chariot.info(),
-    pile: () => pile.info(),
+    carton: () => carton.info(),
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)
     hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget }),
     // Scanner : produit à portée, scan en cours, cartes du Panier.

@@ -33,6 +33,7 @@ const SIDE = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'righ
 // canSkip() : une réplique peut être passée (Tab sert alors à « Passer », sinon à son rôle habituel).
 export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => false) {
   const down = new Set();
+  const held = new Set(); // touches d'action gardées enfoncées (ouvrir le carton en maintenant le bouton)
 
   function isTyping(e) {
     const t = e.target;
@@ -63,6 +64,7 @@ export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => fals
     if (action === 'action' && e.target && /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (action) {
       e.preventDefault();
+      if (action === 'action' && !e.repeat) held.add(e.code);
       if (!e.repeat) onAction(action);
       return;
     }
@@ -75,7 +77,10 @@ export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => fals
       if (SIDE[e.code]) onAction(SIDE[e.code]);
     }
   });
-  window.addEventListener('keyup', (e) => down.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    down.delete(e.code);
+    held.delete(e.code);
+  });
 
   const any = (codes) => down.has(codes[0]) || down.has(codes[1]);
 
@@ -85,8 +90,11 @@ export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => fals
       out.moveX += (any(RIGHT) ? 1 : 0) - (any(LEFT) ? 1 : 0);
       out.moveZ += (any(UP) ? 1 : 0) - (any(DOWN) ? 1 : 0);
     },
+    // Le bouton d'action est-il maintenu (Entrée, Espace) ?
+    actionHeld: () => held.size > 0,
     clear() {
       down.clear();
+      held.clear();
     },
   };
 }
