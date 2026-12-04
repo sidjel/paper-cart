@@ -153,29 +153,27 @@
       [130, 244],
       [45, 232]
     ],
-    "obstacles": [
-      { "name": "Carton", "points": [[2030, 244], [2130, 244], [2130, 282], [2030, 282]] }
-    ]
+    "obstacles": []
   },
   "props": [
     {
       "id": "carton",
       "image": "carton-ferme",
       "openImage": "carton-ouvert",
-      "at": [2080, 250],
+      "at": [2120, 312],
       "anchor": [132, 143],
-      "depthRef": 250,
+      "depthRef": 312,
       "perspectiveScale": 0.96,
-      "comment": "Carton « MAXI GOUFFRE » qui s'ouvre (séance 113 ; 6A : au fond, devant l'arche « Réserve (fermé) », un peu à gauche de l'arrivée du rayon 1 (on l'ouvre de côté : de face, le héros le cache) ; 10A : à hauteur du genou du héros). Fermé et ouvert : même cadre, même point d'appui (milieu du bas). [TEMP] 1re et dernière image de la vidéo d'ouverture."
+      "comment": "Carton « MAXI GOUFFRE » qui s'ouvre (séance 113 ; 2A : sur le seuil de la Réserve fermée, sous l'arche, derrière le panneau « fermé », plus loin que le sol où l'on marche (z 276) ; contre le pilier gauche, pour que le héros arrivé du rayon 1 (x 2170) ne le cache pas tout entier ; 10A : à hauteur du genou du héros). Fermé et ouvert : même cadre, même point d'appui (milieu du bas). [TEMP] 1re et dernière image de la vidéo d'ouverture."
     },
     {
       "id": "papier-toilette",
       "image": "papier-toilette",
-      "at": [2080, 251],
-      "anchor": [39, 122],
-      "depthRef": 249,
+      "at": [2120, 312],
+      "anchor": [39, 40],
+      "depthRef": 311,
       "perspectiveScale": 0.8,
-      "comment": "[TEMP] Rouleau de papier toilette caché dans le carton : il apparaît dans le carton ouvert (choix 3B), un 2e appui le prend."
+      "comment": "[TEMP] Rouleau de papier toilette caché dans le carton (point d'appui au centre) : le carton ouvert, il en jaillit et flotte au-dessus (choix 3B puis 1A, game/carton.js) ; un 2e appui le prend."
     }
   ],
   "carton": {
@@ -186,7 +184,7 @@
   },
   "pickups": {
     "comment": "Objets à prendre posés au sol (pas des produits : on ne les scanne pas).",
-    "items": [{ "id": "papier_toilette", "at": [2080, 251], "w": 44, "h": 60, "standAt": [[2180, 240]] }]
+    "items": [{ "id": "papier_toilette", "at": [2120, 312], "w": 50, "h": 40, "standAt": [[2230, 262]] }]
   },
   "speakers": {
     "comment": "Haut-parleurs origami du plafond (mêmes x que le Rayon 1).",
@@ -207,7 +205,7 @@
     "exitAt": [2170, -140]
   },
   "shelfProducts": {
-    "comment": "[TEMP] 6 produits du rayon 2 calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher le carton (x=2170) ni l'arche centrale.",
+    "comment": "[TEMP] 6 produits du rayon 2 calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher l'arche centrale (ni le carton, au pied de l'arche).",
     "items": [
       { "product": "pile", "at": [820, 588] },
       { "product": "plante", "at": [1140, 486] },

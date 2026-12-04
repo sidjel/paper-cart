@@ -25,7 +25,7 @@ describe('état du monde', () => {
     // Rayon 2 : le rouleau caché dans le carton (séance 113), indisponible tant qu'il n'est pas ouvert.
     const pt = buildPickups(rayon2, 264, stageY);
     expect(pt).toHaveLength(1);
-    expect(pt[0]).toMatchObject({ id: 'papier_toilette', x: 2080, z: 251, scanned: true });
+    expect(pt[0]).toMatchObject({ id: 'papier_toilette', x: 2120, z: 312, scanned: true });
   });
   it('le monde se souvient : en revenant dans un lieu, un produit scanné est toujours scanné', () => {
     const w = createWorld();

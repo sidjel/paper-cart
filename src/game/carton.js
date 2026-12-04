@@ -1,10 +1,12 @@
 // Carton qui s'ouvre (rayon 2, séance 113), branché sur le jeu sous PixiJS v8 : la règle est dans
 // core/carton.js, l'état dans le lieu (core/world.js). Son dessin est un prop (scene/props.js) : on échange
 // seulement l'image fermée contre l'image ouverte (préchargées, même cadre) et on le fait trembler
-// (rotation) pendant l'effort, puis rebondir un peu (échelle) quand il s'ouvre.
+// (rotation) pendant l'effort, puis rebondir un peu (échelle) quand il s'ouvre. Le rouleau libéré (un prop
+// lui aussi, point d'appui au centre) jaillit du carton et flotte au-dessus (core/carton.js rollPose) :
+// seulement position, échelle et rotation.
 
 import { config } from '../config.js';
-import { holdProgress, nearCarton, settleCarton, stepCarton } from '../core/carton.js';
+import { holdProgress, nearCarton, rollPose, settleCarton, stepCarton } from '../core/carton.js';
 
 export function createCartonWiring(game) {
   let data = null;
@@ -16,6 +18,10 @@ export function createCartonWiring(game) {
   let baseScaleY = 1;
   let shownAngle = NaN;
   let shownScale = NaN;
+  let roll = null; // pose de départ du rouleau : { y, sx, sy } (au sol, sous son point d'appui)
+  let shownLift = NaN;
+  let shownRoll = NaN;
+  let shownSpin = NaN;
 
   const hidden = () => pickups.find((p) => p.id === data.hides);
   function showHidden() {
@@ -23,6 +29,11 @@ export function createCartonWiring(game) {
     const taken = game.owns(data.hides);
     if (hidesProp) hidesProp.setVisible(state.freed && !taken);
     if (it) it.scanned = !state.freed || taken; // prenable seulement une fois libre
+    // Le toucher et le repère visent le rouleau là où il flotte (son bas, sa hauteur).
+    if (it && roll) {
+      it.h = Math.round(roll.h);
+      it.y = Math.round(roll.y - config.carton.floatLift + roll.h / 2);
+    }
   }
 
   return {
@@ -31,13 +42,19 @@ export function createCartonWiring(game) {
       state = data ? here.carton : null;
       shownAngle = NaN;
       shownScale = NaN;
+      shownLift = NaN;
+      shownRoll = NaN;
+      shownSpin = NaN;
       if (!state) return;
       pickups = here.pickups;
       prop = view.props.find((p) => p.id === data.prop) ?? null;
       hidesProp = view.props.find((p) => p.id === data.hidesProp) ?? null;
       at = place.props.find((p) => p.id === data.prop).at;
       baseScaleY = prop ? prop.sprite.scale.y : 1;
-      settleCarton(state);
+      roll = hidesProp
+        ? { y: hidesProp.sprite.y, sx: hidesProp.sprite.scale.x, sy: hidesProp.sprite.scale.y, h: hidesProp.sprite.height }
+        : null;
+      settleCarton(state, config.carton);
       prop?.setOpen(state.open);
       showHidden();
     },
@@ -75,7 +92,22 @@ export function createCartonWiring(game) {
         shownScale = k;
         prop.sprite.scale.y = baseScaleY * k;
       }
+      if (roll && hidesProp.sprite.visible) {
+        const r = rollPose(state.float, config.carton, still);
+        if (r.lift !== shownLift) {
+          shownLift = r.lift;
+          hidesProp.sprite.y = roll.y - r.lift;
+        }
+        if (r.scale !== shownRoll) {
+          shownRoll = r.scale;
+          hidesProp.sprite.scale.set(roll.sx * r.scale, roll.sy * r.scale);
+        }
+        if (r.spin !== shownSpin) {
+          shownSpin = r.spin;
+          hidesProp.setRotation(r.spin);
+        }
+      }
     },
-    info: () => (state ? { open: state.open, freed: state.freed, hold: state.hold, anim: state.anim } : null),
+    info: () => (state ? { open: state.open, freed: state.freed, hold: state.hold, anim: state.anim, float: state.float } : null),
   };
 }

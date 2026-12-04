@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createCarton, nearCarton, stepCarton, holdProgress, settleCarton } from '../../src/core/carton.js';
+import { createCarton, nearCarton, stepCarton, holdProgress, settleCarton, rollPose } from '../../src/core/carton.js';
 
-const P = { holdTime: 0.6, decay: 2, openTime: 0.4 };
+const P = { holdTime: 0.6, decay: 2, openTime: 0.4, hopTime: 0.5, floatLift: 75, floatBob: 5 };
 const DT = 1 / 60;
 const run = (c, near, holding, secs, events = []) => {
   for (let t = 0; t < secs - 1e-9; t += DT) {
@@ -54,22 +54,49 @@ describe('carton qui s’ouvre (rayon 2, séance 113)', () => {
     expect(run(c, true, false, 0.3)).toEqual(['libre']);
   });
 
-  it('à portée : à côté du carton, à sa profondeur (ou tout contre lui) ; trop loin ou trop en avant, non', () => {
-    const at = [2080, 250];
+  it('à portée : au seuil de la Réserve, devant le carton ou un peu de côté ; trop loin ou trop en avant, non', () => {
+    const at = [2120, 312]; // sous l'arche, plus loin que le sol où l'on marche (z ≤ 276)
     const reach = [170, 80];
-    expect(nearCarton(at, { x: 2180, z: 240 }, reach)).toBe(true); // à droite
-    expect(nearCarton(at, { x: 1960, z: 260 }, reach)).toBe(true); // à gauche
-    expect(nearCarton(at, { x: 2080, z: 200 }, reach)).toBe(true); // tout contre, devant
-    expect(nearCarton(at, { x: 2280, z: 240 }, reach)).toBe(false);
-    expect(nearCarton(at, { x: 2180, z: 150 }, reach)).toBe(false);
+    expect(nearCarton(at, { x: 2170, z: 262 }, reach)).toBe(true); // arrivé du rayon 1, tout droit
+    expect(nearCarton(at, { x: 2230, z: 262 }, reach)).toBe(true); // un peu à droite
+    expect(nearCarton(at, { x: 1970, z: 262 }, reach)).toBe(true); // à gauche
+    expect(nearCarton(at, { x: 2300, z: 262 }, reach)).toBe(false);
+    expect(nearCarton(at, { x: 2170, z: 200 }, reach)).toBe(false);
   });
 
-  it('en revenant dans le lieu : ouvert reste ouvert, sans rejouer ; fermé, jauge vide', () => {
-    const open = { open: true, hold: 0, anim: 0.3, freed: false };
-    settleCarton(open);
-    expect(open).toMatchObject({ anim: 1, freed: true });
-    const closed = { open: false, hold: 0.4, anim: 0, freed: false };
-    settleCarton(closed);
+  it('en revenant dans le lieu : ouvert reste ouvert, sans rejouer l’ouverture ni l’envol ; fermé, jauge vide', () => {
+    const open = { open: true, hold: 0, anim: 0.3, freed: false, float: 0 };
+    settleCarton(open, P);
+    expect(open).toMatchObject({ anim: 1, freed: true, float: P.hopTime });
+    expect(rollPose(open.float, P, false)).toEqual({ lift: P.floatLift, scale: 1, spin: 0 });
+    const closed = { open: false, hold: 0.4, anim: 0, freed: false, float: 0 };
+    settleCarton(closed, P);
     expect(closed.hold).toBe(0);
+  });
+
+  it('le rouleau libéré jaillit du fond du carton en tournant, dépasse un peu, puis flotte au-dessus', () => {
+    const c = createCarton();
+    run(c, true, true, 0.62);
+    run(c, true, false, 0.4); // fin de l’ouverture : libre
+    expect(c.freed).toBe(true);
+    const start = rollPose(0, P, false);
+    expect(start.lift).toBeCloseTo(0.4 * P.floatLift);
+    expect(start.scale).toBeLessThan(0.5);
+    expect(start.spin).toBe(360);
+    const lifts = [];
+    for (let t = 0; t <= P.hopTime; t += 0.01) lifts.push(rollPose(t, P, false).lift);
+    expect(Math.max(...lifts)).toBeGreaterThan(P.floatLift); // dépasse un peu
+    expect(rollPose(P.hopTime, P, false)).toEqual({ lift: P.floatLift, scale: 1, spin: 0 }); // posé, sans saut
+    const bob = [];
+    for (let t = P.hopTime; t < P.hopTime + 3; t += 0.05) bob.push(rollPose(t, P, false).lift);
+    expect(Math.max(...bob)).toBeCloseTo(P.floatLift + P.floatBob, 0);
+    expect(Math.min(...bob)).toBeCloseTo(P.floatLift - P.floatBob, 0);
+    const f = c.float;
+    run(c, true, false, 0.5);
+    expect(c.float).toBeCloseTo(f + 0.5); // le temps de jeu fait flotter (figé en pause)
+  });
+
+  it('« réduire les animations » : le rouleau est immobile au-dessus du carton', () => {
+    for (const t of [0, 0.2, 3]) expect(rollPose(t, P, true)).toEqual({ lift: P.floatLift, scale: 1, spin: 0 });
   });
 });

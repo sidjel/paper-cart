@@ -38,6 +38,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - **Tests** : `npm test` (vitest 342 + knip) OK, construction OK, nouveau `tests/e2e/carton.spec.js` OK (PC au clavier ; téléphone au doigt maintenu sur le bouton, par de vrais touchers simulés). Série E2E complète : 144 réussis, 0 échec ; relancés après le dernier changement du bouton : carton, titre, diagnostic auto, comptages (24 réussis). Captures en jeu vérifiées (carton visible de côté, rouleau dans le carton). **Non vérifié** : PC et téléphone de l'auteur, vraie manette (A maintenu).
 - **Prochaine étape** : la vidéo de face refaite avec le prompt v4, puis la planche d'ouverture (images intermédiaires) et la vidéo de profil, avec le contrôle « même carton ».
 
+### Suite — le carton au fond de la Réserve, le rouleau qui flotte (choix 1A 2A)
+
+**Ce que le joueur voit de nouveau** : le carton n'est plus au milieu du rayon. Il est **sous l'arche de la Réserve fermée**, sur le seuil, derrière le panneau « fermé », contre le pilier gauche. On l'ouvre depuis le seuil, sans entrer dans la Réserve. Une fois ouvert, le rouleau **jaillit du carton** : il part petit du fond, grandit en tournant, dépasse un peu, puis **flotte au-dessus** du carton en montant et descendant doucement, jusqu'à ce qu'on le prenne. Avec « réduire les animations », il reste immobile au-dessus du carton.
+
+- **Choix de l'auteur** : 1A (le rouleau jaillit et flotte, plutôt qu'une image du carton découpée en deux) ; 2A (seuil de la Réserve, sous l'arche).
+- **Décisions mineures** :
+  - le carton est posé plus loin que le sol où l'on marche (profondeur 312 ; le héros s'arrête à 276) : son obstacle est retiré, et la zone de marche n'entre pas dans l'arche (sinon le héros passerait devant les piliers dessinés dans le décor) ;
+  - le carton est à x 2120, ni contre le pilier (ses rabats ouverts passaient devant lui), ni au milieu (le héros arrivé tout droit le cachait) ;
+  - le toucher et le repère visent le rouleau là où il flotte ;
+  - je n'ai pas ajouté de petite ombre sous le rouleau (il aurait fallu une image de plus).
+- **Code** : `rollPose` dans `src/core/carton.js` (saut puis flottement, au temps de jeu : figé en pause), avec ses tests. `src/game/carton.js` ne fait que déplacer, agrandir et tourner le rouleau. Nouveaux réglages ⚙ « Carton qui s'ouvre » : durée du saut, hauteur et ampleur du flottement.
+- **Vue par l'arche** : l'image lointaine y montre encore d'autres rayons, pas une réserve. À reprendre avec le décor définitif du rayon 2.
+- **Tests** : `npm test` (vitest 344 + knip) OK, construction OK, `carton.spec.js` OK (PC et téléphone). Série E2E complète : 144 réussis, 1 échec : le chargement de départ d'un test du chariot (`a8.spec.js`, lieu « chariot », sans rapport avec ce changement) a dépassé le temps pendant la série chargée ; relancé seul 3 fois, il passe. Captures en jeu vérifiées (carton sous l'arche, rouleau en vol puis flottant, aucune erreur console). **Non vérifié** : PC et téléphone de l'auteur.
+
 ## Séance 112 (suite 6) — 04/12/2026 — Présentoir de profil au bord droit ; mamie et présentoirs validés (Claude Code)
 
 **Ce que le joueur voit de nouveau** : un 3ᵉ présentoir Maxi Gouffre, vu de profil, au bord droit du rayon 1. Il est au milieu de la profondeur, comme les deux autres. Son dos en pente est caché hors du décor. Le héros passe devant ou derrière, et peut toujours scanner le fromage.

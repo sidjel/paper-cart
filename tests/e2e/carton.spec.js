@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { watchConsole, waitGameTime } from './helpers.js';
 
-// Séance 113 (choix 1A, 2B, 3B, 4A, 5A, 6A de l'auteur) : le carton « MAXI GOUFFRE » du rayon 2, devant
-// l'arche « Réserve ». On maintient le bouton d'action à côté de lui : il s'ouvre (un simple appui ne suffit
-// pas) ; le rouleau de papier toilette apparaît dedans et se prend d'un 2e appui (pas par le geste qui
-// ouvre) ; le carton reste ouvert au retour dans le rayon.
+// Séance 113 (choix 1A, 2B, 3B, 4A, 5A, 6A de l'auteur, puis 1A 2A) : le carton « MAXI GOUFFRE » du rayon 2,
+// sous l'arche de la Réserve fermée. On maintient le bouton d'action depuis le seuil : il s'ouvre (un simple
+// appui ne suffit pas) ; le rouleau de papier toilette en jaillit, flotte au-dessus et se prend d'un 2e appui
+// (pas par le geste qui ouvre) ; le carton reste ouvert au retour dans le rayon.
 
 const errors = [];
 test.beforeEach(async ({ page }) => {
@@ -16,12 +16,12 @@ test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').t
 const carton = (page) => page.evaluate(() => window.paperCart.carton());
 const scanState = (page) => page.evaluate(() => window.paperCart.scanState());
 
-// Depuis l'arrivée du rayon 1 (x 2170), monter tout droit : on s'arrête à côté du carton (à sa droite).
+// Depuis l'arrivée du rayon 1 (x 2170), monter tout droit jusqu'au seuil de la Réserve, devant le carton.
 async function goBesideCarton(page) {
   await page.goto('./?depart=rayon-2');
   await page.waitForFunction(() => window.paperCart?.state() === 'play' && window.paperCart.place() === 'rayon-2');
   await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(() => window.paperCart.hero().z > 200, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.paperCart.hero().z > 240, null, { timeout: 15000 });
   await page.keyboard.up('ArrowUp');
   await expect(page.locator('.scan-button')).toContainText('Ouvrir');
 }

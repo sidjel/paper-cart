@@ -130,6 +130,9 @@ export const config = {
     decay: 2, // relâché : vitesse à laquelle la jauge redescend (× la vitesse de remplissage)
     openTime: 0.4, // durée de l'ouverture des rabats (s)
     shake: 3, // tremblement du carton pendant l'effort (degrés ; 0 = immobile)
+    hopTime: 0.5, // le rouleau libéré jaillit du carton jusqu'au-dessus en ce temps (s) (choix 1A de l'auteur)
+    floatLift: 110, // puis il flotte : hauteur de son centre au-dessus du sol (px de la scène)
+    floatBob: 5, // et monte et descend doucement de ± tant (px de la scène ; 0 = immobile)
   },
   access: {
     textSize: 'normale', // taille du texte de l'interface : petite, normale, grande
@@ -375,6 +378,9 @@ export const TUNABLES = [
   { group: 'Carton qui s’ouvre', key: 'carton.decay', label: 'Relâché : vitesse de la jauge qui redescend', min: 0.5, max: 6, step: 0.5, unit: '×' },
   { group: 'Carton qui s’ouvre', key: 'carton.openTime', label: 'Durée de l’ouverture', min: 0.1, max: 1.5, step: 0.05, unit: 's' },
   { group: 'Carton qui s’ouvre', key: 'carton.shake', label: 'Tremblement pendant l’effort', min: 0, max: 10, step: 0.5, unit: '°' },
+  { group: 'Carton qui s’ouvre', key: 'carton.hopTime', label: 'Rouleau : durée du saut hors du carton', min: 0.1, max: 1.5, step: 0.05, unit: 's' },
+  { group: 'Carton qui s’ouvre', key: 'carton.floatLift', label: 'Rouleau : hauteur où il flotte', min: 30, max: 160, step: 5, unit: 'px' },
+  { group: 'Carton qui s’ouvre', key: 'carton.floatBob', label: 'Rouleau : ampleur du flottement', min: 0, max: 15, step: 1, unit: 'px' },
   { group: 'Chariot', key: 'chariot.drift', label: 'Roue folle (0 = réparée)', min: 0, max: 80, step: 2, unit: 'px/s' },
   { group: 'Chariot', key: 'chariot.size', label: 'Taille du chariot', min: 0.4, max: 1.4, step: 0.05 },
   { group: 'Chariot', key: 'chariot.range', label: 'Portée pour le prendre ou le lâcher', min: 50, max: 350, step: 10, unit: 'px' },
