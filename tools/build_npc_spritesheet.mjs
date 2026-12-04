@@ -287,6 +287,7 @@ try {
     sharpen: cfg.cutout?.sharpen ?? 0.65,
     outerOutline: cfg.cutout?.outerOutline ?? 4.8,
     innerOutline: cfg.cutout?.innerOutline ?? 3.0,
+    slitOutline: cfg.cutout?.slitOutline ?? 0,
     bustRatioIdle: cfg.cutout?.bustRatioIdle ?? 0.36,
     bustRatioTalk: cfg.cutout?.bustRatioTalk ?? 0.50,
   };
@@ -772,7 +773,9 @@ try {
       ctx.putImageData(im, 0, 0);
     }
 
-    function sharpenAndOutline(canvas, strength, outerR, innerR, color = [251, 248, 238]) {
+    // slitR > 0 (séance 112, mamie) : dans un creux étroit (dessin des deux côtés à moins de outerR, ex. entre les cheveux
+    // et l'épaule), le liseré n'a que slitR px de chaque côté au lieu de remplir tout le creux de blanc.
+    function sharpenAndOutline(canvas, strength, outerR, innerR, color = [251, 248, 238], slitR = 0) {
       const w = canvas.width, h = canvas.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const src = ctx.getImageData(0, 0, w, h);
@@ -808,7 +811,12 @@ try {
         for (let x = 0; x < w; x++) {
           const i = (y * w + x) * 4;
           if (out[i + 3] > 200) continue;
-          const rad = transKind[y * w + x] === 2 ? innerR : outerR;
+          let rad = transKind[y * w + x] === 2 ? innerR : outerR;
+          if (slitR > 0 && rad === outerR) {
+            const op = (xx, yy) => xx >= 0 && yy >= 0 && xx < w && yy < h && out[(yy * w + xx) * 4 + 3] > 200;
+            const hit = (dx, dy) => { for (let s = 1; s <= rMax; s++) if (op(x + dx * s, y + dy * s)) return true; return false; };
+            if ((hit(1, 0) && hit(-1, 0)) || (hit(0, 1) && hit(0, -1)) || (hit(1, 1) && hit(-1, -1)) || (hit(1, -1) && hit(-1, 1))) rad = slitR;
+          }
           const r2 = rad * rad;
           let minD2 = r2 + 1;
           for (let dy = -rMax; dy <= rMax; dy++) {
@@ -903,7 +911,7 @@ try {
       if (refBands) recalibrateHsl(c, it.kind === 'talk' ? talkBands : idleBands, refBands);
       gradeCanvas(c, it.cut?.match); // accord d'une vidéo aux autres (ex. vidéo « tour » plus mauve), puis
       gradeCanvas(c, cutCfg.grade); // la retouche commune à toutes les images
-      sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline, cutCfg.outlineColor);
+      sharpenAndOutline(c, cutCfg.sharpen, cutCfg.outerOutline, cutCfg.innerOutline, cutCfg.outlineColor, cutCfg.slitOutline);
       darkFloorCanvas(c, cutCfg.darkFloor); // après la netteté, qui creusait encore les coutures
       cells.push(c);
     }
@@ -1253,7 +1261,7 @@ try {
     const views = [...byVideo].map(([v, idx]) => `${v}:${idx.join('+')}`).join(',');
     const sheetArgs = cfg.outputs.sheetJson ? ['--frames', resolve(cfg.outputs.sheetJson)] : ['--cols', String(cols), '--rows', String(rows), '--count', String(items.length)];
     try {
-      execFileSync(process.execPath, [resolve('tools/check_spritesheet.mjs'), '--sheet', sheetWebp, ...sheetArgs, '--views-only', '--views', views, ...(cfg.check?.viewArgs ?? [])], { stdio: 'inherit' });
+      execFileSync(process.execPath, [resolve('tools/check_spritesheet.mjs'), '--sheet', sheetWebp, ...sheetArgs, '--views-only', '--outline', String(cutCfg.outerOutline), '--views', views, ...(cfg.check?.viewArgs ?? [])], { stdio: 'inherit' });
       console.log('Contrôle des vues : réussi.');
     } catch {
       console.error('ÉCHEC du contrôle des vues : le personnage n’est pas le même d’une vidéo à l’autre (voir ci-dessus). Ne pas intégrer cette planche : corriger la vidéo ou les réglages (match, footMinRel…).');

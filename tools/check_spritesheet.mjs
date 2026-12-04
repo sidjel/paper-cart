@@ -25,6 +25,8 @@
 //     et luminosité des parties claires (écart max --max-view-top-light 8). Clignotement : dans chaque vue, l'encoche
 //     du haut de la silhouette qui va et vient d'une image à l'autre (max − min des pixels comblés par une fermeture de
 //     16 px, --max-top-notch 30). Liste d'images : « a-b », « n » ou plusieurs morceaux joints par « + » (ex. side:1-19+56).
+//     Zones pâles au cou (blanc du liseré ou crème du fond collés au liseré, bande --slit-band 0.22-0.35 de la case) :
+//     plus de --max-slit-px 60 px = échec.
 //     --views-only : seul ce contrôle fait échouer (lancé automatiquement par build_npc_spritesheet.mjs).
 //
 // Exemple :
@@ -71,6 +73,8 @@ function parseArgs(argv) {
     maxViewTopDe: 6,
     maxViewTopLight: 8,
     maxTopNotch: 30,
+    maxSlitPx: 60,
+    slitBand: [0.22, 0.35],
     minViewHead: 0.85,
     viewsOnly: false,
   };
@@ -115,6 +119,8 @@ function parseArgs(argv) {
     else if (a === '--max-view-top-de') args.maxViewTopDe = Number(next());
     else if (a === '--max-view-top-light') args.maxViewTopLight = Number(next());
     else if (a === '--max-top-notch') args.maxTopNotch = Number(next());
+    else if (a === '--max-slit-px') args.maxSlitPx = Number(next());
+    else if (a === '--slit-band') args.slitBand = next().split('-').map(Number);
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -161,7 +167,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto(origin);
-  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH, bodyBand, darkLum, maxDarkPx, views, viewBands }) => {
+  const report = await page.evaluate(async ({ origin, cols, rows, count, outline, minHolePx, eyeBox, noEyeProtect, seqs, frames, frameW, frameH, bodyBand, darkLum, maxDarkPx, views, viewBands, slitBand }) => {
     const im = await new Promise((r, j) => {
       const el = new Image();
       el.onload = () => r(el);
@@ -180,6 +186,7 @@ try {
 
     const pixels = [];
     const whiteHoles = [];
+    const neckPale = [];
     const outlineSlits = []; // fentes étroites remplies par le liseré papier (blanc relié au liseré extérieur) : informatif
     const closedEyeWhites = [];
     const clippedEdges = [];
@@ -301,6 +308,31 @@ try {
           const cx = Math.round(sx / cnt), cy = Math.round(sy / cnt);
           const inEyes = !noProt.has(idx) && eyeBox && cx >= eyeBox[0] && cx <= eyeBox[2] && cy >= eyeBox[1] && cy <= eyeBox[3];
           if (cnt >= minHolePx && !inEyes) (slit ? outlineSlits : whiteHoles).push({ cell: idx, px: cnt, cx, cy });
+        }
+      }
+      // Zones pâles du cou (séance 112) : dans la bande slitBand (part de la hauteur de la case), les taches claires et peu
+      // colorées (blanc du liseré, mais aussi crème du fond de la vidéo laissé par un comblement) au-delà du liseré et qui
+      // le touchent : le creux entre cheveux et épaules rempli de blanc ou de crème.
+      const isPale = (k) => Math.min(id[k], id[k + 1], id[k + 2]) >= 215 && Math.max(id[k], id[k + 1], id[k + 2]) - Math.min(id[k], id[k + 1], id[k + 2]) <= 40;
+      const pv = new Uint8Array(cellW * cellH);
+      const yA = Math.round(slitBand[0] * cellH), yB = Math.round(slitBand[1] * cellH);
+      for (let y = yA; y <= yB; y++) {
+        for (let x = 0; x < cellW; x++) {
+          const i = y * cellW + x;
+          if (pv[i] || dist[i] < borderDist || id[i * 4 + 3] < 240 || !isPale(i * 4)) continue;
+          let ch = 0, ct = 0, cnt = 0, sx = 0, sy = 0, touch = false;
+          q[ct++] = i; pv[i] = 1;
+          while (ch < ct) {
+            const u = q[ch++]; cnt++;
+            const ux = u % cellW, uy = (u - ux) / cellW;
+            sx += ux; sy += uy;
+            for (const v of [ux > 0 ? u - 1 : -1, ux + 1 < cellW ? u + 1 : -1, uy > yA ? u - cellW : -1, uy < yB ? u + cellW : -1]) {
+              if (v < 0 || pv[v]) continue;
+              if (dist[v] < borderDist) { if (dist[v] > 0 && Math.min(id[v * 4], id[v * 4 + 1], id[v * 4 + 2]) >= 220) touch = true; continue; }
+              if (id[v * 4 + 3] >= 240 && isPale(v * 4)) { pv[v] = 1; q[ct++] = v; }
+            }
+          }
+          if (touch && cnt >= 20) neckPale.push({ cell: idx, px: cnt, cx: Math.round(sx / cnt), cy: Math.round(sy / cnt) });
         }
       }
     }
@@ -476,7 +508,7 @@ try {
       }
     }
 
-    return { viewReports, viewGaps, width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, darkBody, seqReports };
+    return { viewReports, viewGaps, neckPale, width: im.width, height: im.height, megapixels: Number(((im.width * im.height) / 1e6).toFixed(2)), cellW, cellH, count, whiteHoles, outlineSlits, closedEyeWhites, clippedEdges, trimCut, darkBody, seqReports };
   }, {
     origin,
     cols: args.cols,
@@ -495,12 +527,19 @@ try {
     maxDarkPx: args.maxDarkPx,
     views: args.views,
     viewBands: args.viewBands,
+    slitBand: args.slitBand,
   });
 
   if (!args.viewsOnly) console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
   const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe) || g.headRatio < args.minViewHead || g.partGap.some((d) => d > args.maxViewPart) || g.topDe > args.maxViewTopDe || g.topLightGap > args.maxViewTopLight);
   const badNotch = report.viewReports.filter((v) => v.topNotchMax > args.maxTopNotch);
+  // --max-slit-px N (séance 112, mamie : blanc puis crème au cou) : avec --views, une zone pâle (blanc ou crème) collée au
+  // liseré, au-delà de son épaisseur, dans la bande --slit-band (part de la hauteur de la case, défaut 0.22-0.35 : le cou,
+  // entre cheveux et épaules), de plus de N px (défaut 60) fait échouer. Ailleurs (entre les jambes, la canne), le liseré
+  // dans les fentes reste informatif, comme pour l'agent (choix 1A de la séance 106). 0 = désactivé.
+  const bigSlits = args.maxSlitPx > 0 ? report.neckPale.filter((s) => s.px > args.maxSlitPx) : [];
+  if (bigSlits.length) console.log(`Zones pâles au cou (blanc ou crème collés au liseré) (> ${args.maxSlitPx} px) : ${bigSlits.map((s) => `image ${s.cell} : ${s.px} px en ${s.cx},${s.cy}`).join(' · ')}`);
   if (report.viewReports.length) {
     console.log('Même personnage d’une vue à l’autre (contrôle n° 5) :');
     for (const v of report.viewReports) console.log(`  ${v.name.padEnd(10)} hauteur ${v.height} px · semelles ${v.sole} · tête ${v.headWidthRel} · vêtements ${v.parts.join(' / ')} · haut (cheveux) ${v.topColor.join(' ')} clair ${v.topLight} · encoche du haut qui va et vient ${v.topNotchMax} px (image ${v.topNotchFrame})${v.topNotchMax > args.maxTopNotch ? ' ÉCHEC (max ' + args.maxTopNotch + ')' : ''} · pointe sous les semelles ${v.belowSole}`);
@@ -509,7 +548,7 @@ try {
       console.log(`  ${bad ? 'ÉCHEC' : 'ok   '} ${g.views.padEnd(18)} couleur ΔE ${g.deltaE.join('/')} (max ${args.maxViewDe}) · hauteur ${g.heightGap} (max ${args.maxViewHeight}) · semelles ${g.soleGap} (max ${args.maxViewSole}) · tête ${g.headRatio} (min ${args.minViewHead}) · proportions ${g.partGap.join('/')} (max ${args.maxViewPart}) · haut ΔE ${g.topDe} (max ${args.maxViewTopDe}), clair ${g.topLightGap} (max ${args.maxViewTopLight})`);
     }
   }
-  const failed = args.viewsOnly ? badViews.length > 0 || badNotch.length > 0 : badViews.length > 0 || badNotch.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
+  const failed = args.viewsOnly ? badViews.length > 0 || badNotch.length > 0 || bigSlits.length > 0 : badViews.length > 0 || badNotch.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,

@@ -19,6 +19,15 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite 2) — 04/12/2026 — Mamie : plus de zones blanches au cou ; le contrôle obligatoire les voit (Claude Code)
+
+**Ce que le joueur voit de nouveau** : entre les cheveux et les épaules de la mamie, plus de tache blanche ni crème (de dos, de profil, de face) : on voit le décor à travers, bordé d'un liseré fin.
+
+- **Retour de l'auteur** (captures) : zones blanches trop grosses au cou ; question : pourquoi les vérifications obligatoires ne l'ont pas vu, faut-il un MCP Krita ou un autre outil ?
+- **Faits** : le liseré remplissait déjà le creux du cou de blanc ; **ma correction des cheveux de la séance précédente l'a aggravé** (comblement jusqu'au cou avec le crème du fond). Le contrôle n° 1 voyait ce blanc mais le classait « informatif » (choix 1A de la séance 106 pour l'agent) et ne voyait pas le crème.
+- **Corrigé** : comblement limité aux cheveux ; liseré fin dans les creux étroits (mamie seulement, l'agent garde son choix 1A). Contrôle obligatoire : zones pâles au cou refusées. Preuve : les deux planches précédentes refusées, la nouvelle acceptée. Leçon ajoutée.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E mamie, WebGL, salle de test, comptages, titre, diagnostic auto : 37 réussis, 0 échec. Vérifié au zoom sur la planche (fond gris). Non vérifié : PC et téléphone réels.
+
 ## Séance 112 (suite) — 04/12/2026 — Mamie : cheveux qui ne clignotent plus, cheveux de dos aussi clairs que de face (Claude Code)
 
 **Ce que le joueur voit de nouveau** : le haut des cheveux de la mamie ne clignote plus en marchant (profil et face) ; de dos, et à l'arrêt devant l'étagère, ses cheveux ont les mêmes reflets clairs que de face et de profil.
