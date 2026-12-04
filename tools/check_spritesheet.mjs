@@ -21,7 +21,10 @@
 //     (séance 112, obligatoire) largeur de la tête (12 % du haut) rapportée à la hauteur : rapport entre deux vues
 //     ≥ --min-view-head (défaut 0.85) ; proportions : limite entre deux vêtements (ex. bas de la veste) et bas du dernier
 //     (ex. bas de la jupe), écart max --max-view-part (défaut 0.035 de la hauteur). Informatif : pointe de la canne sous
-//     les semelles. Liste d'images : « a-b », « n » ou plusieurs morceaux joints par « + » (ex. side:1-19+56).
+//     les semelles. Haut du dessin (cheveux, 10 % du haut, gris compris) : couleur moyenne (ΔE max --max-view-top-de 6)
+//     et luminosité des parties claires (écart max --max-view-top-light 8). Clignotement : dans chaque vue, l'encoche
+//     du haut de la silhouette qui va et vient d'une image à l'autre (max − min des pixels comblés par une fermeture de
+//     16 px, --max-top-notch 30). Liste d'images : « a-b », « n » ou plusieurs morceaux joints par « + » (ex. side:1-19+56).
 //     --views-only : seul ce contrôle fait échouer (lancé automatiquement par build_npc_spritesheet.mjs).
 //
 // Exemple :
@@ -65,6 +68,9 @@ function parseArgs(argv) {
     maxViewHeight: 0.03,
     maxViewSole: 0.01,
     maxViewPart: 0.035,
+    maxViewTopDe: 6,
+    maxViewTopLight: 8,
+    maxTopNotch: 30,
     minViewHead: 0.85,
     viewsOnly: false,
   };
@@ -106,6 +112,9 @@ function parseArgs(argv) {
     else if (a === '--max-view-part') args.maxViewPart = Number(next());
     else if (a === '--min-view-head') args.minViewHead = Number(next());
     else if (a === '--views-only') args.viewsOnly = true;
+    else if (a === '--max-view-top-de') args.maxViewTopDe = Number(next());
+    else if (a === '--max-view-top-light') args.maxViewTopLight = Number(next());
+    else if (a === '--max-top-notch') args.maxTopNotch = Number(next());
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -403,8 +412,42 @@ try {
         let yb = Math.round(top + ((viewBands.at(-1)[0] + viewBands.at(-1)[1]) / 2) * H);
         while (yb < sole && share(yb + 1).at(-1) >= 0.3) yb++;
         parts.push(rel(yb));
+        // Haut du dessin (séance 112 : cheveux plus gris de dos) : 10 % du haut, tous les pixels hors liseré, gris compris
+        // (les bandes ci-dessus ne voient que les couleurs franches) : couleur moyenne et luminosité des parties claires
+        // (75 % des pixels plus sombres) : sans reflets clairs, des cheveux de même couleur moyenne paraissent plus gris.
+        const tp = [0, 0, 0], tl = [];
+        for (let y = top; y < top + 0.1 * H; y++) for (let x = 0; x < cellW; x++) {
+          const k = (y * cellW + x) * 4;
+          if (id[k + 3] < 240 || Math.min(id[k], id[k + 1], id[k + 2]) > 245) continue;
+          tp[0] += id[k]; tp[1] += id[k + 1]; tp[2] += id[k + 2]; tl.push((id[k] + id[k + 1] + id[k + 2]) / 3);
+        }
+        tl.sort((p, q) => p - q);
+        const topColor = tp.map((v) => v / Math.max(1, tl.length));
+        const topLight = tl.length ? tl[Math.floor(tl.length * 0.75)] : 0;
+        // Encoches du haut de la silhouette (séance 112 : cheveux de profil qui clignotent) : pixels qu'une fermeture
+        // (carré de 2 × 8 px) ajoute dans les 15 % du haut ; une encoche qui va et vient d'une image à l'autre clignote.
+        const R = 8, y0 = Math.max(0, top - R), y1 = Math.min(cellH, Math.round(top + 0.15 * H) + R), hh = y1 - y0;
+        const fgm = new Uint8Array(cellW * hh);
+        for (let y = 0; y < hh; y++) for (let x = 0; x < cellW; x++) fgm[y * cellW + x] = id[((y + y0) * cellW + x) * 4 + 3] > 128 ? 1 : 0;
+        const morph = (src, grow) => {
+          const a = new Uint8Array(src.length), o = new Uint8Array(src.length);
+          for (let y = 0; y < hh; y++) for (let x = 0; x < cellW; x++) {
+            let v = grow ? 0 : 1;
+            for (let q = Math.max(0, x - R); q <= Math.min(cellW - 1, x + R); q++) if (src[y * cellW + q] === (grow ? 1 : 0)) { v = grow ? 1 : 0; break; }
+            a[y * cellW + x] = v;
+          }
+          for (let y = 0; y < hh; y++) for (let x = 0; x < cellW; x++) {
+            let v = grow ? 0 : 1;
+            for (let q = Math.max(0, y - R); q <= Math.min(hh - 1, y + R); q++) if (a[q * cellW + x] === (grow ? 1 : 0)) { v = grow ? 1 : 0; break; }
+            o[y * cellW + x] = v;
+          }
+          return o;
+        };
+        const closed = morph(morph(fgm, true), false);
+        let notch = 0;
+        for (let y = top - y0; y < Math.round(top + 0.15 * H) - y0; y++) for (let x = 0; x < cellW; x++) if (closed[y * cellW + x] && !fgm[y * cellW + x]) notch++;
         // pointe de la canne (ou point le plus bas) sous les semelles, en part de la hauteur : informatif
-        return { H: sole - top, sole, head: (hr - hl + 1) / H, bands, parts, below: (bot - sole) / (sole - top) };
+        return { H: sole - top, sole, head: (hr - hl + 1) / H, bands, parts, below: (bot - sole) / (sole - top), topColor, topLight, notch };
       });
       const avg = (fn) => per.reduce((t, p) => t + fn(p), 0) / per.length;
       return {
@@ -415,6 +458,13 @@ try {
         bands: viewBands.map((_, j) => [0, 1, 2].map((c) => Math.round(avg((p) => p.bands[j][c])))),
         parts: per[0].parts.map((_, j) => Number(avg((p) => p.parts[j]).toFixed(3))), // limites des vêtements, bas du dernier
         belowSole: Number(avg((p) => p.below).toFixed(3)),
+        topColor: [0, 1, 2].map((c) => Math.round(avg((p) => p.topColor[c]))),
+        topLight: Math.round(avg((p) => p.topLight)),
+        // encoche qui va et vient : la plus grande moins la plus petite de la vue (un creux de la coiffure présent sur
+        // toutes les images ne clignote pas)
+        topNotches: per.map((p) => p.notch),
+        topNotchMax: (() => { const s = per.map((p) => p.notch).sort((p, q) => p - q); return s.at(-1) - s[0]; })(),
+        topNotchFrame: v.frames[per.findIndex((p) => p.notch === Math.max(...per.map((q) => q.notch)))],
       };
     });
     const viewGaps = [];
@@ -422,7 +472,7 @@ try {
       for (let j = i + 1; j < viewReports.length; j++) {
         const A = viewReports[i], B = viewReports[j];
         const de = A.bands.map((c, k) => { const p = lab(c), q = lab(B.bands[k]); return Number(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(1)); });
-        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), soleGap: Number((Math.abs(A.sole - B.sole) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)), partGap: A.parts.map((p, k) => Number(Math.abs(p - B.parts[k]).toFixed(3))) });
+        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), soleGap: Number((Math.abs(A.sole - B.sole) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)), partGap: A.parts.map((p, k) => Number(Math.abs(p - B.parts[k]).toFixed(3))), topDe: (() => { const p = lab(A.topColor), q = lab(B.topColor); return Number(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(1)); })(), topLightGap: Math.abs(A.topLight - B.topLight) });
       }
     }
 
@@ -449,16 +499,17 @@ try {
 
   if (!args.viewsOnly) console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe) || g.headRatio < args.minViewHead || g.partGap.some((d) => d > args.maxViewPart));
+  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe) || g.headRatio < args.minViewHead || g.partGap.some((d) => d > args.maxViewPart) || g.topDe > args.maxViewTopDe || g.topLightGap > args.maxViewTopLight);
+  const badNotch = report.viewReports.filter((v) => v.topNotchMax > args.maxTopNotch);
   if (report.viewReports.length) {
     console.log('Même personnage d’une vue à l’autre (contrôle n° 5) :');
-    for (const v of report.viewReports) console.log(`  ${v.name.padEnd(10)} hauteur ${v.height} px · semelles ${v.sole} · tête ${v.headWidthRel} · vêtements ${v.parts.join(' / ')} · pointe sous les semelles ${v.belowSole}`);
+    for (const v of report.viewReports) console.log(`  ${v.name.padEnd(10)} hauteur ${v.height} px · semelles ${v.sole} · tête ${v.headWidthRel} · vêtements ${v.parts.join(' / ')} · haut (cheveux) ${v.topColor.join(' ')} clair ${v.topLight} · encoche du haut qui va et vient ${v.topNotchMax} px (image ${v.topNotchFrame})${v.topNotchMax > args.maxTopNotch ? ' ÉCHEC (max ' + args.maxTopNotch + ')' : ''} · pointe sous les semelles ${v.belowSole}`);
     for (const g of report.viewGaps) {
       const bad = badViews.includes(g);
-      console.log(`  ${bad ? 'ÉCHEC' : 'ok   '} ${g.views.padEnd(18)} couleur ΔE ${g.deltaE.join('/')} (max ${args.maxViewDe}) · hauteur ${g.heightGap} (max ${args.maxViewHeight}) · semelles ${g.soleGap} (max ${args.maxViewSole}) · tête ${g.headRatio} (min ${args.minViewHead}) · proportions ${g.partGap.join('/')} (max ${args.maxViewPart})`);
+      console.log(`  ${bad ? 'ÉCHEC' : 'ok   '} ${g.views.padEnd(18)} couleur ΔE ${g.deltaE.join('/')} (max ${args.maxViewDe}) · hauteur ${g.heightGap} (max ${args.maxViewHeight}) · semelles ${g.soleGap} (max ${args.maxViewSole}) · tête ${g.headRatio} (min ${args.minViewHead}) · proportions ${g.partGap.join('/')} (max ${args.maxViewPart}) · haut ΔE ${g.topDe} (max ${args.maxViewTopDe}), clair ${g.topLightGap} (max ${args.maxViewTopLight})`);
     }
   }
-  const failed = args.viewsOnly ? badViews.length > 0 : badViews.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
+  const failed = args.viewsOnly ? badViews.length > 0 || badNotch.length > 0 : badViews.length > 0 || badNotch.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,
@@ -468,6 +519,7 @@ try {
       darkBody: report.darkBody.length,
       badSeq,
       badViews,
+      badNotch: badNotch.map((v) => `${v.name} : ${v.topNotchMax} px (image ${v.topNotchFrame})`),
     });
     process.exitCode = 1;
   }

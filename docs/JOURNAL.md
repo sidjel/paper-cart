@@ -19,6 +19,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite) — 04/12/2026 — Mamie : cheveux qui ne clignotent plus, cheveux de dos aussi clairs que de face (Claude Code)
+
+**Ce que le joueur voit de nouveau** : le haut des cheveux de la mamie ne clignote plus en marchant (profil et face) ; de dos, et à l'arrêt devant l'étagère, ses cheveux ont les mêmes reflets clairs que de face et de profil.
+
+- **Retour de l'auteur** (captures) : (1) clignotement en haut des cheveux ; (2) texture/ombre en trop sous les pieds de dos ; (3) cheveux plus gris de dos.
+- **Faits mesurés** : (1) le contour du haut des cheveux change d'une image à l'autre (encoche de 44 px de profil, **92 px de face**, 38 de dos) : le détourage mange des reflets de la couleur du fond, pas aux mêmes endroits ; (2) une vraie ombre portée du pied levé **dans la vidéo**, collée à la semelle ; (3) même couleur moyenne, mais moins de reflets clairs de dos (228 contre 240) et à l'arrêt (232), **dans la vidéo**.
+- **Corrigé** : (1) `closeTop` sur toutes les vidéos (encoches ≤ 9 px) ; (3) accord des cheveux de dos et de la pose d'arrêt (238 à 243).
+- **Non corrigé : l'ombre sous les pieds de dos** (2 essais ratés : rognait les chaussures, puis la peau et la canne ; annulés). Pistes proposées en question.
+- **Contrôle obligatoire** étendu : cheveux (couleur et parties claires) et haut de silhouette qui change d'une image à l'autre. Preuve : planche publiée refusée, nouvelle acceptée. Leçon ajoutée.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E mamie, WebGL, salle de test, comptages, titre, diagnostic auto : 37 réussis, 0 échec. Vérifié au zoom sur la planche. Non vérifié : PC et téléphone réels (le clignotement ne se prouve que sur l’appareil).
+
 ## Séance 112 — 04/12/2026 — Mamie : nouvelle vidéo de profil, retournement en feuille de papier seulement, contrôle obligatoire des vues (Claude Code)
 
 **Ce que le joueur voit de nouveau** : de profil, la mamie a enfin la même tête et les mêmes cheveux que de face et de dos ; quand elle change de direction, sa feuille se retourne comme celle du héros (plus d'images de rotation).
