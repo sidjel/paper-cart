@@ -238,3 +238,15 @@ npm run build:props -- --config _assets_stock/presentoir-maxi/props_config.json
 ```
 
 Réglages (fichier hors dépôt, à côté du dessin) : `source`, `webpQuality`, `background` (`maxChroma` : écart maximal entre rouge, vert et bleu d'un pixel du damier, défaut 3 ; `minLum` : sa luminosité minimale, défaut 165), `previewDir` (copies PNG pour vérifier). Image déjà transparente mais entourée d'un halo de couleur (produits de la séance 110) : `"background": { "kind": "alpha", "minAlpha": 160 }` (les pixels moins opaques que `minAlpha` sont retirés), et `pieces` : `name`, `box` [x0, y0, x1, y1] dans l'image, `out`, `height` (0 = taille d'origine), `flip`, `rotate` (séance 111 : angle en degrés, sens des aiguilles d'une montre, ou `"auto"` = l'angle qui rend le dessin le moins haut, entre -60° et 60° : couche à plat un produit dessiné en biais ; l'outil affiche l'angle choisi). L'outil affiche la taille finale de chaque vue, à reporter dans `images` du lieu ; dans `props`, `anchor` = milieu du bas du dessin, `perspectiveScale` = même loi de perspective que le héros.
+
+### Images sources : prompts ChatGPT Images (obligatoire, séance 112)
+
+Docs officielles, à relire avant chaque prompt : <https://developers.openai.com/api/docs/guides/image-generation> et le guide de prompts du cookbook OpenAI. Points retenus :
+- Fond transparent : le demander en toutes lettres (« fully transparent background ») avec une sortie PNG ou WebP. Un damier dessiné n'est pas de la transparence. Redemander la transparence à chaque retouche. Formats : 1024×1024, 1536×1024, 1024×1536.
+- Ordre du prompt : d'abord l'image voulue, puis des sections nommées (sujet, composition, style, contraintes).
+- Images jointes : les numéroter et donner le rôle de chacune (« Image 1 = référence de couleurs… »).
+- Cohérence entre deux vues : écrire « change only … », lister ce qui doit rester identique et répéter les détails clés (couleurs, forme, contour).
+- Texte dans l'image : le texte exact entre guillemets. Exclusions en phrases simples (« No watermark », « no logos »).
+- Adapter au jeu : couleurs relevées sur une capture du lieu (codes hexadécimaux), style papier plié, caméra de face à hauteur d'adulte, pas d'ombre au sol (le jeu ajoute la sienne).
+
+Exemple complet : `_assets_stock/presentoir-maxi/prompt_chatgpt_images.md` (hors dépôt).

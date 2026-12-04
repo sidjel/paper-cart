@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite 4) — 04/12/2026 — Limite du rayon 1 relevée ; prompts ChatGPT Images des présentoirs (Claude Code)
+
+**Ce que le joueur voit de nouveau** : rien pour l'instant. L'ombre sous les produits peut maintenant s'allumer dans ⚙ sans déclencher d'alarme. Elle reste éteinte par défaut.
+
+- **Choix de l'auteur** : A (alarme `visibleSprites` du rayon 1 relevée de 40 à 44, ombre des produits non allumée).
+- **Demande** : un prompt ChatGPT Images pour redessiner les deux présentoirs Maxi Gouffre, une vue de face et une de profil, sur fond transparent, adaptés aux teintes, au style, aux proportions et à la perspective du décor. La documentation citée par l'auteur n'était pas jointe : la documentation officielle OpenAI a été relue (guide « Image generation » et guide de prompts du cookbook).
+- **Fait** : couleurs relevées sur une capture du rayon. Bleu des murs #4A80C7, crème du bois #EBCAAE, or des lampes #C7982F. Le présentoir actuel est blanc froid ; le décor est crème chaud. Prompts écrits dans `_assets_stock/presentoir-maxi/prompt_chatgpt_images.md`, hors dépôt :
+  - face ;
+  - profil (même conversation, « change only the viewpoint ») ;
+  - retouche si le fond n'est pas transparent ;
+  - les deux images à joindre, numérotées par rôle.
+- **Règle** : la règle des prompts de `GEMINI.md` couvre maintenant aussi les images (ChatGPT Images, Nano Banana). Résumé de la documentation OpenAI : `tools/README.md` §6.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E comptages, titre, diagnostic auto : 22 réussis, 0 échec. Prompts non essayés dans ChatGPT (fait par l'auteur).
+
 ## Séance 112 (suite 3) — 04/12/2026 — Mamie : plus d'ombre en trop sous le pied levé, de dos (Claude Code)
 
 **Ce que le joueur voit de nouveau** : de dos, plus de tache sombre au sol à côté des chaussures de la mamie quand elle lève le pied.
