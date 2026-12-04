@@ -250,3 +250,13 @@ Docs officielles, à relire avant chaque prompt : <https://developers.openai.com
 - Adapter au jeu : couleurs relevées sur une capture du lieu (codes hexadécimaux), style papier plié, caméra de face à hauteur d'adulte, pas d'ombre au sol (le jeu ajoute la sienne).
 
 Exemple complet : `_assets_stock/presentoir-maxi/prompt_chatgpt_images.md` (hors dépôt).
+
+---
+
+## 7. Rangées de produits « morts » (`tools/build_shelf_rows.mjs`, séance 114)
+
+Remplit les tablettes sans redessiner le décor (choix 5B, 1A, 2A de l'auteur) : d'après l'image d'un produit, fabrique **une image par rangée** de N exemplaires (N impair) côte à côte, un peu décalés (un sur deux à 97 %), **ternes et un peu gris** (45 % de la couleur gardée, 84 % de la luminosité), à la taille d'affichage du catalogue (pas plus fine : un produit mort est moins détaillé et léger à charger). FFmpeg seul, aucune dépendance.
+
+- **Seule source : le lieu.** Déclarer l'image dans `images` (`"src": "art/rangees/<produit>-x<N>.webp"`) et la rangée dans `shelfRows.items` (`{ "image": …, "at": [x, y] }`, même `at` que le vrai produit de l'étagère, posé sur l'exemplaire du milieu ; scanné, la rangée reste).
+- **Lancer** : `npm run build:rows` (fabrique toutes les rangées des lieux). L'outil affiche la taille de chaque rangée et échoue si `size` du lieu ne correspond pas (à recopier).
+- **Vérifié par** `tests/unit/rangees.test.js` (image présente, N impair, vrai produit du même nom au milieu). Chaque nouvelle rangée s'inscrit dans `CREDITS.md`.
