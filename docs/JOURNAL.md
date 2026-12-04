@@ -19,6 +19,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite 5) — 04/12/2026 — Présentoirs Maxi Gouffre redessinés, fond des casiers en verre (Claude Code)
+
+**Ce que le joueur voit de nouveau** : les deux présentoirs Maxi Gouffre ont un nouveau dessin. Il n'y a plus de piques, le panneau a un liseré doré, et les couleurs crème et bleu sont celles du décor. Le fond des casiers est en verre : quand le héros passe derrière, on le voit à travers.
+
+- **Images de l'auteur** : deux images faites avec ChatGPT Images à partir des prompts v2, face et profil, avec une vraie transparence (les vitres sont à moitié transparentes, avec des reflets).
+- **Outil** : nouveau réglage `keepInnerAlpha` dans `tools/build_props.mjs`. Avant, l'outil rendait opaque toute zone à l'intérieur du dessin. Avec ce réglage, les vitres gardent leur transparence.
+- **Jeu** : le nouveau présentoir de face fait 603×955 et garde la même hauteur que l'ancien. Les produits sont recalés sur les étagères (2ᵉ étagère 196, 3ᵉ étagère 136). `CREDITS.md` est à jour (auteur, avec ChatGPT Images).
+- **Retenu en attente de l'accord de l'auteur** : le présentoir de profil au fond à droite (choix 1A et « au fond à droite », x 3490, après le fromage à scanner). Il est prêt et essayé en jeu. Mais il ajoute un élément d'affichage : l'alarme `stageNodes` du rayon 1 mesure 86 pour une limite de 85. Il faudrait aussi adapter le test A7, qui longe le fond jusqu'à x 3400 : le présentoir bloque désormais ce coin.
+- **Remarque sur l'image de profil** : elle montre 6 marches, alors que la vue de face a 4 étagères.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E comptages, A7, départs, A1, titre et diagnostic auto : 99 réussis, 0 échec. La série complète a été lancée avec le présentoir de profil (3 échecs, tous liés à lui : alarme `stageNodes`, test A7, et départs au téléphone, à relancer). Essayé en jeu (capture) : on voit le héros derrière la vitre. Non vérifié : PC et téléphone de l'auteur.
+
 ## Séance 112 (suite 4) — 04/12/2026 — Limite du rayon 1 relevée ; prompts ChatGPT Images des présentoirs (Claude Code)
 
 **Ce que le joueur voit de nouveau** : rien pour l'instant. L'ombre sous les produits peut maintenant s'allumer dans ⚙ sans déclencher d'alarme. Elle reste éteinte par défaut.

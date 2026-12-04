@@ -75,6 +75,7 @@ const results = await page.evaluate(async ({ pieces, bg }) => {
     const img = g.getImageData(0, 0, W, H);
     const d = img.data;
     const N = W * H;
+    const srcA = Uint8Array.from({ length: N }, (_, p) => d[p * 4 + 3]);
     // 1. Fond : gris neutre et clair, relié aux bords de la case.
     const isBg = (p) => {
       const i = p * 4;
@@ -126,7 +127,8 @@ const results = await page.evaluate(async ({ pieces, bg }) => {
     }
     const keep = new Uint8Array(N);
     for (let p = 0; p < N; p++) keep[p] = comp[p] === best ? 1 : 0;
-    // Trous intérieurs (fond non relié aux bords) : gardés opaques, le dessin n'en a pas.
+    // Trous intérieurs (fond non relié aux bords) : gardés opaques, sauf avec background.keepInnerAlpha
+    // (image déjà transparente : vitres, fonds de casiers) où ils gardent leur transparence d'origine.
     // 3. Bord : 1 px rogné (pixels mêlés au damier), le nouveau bord à moitié transparent.
     const edge = (p, m) => {
       const x = p % W;
@@ -137,7 +139,8 @@ const results = await page.evaluate(async ({ pieces, bg }) => {
     for (let p = 0; p < N; p++) eroded[p] = keep[p] && !edge(p, keep) ? 1 : 0;
     let minX = W, minY = H, maxX = -1, maxY = -1;
     for (let p = 0; p < N; p++) {
-      const a = eroded[p] ? (edge(p, eroded) ? 128 : 255) : 0;
+      const a0 = eroded[p] ? (edge(p, eroded) ? 128 : 255) : 0;
+      const a = bg.keepInnerAlpha ? Math.min(a0, srcA[p]) : a0;
       d[p * 4 + 3] = a;
       if (a) {
         const x = p % W, y = (p - x) / W;
