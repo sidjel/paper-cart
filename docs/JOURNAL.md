@@ -19,6 +19,19 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 111 (suite) — 04/12/2026 — Mamie : les pieds de profil reposent au sol (Claude Code)
+
+**Ce que le joueur voit de nouveau** : de profil, la mamie ne flotte plus au-dessus du sol ; ses chaussures sont à la même hauteur que de face et de dos.
+
+- **Retour de l'auteur** (captures en salle de test, fond blanc et noir, et images des vidéos) : couleur (surtout les cheveux), proportions, et profil « plus haut » que de face.
+- **Faits mesurés** :
+  - **Position** : chaussures de profil plus hautes de 9 px de planche en moyenne (jusqu'à 21), soit 4 à 9 px d'écran : cause dans **mon outil**, qui posait au sol le point le plus bas, le bout de la canne. Corrigé (`cell.footMinRel`) : pieds à 661/661/660 px, hauteur du sommet aux semelles 644/644/643 dans les trois vues.
+  - **Cheveux** : même couleur moyenne et mêmes nuances (claires et sombres) de profil et de face, dans la planche comme sur tes captures (214 202 192 contre 215 204 195). La différence visible est **le dessin** de la vidéo de profil : plis plus gros et plus marqués, moins de volume.
+  - **Proportions** : tête plus petite de 20 % de profil, **dans la vidéo**. Seule une nouvelle vidéo de profil peut la corriger.
+- **Contrôle** : `check_spritesheet --views` compare maintenant le niveau des semelles (ancienne planche refusée, nouvelle acceptée). Leçon ajoutée.
+- **Données** : planche refaite (nouveaux cadres, 3150 × 3340 px, 10,52 Mpx), `anchor` de la mamie 676 → 662.
+- **Tests** : `npm test` (vitest 346 + knip) OK, construction OK, E2E mamie, a1, comptages, titre, diagnostic auto, WebGL : 98 réussis. Vérifié sur captures du navigateur de test (salle de test, marche sur place, avant/après). Non vérifié : PC et téléphone réels.
+
 ## Séance 111 — 04/12/2026 — Mamie : même couleur de profil que de face et de dos ; produits couchés à plat avec une ombre (Claude Code)
 
 **Ce que le joueur voit de nouveau** : de profil, la veste et la jupe de la mamie ont la même couleur que de face et de dos ; dans le rayon 1, la baguette, la banane, la pizza et le chocolat sont couchés à plat, les tailles des produits se répondent (une pomme plus petite qu'une plante).

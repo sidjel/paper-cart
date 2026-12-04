@@ -632,6 +632,17 @@ try {
         }
       }
       let refY = botY;
+      // cell.footMinRel (séance 111, facultatif) : le sol est la ligne la plus basse assez large pour être une semelle
+      // (au moins footMinRel × la hauteur du dessin en pixels opaques), pas le point le plus bas : de profil, le bout de
+      // la canne, plus près de la caméra, descend sous les chaussures ; posé au sol, il soulevait la mamie.
+      if (cropMode === 'full' && cell.footMinRel) {
+        const minPx = cell.footMinRel * (botY - topY);
+        for (let y = botY; y > topY; y--) {
+          let n = 0;
+          for (let x = 0; x < cut.w; x++) if (d[(y * cut.w + x) * 4 + 3] > 200) n++;
+          if (n >= minPx) { refY = y; break; }
+        }
+      }
       if (cropMode === 'bust') {
         refY = -1;
         const minSearch = topY + Math.round(cut.h * (kind === 'talk' ? 0.42 : 0.28));

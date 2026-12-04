@@ -14,7 +14,8 @@
 //     --body-band off : contrôle désactivé (personnage réellement vêtu de noir, à justifier).
 //  5. (séance 111) Même personnage d'une vue à l'autre (profil, face, dos tirés de vidéos différentes) :
 //     --views profil:1-15,face:16-31,dos:32-51 (images de chaque vue). Pour chaque vue : hauteur du dessin
-//     (écart max --max-view-height, défaut 0.03 = 3 %) et couleur dominante de chaque bande du corps
+//     du sommet aux semelles (écart max --max-view-height, défaut 0.03 = 3 %), niveau des semelles (pas le bout de la
+//     canne ; écart max --max-view-sole, défaut 0.01 de la hauteur : sinon une vue flotte au-dessus du sol) et couleur dominante de chaque bande du corps
 //     (--view-bands, part de la hauteur du dessin, défaut 0.32-0.55,0.64-0.82 : haut et bas des vêtements),
 //     écart de couleur max --max-view-de (défaut 6, ΔE ; ~2 = à peine visible, > 6 = nettement différent).
 //     Informatif (ne fait pas échouer) : largeur de la tête (12 % du haut) rapportée à la hauteur, par vue.
@@ -58,6 +59,7 @@ function parseArgs(argv) {
     viewBands: [[0.32, 0.55], [0.64, 0.82]],
     maxViewDe: 6,
     maxViewHeight: 0.03,
+    maxViewSole: 0.01,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -90,6 +92,7 @@ function parseArgs(argv) {
     } else if (a === '--view-bands') args.viewBands = next().split(',').map((b) => b.split('-').map(Number));
     else if (a === '--max-view-de') args.maxViewDe = Number(next());
     else if (a === '--max-view-height') args.maxViewHeight = Number(next());
+    else if (a === '--max-view-sole') args.maxViewSole = Number(next());
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -321,6 +324,17 @@ try {
         let top = cellH, bot = -1;
         for (let y = 0; y < cellH; y++) for (let x = 0; x < cellW; x++) if (id[(y * cellW + x) * 4 + 3] > 200) { if (y < top) top = y; bot = y; }
         const H = bot - top + 1;
+        // semelles : ligne la plus basse assez large pour être des chaussures (4 % de la hauteur, liseré blanc exclu), pas le
+        // bout de la canne (plus étroit), qui descend plus bas de profil (séance 111)
+        let sole = bot;
+        for (let y = bot; y > top; y--) {
+          let n = 0;
+          for (let x = 0; x < cellW; x++) {
+            const k = (y * cellW + x) * 4;
+            if (id[k + 3] > 200 && Math.min(id[k], id[k + 1], id[k + 2]) < 225) n++; // liseré blanc exclu
+          }
+          if (n >= 0.04 * H) { sole = y; break; }
+        }
         let hl = cellW, hr = -1;
         for (let y = top; y < top + 0.12 * H; y++) for (let x = 0; x < cellW; x++) if (id[(y * cellW + x) * 4 + 3] > 200) { if (x < hl) hl = x; if (x > hr) hr = x; }
         // couleur dominante : teinte la plus fréquente de la bande (histogramme de 24 teintes, pixels colorés seulement,
@@ -349,12 +363,13 @@ try {
           }
           return sum[0] ? [sum[1] / sum[0], sum[2] / sum[0], sum[3] / sum[0]] : [0, 0, 0];
         });
-        return { H, head: (hr - hl + 1) / H, bands };
+        return { H: sole - top, sole, head: (hr - hl + 1) / H, bands };
       });
       const avg = (fn) => per.reduce((t, p) => t + fn(p), 0) / per.length;
       return {
         name: v.name,
         height: Math.round(avg((p) => p.H)),
+        sole: Math.round(avg((p) => p.sole)),
         headWidthRel: Number(avg((p) => p.head).toFixed(3)),
         bands: viewBands.map((_, j) => [0, 1, 2].map((c) => Math.round(avg((p) => p.bands[j][c])))),
       };
@@ -364,7 +379,7 @@ try {
       for (let j = i + 1; j < viewReports.length; j++) {
         const A = viewReports[i], B = viewReports[j];
         const de = A.bands.map((c, k) => { const p = lab(c), q = lab(B.bands[k]); return Number(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(1)); });
-        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)) });
+        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), soleGap: Number((Math.abs(A.sole - B.sole) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)) });
       }
     }
 
@@ -391,7 +406,7 @@ try {
 
   console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.deltaE.some((d) => d > args.maxViewDe));
+  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe));
   for (const g of report.viewGaps) {
     if (g.headRatio < 0.85) console.warn(`À vérifier : tête ${g.views} de largeur différente (rapport ${g.headRatio}) — vient-elle de la vidéo ?`);
   }
