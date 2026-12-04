@@ -1,5 +1,5 @@
 {
-  "comment": "Catalogue des produits. Noms provisoires ([TEMP], affichés sans le préfixe). size : taille d'affichage sur l'étagère (pixels de scène). stage : stade de la carte obtenue (frais, mur, pourri). colors : teintes des confettis quand le produit se dissout. description : texte du dos de la carte (Panier : toucher une carte la retourne). stageImages : image du produit à un autre stade (prévu pour le vieillissement des cartes, pas encore utilisé ; banane verte fraîche → jaune mûre, choix 1A de l'auteur, séance 110).",
+  "comment": "Catalogue des produits. Noms provisoires ([TEMP], affichés sans le préfixe). size : taille d'affichage sur l'étagère (pixels de scène). stage : stade de la carte obtenue (frais, mur, pourri). colors : teintes des confettis quand le produit se dissout. description : texte du dos de la carte (Panier : toucher une carte la retourne). stageImages : image du produit à un autre stade (prévu pour le vieillissement des cartes, pas encore utilisé ; banane verte fraîche → jaune mûre, choix 1A de l'auteur, séance 110). Tailles harmonisées (séance 111, choix 1A) : plus grand côté ≈ 13,2 × √(taille réelle en cm), au moins 44 px pour rester lisible ; baguette, bananes, pizza et chocolat couchés à plat (tools/build_props.mjs, rotate auto).",
   "products": {
     "banane": {
       "category": "alimentaire",
@@ -7,8 +7,8 @@
       "description": "[TEMP] Encore verte. Dans le panier, elle mûrit, devient plus douce… puis plus molle.",
       "image": "art/produits/banane-verte.webp",
       "size": [
-        70,
-        50
+        59,
+        31
       ],
       "power": 3,
       "stage": "frais",
@@ -52,8 +52,8 @@
       "description": "[TEMP] Beaucoup de force, peu de patience : la viande n'aime pas attendre.",
       "image": "art/produits/steak.webp",
       "size": [
-        70,
-        57
+        62,
+        50
       ],
       "power": 5,
       "stage": "frais",
@@ -73,8 +73,8 @@
       "description": "[TEMP] Croustillante à l'achat. Une fois rassise, presque une arme.",
       "image": "art/produits/baguette.webp",
       "size": [
-        90,
-        58
+        102,
+        21
       ],
       "power": 3,
       "stage": "frais",
@@ -92,8 +92,8 @@
       "description": "[TEMP] Fond dès qu'on la regarde trop longtemps. À ne pas garder pour plus tard.",
       "image": "art/produits/glace.webp",
       "size": [
-        49,
-        60
+        38,
+        46
       ],
       "power": 4,
       "stage": "frais",
@@ -113,8 +113,8 @@
       "description": "[TEMP] Ne se mange pas, ne pourrit pas. Une petite réserve d'énergie qui ne demande qu'à sortir.",
       "image": "art/produits/pile.webp",
       "size": [
-        46,
-        56
+        38,
+        46
       ],
       "power": 4,
       "stage": "frais",
@@ -133,8 +133,8 @@
       "description": "[TEMP] Le petit-déjeuner des champions, et des clients perdus dans les rayons.",
       "image": "art/produits/cereales.webp",
       "size": [
-        51,
-        70
+        52,
+        72
       ],
       "power": 2,
       "stage": "frais",
@@ -155,8 +155,8 @@
       "description": "[TEMP] Pétille, mousse, et s'évente si on l'oublie.",
       "image": "art/produits/biere.webp",
       "size": [
-        25,
-        70
+        23,
+        66
       ],
       "power": 3,
       "stage": "frais",
@@ -176,8 +176,8 @@
       "description": "[TEMP] Vivante. Elle pousse peut-être encore un peu, même dans le panier.",
       "image": "art/produits/plante.webp",
       "size": [
-        57,
-        68
+        66,
+        78
       ],
       "power": 2,
       "stage": "frais",
@@ -195,8 +195,8 @@
       "description": "[TEMP] Déjà mûr, de plus en plus odorant. Certains clients changent de rayon en le sentant.",
       "image": "art/produits/fromage.webp",
       "size": [
-        66,
-        60
+        46,
+        42
       ],
       "power": 4,
       "stage": "mur",
@@ -215,8 +215,8 @@
       "description": "[TEMP] Une pomme par jour éloigne le gérant. Peut-être.",
       "image": "art/produits/pomme.webp",
       "size": [
-        46,
-        60
+        34,
+        44
       ],
       "power": 3,
       "stage": "frais",
@@ -236,8 +236,8 @@
       "description": "[TEMP] Fragiles. À manier avec précaution.",
       "image": "art/produits/oeufs.webp",
       "size": [
-        66,
-        65
+        72,
+        71
       ],
       "power": 3,
       "stage": "frais",
@@ -257,8 +257,8 @@
       "description": "[TEMP] Fond dans la poche, jamais dans la bouche au bon moment. Un carré pour la route ?",
       "image": "art/produits/chocolat.webp",
       "size": [
-        60,
-        51
+        56,
+        29
       ],
       "power": 3,
       "stage": "frais",
@@ -278,8 +278,8 @@
       "description": "[TEMP] Une part froide trouvée en rayon. Personne ne sait d'où elle vient. Tout le monde la veut.",
       "image": "art/produits/pizza.webp",
       "size": [
-        60,
-        51
+        66,
+        41
       ],
       "power": 4,
       "stage": "frais",
@@ -299,8 +299,8 @@
       "description": "[TEMP] Épanouie aujourd'hui. Elle fanera peut-être avant la caisse.",
       "image": "art/produits/fleur.webp",
       "size": [
-        49,
-        66
+        62,
+        83
       ],
       "power": 2,
       "stage": "frais",

@@ -25,6 +25,7 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const products = createProducts(here.products, common, stage.layers.produits ?? acteurs, acteurs, config.scan, config.display, {
     parent: acteurs,
     levelOf: (id) => props.find((p) => p.id === id).level(),
+    still: (id) => props.some((p) => p.id === id), // les meubles du décor (chariot de décor compris) ne bougent jamais
   });
 
   const g = place.guard;

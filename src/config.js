@@ -182,6 +182,7 @@ export const config = {
     dissolve: 0.55, // durée : le produit se dissout et est aspiré (s)
     card: 1.0, // durée : la carte apparaît puis file dans le Panier (s)
     particles: 14, // nombre de confettis
+    productShadow: 0, // petite ombre de contact sous chaque produit posé (0 = aucune) ; [TEMP] 0 en attendant l'accord de l'auteur pour relever l'alarme visibleSprites du rayon 1 (40 → 44, séance 111) ; essai : 0.6
   },
   camera: {
     zoom: 1, // 1 = toute la hauteur du décor visible ; plus grand = plus près (le haut et le bas sont coupés)
@@ -392,6 +393,7 @@ export const TUNABLES = [
   { group: 'Scanner', key: 'scan.card', label: 'Apparition de la carte', min: 0.3, max: 2.5, step: 0.05, unit: 's' },
   { group: 'Scanner', key: 'scan.exchangeSpares', label: 'Échanges entre rayons : images préparées', min: 0, max: 12, step: 1, reload: true },
   { group: 'Scanner', key: 'scan.particles', label: 'Nombre de confettis', min: 0, max: 24, step: 1, reload: true },
+  { group: 'Scanner', key: 'scan.productShadow', label: 'Ombre sous les produits', min: 0, max: 1, step: 0.05 },
   { group: 'Son', key: 'audio.scanVolume', label: 'Sons du scanner', min: 0, max: 1, step: 0.05 },
   { group: 'Son', key: 'audio.voiceVolume', label: 'Narrateur (annonce, bips)', min: 0, max: 1, step: 0.05 },
   { group: 'Narrateur', key: 'intro.enabled', label: 'Introduction après « Commencer »', type: 'bool' },

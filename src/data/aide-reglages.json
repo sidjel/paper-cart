@@ -83,6 +83,7 @@
     "scan.card": "Durée de l'apparition de la carte avant qu'elle file dans le Panier.",
     "scan.exchangeSpares": "Échange d'une carte venue d'un autre rayon : nombre d'images préparées à l'avance (technique, pour que rien n'apparaisse « à froid »).",
     "scan.particles": "Nombre de confettis quand un produit se dissout.",
+    "scan.productShadow": "Petite ombre sous chaque produit posé (étagère, présentoir), pour qu'il ait l'air bien posé. 0 = aucune.",
     "audio.scanVolume": "Volume des sons du scanner (bip, aspiration, carte).",
     "audio.voiceVolume": "Volume du haut-parleur (annonce « ding-dong » et petits bips du texte).",
     "intro.enabled": "Le texte d'introduction (noir et blanc) après « Commencer ». Décocher : on arrive directement dans le hall.",

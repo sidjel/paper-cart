@@ -376,7 +376,7 @@
         "product": "pomme",
         "at": [706, 110],
         "lift": 190,
-        "scale": 0.7,
+        "scale": 1,
         "on": "presentoir-maxi-1",
         "standAt": [
           [706, 40]
@@ -386,7 +386,7 @@
         "product": "chocolat",
         "at": [794, 110],
         "lift": 135,
-        "scale": 0.8,
+        "scale": 1,
         "on": "presentoir-maxi-1",
         "standAt": [
           [794, 40]
@@ -396,7 +396,7 @@
         "product": "pizza",
         "at": [2756, 110],
         "lift": 135,
-        "scale": 0.8,
+        "scale": 1,
         "on": "presentoir-maxi-2",
         "standAt": [
           [2756, 40]

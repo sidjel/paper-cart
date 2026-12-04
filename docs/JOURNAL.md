@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 111 — 04/12/2026 — Mamie : même couleur de profil que de face et de dos ; produits couchés à plat avec une ombre (Claude Code)
+
+**Ce que le joueur voit de nouveau** : de profil, la veste et la jupe de la mamie ont la même couleur que de face et de dos ; dans le rayon 1, la baguette, la banane, la pizza et le chocolat sont couchés à plat, les tailles des produits se répondent (une pomme plus petite qu'une plante).
+
+- **Mamie, faits mesurés** (vidéos brutes et planche, mêmes zones du corps, images de marche) :
+  - **Couleur** : l'écart vient **de la vidéo de profil** (veste R V B 155 112 101 contre 169 122 117 de face et 173 125 117 de dos ; jupe 129 110 108 contre 141 121 123 ; cheveux identiques). **Mon outil l'amplifiait** : la retouche commune (contraste 1,2, saturation 1,4, choix 8C) doublait environ l'écart de la veste.
+  - **Proportions** : hauteur (651/652/651 px), bas de la veste et bas de la jupe identiques à 1,5 % près ; l'outil n'a pas déformé. Seule la **tête est plus petite de profil** (largeur 0,21 de la hauteur contre 0,29 de face, 0,27 de dos) : **dans la vidéo elle-même** (❓ question posée).
+  - Écarté aussi : planche du jeu différente de celle de l'outil (même empreinte), déformation par le jeu (capture en jeu conforme).
+- **Correction** : gain de couleur sur la seule vidéo de profil, dans la bande du corps, couleurs franches seulement (le col blanc et les cheveux ne bougent pas) : `match.bands` dans `tools/build_npc_spritesheet.mjs`, gains = rapport des couleurs mesurées dans les vidéos brutes. Planche refaite (mêmes cadres), copiée dans le jeu.
+- **Processus** : nouveau contrôle n° 5 de `tools/check_spritesheet.mjs` (`--views`) : même hauteur et même couleur du haut et du bas du corps d'une vue à l'autre (ΔE ≤ 6), tête signalée si elle diffère de plus de 15 %. **Preuve avant/après** : ancienne planche refusée (ΔE 7,2 et 8,5), nouvelle acceptée (≤ 3,7). Leçon ajoutée (`docs/ARCHITECTURE.md` §15). ❓ question posée : le rendre automatique en fin de fabrication.
+- **Produits (1A)** : `tools/build_props.mjs` sait coucher un dessin à plat (`rotate: "auto"` : l'angle qui le rend le moins haut ; baguette 30°, chocolat 38,5°, pizza 18,5°, banane verte −22°, banane jaune −42°). Ombre de contact : un seul `Graphics` par support (étagère, présentoir, chariot du décor), dessiné au chargement et redessiné seulement quand un produit part ou arrive ; réglage ⚙ « Ombre sous les produits » (`scan.productShadow`) **à 0 par défaut** : ses 4 calques (étagère, 2 présentoirs, chariot du décor) font passer le rayon 1 à 44 éléments visibles, au-delà de l'alarme de dérive (40), qui ne se relève qu'avec l'accord de l'auteur (❓ question posée ; essai : mettre 0,6 dans ⚙). Tailles (`products.json`) : plus grand côté ≈ 13,2 × √(taille réelle en cm), au moins 44 px (choix de l'agent, détail : à corriger si un produit paraît mal) ; pomme, chocolat et pizza des présentoirs à l'échelle 1.
+- **Chariot en 8 vues (2B)** : pas maintenant, gardé dans `_assets_stock/`.
+- **Tests** : `npm test` (vitest 346 + knip) OK, construction OK ; série E2E complète : 145 réussis, 1 échec (comptages du rayon 1 : `visibleSprites` 44 > 40, à cause des ombres) ; ombre mise à 0 par défaut, puis comptages, titre et diagnostic auto relancés : 22 réussis. Vérifié sur captures du navigateur de test (mamie en jeu de face, de profil, de dos ; produits du rayon 1). Non vérifié : PC et téléphone réels.
+
 ## Séance 110 (suite 2) — 03/12/2026 — Banane verte, cartons origami du rayon 2 (Claude Code)
 
 **Ce que le joueur voit de nouveau** : la banane du rayon 1 est verte (fraîche) ; dans le rayon 2, le tas de cartons à renverser et le carton resté en haut de l'étagère sont les cartons origami de l'auteur.

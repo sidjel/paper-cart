@@ -1,5 +1,8 @@
 // Produits sur l'étagère et effets du scanner sous PixiJS v8 (affichage seulement ; la logique est dans core/scan.js).
 // - chaque produit est un Sprite posé sur l'étagère du fond ou sur un meuble (« loose », zIndex = levelOf(on) + 0.1) ;
+// - sous chaque produit, une petite ombre de contact (séance 111, choix 1A) : toutes les ombres d'une étagère ou d'un
+//   meuble du décor sont dans un seul Graphics, dessiné au chargement et redessiné seulement quand un produit part
+//   ou arrive (scan, échange) ; jamais à chaque image.
 // - un repère triangle origami (Graphics) flotte au-dessus du produit à portée ;
 // - pendant un scan : laser (Graphics), dissolution du produit, et jusqu'à 24 confettis Graphics pré-alloués
 //   (0 <canvas>, 0 tint non-blanc → compatible CanvasRenderer sans getImageData).
@@ -15,8 +18,41 @@ function noise(i, k) {
 }
 
 // items : produits du lieu (état du monde, core/world.js) — la seule source : ici on ne fait que les montrer.
-// loose : { parent, levelOf(idObjet) } pour les produits posés ailleurs que sur l'étagère.
+// loose : { parent, levelOf(idObjet), still(idObjet) } pour les produits posés ailleurs que sur l'étagère ;
+// still : le meuble ne bouge jamais (ses produits reçoivent une ombre).
 export function createProducts(items, images, parent, effectsParent, settings, display, loose) {
+  // Ombres de contact : un Graphics par support (« etagere » ou id du meuble), créé avant les produits (dessous).
+  const shadowKey = (it) => (!it.loose ? 'etagere' : it.on && loose.still?.(it.on) ? it.on : null);
+  const shadowGroups = new Map();
+  for (const it of items) {
+    const k = shadowKey(it);
+    if (!k || shadowGroups.has(k)) continue;
+    const g = new Graphics();
+    g.label = `scan:ombres:${k}`;
+    g.zIndex = it.loose ? loose.levelOf(it.on) + 0.05 : 0;
+    (it.loose ? loose.parent : parent).addChild(g);
+    shadowGroups.set(k, g);
+  }
+  let shadowAlpha = -1;
+  function drawShadows() {
+    for (const [k, g] of shadowGroups) {
+      g.clear();
+      for (const it of items) {
+        if (it.scanned || shadowKey(it) !== k) continue;
+        const rx = it.w * 0.5, ry = Math.max(2.5, it.w * 0.09);
+        for (const f of [1, 0.75, 0.5]) g.ellipse(it.x, it.y - 1, rx * f, ry * f).fill({ color: 0x120e0a, alpha: 0.3 });
+      }
+    }
+  }
+  function syncShadowAlpha() {
+    if (settings.productShadow === shadowAlpha) return;
+    shadowAlpha = settings.productShadow;
+    for (const g of shadowGroups.values()) {
+      g.alpha = shadowAlpha;
+      g.visible = shadowAlpha > 0;
+    }
+  }
+
   function applyScale(s, w, h, k = 1) {
     const tex = s.texture;
     const tw = Math.max(1, tex?.width ?? w);
@@ -46,6 +82,8 @@ export function createProducts(items, images, parent, effectsParent, settings, d
     return s;
   });
   items.forEach((_, i) => place(i));
+  drawShadows();
+  syncShadowAlpha();
 
   // Réserve pour les échanges avec un produit venu d'un autre lieu (A7) : Sprites préparés au chargement.
   const spares = [];
@@ -114,6 +152,7 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   // Appelé à chaque image affichée. scan : état du scan (core) ; progress : avancement de la phase ;
   // tip : bout de la Scanette sur la scène { x, y }.
   function update(scan, progress, tip) {
+    syncShadowAlpha();
     if (!scan.active) {
       hideEffects();
       return;
@@ -183,6 +222,12 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   function remove(index) {
     sprites[index].visible = false;
     dissolving = -1;
+    drawShadows(); // changement d'état rare (un produit part)
+  }
+
+  function sync(index) {
+    place(index);
+    drawShadows(); // un produit arrive (échange)
   }
 
   function reserve(entry) {
@@ -221,5 +266,5 @@ export function createProducts(items, images, parent, effectsParent, settings, d
     }
   }
 
-  return { setMarker, markAt, update, remove, sync: place, reserve, adopt, info, destroy };
+  return { setMarker, markAt, update, remove, sync, reserve, adopt, info, destroy };
 }

@@ -8,7 +8,9 @@
 //      moins opaques que background.minAlpha ;
 //   2. ne garde que le plus grand morceau d'un seul tenant (les traînées blanches du damier disparaissent) ;
 //   3. adoucit le bord (1 px rogné, liseré semi-transparent) ;
-//   4. recadre au plus juste, met à la hauteur voulue, retourne en miroir si demandé, écrit le WebP.
+//   4. couche l'objet à plat si demandé (`rotate` : angle en degrés, sens des aiguilles d'une montre ; "auto" : l'angle
+//      qui rend le dessin le moins haut possible, entre -60° et 60°, ex. une baguette dessinée en biais posée à plat) ;
+//   5. recadre au plus juste, met à la hauteur voulue, retourne en miroir si demandé, écrit le WebP.
 //
 // Usage (à la racine du dépôt) :
 //   node tools/build_props.mjs --config _assets_stock/presentoir-maxi/props_config.json
@@ -16,7 +18,7 @@
 //   { "source": "chemin/image.png", "webpQuality": 90,
 //     "background": { "maxChroma": 3, "minLum": 165 },
 //     "pieces": [ { "name": "face", "box": [x0, y0, x1, y1], "out": "public/art/…/objet-face.webp",
-//                   "height": 0, "flip": false } ] }
+//                   "height": 0, "flip": false, "rotate": 0 } ] }
 //   height 0 : taille d'origine. L'outil affiche pour chaque morceau sa taille finale et le point bas du milieu
 //   (à reporter dans `anchor` du lieu).
 
@@ -146,7 +148,44 @@ const results = await page.evaluate(async ({ pieces, bg }) => {
       }
     }
     g.putImageData(img, 0, 0);
-    // 4. Recadrage, taille, miroir.
+    // 4. Couché à plat (rotation), sur une case assez grande pour tout contenir.
+    let srcC = c, angle = 0;
+    if (pc.rotate) {
+      if (pc.rotate === 'auto') {
+        const pts = [];
+        for (let p = 0; p < N; p += 3) if (d[p * 4 + 3]) pts.push(p % W, Math.floor(p / W));
+        let bestH = Infinity;
+        for (let a = -60; a <= 60; a += 0.5) {
+          const cs = Math.cos((a * Math.PI) / 180), sn = Math.sin((a * Math.PI) / 180);
+          let lo = Infinity, hi = -Infinity;
+          for (let i = 0; i < pts.length; i += 2) { const y = pts[i] * sn + pts[i + 1] * cs; if (y < lo) lo = y; if (y > hi) hi = y; }
+          if (hi - lo < bestH - 0.01) { bestH = hi - lo; angle = a; }
+        }
+      } else angle = pc.rotate;
+      const D = Math.ceil(Math.hypot(W, H));
+      const r = document.createElement('canvas');
+      r.width = D;
+      r.height = D;
+      const rg = r.getContext('2d', { willReadFrequently: true });
+      rg.imageSmoothingQuality = 'high';
+      rg.translate(D / 2, D / 2);
+      rg.rotate((angle * Math.PI) / 180);
+      rg.drawImage(c, -W / 2, -H / 2);
+      const rd = rg.getImageData(0, 0, D, D).data;
+      minX = D; minY = D; maxX = -1; maxY = -1;
+      for (let y = 0; y < D; y++) {
+        for (let x = 0; x < D; x++) {
+          if (rd[(y * D + x) * 4 + 3] > 8) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      srcC = r;
+    }
+    // 5. Recadrage, taille, miroir.
     const cw = maxX - minX + 1, ch = maxY - minY + 1;
     const k = pc.height ? pc.height / ch : 1;
     const ow = Math.round(cw * k), oh = Math.round(ch * k);
@@ -156,14 +195,14 @@ const results = await page.evaluate(async ({ pieces, bg }) => {
     const og = o.getContext('2d');
     og.imageSmoothingQuality = 'high';
     if (pc.flip) { og.translate(ow, 0); og.scale(-1, 1); }
-    og.drawImage(c, minX, minY, cw, ch, 0, 0, ow, oh);
+    og.drawImage(srcC, minX, minY, cw, ch, 0, 0, ow, oh);
     // Point bas du milieu : milieu des pixels opaques de la dernière ligne pleine.
     const od = og.getImageData(0, 0, ow, oh).data;
     let footL = -1, footR = -1;
     for (let y = oh - 1; y >= 0 && footL < 0; y--) {
       for (let x = 0; x < ow; x++) if (od[(y * ow + x) * 4 + 3] > 200) { if (footL < 0) footL = x; footR = x; }
     }
-    out.push({ name: pc.name, out: pc.out, w: ow, h: oh, footL, footR, png: o.toDataURL('image/png').split(',')[1] });
+    out.push({ name: pc.name, out: pc.out, w: ow, h: oh, footL, footR, angle, png: o.toDataURL('image/png').split(',')[1] });
   }
   return out;
 }, { pieces: cfg.pieces, bg: { kind: 'checker', maxChroma: 3, minLum: 165, minAlpha: 160, ...(cfg.background ?? {}) } });
@@ -179,7 +218,7 @@ for (const r of results) {
     mkdirSync(resolve(cfg.previewDir), { recursive: true });
     writeFileSync(resolve(cfg.previewDir, `${r.name}.png`), Buffer.from(r.png, 'base64'));
   }
-  console.log(`${r.name} : ${r.w}×${r.h} px → ${r.out} (bas du dessin de x ${r.footL} à ${r.footR})`);
+  console.log(`${r.name} : ${r.w}×${r.h} px → ${r.out} (bas du dessin de x ${r.footL} à ${r.footR})${r.angle ? ` ; couché à plat : ${r.angle}°` : ''}`);
 }
 await browser.close();
 srv.close();
