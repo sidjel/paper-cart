@@ -1241,6 +1241,25 @@ try {
   }
 
   console.log(`Terminé : ${sheetWebp} (${res.totalHolesCleared} trous blancs vidés)`);
+
+  // Contrôle OBLIGATOIRE « même personnage d'une vue à l'autre » (séance 112, règle de l'auteur) : dès que la planche
+  // mélange plusieurs vidéos (profil, face, dos, arrêt…), chaque vidéo devient une vue, comparée à toutes les autres par
+  // tools/check_spritesheet.mjs (contrôle n° 5) : couleurs, hauteur, niveau des semelles (pas le bout de la canne),
+  // largeur de la tête, limites des vêtements. Un écart fait échouer la fabrication (code de sortie 1) : on ne livre pas.
+  // Réglages propres au personnage : cfg.check.viewArgs (ex. ["--view-bands", "0.3-0.5,0.6-0.8"]).
+  const byVideo = new Map();
+  items.forEach((it, i) => { if (!byVideo.has(it.video)) byVideo.set(it.video, []); byVideo.get(it.video).push(i); });
+  if (byVideo.size >= 2) {
+    const views = [...byVideo].map(([v, idx]) => `${v}:${idx.join('+')}`).join(',');
+    const sheetArgs = cfg.outputs.sheetJson ? ['--frames', resolve(cfg.outputs.sheetJson)] : ['--cols', String(cols), '--rows', String(rows), '--count', String(items.length)];
+    try {
+      execFileSync(process.execPath, [resolve('tools/check_spritesheet.mjs'), '--sheet', sheetWebp, ...sheetArgs, '--views-only', '--views', views, ...(cfg.check?.viewArgs ?? [])], { stdio: 'inherit' });
+      console.log('Contrôle des vues : réussi.');
+    } catch {
+      console.error('ÉCHEC du contrôle des vues : le personnage n’est pas le même d’une vidéo à l’autre (voir ci-dessus). Ne pas intégrer cette planche : corriger la vidéo ou les réglages (match, footMinRel…).');
+      process.exitCode = 1;
+    }
+  }
 } finally {
   await browser.close();
   srv.close();

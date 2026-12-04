@@ -18,7 +18,11 @@
 //     canne ; écart max --max-view-sole, défaut 0.01 de la hauteur : sinon une vue flotte au-dessus du sol) et couleur dominante de chaque bande du corps
 //     (--view-bands, part de la hauteur du dessin, défaut 0.32-0.55,0.64-0.82 : haut et bas des vêtements),
 //     écart de couleur max --max-view-de (défaut 6, ΔE ; ~2 = à peine visible, > 6 = nettement différent).
-//     Informatif (ne fait pas échouer) : largeur de la tête (12 % du haut) rapportée à la hauteur, par vue.
+//     (séance 112, obligatoire) largeur de la tête (12 % du haut) rapportée à la hauteur : rapport entre deux vues
+//     ≥ --min-view-head (défaut 0.85) ; proportions : limite entre deux vêtements (ex. bas de la veste) et bas du dernier
+//     (ex. bas de la jupe), écart max --max-view-part (défaut 0.035 de la hauteur). Informatif : pointe de la canne sous
+//     les semelles. Liste d'images : « a-b », « n » ou plusieurs morceaux joints par « + » (ex. side:1-19+56).
+//     --views-only : seul ce contrôle fait échouer (lancé automatiquement par build_npc_spritesheet.mjs).
 //
 // Exemple :
 //   node tools/check_spritesheet.mjs \
@@ -60,6 +64,9 @@ function parseArgs(argv) {
     maxViewDe: 6,
     maxViewHeight: 0.03,
     maxViewSole: 0.01,
+    maxViewPart: 0.035,
+    minViewHead: 0.85,
+    viewsOnly: false,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -85,14 +92,20 @@ function parseArgs(argv) {
     else if (a === '--max-dark-px') args.maxDarkPx = Number(next());
     else if (a === '--views') {
       args.views = next().split(',').map((v) => {
-        const [name, range] = v.split(':');
-        const [a0, a1] = range.split('-').map(Number);
-        return { name, frames: Array.from({ length: a1 - a0 + 1 }, (_, k) => a0 + k) };
+        const [name, list] = v.split(':');
+        const frames = list.split('+').flatMap((part) => {
+          const [a0, a1 = a0] = part.split('-').map(Number);
+          return Array.from({ length: a1 - a0 + 1 }, (_, k) => a0 + k);
+        });
+        return { name, frames };
       });
     } else if (a === '--view-bands') args.viewBands = next().split(',').map((b) => b.split('-').map(Number));
     else if (a === '--max-view-de') args.maxViewDe = Number(next());
     else if (a === '--max-view-height') args.maxViewHeight = Number(next());
     else if (a === '--max-view-sole') args.maxViewSole = Number(next());
+    else if (a === '--max-view-part') args.maxViewPart = Number(next());
+    else if (a === '--min-view-head') args.minViewHead = Number(next());
+    else if (a === '--views-only') args.viewsOnly = true;
     else if (a === '--eye-box') args.eyeBox = next().split(',').map(Number);
     else if (a === '--no-eye-protect') {
       for (const n of next().split(',').filter(Boolean)) args.noEyeProtect.add(Number(n));
@@ -363,7 +376,35 @@ try {
           }
           return sum[0] ? [sum[1] / sum[0], sum[2] / sum[0], sum[3] / sum[0]] : [0, 0, 0];
         });
-        return { H: sole - top, sole, head: (hr - hl + 1) / H, bands };
+        // Proportions (séance 112), en part de la hauteur sommet–semelles :
+        //  - limite entre deux bandes de vêtements (ex. bas de la veste) : première ligne où la couleur de la bande du
+        //    dessous devient plus présente que celle du dessus (pixels à moins de ΔE 16 de chaque couleur, liseré exclu) ;
+        //  - bas du dernier vêtement (ex. bas de la jupe) : dernière ligne où sa couleur couvre au moins 30 % du dessin.
+        const share = (y) => {
+          const refs = bands.map(lab), m = refs.map(() => 0);
+          let n = 0;
+          for (let x = 0; x < cellW; x++) {
+            const k = (y * cellW + x) * 4;
+            if (id[k + 3] < 240 || Math.min(id[k], id[k + 1], id[k + 2]) >= 225) continue;
+            n++;
+            const q = lab([id[k], id[k + 1], id[k + 2]]);
+            refs.forEach((r, j) => { if (Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) < 16) m[j]++; });
+          }
+          return m.map((v) => (n ? v / n : 0));
+        };
+        const rel = (y) => (y - top) / (sole - top);
+        const parts = [];
+        for (let j = 0; j + 1 < bands.length; j++) {
+          let y = Math.round(top + ((viewBands[j][0] + viewBands[j][1]) / 2) * H);
+          const end = Math.round(top + ((viewBands[j + 1][0] + viewBands[j + 1][1]) / 2) * H);
+          while (y < end) { const s = share(y); if (s[j + 1] > s[j]) break; y++; }
+          parts.push(rel(y));
+        }
+        let yb = Math.round(top + ((viewBands.at(-1)[0] + viewBands.at(-1)[1]) / 2) * H);
+        while (yb < sole && share(yb + 1).at(-1) >= 0.3) yb++;
+        parts.push(rel(yb));
+        // pointe de la canne (ou point le plus bas) sous les semelles, en part de la hauteur : informatif
+        return { H: sole - top, sole, head: (hr - hl + 1) / H, bands, parts, below: (bot - sole) / (sole - top) };
       });
       const avg = (fn) => per.reduce((t, p) => t + fn(p), 0) / per.length;
       return {
@@ -372,6 +413,8 @@ try {
         sole: Math.round(avg((p) => p.sole)),
         headWidthRel: Number(avg((p) => p.head).toFixed(3)),
         bands: viewBands.map((_, j) => [0, 1, 2].map((c) => Math.round(avg((p) => p.bands[j][c])))),
+        parts: per[0].parts.map((_, j) => Number(avg((p) => p.parts[j]).toFixed(3))), // limites des vêtements, bas du dernier
+        belowSole: Number(avg((p) => p.below).toFixed(3)),
       };
     });
     const viewGaps = [];
@@ -379,7 +422,7 @@ try {
       for (let j = i + 1; j < viewReports.length; j++) {
         const A = viewReports[i], B = viewReports[j];
         const de = A.bands.map((c, k) => { const p = lab(c), q = lab(B.bands[k]); return Number(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(1)); });
-        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), soleGap: Number((Math.abs(A.sole - B.sole) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)) });
+        viewGaps.push({ views: `${A.name}/${B.name}`, deltaE: de, heightGap: Number((Math.abs(A.height - B.height) / Math.max(A.height, B.height)).toFixed(3)), soleGap: Number((Math.abs(A.sole - B.sole) / Math.max(A.height, B.height)).toFixed(3)), headRatio: Number((Math.min(A.headWidthRel, B.headWidthRel) / Math.max(A.headWidthRel, B.headWidthRel)).toFixed(2)), partGap: A.parts.map((p, k) => Number(Math.abs(p - B.parts[k]).toFixed(3))) });
       }
     }
 
@@ -404,13 +447,18 @@ try {
     viewBands: args.viewBands,
   });
 
-  console.log(JSON.stringify(report, null, 2));
+  if (!args.viewsOnly) console.log(JSON.stringify(report, null, 2));
   const badSeq = report.seqReports.filter((s) => s.exactDups > 0 || s.ratioMaxMed > args.maxJumpRatio);
-  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe));
-  for (const g of report.viewGaps) {
-    if (g.headRatio < 0.85) console.warn(`À vérifier : tête ${g.views} de largeur différente (rapport ${g.headRatio}) — vient-elle de la vidéo ?`);
+  const badViews = report.viewGaps.filter((g) => g.heightGap > args.maxViewHeight || g.soleGap > args.maxViewSole || g.deltaE.some((d) => d > args.maxViewDe) || g.headRatio < args.minViewHead || g.partGap.some((d) => d > args.maxViewPart));
+  if (report.viewReports.length) {
+    console.log('Même personnage d’une vue à l’autre (contrôle n° 5) :');
+    for (const v of report.viewReports) console.log(`  ${v.name.padEnd(10)} hauteur ${v.height} px · semelles ${v.sole} · tête ${v.headWidthRel} · vêtements ${v.parts.join(' / ')} · pointe sous les semelles ${v.belowSole}`);
+    for (const g of report.viewGaps) {
+      const bad = badViews.includes(g);
+      console.log(`  ${bad ? 'ÉCHEC' : 'ok   '} ${g.views.padEnd(18)} couleur ΔE ${g.deltaE.join('/')} (max ${args.maxViewDe}) · hauteur ${g.heightGap} (max ${args.maxViewHeight}) · semelles ${g.soleGap} (max ${args.maxViewSole}) · tête ${g.headRatio} (min ${args.minViewHead}) · proportions ${g.partGap.join('/')} (max ${args.maxViewPart})`);
+    }
   }
-  const failed = badViews.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
+  const failed = args.viewsOnly ? badViews.length > 0 : badViews.length > 0 || report.whiteHoles.length > 0 || report.closedEyeWhites.length > 0 || report.clippedEdges.length > 0 || report.trimCut.length > 0 || report.darkBody.length > 0 || badSeq.length > 0;
   if (failed) {
     console.error('ÉCHEC contrôle planche :', {
       whiteHoles: report.whiteHoles.length,

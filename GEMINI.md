@@ -60,6 +60,8 @@
 - Toute police, image ou son intégré au jeu est inscrit dans `CREDITS.md` (auteur, source, licence), car le jeu est destiné à la vente. (Les ressources en réserve non intégrées restent hors `CREDITS.md`, dans `_assets_stock/`.)
 - Un **seul outil de conversion** (`tools/`, déjà amorcé et **à compléter avant le prototype D**) transforme les dessins fournis au format du jeu (détourage, rognage, taille, WebP). Pas un script par image.
 - Pas de production de contenu (plusieurs lieux, beaucoup de cartes) avant que le style soit validé sur un lieu d'essai.
+- **Personnage tiré de plusieurs vidéos** (profil, face, dos, arrêt…) : **obligatoire** avant toute livraison, vérifier que c'est **le même personnage d'une vidéo à l'autre et d'une position à l'autre** : couleurs, hauteur, niveau des semelles (pas le bout de la canne), taille de la tête, proportions des vêtements. Le contrôle est automatique en fin de `build_npc_spritesheet` (une planche refusée ne s'intègre pas) ; s'y ajoute un coup d'œil côte à côte de chaque vue. Si l'écart vient de la vidéo, on refait la vidéo plutôt que de maquiller l'image (demande de l'auteur, séance 112 ; détail : `tools/README.md` §4 et §5).
+- **Prompts des vidéos** : toujours rédigés en respectant **obligatoirement la documentation officielle de Gemini Omni 1.2 Flash** (relue avant d'écrire un prompt ; résumé et liens : `tools/README.md` §5, « Vidéos sources ») (demande de l'auteur, séance 112).
 
 ## Règles
 - Code mort retiré dès qu'une idée est abandonnée (pour les outils de mesure : avec l'accord de l'auteur, voir `docs/ARCHITECTURE.md` §7).
