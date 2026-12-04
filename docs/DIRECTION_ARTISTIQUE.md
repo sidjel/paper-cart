@@ -50,7 +50,7 @@ Inspirée de Paper Mario et de Baten Kaitos.
 
 ## Lumière ✅ VALIDÉ (séance 64)
 - **Pas d'éclairage calculé** : la lumière est **dessinée dans les images** ou posée en calques de lumière et d'obscurité préparés (halo de néon, pénombre). Règles techniques : `.agents/rules/scene.md`.
-- Chaque lieu a une **direction de lumière**, notée ici et dans ses données, que suivent les dessins et les ombres. ❓ À DÉFINIR : hall d'accueil, rayon d'essai.
+- Chaque lieu a une **direction de lumière**, notée ici et dans ses données, que suivent les dessins et les ombres. Rayon d'essai ✅ : du haut, douce (choix 1A de l'auteur, séance 112). ❓ À DÉFINIR : hall d'accueil.
 - Néons qui clignotent : **3 éclairs par seconde au plus**, figés par l'option « Réduire les clignotements » (personnes sensibles).
 
 ## Questions ouvertes ❓ À DÉFINIR
