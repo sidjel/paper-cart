@@ -19,6 +19,18 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 112 (suite 6) — 04/12/2026 — Présentoir de profil au bord droit ; mamie et présentoirs validés (Claude Code)
+
+**Ce que le joueur voit de nouveau** : un 3ᵉ présentoir Maxi Gouffre, vu de profil, au bord droit du rayon 1. Il est au milieu de la profondeur, comme les deux autres. Son dos en pente est caché hors du décor. Le héros passe devant ou derrière, et peut toujours scanner le fromage.
+
+- **Retours de l'auteur** :
+  - il était mal placé, collé au rayon du fond (on voyait son dos et il empêchait de scanner) : déplacé en x 3570, z 110, avec un obstacle réduit ;
+  - 1A : alarme `stageNodes` du rayon 1 relevée de 85 à 86 ;
+  - 2A : image de profil à 6 marches gardée.
+- **Validé par l'auteur** : la mamie et les nouveaux présentoirs (✅ dans `docs/SUIVI.md`).
+- **Prochaine session (demandée par l'auteur)** : un carton qui s'ouvre (vidéos Gemini Omni de face et de profil) pour récupérer le papier toilette. Le texte de départ de la session est donné dans le message de fin.
+- **Tests** : `npm test` (vitest 340 + knip) OK, construction OK, E2E comptages, A7, départs, titre et diagnostic auto : 36 réussis, 0 échec. La série complète avait été lancée avant le déplacement ; ses 3 échecs, tous liés au présentoir de profil, sont repassés au vert. Essayé en jeu (captures) : le dos est caché et le héros passe derrière. Non vérifié : PC et téléphone de l'auteur.
+
 ## Séance 112 (suite 5) — 04/12/2026 — Présentoirs Maxi Gouffre redessinés, fond des casiers en verre (Claude Code)
 
 **Ce que le joueur voit de nouveau** : les deux présentoirs Maxi Gouffre ont un nouveau dessin. Il n'y a plus de piques, le panneau a un liseré doré, et les couleurs crème et bleu sont celles du décor. Le fond des casiers est en verre : quand le héros passe derrière, on le voit à travers.

@@ -20,6 +20,10 @@
       "src": "art/rayon-essai/presentoir-maxi-face.webp",
       "size": [603, 955]
     },
+    "presentoir-maxi-profil": {
+      "src": "art/rayon-essai/presentoir-maxi-profil.webp",
+      "size": [472, 998]
+    },
     "chariot": {
       "src": "art/placeholder/chariot.svg",
       "size": [335, 250]
@@ -219,6 +223,15 @@
           [2928, 170],
           [2672, 170]
         ]
+      },
+      {
+        "name": "Présentoir Maxi-Gouffre n°3 (de profil, bord droit)",
+        "points": [
+          [3480, 110],
+          [3555, 110],
+          [3555, 170],
+          [3480, 170]
+        ]
       }
     ]
   },
@@ -248,6 +261,15 @@
       "depthRef": 140,
       "perspectiveScale": 0.46,
       "comment": "Même présentoir, de face ; x = 2800 (et non plus 2650) pour ne pas cacher la bière ni la plante à scanner sur l'étagère du fond."
+    },
+    {
+      "id": "presentoir-maxi-3",
+      "image": "presentoir-maxi-profil",
+      "at": [3570, 110],
+      "anchor": [236, 990],
+      "depthRef": 140,
+      "perspectiveScale": 0.46,
+      "comment": "Même présentoir vu de profil (séance 112, choix 2A puis « au fond à droite » de l'auteur), étagères tournées vers la gauche ; au milieu du rayon (z 110, comme les deux autres), collé au bord droit : son dos, en pente, sort du décor (retour de l'auteur, séance 112). On passe derrière pour scanner le fromage."
     }
   ],
   "speakers": {
