@@ -251,6 +251,16 @@ Docs officielles, à relire avant chaque prompt : <https://developers.openai.com
 
 Exemple complet : `_assets_stock/presentoir-maxi/prompt_chatgpt_images.md` (hors dépôt).
 
+### Images sources : prompts Nano Banana (Gemini, séance 114)
+
+Doc officielle, à relire avant chaque prompt : <https://aistudio.google.com/docs/image-generation>. Points retenus (04/12/2026) :
+- Modèles : **Nano Banana 2.1** (`gemini-nano-banana-2.1`, le modèle courant) ; Nano Banana Pro (`gemini-3-pro-image`, meilleur texte, mais **pas de 4:1**). Formats 2.1 : 1:1 à 8:1, dont **4:1** (2K = 4096 × 1024, 4K = 8192 × 2048) et 21:9 ; tailles 1K, 2K, 4K. Sans réglage, la sortie reprend la taille de l'image jointe.
+- Retouche : image jointe + consigne « Using the provided image of …, change only … Keep everything else exactly the same » ; **une seule modification par tour**, dans la même conversation (multi-tours recommandé). Jusqu'à 14 images de référence (10 objets, 4 personnages).
+- Prompt très précis (matières, formes, couleurs, but de l'image), scène décrite en phrases ; interdits écrits **en positif** (« bare, empty shelf boards » plutôt que « no products ») ; caméra en termes de photo ; texte de l'image entre guillemets, mot pour mot. Anglais conseillé.
+- La doc ne parle pas de fond transparent : demander un **fond gris uni** (#808080), retiré par `tools/build_props.mjs`. Un format de décor qui n'est pas dans la liste (rayon : 10:3) se **centre dans un cadre 4:1 à marges gris uni**, puis se recadre.
+
+Exemple complet : `_assets_stock/rayon1-vide/prompts_nano_banana.md` (hors dépôt).
+
 ---
 
 ## 7. Rangées de produits « morts » (`tools/build_shelf_rows.mjs`, séance 114)

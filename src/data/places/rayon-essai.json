@@ -12,10 +12,6 @@
     "maxScale": 2.0
   },
   "images": {
-    "rangee-lait": {
-      "src": "art/rangees/lait-x7.webp",
-      "size": [288, 69]
-    },
     "rayon-fond": {
       "src": "art/rayon-essai/rayon-fond.webp",
       "size": [3600, 1080]
@@ -435,10 +431,8 @@
     ]
   },
   "shelfRows": {
-    "comment": "Rangées de produits « morts » (sans essence), séance 114 (choix 5B, 1A, 2A de l'auteur) : une image par rangée, fabriquée par tools/build_shelf_rows.mjs d'après l'image du produit. at = milieu du bas, sur la tablette (même x et même y que le vrai produit, posé sur l'exemplaire du milieu). Essai sur la tablette du milieu du rayon 1 (le lait).",
-    "items": [
-      { "image": "rangee-lait", "at": [920, 588] }
-    ]
+    "comment": "Rangées de produits « morts » (sans essence), séance 114 (choix 5B, 1A, 2A de l'auteur) : une image par rangée, fabriquée par tools/build_shelf_rows.mjs d'après l'image du produit. at = milieu du bas, sur la tablette (même x et même y que le vrai produit, posé sur l'exemplaire du milieu). Essai du lait retiré (choix 4A de l'auteur, séance 114 : brique de trois quarts, pas à plat, méconnaissable, produits peints du décor derrière) : en attente du décor aux tablettes vides et des images « vue de rayon ».",
+    "items": []
   },
   "shelfProducts": {
     "comment": "Produits à scanner : at = [x, y] sur la scène, y = dessus de la tablette origami (486, 588 ou 692). On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie ») : steak, glace et fromage retirés (frais : futur rayon Frais & Surgelés), pile et plante retirées (elles sont au rayon 2, « Entretien & Bric-à-brac »).",

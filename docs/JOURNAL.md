@@ -29,6 +29,12 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - **Tests** : `npm test` (vitest 344 + knip) OK, construction OK. E2E des parties touchées : a1, a7, a8, comptages, titre, diagnostic auto, départs, carton : 104 réussis, 2 échecs au 1ᵉʳ passage (le test « œufs dans le chariot, de profil », devenu « œufs du présentoir » : le héros va d'abord au présentoir, puis le scanne de face), relancé : 2 réussis. Le test de l'échange de carte (a7) vise maintenant la bière (x 2640) au lieu du steak. Le scan de profil (produit posé de côté) n'a plus de produit dans le jeu pour l'essayer en E2E. Captures vérifiées (œufs dans le casier, aucune erreur console). **Non vérifié** : PC et téléphone de l'auteur.
 - **Prochaine étape** : ② l'outil des rangées mortes, essayé sur une tablette du rayon 1.
 
+### Suite — rangée de lait refusée, décor aux tablettes vides (choix 1A 2A 3A 4A)
+
+**Retour de l'auteur** sur la rangée de lait : la brique n'est pas posée à plat ; on ne voit pas que c'est du lait ; les produits peints du décor se voient derrière, d'autres couleurs, ça gêne ; il faut un petit écart. **Cause** : l'image du lait est dessinée de trois quarts et je l'avais grisée ; le décor a déjà des produits peints sur toutes les tablettes. **Choix** : 1A (décor du rayon 1 refait une fois aux tablettes vides), 2A (3 produits « vue de rayon » d'abord : lait, céréales, bière), 3A (Nano Banana, format 4:1), 4A (rangée de lait retirée tout de suite). L'outil des rangées est gardé (un écart et des morts moins gris seront réglés avec les nouvelles images).
+- **Prompts** (doc officielle relue) : `_assets_stock/rayon1-vide/prompts_nano_banana.md`, avec les images à joindre (décor centré dans un cadre 4:1 à marges grises, produits actuels, morceau de tablettes). Règles Nano Banana notées dans `tools/README.md` §6.
+- **Tests** : `npm test` OK après le retrait.
+
 ### Suite — ② la première rangée de produits morts (choix 1A)
 
 **Ce que le joueur voit de nouveau** : sur la tablette du milieu du rayon 1, le lait n'est plus seul. C'est maintenant une rangée de 7 briques : 6 sont ternes et un peu grises (mortes, sans essence), et la vraie, aux couleurs franches, est au milieu. Une fois scannée, elle disparaît et il reste les 6 briques mortes.
