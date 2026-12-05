@@ -65,12 +65,17 @@ test('lieux : quitter le lieu et y revenir — le monde se souvient, rien ne s�
     stageNodes: window.paperCart.scene().stageNodes,
     scanned: window.paperCart.products().filter((p) => p.scanned).length,
   }));
+  // Un premier rechargement : au départ « 3-cartes », les produits sont scannés après le 1ᵉʳ chargement, qui a
+  // donc préparé les étincelles de tous les vrais produits ; ensuite, seulement celles des produits encore vivants.
+  await page.evaluate(() => window.paperCart.reloadPlace());
   const before = await count();
   expect(before.scanned).toBe(3);
   for (let k = 0; k < 3; k++) await page.evaluate(() => window.paperCart.reloadPlace());
   expect(await count()).toEqual(before); // mêmes textures en mémoire, même graphe PixiJS, mêmes produits scannés
   const sc = await page.evaluate(() => window.paperCart.scene());
-  expect(sc.products.items.filter((p) => p.visible).length).toBe((await page.evaluate(() => window.paperCart.products().length)) - 3);
+  // Visibles : tous sauf les 3 scannés et les vrais produits encore vivants, peints dans le décor « en couleur »
+  // (ceux qui ont leurs étincelles).
+  expect(sc.products.items.filter((p) => p.visible).length).toBe((await page.evaluate(() => window.paperCart.products().length)) - 3 - sc.products.auras.length);
   expect(sc.hero.visible).toBe(true); // le héros est toujours là
   // Et le jeu continue : il marche, puis scanne.
   const x0 = (await page.evaluate(() => window.paperCart.hero())).x;

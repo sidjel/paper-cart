@@ -194,9 +194,9 @@ export const config = {
   },
   decor: {
     // Version du décor des lieux qui en ont plusieurs (place.variants) : séance 114, essai en parallèle demandé par
-    // l'auteur. Rayon 1 : 'ternes' (produits « sans âme », version validée) ou 'couleur' (tout en couleur ; des
-    // étincelles scintillent sur les vrais produits et s'éteignent quand on les scanne).
-    produits: 'ternes',
+    // l'auteur. Rayon 1 : 'couleur' (par défaut, choix 2A de l'auteur : tout en couleur ; des étincelles scintillent
+    // sur les vrais produits et s'éteignent quand on les scanne) ou 'ternes' (produits « sans âme »).
+    produits: 'couleur',
     sparkShape: 'etoiles', // forme des particules du tourbillon : 'etoiles', 'filaments' ou 'boules' (boules d'énergie)
     sparks: 4, // étoiles du tourbillon sur chaque vrai produit, blanches et jaune orangé (0 = aucune)
     sparkSize: 26, // taille d'une étincelle au plus fort (px de la scène)

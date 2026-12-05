@@ -178,9 +178,10 @@ export function createProducts(items, images, parent, effectsParent, settings, d
       sp.anchor.set(0.5);
       sp.visible = false;
       parent.addChild(sp);
-      // Traînée du filament (cachée pour les étoiles et les boules), préparée au chargement.
+      // Traînée du filament, préparée au chargement seulement pour la forme « filaments » (changer de forme
+      // dans ⚙ recharge le lieu) : les étoiles et les boules n'ont pas de nœuds en trop.
       sp.trail = [];
-      for (let j = 0; j < TRAIL; j++) {
+      for (let j = 0; j < (decor.sparkShape === 'filaments' ? TRAIL : 0); j++) {
         const t = new Sprite(sparkTexture('boules', k % 2 ? 'orange' : 'blanche'));
         t.anchor.set(0.5);
         t.visible = false;
@@ -236,7 +237,7 @@ export function createProducts(items, images, parent, effectsParent, settings, d
           // Tête du filament, puis sa traînée sur la même courbe, de plus en plus fine et pâle.
           sp.width = sp.height = d * 0.55;
           sp.rotation = 0;
-          for (let j = 0; j < TRAIL; j++) {
+          for (let j = 0; j < sp.trail.length; j++) {
             const t = sp.trail[j];
             const uj = u - (j + 1) * TRAIL_GAP;
             if (uj <= 0) {

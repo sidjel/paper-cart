@@ -1366,7 +1366,7 @@ async function start() {
     if (key === 'camera.zoom') layout();
     // Version du décor (séance 114) : le lieu est reconstruit (images et aura préparées au chargement).
     // Pendant un scan, le rechargement attend la fin du scan (boucle de jeu : decorReload).
-    if ((key === 'decor.produits' || key === 'decor.sparks') && place.variants) decorReload = true;
+    if ((key === 'decor.produits' || key === 'decor.sparks' || key === 'decor.sparkShape') && place.variants) decorReload = true;
     if (key === 'debug.showWalkMask') {
       debugMask?.setVisible(value);
       if (value && stage) render();

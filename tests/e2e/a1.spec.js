@@ -823,7 +823,7 @@ test('A5a : panier plein, on repose une carte pour faire de la place (choix B)',
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await state(page)).cards, { timeout: 5000 }).toEqual(['Banane']);
   await expect.poll(async () => (await state(page)).active).toBe(false);
-  // … puis le lait, à gauche (x = 1256, tablette du milieu) : le panier est plein, l'écran propose de reposer une carte.
+  // … puis le lait, à gauche (x = 1264 dans le décor « en couleur », par défaut, tablette du milieu) : le panier est plein, l'écran propose de reposer une carte.
   await page.keyboard.down('ArrowLeft');
   await expect.poll(async () => (await state(page)).reach, { timeout: 6000 }).toBe(1);
   await page.keyboard.up('ArrowLeft');
@@ -844,7 +844,7 @@ test('A5a : panier plein, on repose une carte pour faire de la place (choix B)',
   // Échange : la banane reposée apparaît à la place du lait (et non à sa place d'origine).
   const banane = (await page.evaluate(() => window.paperCart.products()))[0];
   expect(banane.scanned).toBe(false);
-  expect(banane.x).toBe(1256);
+  expect(banane.x).toBe(1264);
   expect(await page.evaluate(() => window.paperCart.scene().products.items[0].visible)).toBe(true);
   // « Non » à la question : rien ne change.
   await page.keyboard.press('Enter'); // la banane est à portée, à la place du lait

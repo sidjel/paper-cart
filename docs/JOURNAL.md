@@ -29,6 +29,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - **Tests** : `npm test` (vitest 344 + knip) OK, construction OK. E2E des parties touchées : a1, a7, a8, comptages, titre, diagnostic auto, départs, carton : 104 réussis, 2 échecs au 1ᵉʳ passage (le test « œufs dans le chariot, de profil », devenu « œufs du présentoir » : le héros va d'abord au présentoir, puis le scanne de face), relancé : 2 réussis. Le test de l'échange de carte (a7) vise maintenant la bière (x 2640) au lieu du steak. Le scan de profil (produit posé de côté) n'a plus de produit dans le jeu pour l'essayer en E2E. Captures vérifiées (œufs dans le casier, aucune erreur console). **Non vérifié** : PC et téléphone de l'auteur.
 - **Prochaine étape** : ② l'outil des rangées mortes, essayé sur une tablette du rayon 1.
 
+### Suite — « en couleur » par défaut, les 5 produits de « Les indispensables » (choix 1A 2A)
+
+**Ce que le joueur voit de nouveau** : en lançant le jeu, « Les essentiels » est en couleur ; les 5 vrais produits brillent par vagues avec leur tourbillon d'étoiles, qui s'éteint au scan. « Ternes » reste au choix dans ⚙.
+
+- **Choix de l'auteur** :
+  - 1A : « Les indispensables » reçoit 5 produits d'épicerie inventés (pâtes, riz, huile, café, sucre). `docs/GAME_DESIGN.md` n'en prévoyait aucun pour ce rayon.
+  - 2A : « en couleur » par défaut, avec son accord pour relever les limites d'affichage.
+  - Pas de fusions ni de cartes de la réserve pour l'instant. L'ordre voulu : rayons, puis chariot, puis combat.
+- **Limites d'affichage du rayon 1** : 86 → 103 nœuds, 44 → 55 images visibles (mesurés). Les traînées des « filaments » ne sont plus préparées qu'avec cette forme : 243 nœuds avant ce correctif. Changer de forme dans ⚙ recharge le rayon.
+- **Tests** : `npm test` (347) OK, construction OK, série E2E complète : 145 réussis. 4 tests supposaient le décor « ternes » (positions du lait et de la bière, nom de l'image du fond, produits visibles) : mis à jour.
+
 ### Suite — 2ᵉ version du rayon 1, « en couleur », au choix dans ⚙ (choix 1A)
 
 **Ce que le joueur peut voir de nouveau** : dans ⚙, groupe « Décor », « Rayon 1 : produits du décor » propose « En couleur ». Tout « Les essentiels » est alors en couleur, avec des produits environ un quart plus petits (2ᵉ image ChatGPT Images de l'auteur). Les 5 vrais produits s'éclairent par vagues (reflet) et de petites étoiles blanches et jaune orangé montent en tourbillon sur eux. Une fois scanné, le produit reste tel quel dans le décor : seuls le reflet et les étoiles s'éteignent. Changer de version recharge le rayon, et un produit scanné le reste. La version « ternes » reste celle par défaut, inchangée.
