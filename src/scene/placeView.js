@@ -16,16 +16,13 @@ import { createClouds } from './clouds.js';
 import { sheetFrameRects } from '../core/sheet.js';
 import { createGroundShadow } from './character.js';
 import { createSheetTurn } from './sheetTurn.js';
-import { createShelfRows } from './shelfRows.js';
 
 export function createPlaceView(renderer, place, images, common, here, proj, config, getValue, mask = null) {
   const stage = createStage(renderer, place, images, getValue);
   const acteurs = stage.layers.acteurs;
   const props = createProps(place, images, acteurs, proj);
   const speakerWaves = createSpeakerWaves(acteurs);
-  // Rangées mortes : avant les produits (dessous, dans le même calque).
-  createShelfRows(place.shelfRows?.items, images, stage.layers.produits ?? acteurs);
-  // Images des produits : celles du catalogue (communes), ou une image du lieu (« look », séance 114).
+  // Images des produits : celles du catalogue (communes), ou une image du lieu (reflets des vrais produits, séance 114).
   const productImages = { get: (k) => common.get(k) ?? images.get(k) };
   const products = createProducts(here.products, productImages, stage.layers.produits ?? acteurs, acteurs, config.scan, config.display, {
     parent: acteurs,

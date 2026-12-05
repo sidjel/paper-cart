@@ -434,10 +434,6 @@
       }
     ]
   },
-  "shelfRows": {
-    "comment": "Rangées de produits « morts » (sans essence), séance 114 (choix 5B, 1A, 2A de l'auteur) : une image par rangée, fabriquée par tools/build_shelf_rows.mjs d'après l'image du produit. at = milieu du bas, sur la tablette (même x et même y que le vrai produit, posé sur l'exemplaire du milieu). Essai du lait retiré (choix 4A de l'auteur, séance 114 : brique de trois quarts, pas à plat, méconnaissable, produits peints du décor derrière) : en attente du décor aux tablettes vides et des images « vue de rayon ».",
-    "items": []
-  },
   "shelfProducts": {
     "comment": "Produits à scanner : at = [x, y] sur la scène = milieu du bas du dessin. On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie », choix de l'auteur) : « Les essentiels » est garni en couleur dans le décor (image v2 de ChatGPT Images ; tablettes : haut 455, milieu 569, bas 684 ; la version « ternes » a été supprimée, choix 2A). Les vrais produits sont ceux du décor (painted : aucune image posée dessus ; size = leur taille dans le décor, pour le scanner) ; des étincelles sur eux et un reflet qui les fait briller par vagues (sheen = le produit découpé dans le décor, en fusion « add ») disent qu'ils sont encore vivants ; tout s'éteint quand on les scanne.",
     "aura": true,

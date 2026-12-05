@@ -98,10 +98,10 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 **Ce que le joueur voit de nouveau** : sur la tablette du milieu du rayon 1, le lait n'est plus seul. C'est maintenant une rangée de 7 briques : 6 sont ternes et un peu grises (mortes, sans essence), et la vraie, aux couleurs franches, est au milieu. Une fois scannée, elle disparaît et il reste les 6 briques mortes.
 
-- **Outil** : `tools/build_shelf_rows.mjs` (`npm run build:rows`, `tools/README.md` §7). Il fabrique une image par rangée d'après l'image du produit, avec FFmpeg seul. Le lieu est la seule source : ajouter une rangée = une ligne dans les données, puis relancer l'outil. Le décor ne change pas.
-- **Affichage** : `src/scene/shelfRows.js`, un Sprite par rangée, posé au chargement sous les vrais produits et jamais modifié en jeu (+1 image et +1 sprite pour ce rayon).
+- **Outil** : `build_shelf_rows.mjs` (retiré depuis) (`npm run build:rows`, `tools/README.md` §7). Il fabrique une image par rangée d'après l'image du produit, avec FFmpeg seul. Le lieu est la seule source : ajouter une rangée = une ligne dans les données, puis relancer l'outil. Le décor ne change pas.
+- **Affichage** : `shelfRows.js` (retiré depuis), un Sprite par rangée, posé au chargement sous les vrais produits et jamais modifié en jeu (+1 image et +1 sprite pour ce rayon).
 - **Décision mineure** : les rangées comptent un nombre impair d'exemplaires, pour que le vrai produit tombe pile sur celui du milieu. La différence entre le vrai lait et les morts reste discrète (le lait est déjà bleu et blanc) : l'étincelle de l'étape ③ la rendra nette.
-- **Tests** : `npm test` (vitest 345 + knip) OK, dont `tests/unit/rangees.test.js` (nouveau) ; construction OK. Série E2E complète (le moteur d'affichage d'un lieu est touché) : 142 réussis, 2 échecs hors rayon 1 (écran titre : coupure réseau de la machine, `ERR_NETWORK_CHANGED` ; agent du hall A6 : temps dépassé pendant la série chargée), relancés 2 fois chacun : réussis. Capture en jeu vérifiée, aucune erreur console. **Non vérifié** : PC et téléphone de l'auteur.
+- **Tests** : `npm test` (vitest 345 + knip) OK, dont `rangees.test.js` (retiré depuis) (nouveau) ; construction OK. Série E2E complète (le moteur d'affichage d'un lieu est touché) : 142 réussis, 2 échecs hors rayon 1 (écran titre : coupure réseau de la machine, `ERR_NETWORK_CHANGED` ; agent du hall A6 : temps dépassé pendant la série chargée), relancés 2 fois chacun : réussis. Capture en jeu vérifiée, aucune erreur console. **Non vérifié** : PC et téléphone de l'auteur.
 
 ## Séance 113 — 04/12/2026 — Le carton qui s'ouvre (rayon 2) remplace la pile de cartons (Claude Code)
 
