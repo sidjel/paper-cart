@@ -31,7 +31,7 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
     parent: acteurs,
     levelOf: (id) => props.find((p) => p.id === id).level(),
     still: (id) => props.some((p) => p.id === id), // les meubles du décor (chariot de décor compris) ne bougent jamais
-  });
+  }, config.decor);
 
   const g = place.guard;
   const guard = g ? createSheetView(images, g, acteurs, 'actor:guard') : null;

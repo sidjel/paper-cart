@@ -29,6 +29,27 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - **Tests** : `npm test` (vitest 344 + knip) OK, construction OK. E2E des parties touchées : a1, a7, a8, comptages, titre, diagnostic auto, départs, carton : 104 réussis, 2 échecs au 1ᵉʳ passage (le test « œufs dans le chariot, de profil », devenu « œufs du présentoir » : le héros va d'abord au présentoir, puis le scanne de face), relancé : 2 réussis. Le test de l'échange de carte (a7) vise maintenant la bière (x 2640) au lieu du steak. Le scan de profil (produit posé de côté) n'a plus de produit dans le jeu pour l'essayer en E2E. Captures vérifiées (œufs dans le casier, aucune erreur console). **Non vérifié** : PC et téléphone de l'auteur.
 - **Prochaine étape** : ② l'outil des rangées mortes, essayé sur une tablette du rayon 1.
 
+### Suite — 2ᵉ version du rayon 1, « en couleur », au choix dans ⚙ (choix 1A)
+
+**Ce que le joueur peut voir de nouveau** : dans ⚙, groupe « Décor », « Rayon 1 : produits du décor » propose « En couleur ». Tout « Les essentiels » est alors en couleur, avec des produits environ un quart plus petits (2ᵉ image ChatGPT Images de l'auteur). Les 5 vrais produits s'éclairent par vagues (reflet) et de petites étoiles blanches et jaune orangé montent en tourbillon sur eux. Une fois scanné, le produit reste tel quel dans le décor : seuls le reflet et les étoiles s'éteignent. Changer de version recharge le rayon, et un produit scanné le reste. La version « ternes » reste celle par défaut, inchangée.
+
+- **Choix de l'auteur, dans l'ordre** :
+  - « Taille » 1A : garder l'image, même si les produits ne sont qu'un quart plus petits, pas un tiers (ChatGPT n'a pas suivi).
+  - Produits toujours en couleur, pas de double terne après le scan.
+  - Plus de lumière autour du produit (essais de halo et de lumière de contour retirés) ni d'image posée dessus : seulement des étoiles sur le produit, plus un reflet qui augmente la couleur par vagues.
+  - Étoiles en tourbillon, blanches et jaune orangé.
+- **Technique** :
+  - Une version de lieu (`place.variants`) remplace des images et des données du lieu (`core/world.js` : `placeVariant`, `restyleShelf`).
+  - Les vrais produits de la version en couleur sont « peints » dans le décor (`painted` : aucun Sprite visible, taille du décor pour le scanner).
+  - Le reflet est le produit découpé dans le décor (`reflet-*.webp`), en fusion « add » (mode simple, permis partout).
+  - Les étoiles sont 2 textures générées une fois au chargement.
+  - Tout est préparé au chargement et animé en alpha, position, échelle et rotation. « Réduire les animations » : étoiles fixes, reflet constant.
+  - Réglages `decor.*` dans ⚙.
+- **Décision mineure** : ChatGPT a remonté la tablette du milieu et celle du bas dans cette image. Les vrais produits de la version en couleur ont donc leurs propres positions ; la version ternes ne change pas.
+- **À décider** : mettre la version en couleur par défaut demande de relever la limite d'affichage du rayon 1 (environ 25 images de plus : 4 étoiles et 1 reflet par produit), avec l'accord de l'auteur.
+- **Puis** : option « Forme du tourbillon » dans ⚙ (étoiles, filaments en traînée courbe qui suit la spirale, boules d'énergie). **« Les essentiels » validé par l'auteur.** Bug corrigé : changer de version pendant un scan était ignoré ; le rechargement attend maintenant la fin du scan (preuve : le nouveau test E2E échouait, il passe).
+- **Tests** : `npm test` 347 OK (dont les versions de lieu), construction OK, série E2E complète : **145 réussis, 0 échec** (nouveau test « Décor en couleur » compris). Vu en jeu dans le navigateur de test : reflet et étoiles, rechargement d'une version à l'autre, aucune erreur console. **Non vérifié** : PC et téléphone de l'auteur.
+
 ### Suite — « Les essentiels » garni par ChatGPT, produits ternes et vrais produits découpés (choix 1A 2A 3A 4A)
 
 **Ce que le joueur voit de nouveau** : le demi-rayon « Les essentiels » est garni comme un vrai magasin. En haut, des baguettes debout dans deux panières et des bananes dans des cagettes ; au milieu, des céréales et du lait ; en bas, des bières. Tout est en rangées dans la profondeur, mais ces produits sont ternes, « sans âme ». Les 5 vrais produits à scanner sont pris dans ces rangées, à leur place exacte, avec leurs couleurs franches : on les repère parmi les morts. La vraie banane est verte (4A). Une fois scanné, le produit laisse voir son double terne.

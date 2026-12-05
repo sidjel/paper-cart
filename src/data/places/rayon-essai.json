@@ -485,6 +485,30 @@
       }
     ]
   },
+  "variants": {
+    "comment": "Versions du décor, au choix dans ⚙ (decor.produits, séance 114) : une version remplace des images (mêmes clés) et des données du lieu. Sans version choisie : le lieu tel qu'écrit plus haut (produits ternes).",
+    "couleur": {
+      "comment": "Demande de l'auteur (05/12/2026) : « Les essentiels » tout en couleur (image v2 de ChatGPT Images, produits environ un quart plus petits). Les vrais produits sont ceux du décor (painted : aucune image posée dessus ; size = leur taille dans le décor, pour le scanner) ; des étincelles sur eux et un reflet qui les fait briller par vagues (sheen = le produit découpé dans le décor, en fusion « add ») disent qu'ils sont encore vivants ; tout s'éteint quand on les scanne (choix de l'auteur). Tablettes de cette image : haut 455, milieu 569, bas 684.",
+      "images": {
+        "rayon-fond": { "src": "art/rayon-essai/rayon-fond-couleur.webp", "size": [3600, 1080] },
+        "reflet-banane": { "src": "art/rayon-essai/reflet-banane.webp", "size": [64, 32] },
+        "reflet-lait": { "src": "art/rayon-essai/reflet-lait.webp", "size": [50, 82] },
+        "reflet-cereales": { "src": "art/rayon-essai/reflet-cereales.webp", "size": [67, 83] },
+        "reflet-baguette": { "src": "art/rayon-essai/reflet-baguette.webp", "size": [36, 58] },
+        "reflet-biere": { "src": "art/rayon-essai/reflet-biere.webp", "size": [26, 80] }
+      },
+      "shelfProducts": {
+        "aura": true,
+        "items": [
+          { "product": "banane", "at": [1459, 427], "size": [64, 32], "painted": true, "sheen": "reflet-banane" },
+          { "product": "lait", "at": [1264, 569], "size": [50, 82], "painted": true, "sheen": "reflet-lait" },
+          { "product": "cereales", "at": [1027, 569], "size": [67, 83], "painted": true, "sheen": "reflet-cereales" },
+          { "product": "baguette", "at": [1134, 424], "size": [36, 58], "painted": true, "sheen": "reflet-baguette" },
+          { "product": "biere", "at": [1358, 684], "size": [26, 80], "painted": true, "sheen": "reflet-biere" }
+        ]
+      }
+    }
+  },
   "aisleEndX": 3360,
   "exits": {
     "comment": "Sorties : zone = [x1, z1, x2, z2] au sol ; une seule grande arche centrale (x = 2030) mène au rayon 2, et la sortie gauche ramène à l'accueil.",

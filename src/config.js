@@ -192,6 +192,18 @@ export const config = {
     lookAhead: 140, // la caméra regarde un peu devant le personnage (px)
     deadZone: 0.12, // zone centrale où la caméra ne bouge pas (part de la largeur visible)
   },
+  decor: {
+    // Version du décor des lieux qui en ont plusieurs (place.variants) : séance 114, essai en parallèle demandé par
+    // l'auteur. Rayon 1 : 'ternes' (produits « sans âme », version validée) ou 'couleur' (tout en couleur ; des
+    // étincelles scintillent sur les vrais produits et s'éteignent quand on les scanne).
+    produits: 'ternes',
+    sparkShape: 'etoiles', // forme des particules du tourbillon : 'etoiles', 'filaments' ou 'boules' (boules d'énergie)
+    sparks: 4, // étoiles du tourbillon sur chaque vrai produit, blanches et jaune orangé (0 = aucune)
+    sparkSize: 26, // taille d'une étincelle au plus fort (px de la scène)
+    sparkPeriod: 1.8, // durée de la montée d'une étoile dans le tourbillon (s)
+    sheenStrength: 0.45, // éclat du reflet qui fait briller les vrais produits par vagues (0 = aucun)
+    sheenPeriod: 2.2, // durée d'une vague du reflet (s)
+  },
   scene: {
     depthScale: 1, // force de l'effet « plus petit au fond » (0 = aucun, 1 = normal)
   },
@@ -384,6 +396,19 @@ export const TUNABLES = [
   { group: 'Chariot', key: 'chariot.drift', label: 'Roue folle (0 = réparée)', min: 0, max: 80, step: 2, unit: 'px/s' },
   { group: 'Chariot', key: 'chariot.size', label: 'Taille du chariot', min: 0.4, max: 1.4, step: 0.05 },
   { group: 'Chariot', key: 'chariot.range', label: 'Portée pour le prendre ou le lâcher', min: 50, max: 350, step: 10, unit: 'px' },
+  {
+    group: 'Décor', key: 'decor.produits', label: 'Rayon 1 : produits du décor', type: 'choice',
+    options: [['ternes', 'Ternes, « sans âme »'], ['couleur', 'En couleur, vrais produits qui scintillent']],
+  },
+  {
+    group: 'Décor', key: 'decor.sparkShape', label: 'Forme du tourbillon des vrais produits', type: 'choice',
+    options: [['etoiles', 'Étoiles'], ['filaments', 'Filaments'], ['boules', 'Boules d’énergie']],
+  },
+  { group: 'Décor', key: 'decor.sparks', label: 'Étoiles du tourbillon par vrai produit', min: 0, max: 6, step: 1 },
+  { group: 'Décor', key: 'decor.sparkSize', label: 'Taille des étincelles', min: 0, max: 40, step: 1, unit: 'px' },
+  { group: 'Décor', key: 'decor.sparkPeriod', label: 'Durée d’un tour du tourbillon', min: 0.3, max: 3, step: 0.1, unit: 's' },
+  { group: 'Décor', key: 'decor.sheenStrength', label: 'Reflet des vrais produits : éclat', min: 0, max: 1, step: 0.05 },
+  { group: 'Décor', key: 'decor.sheenPeriod', label: 'Reflet des vrais produits : durée d’une vague', min: 0.5, max: 5, step: 0.1, unit: 's' },
   { group: 'Scanner', key: 'scan.range', label: 'Portée du scanner', min: 40, max: 400, step: 10, unit: 'px' },
   { group: 'Scanner', key: 'scan.minDepth', label: 'Proximité de l’étagère (profondeur mini)', min: 0, max: 260, step: 5 },
   { group: 'Scanner', key: 'scan.looseRange', label: 'Produit sur table ou chariot : portée de côté', min: 60, max: 300, step: 10, unit: 'px' },

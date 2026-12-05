@@ -268,6 +268,7 @@ const cardFrom = { x: 0, y: 0 };
 const cardTo = { x: 0, y: 0 };
 let highlighted = -1;
 let pendingScan = -1; // double toucher : produit (ou objet à prendre) visé, à l'arrivée du personnage
+let decorReload = false; // version du décor changée dans ⚙ : recharger le lieu après le scan en cours
 let pendingList = null; // productState ou pickupState
 // Ce que le héros porte (A5a) : Scanette et panier, pris au présentoir de l'accueil (core/gear.js).
 const gear = createGear();
@@ -1105,9 +1106,14 @@ function render() {
     highlighted = reach;
     pickupReach = pk;
   }
+  // Version du décor changée dans ⚙ (séance 114) : le lieu est reconstruit dès que le scan est fini.
+  if (decorReload && !scan.active && stage) {
+    decorReload = false;
+    queueMicrotask(() => places.reload()); // après cette image (la vue actuelle sert encore jusqu'à la fin)
+  }
   updateTip();
   const progress = scanProgress(scan, config.scan);
-  products.update(scan, progress, tip);
+  products.update(scan, progress, tip, time);
   if (scan.phase === 'card') flyingCard.update(progress, cardFrom, cardTo, config.display.reduceMotion);
   // La caméra suit le milieu du corps du personnage.
   const v = stage.view;
@@ -1358,6 +1364,9 @@ async function start() {
 
   onConfigChange((key, value) => {
     if (key === 'camera.zoom') layout();
+    // Version du décor (séance 114) : le lieu est reconstruit (images et aura préparées au chargement).
+    // Pendant un scan, le rechargement attend la fin du scan (boucle de jeu : decorReload).
+    if ((key === 'decor.produits' || key === 'decor.sparks') && place.variants) decorReload = true;
     if (key === 'debug.showWalkMask') {
       debugMask?.setVisible(value);
       if (value && stage) render();
@@ -1476,7 +1485,7 @@ async function start() {
         hero: sprite ? { ...sprite.info(), bounds: stage ? sprite.boundsClient(stage) : null } : null,
         chariot: chariot ? { visible: chariot.visible(), bounds: stage ? chariot.boundsClient(stage) : null } : null,
         dustActive: dust ? dust.activeCount() : 0,
-        products: products && stage ? products.info(stage) : { markerVisible: false, items: [] },
+        products: products && stage ? products.info(stage) : { markerVisible: false, auras: [], items: [] },
       };
     },
     worldToClient(x, z) {

@@ -7,7 +7,7 @@
 import { config } from '../config.js';
 import { compileMask } from '../core/walkmask.js';
 import { clearTarget } from '../core/movement.js';
-import { enterPlace, buildProducts, buildPickups } from '../core/world.js';
+import { enterPlace, buildProducts, buildPickups, placeVariant, restyleShelf } from '../core/world.js';
 import { createCarton } from '../core/carton.js';
 import { exitAt, edgeBounds, edgeTouched, createEdgeWalk, stepEdgeWalk, createTransition, stepTransition, placeReady, transitionDissolve, showWait, shouldPrefetch, neighborImageUrls } from '../core/places.js';
 import { assetStats, computeRasterScale, loadImages, releaseImages } from '../scene/assets.js';
@@ -67,7 +67,8 @@ export function createPlaces(ui, renderer, game) {
   }
 
   async function preparePlace(id) {
-    const nextPlace = game.places[id];
+    // Version du décor choisie dans ⚙ (decor.produits, séance 114), pour les lieux qui en ont plusieurs.
+    const nextPlace = placeVariant(game.places[id], config.decor.produits);
     const rasterScale = computeRasterScale(nextPlace.viewHeight ?? nextPlace.size[1], config.camera.zoom, quality().pixelRatio);
     assetStats.rasterScale = rasterScale;
     assetStats.perImage.length = 0;
@@ -86,6 +87,7 @@ export function createPlaces(ui, renderer, game) {
       pickups: buildPickups(nextPlace, back, (z) => worldToStageY(nextProj, z)),
       carton: nextPlace.carton ? createCarton() : null,
     }));
+    restyleShelf(here.products, nextPlace); // lieu déjà visité dans l'autre version : ses produits suivent
     const nextView = createPlaceView(renderer, nextPlace, nextImages, game.commonImages(), here, nextProj, config, game.getValue, mask);
     return { place: nextPlace, images: nextImages, proj: nextProj, mask, here, view: nextView };
   }

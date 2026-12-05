@@ -9,11 +9,46 @@
 //    image : celle du catalogue, ou (séance 114) « look » = une image du lieu, découpée dans le décor à
 //    l'endroit exact du produit (le vrai produit en couleur posé devant ses copies ternes peintes) ; w, h :
 //    sa taille ; defW, defH : la taille de l'image du catalogue (un produit déplacé la reprend) ;
-//    shadow : ombre de contact (non pour un produit dans une panière ou un bac).
+//    shadow : ombre de contact (non pour un produit dans une panière ou un bac) ; painted : le produit est
+//    celui peint dans le décor (version « en couleur », séance 114) : aucune image posée dessus, w, h = sa
+//    taille dans le décor ; aura : des étincelles et un reflet (sheen : image du lieu) disent qu'il est encore
+//    vivant ; home : à sa place d'origine.
 //  - pickups : objets à prendre (présentoir), visés comme des produits posés ailleurs ; scanned = déjà pris.
 
 export function createWorld() {
   return { places: {}, current: '' };
+}
+
+// Version d'un lieu (séance 114, choix dans ⚙) : place.variants[name] remplace des images (mêmes clés) et
+// d'autres données du lieu (ex. shelfProducts). Sans cette version : le lieu tel quel.
+export function placeVariant(place, name) {
+  const v = place.variants?.[name];
+  if (!v) return place;
+  const { images, comment, ...rest } = v;
+  return { ...place, ...rest, images: { ...place.images, ...images } };
+}
+
+// Apparence d'un produit d'étagère à sa place d'origine : image du catalogue, image du lieu (« look »),
+// ou peint dans le décor (painted : pas d'image, sans ombre) ; étincelles si la version en a (aura).
+function shelfLook(place, it, def) {
+  const look = it.look ? place.images?.[it.look] : null;
+  if (it.look && !look) throw new Error(`Image « ${it.look} » absente du lieu ${place.id}`);
+  const painted = Boolean(it.painted);
+  const size = painted ? it.size : look ? look.size : def.size;
+  return {
+    image: look ? it.look : def.image, w: size[0], h: size[1], painted,
+    shadow: !painted && it.shadow !== false, aura: Boolean(place.shelfProducts?.aura), sheen: it.sheen,
+  };
+}
+
+// Changer de version d'un lieu déjà visité : les produits encore à leur place d'origine prennent la place et
+// l'apparence de la nouvelle version ; un produit scanné le reste.
+export function restyleShelf(products, place) {
+  (place.shelfProducts?.items ?? []).forEach((it, i) => {
+    const e = products[i];
+    if (!e?.home || e.id !== it.product) return;
+    Object.assign(e, { x: it.at[0], y: it.at[1] }, shelfLook(place, it, e.def));
+  });
 }
 
 // Entrer dans un lieu : son état est créé la première fois (build), retrouvé tel quel ensuite.
@@ -29,14 +64,12 @@ export function buildProducts(place, catalog, stageY) {
     const def = catalog.products[it.product];
     const defW = Math.round(def.size[0] * scale);
     const defH = Math.round(def.size[1] * scale);
-    const look = it.look ? place.images?.[it.look] : null;
-    if (it.look && !look) throw new Error(`Image « ${it.look} » absente du lieu ${place.id}`);
     return {
-      id: it.product, def, image: look ? it.look : def.image, x, y, w: look ? look.size[0] : defW, h: look ? look.size[1] : defH, defW, defH,
-      shadow: it.shadow !== false, loose: false, z: undefined, standAt: undefined, on: undefined, scanned: false, ...extra,
+      id: it.product, def, image: def.image, x, y, w: defW, h: defH, defW, defH, painted: false, home: false,
+      shadow: it.shadow !== false, aura: false, loose: false, z: undefined, standAt: undefined, on: undefined, scanned: false, ...extra,
     };
   };
-  const out = (place.shelfProducts?.items ?? []).map((it) => entry(it, it.at[0], it.at[1], 1));
+  const out = (place.shelfProducts?.items ?? []).map((it) => entry(it, it.at[0], it.at[1], 1, { home: true, ...shelfLook(place, it, catalog.products[it.product]) }));
   for (const it of place.looseProducts?.items ?? []) {
     const [wx, wz] = it.at;
     out.push(entry(it, wx, stageY(wz) - it.lift, it.scale ?? 1, { loose: true, z: wz, standAt: it.standAt, on: it.on }));
@@ -72,6 +105,9 @@ export function moveProduct(products, from, to) {
   a.w = a.defW;
   a.h = a.defH;
   a.shadow = b.shadow;
+  a.aura = false;
+  a.painted = false;
+  a.home = false;
   a.loose = b.loose;
   a.z = b.z;
   a.standAt = b.standAt;
@@ -97,7 +133,7 @@ export function swapEntry(products, to, id, def) {
   const k = b.defW / b.def.size[0];
   const w = Math.round(def.size[0] * k);
   const h = Math.round(def.size[1] * k);
-  return { id, def, image: def.image, x: b.x, y: b.y, w, h, defW: w, defH: h, shadow: b.shadow, loose: b.loose, z: b.z, standAt: b.standAt, on: b.on, scanned: false };
+  return { id, def, image: def.image, x: b.x, y: b.y, w, h, defW: w, defH: h, shadow: b.shadow, aura: false, painted: false, home: false, loose: b.loose, z: b.z, standAt: b.standAt, on: b.on, scanned: false };
 }
 
 // La carte du produit `scanned` arrive : si l'échange prévu l'attendait, le produit reposé prend sa place.
