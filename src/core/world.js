@@ -3,9 +3,13 @@
 // montrer cet état. Les cartes et les objets portés suivent le héros (core/cards.js, core/gear.js).
 //
 // Par lieu : { products: [...], pickups: [...] }
-//  - products : [{ id, def, x, y, w, h, loose, z, standAt, on, scanned }] — x, y : bas du dessin sur la
-//    scène ; loose (posé ailleurs que sur l'étagère) : z = profondeur au sol, standAt = où se placer,
-//    on = objet du décor qui le porte. Mêmes champs que ceux lus par core/scan.js.
+//  - products : [{ id, def, image, x, y, w, h, defW, defH, shadow, loose, z, standAt, on, scanned }] — x, y :
+//    bas du dessin sur la scène ; loose (posé ailleurs que sur l'étagère) : z = profondeur au sol, standAt =
+//    où se placer, on = objet du décor qui le porte. Mêmes champs que ceux lus par core/scan.js.
+//    image : celle du catalogue, ou (séance 114) « look » = une image du lieu, découpée dans le décor à
+//    l'endroit exact du produit (le vrai produit en couleur posé devant ses copies ternes peintes) ; w, h :
+//    sa taille ; defW, defH : la taille de l'image du catalogue (un produit déplacé la reprend) ;
+//    shadow : ombre de contact (non pour un produit dans une panière ou un bac).
 //  - pickups : objets à prendre (présentoir), visés comme des produits posés ailleurs ; scanned = déjà pris.
 
 export function createWorld() {
@@ -23,7 +27,14 @@ export function enterPlace(world, id, build) {
 export function buildProducts(place, catalog, stageY) {
   const entry = (it, x, y, scale, extra) => {
     const def = catalog.products[it.product];
-    return { id: it.product, def, x, y, w: Math.round(def.size[0] * scale), h: Math.round(def.size[1] * scale), loose: false, z: undefined, standAt: undefined, on: undefined, scanned: false, ...extra };
+    const defW = Math.round(def.size[0] * scale);
+    const defH = Math.round(def.size[1] * scale);
+    const look = it.look ? place.images?.[it.look] : null;
+    if (it.look && !look) throw new Error(`Image « ${it.look} » absente du lieu ${place.id}`);
+    return {
+      id: it.product, def, image: look ? it.look : def.image, x, y, w: look ? look.size[0] : defW, h: look ? look.size[1] : defH, defW, defH,
+      shadow: it.shadow !== false, loose: false, z: undefined, standAt: undefined, on: undefined, scanned: false, ...extra,
+    };
   };
   const out = (place.shelfProducts?.items ?? []).map((it) => entry(it, it.at[0], it.at[1], 1));
   for (const it of place.looseProducts?.items ?? []) {
@@ -56,6 +67,11 @@ export function moveProduct(products, from, to) {
   const b = products[to];
   a.x = b.x;
   a.y = b.y;
+  // Un produit déplacé reprend l'image du catalogue (le « look » découpé dans le décor ne vaut qu'à sa place).
+  a.image = a.def.image;
+  a.w = a.defW;
+  a.h = a.defH;
+  a.shadow = b.shadow;
   a.loose = b.loose;
   a.z = b.z;
   a.standAt = b.standAt;
@@ -78,8 +94,10 @@ export function planSwap(dropped, placeId, target) {
 // Le produit `def` posé à la place du produit `to` (même endroit, même échelle que lui), prêt à scanner.
 export function swapEntry(products, to, id, def) {
   const b = products[to];
-  const k = b.w / b.def.size[0];
-  return { id, def, x: b.x, y: b.y, w: Math.round(def.size[0] * k), h: Math.round(def.size[1] * k), loose: b.loose, z: b.z, standAt: b.standAt, on: b.on, scanned: false };
+  const k = b.defW / b.def.size[0];
+  const w = Math.round(def.size[0] * k);
+  const h = Math.round(def.size[1] * k);
+  return { id, def, image: def.image, x: b.x, y: b.y, w, h, defW: w, defH: h, shadow: b.shadow, loose: b.loose, z: b.z, standAt: b.standAt, on: b.on, scanned: false };
 }
 
 // La carte du produit `scanned` arrive : si l'échange prévu l'attendait, le produit reposé prend sa place.

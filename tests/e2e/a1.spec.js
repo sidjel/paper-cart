@@ -443,8 +443,8 @@ test('Panier : petites cartes ; toucher une carte la retourne en grand (descript
 
 test('A3 au doigt : le bouton Scanner apparaît près d’un produit et scanne', async ({ page }, info) => {
   test.skip(info.project.name !== 'telephone', 'téléphone simulé');
-  // Toucher l'étagère au-dessus du lait (x = 920) : le personnage va au pied de l'étagère.
-  const p = await page.evaluate(() => window.paperCart.worldToClient(920, 500));
+  // Toucher l'étagère au-dessus du lait (x = 1256) : le personnage va au pied de l'étagère.
+  const p = await page.evaluate(() => window.paperCart.worldToClient(1256, 500));
   await page.touchscreen.tap(p.x, p.y);
   await expect.poll(async () => (await hero(page)).hasTarget, { timeout: 6000 }).toBe(false);
   await expect(page.locator('.scan-button')).toHaveClass(/visible/);
@@ -593,9 +593,14 @@ test('A4 : la première rencontre, après la première carte : une conversation 
     for (const [k, v] of [['narrator.speed', 400], ['narrator.hold', 0.3], ['narrator.holdPerChar', 0], ['narrator.followDelay', 0.1], ['narrator.enabled', false], ['narrator.enabled', true]]) window.paperCart.set(k, v);
   });
   // Première carte : le haut-parleur la commente, puis le héros se tourne vers le joueur.
+  // Séance 114 : la banane est plus loin (x 1504) : en y arrivant, les pensées d'accueil du héros
+  // passent encore (Entrée les fait avancer au lieu de scanner) : on appuie jusqu'à ce que le scan parte.
   await toBanana(page);
-  await page.keyboard.press('Enter');
-  await expect.poll(async () => (await narr(page)).text, { timeout: 6000 }).toContain('essence');
+  await expect.poll(async () => {
+    if (!(await page.evaluate(() => window.paperCart.scanState().active))) await page.keyboard.press('Enter');
+    return page.evaluate(() => window.paperCart.scanState().active);
+  }, { timeout: 20000, intervals: [700] }).toBe(true);
+  await expect.poll(async () => (await narr(page)).text, { timeout: 5000 }).toContain('essence');
   // Il s'avance d'abord vers le milieu de l'écran, s'arrête à mi-chemin (« Hum ? »), repart.
   const x0 = (await hero(page)).x;
   await page.waitForFunction(() => window.paperCart.narrator().voice === 'marche', null, { timeout: 10000 });
@@ -818,10 +823,10 @@ test('A5a : panier plein, on repose une carte pour faire de la place (choix B)',
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await state(page)).cards, { timeout: 5000 }).toEqual(['Banane']);
   await expect.poll(async () => (await state(page)).active).toBe(false);
-  // … puis le lait, à droite (x = 920) : le panier est plein, l'écran propose de reposer une carte.
-  await page.keyboard.down('ArrowRight');
+  // … puis le lait, à gauche (x = 1256, tablette du milieu) : le panier est plein, l'écran propose de reposer une carte.
+  await page.keyboard.down('ArrowLeft');
   await expect.poll(async () => (await state(page)).reach, { timeout: 6000 }).toBe(1);
-  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('ArrowLeft');
   await page.keyboard.press('Enter');
   // D'abord la question « Échanger une carte ? » : Oui.
   await expect(page.locator('.confirm')).toBeVisible();
@@ -839,7 +844,7 @@ test('A5a : panier plein, on repose une carte pour faire de la place (choix B)',
   // Échange : la banane reposée apparaît à la place du lait (et non à sa place d'origine).
   const banane = (await page.evaluate(() => window.paperCart.products()))[0];
   expect(banane.scanned).toBe(false);
-  expect(banane.x).toBe(920);
+  expect(banane.x).toBe(1256);
   expect(await page.evaluate(() => window.paperCart.scene().products.items[0].visible)).toBe(true);
   // « Non » à la question : rien ne change.
   await page.keyboard.press('Enter'); // la banane est à portée, à la place du lait

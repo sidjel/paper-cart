@@ -22,7 +22,7 @@ function noise(i, k) {
 // still : le meuble ne bouge jamais (ses produits reçoivent une ombre).
 export function createProducts(items, images, parent, effectsParent, settings, display, loose) {
   // Ombres de contact : un Graphics par support (« etagere » ou id du meuble), créé avant les produits (dessous).
-  const shadowKey = (it) => (!it.loose ? 'etagere' : it.on && loose.still?.(it.on) ? it.on : null);
+  const shadowKey = (it) => (!it.loose ? (it.shadow === false ? null : 'etagere') : it.on && loose.still?.(it.on) ? it.on : null);
   const shadowGroups = new Map();
   for (const it of items) {
     const k = shadowKey(it);
@@ -64,7 +64,7 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   function place(i) {
     const it = items[i];
     const s = sprites[i];
-    const tex = images.get(it.def.image)?.texture;
+    const tex = images.get(it.image ?? it.def.image)?.texture;
     if (tex && s.texture !== tex) s.texture = tex;
     const into = it.loose ? loose.parent : parent;
     if (s.parent !== into) into.addChild(s);
@@ -77,7 +77,7 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   }
 
   const sprites = items.map((it) => {
-    const s = new Sprite(images.get(it.def.image).texture);
+    const s = new Sprite(images.get(it.image ?? it.def.image).texture);
     s.anchor.set(0.5, 1);
     return s;
   });
@@ -235,7 +235,7 @@ export function createProducts(items, images, parent, effectsParent, settings, d
     if (k < 0) return -1;
     const sp = spares[k];
     sp.used = true;
-    sp.sprite.texture = images.get(entry.def.image).texture;
+    sp.sprite.texture = images.get(entry.image ?? entry.def.image).texture;
     return k;
   }
 

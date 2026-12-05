@@ -16,6 +16,26 @@
       "src": "art/rayon-essai/rayon-fond.webp",
       "size": [3600, 1080]
     },
+    "vrai-cereales": {
+      "src": "art/rayon-essai/vrai-cereales.webp",
+      "size": [100, 112]
+    },
+    "vrai-lait": {
+      "src": "art/rayon-essai/vrai-lait.webp",
+      "size": [84, 117]
+    },
+    "vrai-biere": {
+      "src": "art/rayon-essai/vrai-biere.webp",
+      "size": [47, 96]
+    },
+    "vrai-baguette": {
+      "src": "art/rayon-essai/vrai-baguette.webp",
+      "size": [95, 88]
+    },
+    "vrai-banane": {
+      "src": "art/rayon-essai/vrai-banane.webp",
+      "size": [80, 60]
+    },
     "presentoir-maxi-face": {
       "src": "art/rayon-essai/presentoir-maxi-face.webp",
       "size": [603, 955]
@@ -369,12 +389,11 @@
     "comment": "Parcours du diagnostic automatique dans le Rayon 1 (scan de produits, chariot, 8 directions, traversée du rayon, arche vers Rayon 2).",
     "start": [300, 60],
     "scanSpots": [
-      [1080, 220],
-      [1620, 220],
-      [2640, 220],
-      [2960, 220],
-      [3380, 220],
-      [1260, 220]
+      [1134, 220],
+      [1256, 220],
+      [1337, 220],
+      [1504, 220],
+      [1056, 220]
     ],
     "chariotAt": [1850, 40],
     "chariotPush": [1220, -40],
@@ -435,27 +454,34 @@
     "items": []
   },
   "shelfProducts": {
-    "comment": "Produits à scanner : at = [x, y] sur la scène, y = dessus de la tablette origami (486, 588 ou 692). On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie ») : steak, glace et fromage retirés (frais : futur rayon Frais & Surgelés), pile et plante retirées (elles sont au rayon 2, « Entretien & Bric-à-brac »).",
+    "comment": "Produits à scanner : at = [x, y] sur la scène = milieu du bas du dessin. On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie », choix 1A 2A 3A 4A de l'auteur) : le demi-rayon « Les essentiels » est garni dans le décor (ChatGPT Images) de copies ternes, « sans âme » (tablettes : haut 453, milieu 588, bas 697) ; chaque vrai produit est un de ces exemplaires, en couleur, découpé dans l'image garnie à sa place exacte (look = image du lieu) : il se pose pile sur sa copie terne, qui reste une fois le produit pris. Pain debout dans une panière, bananes dans un bac (shadow false : pas d'ombre de contact) ; la vraie banane est teintée en vert (elle mûrit dans le Panier).",
     "items": [
       {
         "product": "banane",
-        "at": [790, 486]
+        "at": [1504, 410],
+        "look": "vrai-banane",
+        "shadow": false
       },
       {
         "product": "lait",
-        "at": [920, 588]
+        "at": [1256, 591],
+        "look": "vrai-lait"
       },
       {
         "product": "cereales",
-        "at": [1080, 692]
+        "at": [1134, 589],
+        "look": "vrai-cereales"
       },
       {
         "product": "baguette",
-        "at": [1260, 486]
+        "at": [1056, 397],
+        "look": "vrai-baguette",
+        "shadow": false
       },
       {
         "product": "biere",
-        "at": [2640, 588]
+        "at": [1337, 702],
+        "look": "vrai-biere"
       }
     ]
   },

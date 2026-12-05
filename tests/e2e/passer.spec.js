@@ -30,7 +30,12 @@ test('Passer : la rencontre défile d’un coup jusqu’au choix du nom ; les r�
   await page.keyboard.down('ArrowRight');
   await page.waitForFunction(() => window.paperCart.scanState().reach === 0, null, { timeout: 8000 });
   await page.keyboard.up('ArrowRight');
-  await page.keyboard.press('Enter');
+  // Séance 114 : la banane est plus loin ; les pensées d'accueil passent encore (Entrée les fait avancer) :
+  // on appuie jusqu'à ce que le scan parte.
+  await expect.poll(async () => {
+    if (!(await page.evaluate(() => window.paperCart.scanState().active))) await page.keyboard.press('Enter');
+    return page.evaluate(() => window.paperCart.scanState().active);
+  }, { timeout: 20000, intervals: [700] }).toBe(true);
   await expect.poll(async () => (await narr(page)).voice, { timeout: 25000 }).toBe('heros');
   const skip = page.locator('.skip-button');
   await expect(skip).toHaveClass(/visible/);

@@ -15,7 +15,11 @@ describe('état du monde', () => {
     const here = build();
     expect(here.products.length).toBe(place.shelfProducts.items.length + place.looseProducts.items.length);
     const banane = here.products[0];
-    expect(banane).toMatchObject({ id: 'banane', x: 790, y: 486, loose: false, scanned: false });
+    // Séance 114 : le vrai produit est découpé dans le décor garni (look = image du lieu, à sa taille), dans un bac : sans ombre.
+    expect(banane).toMatchObject({ id: 'banane', x: 1504, y: 410, image: 'vrai-banane', w: 80, h: 60, shadow: false, loose: false, scanned: false });
+    expect(banane).toMatchObject({ defW: catalog.products.banane.size[0], defH: catalog.products.banane.size[1] });
+    expect(here.products[1]).toMatchObject({ id: 'lait', image: 'vrai-lait', shadow: true });
+    expect(here.products.find((p) => p.loose).image).toBe(catalog.products[here.products.find((p) => p.loose).id].image);
     const loose = here.products.find((p) => p.loose);
     expect(loose.z).toBeGreaterThan(0);
     expect(loose.standAt.length).toBeGreaterThan(0);
@@ -47,6 +51,8 @@ describe('état du monde', () => {
     products[1].scanned = true; // on scanne le lait
     moveProduct(products, 0, 1);
     expect(products[0]).toMatchObject({ id: 'banane', x: lait.x, y: lait.y, scanned: false });
+    // Déplacé, il reprend l'image et la taille du catalogue (le look découpé ne vaut qu'à sa place d'origine).
+    expect(products[0]).toMatchObject({ image: catalog.products.banane.image, w: products[0].defW, h: products[0].defH, shadow: lait.shadow });
     expect(nearestProduct(products, { x: lait.x, z: 200 }, { range: 150, minDepth: 150 })).toBe(0);
   });
 
@@ -77,7 +83,8 @@ describe('état du monde', () => {
     const i = applySwap({ product: 'pile', to: 0 }, products, 0, catalog);
     expect(i).toBe(n); // un produit de plus dans ce lieu
     expect(products[i]).toMatchObject({ id: 'pile', x: target.x, y: target.y, scanned: false });
-    expect(products[i].w).toBe(Math.round(catalog.products.pile.size[0] * (target.w / target.def.size[0])));
+    expect(products[i].w).toBe(Math.round(catalog.products.pile.size[0] * (target.defW / target.def.size[0])));
+    expect(products[i].image).toBe(catalog.products.pile.image);
     expect(swapEntry(products, 0, 'pile', catalog.products.pile).loose).toBe(target.loose);
   });
 });

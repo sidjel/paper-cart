@@ -25,7 +25,9 @@ export function createPlaceView(renderer, place, images, common, here, proj, con
   const speakerWaves = createSpeakerWaves(acteurs);
   // Rangées mortes : avant les produits (dessous, dans le même calque).
   createShelfRows(place.shelfRows?.items, images, stage.layers.produits ?? acteurs);
-  const products = createProducts(here.products, common, stage.layers.produits ?? acteurs, acteurs, config.scan, config.display, {
+  // Images des produits : celles du catalogue (communes), ou une image du lieu (« look », séance 114).
+  const productImages = { get: (k) => common.get(k) ?? images.get(k) };
+  const products = createProducts(here.products, productImages, stage.layers.produits ?? acteurs, acteurs, config.scan, config.display, {
     parent: acteurs,
     levelOf: (id) => props.find((p) => p.id === id).level(),
     still: (id) => props.some((p) => p.id === id), // les meubles du décor (chariot de décor compris) ne bougent jamais
