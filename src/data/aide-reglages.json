@@ -76,7 +76,6 @@
     "chariot.drift": "Roue folle : en poussant de côté, le chariot tire doucement vers le fond et il faut corriger. 0 : roue réparée, il roule droit.",
     "chariot.size": "Taille du chariot à côté du héros. [TEMP]",
     "chariot.range": "Distance à laquelle on peut prendre ou lâcher le chariot (bouton d'action, double toucher, R, X).",
-    "decor.produits": "Essai de deux décors pour « Les essentiels » du rayon 1. Ternes : les produits peints sont éteints, seuls les vrais produits ont leurs couleurs. En couleur : tout le rayon est coloré, et les vrais produits brillent par vagues, avec de petites étincelles sur eux ; scanné, le produit reste en place, ses étincelles s'éteignent. Un produit déjà scanné le reste.",
     "decor.sparkShape": "Ce qui monte en tourbillon sur les vrais produits (version en couleur) : des étoiles, des filaments de lumière ou des boules d'énergie, blancs et jaune orangé.",
     "decor.sparks": "Nombre d'étoiles (blanches et jaune orangé) qui montent en tourbillon sur chaque vrai produit (version en couleur). 0 : aucune.",
     "decor.sparkSize": "Taille des étincelles au plus fort de leur éclat.",

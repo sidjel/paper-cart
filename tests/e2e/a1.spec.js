@@ -1116,10 +1116,9 @@ test('A6 : l’agent est à sa place ; il interpelle le héros (figé), puis « 
   expect([Math.round(gd.x), gd.z]).toEqual([575, z0]); // l'agent n'a pas bougé
 });
 
-test('Décor « en couleur » (⚙, séance 114) : des étincelles sur les 5 vrais produits ; scanné, le produit perd ses étincelles', async ({ page }, info) => {
+test('Rayon 1 (séance 114) : des étincelles sur les 5 vrais produits ; scanné, le produit perd ses étincelles', async ({ page }, info) => {
   test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
   test.setTimeout(60_000);
-  await page.evaluate(() => window.paperCart.set('decor.produits', 'couleur'));
   await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras.length), { timeout: 10000 }).toBe(5);
   await toBanana(page);
   await expect.poll(async () => {
@@ -1129,8 +1128,8 @@ test('Décor « en couleur » (⚙, séance 114) : des étincelles sur les 5 vra
   await expect.poll(async () => (await page.evaluate(() => window.paperCart.scanState())).cards, { timeout: 8000 }).toEqual(['Banane']);
   await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras)).toEqual(['lait', 'cereales', 'baguette', 'biere']);
   await page.screenshot({ path: `test-results/captures/decor-couleur-${info.project.name}.png` });
-  // Retour aux produits ternes : la banane scannée le reste, plus aucune étincelle.
-  await page.evaluate(() => window.paperCart.set('decor.produits', 'ternes'));
+  // Étincelles retirées dans ⚙ : le rayon est reconstruit (après la fin du scan), la banane scannée le reste.
+  await page.evaluate(() => window.paperCart.set('decor.sparks', 0));
   await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras.length), { timeout: 10000 }).toBe(0);
-  await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.items[0]?.visible), { timeout: 10000 }).toBe(false);
+  expect((await page.evaluate(() => window.paperCart.products()))[0].scanned).toBe(true);
 });

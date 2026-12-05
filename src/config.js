@@ -193,10 +193,7 @@ export const config = {
     deadZone: 0.12, // zone centrale où la caméra ne bouge pas (part de la largeur visible)
   },
   decor: {
-    // Version du décor des lieux qui en ont plusieurs (place.variants) : séance 114, essai en parallèle demandé par
-    // l'auteur. Rayon 1 : 'couleur' (par défaut, choix 2A de l'auteur : tout en couleur ; des étincelles scintillent
-    // sur les vrais produits et s'éteignent quand on les scanne) ou 'ternes' (produits « sans âme »).
-    produits: 'couleur',
+    // Étincelles des vrais produits peints dans le décor (rayon 1, séance 114) : elles s'éteignent au scan.
     sparkShape: 'etoiles', // forme des particules du tourbillon : 'etoiles', 'filaments' ou 'boules' (boules d'énergie)
     sparks: 4, // étoiles du tourbillon sur chaque vrai produit, blanches et jaune orangé (0 = aucune)
     sparkSize: 26, // taille d'une étincelle au plus fort (px de la scène)
@@ -396,10 +393,6 @@ export const TUNABLES = [
   { group: 'Chariot', key: 'chariot.drift', label: 'Roue folle (0 = réparée)', min: 0, max: 80, step: 2, unit: 'px/s' },
   { group: 'Chariot', key: 'chariot.size', label: 'Taille du chariot', min: 0.4, max: 1.4, step: 0.05 },
   { group: 'Chariot', key: 'chariot.range', label: 'Portée pour le prendre ou le lâcher', min: 50, max: 350, step: 10, unit: 'px' },
-  {
-    group: 'Décor', key: 'decor.produits', label: 'Rayon 1 : produits du décor', type: 'choice',
-    options: [['ternes', 'Ternes, « sans âme »'], ['couleur', 'En couleur, vrais produits qui scintillent']],
-  },
   {
     group: 'Décor', key: 'decor.sparkShape', label: 'Forme du tourbillon des vrais produits', type: 'choice',
     options: [['etoiles', 'Étoiles'], ['filaments', 'Filaments'], ['boules', 'Boules d’énergie']],

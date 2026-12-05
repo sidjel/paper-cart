@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createWorld, enterPlace, buildProducts, buildPickups, moveProduct, planSwap, applySwap, swapEntry, placeVariant, restyleShelf } from '../../src/core/world.js';
+import { createWorld, enterPlace, buildProducts, buildPickups, moveProduct, planSwap, applySwap, swapEntry } from '../../src/core/world.js';
 import { nearestProduct } from '../../src/core/scan.js';
 import place from '../../src/data/places/rayon-essai.json';
 import catalog from '../../src/data/products.json';
@@ -15,10 +15,10 @@ describe('état du monde', () => {
     const here = build();
     expect(here.products.length).toBe(place.shelfProducts.items.length + place.looseProducts.items.length);
     const banane = here.products[0];
-    // Séance 114 : le vrai produit est découpé dans le décor garni (look = image du lieu, à sa taille), dans un bac : sans ombre.
-    expect(banane).toMatchObject({ id: 'banane', x: 1504, y: 410, image: 'vrai-banane', w: 80, h: 60, shadow: false, loose: false, scanned: false });
+    // Séance 114 : le vrai produit est peint dans le décor garni (aucune image posée dessus, sa taille dans le décor, sans ombre).
+    expect(banane).toMatchObject({ id: 'banane', x: 1459, y: 427, painted: true, w: 64, h: 32, shadow: false, loose: false, scanned: false });
     expect(banane).toMatchObject({ defW: catalog.products.banane.size[0], defH: catalog.products.banane.size[1] });
-    expect(here.products[1]).toMatchObject({ id: 'lait', image: 'vrai-lait', shadow: true });
+    expect(here.products[1]).toMatchObject({ id: 'lait', painted: true, shadow: false });
     expect(here.products.find((p) => p.loose).image).toBe(catalog.products[here.products.find((p) => p.loose).id].image);
     const loose = here.products.find((p) => p.loose);
     expect(loose.z).toBeGreaterThan(0);
@@ -90,37 +90,20 @@ describe('état du monde', () => {
 });
 
 
-describe('versions du décor (séance 114, choix dans ⚙)', () => {
-  it('sans version choisie : le lieu tel quel ; « couleur » : autre décor, produits peints dans le décor, avec étincelles', () => {
-    expect(placeVariant(place, 'ternes')).toBe(place);
-    expect(placeVariant(accueil, 'couleur')).toBe(accueil);
-    const c = placeVariant(place, 'couleur');
-    expect(c.images['rayon-fond'].src).toMatch(/couleur/);
-    expect(c.images['rayon-avant']).toEqual(place.images['rayon-avant']); // le reste du lieu ne change pas
-    expect(c.variants).toBe(place.variants);
-    // Mêmes produits, dans le même ordre (l'état du monde les retrouve par leur rang).
-    expect(c.shelfProducts.items.map((it) => it.product)).toEqual(place.shelfProducts.items.map((it) => it.product));
-    const products = buildProducts(c, catalog, stageY);
+describe('vrais produits peints dans le décor (séance 114)', () => {
+  it('les produits de l’étagère sont peints, avec étincelles ; ceux posés ailleurs non', () => {
+    const products = buildProducts(place, catalog, stageY);
     // Aucune image posée sur un produit peint : sa taille est celle du décor, sans ombre ; il scintille.
-    expect(products.filter((p) => !p.loose).every((p) => p.painted && p.aura && !p.shadow && p.home)).toBe(true);
+    expect(products.filter((p) => !p.loose).every((p) => p.painted && p.aura && !p.shadow)).toBe(true);
     expect(products[1]).toMatchObject({ id: 'lait', w: 50, h: 82, x: 1264, y: 569 });
-    expect(products.filter((p) => p.loose).some((p) => p.aura)).toBe(false);
-    expect(buildProducts(place, catalog, stageY).some((p) => p.aura)).toBe(false);
+    expect(products.filter((p) => p.loose).some((p) => p.aura || p.painted)).toBe(false);
+    expect(buildProducts(accueil, catalog, stageY).some((p) => p.aura)).toBe(false);
   });
 
-  it('changer de version : les produits encore à leur place suivent, un produit scanné ou déplacé ne bouge pas', () => {
+  it('un produit peint déplacé (échange) reprend l’image du catalogue, sans étincelles', () => {
     const products = buildProducts(place, catalog, stageY);
-    products[1].scanned = true; // lait scanné
     moveProduct(products, 4, products.length - 1); // la bière part sur un meuble
-    const c = placeVariant(place, 'couleur');
-    restyleShelf(products, c);
-    const banane = c.shelfProducts.items[0];
-    expect(products[0]).toMatchObject({ x: banane.at[0], y: banane.at[1], w: banane.size[0], painted: true, aura: true });
-    expect(products[1].scanned).toBe(true);
-    expect(products[4]).toMatchObject({ aura: false, painted: false, home: false });
+    expect(products[4]).toMatchObject({ aura: false, painted: false, w: products[4].defW });
     expect(products[4].image).toBe(catalog.products.biere.image);
-    // Retour à la version ternes : tout revient.
-    restyleShelf(products, place);
-    expect(products[0]).toMatchObject({ x: place.shelfProducts.items[0].at[0], w: place.images['vrai-banane'].size[0], image: 'vrai-banane', painted: false, aura: false, shadow: false });
   });
 });

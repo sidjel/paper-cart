@@ -16,26 +16,11 @@
       "src": "art/rayon-essai/rayon-fond.webp",
       "size": [3600, 1080]
     },
-    "vrai-cereales": {
-      "src": "art/rayon-essai/vrai-cereales.webp",
-      "size": [100, 112]
-    },
-    "vrai-lait": {
-      "src": "art/rayon-essai/vrai-lait.webp",
-      "size": [84, 117]
-    },
-    "vrai-biere": {
-      "src": "art/rayon-essai/vrai-biere.webp",
-      "size": [47, 96]
-    },
-    "vrai-baguette": {
-      "src": "art/rayon-essai/vrai-baguette.webp",
-      "size": [95, 88]
-    },
-    "vrai-banane": {
-      "src": "art/rayon-essai/vrai-banane.webp",
-      "size": [80, 60]
-    },
+    "reflet-banane": { "src": "art/rayon-essai/reflet-banane.webp", "size": [64, 32] },
+    "reflet-lait": { "src": "art/rayon-essai/reflet-lait.webp", "size": [50, 82] },
+    "reflet-cereales": { "src": "art/rayon-essai/reflet-cereales.webp", "size": [67, 83] },
+    "reflet-baguette": { "src": "art/rayon-essai/reflet-baguette.webp", "size": [36, 58] },
+    "reflet-biere": { "src": "art/rayon-essai/reflet-biere.webp", "size": [26, 80] },
     "presentoir-maxi-face": {
       "src": "art/rayon-essai/presentoir-maxi-face.webp",
       "size": [603, 955]
@@ -454,60 +439,15 @@
     "items": []
   },
   "shelfProducts": {
-    "comment": "Produits à scanner : at = [x, y] sur la scène = milieu du bas du dessin. On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie », choix 1A 2A 3A 4A de l'auteur) : le demi-rayon « Les essentiels » est garni dans le décor (ChatGPT Images) de copies ternes, « sans âme » (tablettes : haut 453, milieu 588, bas 697) ; chaque vrai produit est un de ces exemplaires, en couleur, découpé dans l'image garnie à sa place exacte (look = image du lieu) : il se pose pile sur sa copie terne, qui reste une fois le produit pris. Pain debout dans une panière, bananes dans un bac (shadow false : pas d'ombre de contact) ; la vraie banane est teintée en vert (elle mûrit dans le Panier).",
+    "comment": "Produits à scanner : at = [x, y] sur la scène = milieu du bas du dessin. On les scanne depuis le pied de l'étagère. Séance 114 (« Petit-déjeuner & Épicerie », choix de l'auteur) : « Les essentiels » est garni en couleur dans le décor (image v2 de ChatGPT Images ; tablettes : haut 455, milieu 569, bas 684 ; la version « ternes » a été supprimée, choix 2A). Les vrais produits sont ceux du décor (painted : aucune image posée dessus ; size = leur taille dans le décor, pour le scanner) ; des étincelles sur eux et un reflet qui les fait briller par vagues (sheen = le produit découpé dans le décor, en fusion « add ») disent qu'ils sont encore vivants ; tout s'éteint quand on les scanne.",
+    "aura": true,
     "items": [
-      {
-        "product": "banane",
-        "at": [1504, 410],
-        "look": "vrai-banane",
-        "shadow": false
-      },
-      {
-        "product": "lait",
-        "at": [1256, 591],
-        "look": "vrai-lait"
-      },
-      {
-        "product": "cereales",
-        "at": [1134, 589],
-        "look": "vrai-cereales"
-      },
-      {
-        "product": "baguette",
-        "at": [1056, 397],
-        "look": "vrai-baguette",
-        "shadow": false
-      },
-      {
-        "product": "biere",
-        "at": [1337, 702],
-        "look": "vrai-biere"
-      }
+      { "product": "banane", "at": [1459, 427], "size": [64, 32], "painted": true, "sheen": "reflet-banane" },
+      { "product": "lait", "at": [1264, 569], "size": [50, 82], "painted": true, "sheen": "reflet-lait" },
+      { "product": "cereales", "at": [1027, 569], "size": [67, 83], "painted": true, "sheen": "reflet-cereales" },
+      { "product": "baguette", "at": [1134, 424], "size": [36, 58], "painted": true, "sheen": "reflet-baguette" },
+      { "product": "biere", "at": [1358, 684], "size": [26, 80], "painted": true, "sheen": "reflet-biere" }
     ]
-  },
-  "variants": {
-    "comment": "Versions du décor, au choix dans ⚙ (decor.produits, séance 114) : une version remplace des images (mêmes clés) et des données du lieu. Sans version choisie : le lieu tel qu'écrit plus haut (produits ternes).",
-    "couleur": {
-      "comment": "Demande de l'auteur (05/12/2026) : « Les essentiels » tout en couleur (image v2 de ChatGPT Images, produits environ un quart plus petits). Les vrais produits sont ceux du décor (painted : aucune image posée dessus ; size = leur taille dans le décor, pour le scanner) ; des étincelles sur eux et un reflet qui les fait briller par vagues (sheen = le produit découpé dans le décor, en fusion « add ») disent qu'ils sont encore vivants ; tout s'éteint quand on les scanne (choix de l'auteur). Tablettes de cette image : haut 455, milieu 569, bas 684.",
-      "images": {
-        "rayon-fond": { "src": "art/rayon-essai/rayon-fond-couleur.webp", "size": [3600, 1080] },
-        "reflet-banane": { "src": "art/rayon-essai/reflet-banane.webp", "size": [64, 32] },
-        "reflet-lait": { "src": "art/rayon-essai/reflet-lait.webp", "size": [50, 82] },
-        "reflet-cereales": { "src": "art/rayon-essai/reflet-cereales.webp", "size": [67, 83] },
-        "reflet-baguette": { "src": "art/rayon-essai/reflet-baguette.webp", "size": [36, 58] },
-        "reflet-biere": { "src": "art/rayon-essai/reflet-biere.webp", "size": [26, 80] }
-      },
-      "shelfProducts": {
-        "aura": true,
-        "items": [
-          { "product": "banane", "at": [1459, 427], "size": [64, 32], "painted": true, "sheen": "reflet-banane" },
-          { "product": "lait", "at": [1264, 569], "size": [50, 82], "painted": true, "sheen": "reflet-lait" },
-          { "product": "cereales", "at": [1027, 569], "size": [67, 83], "painted": true, "sheen": "reflet-cereales" },
-          { "product": "baguette", "at": [1134, 424], "size": [36, 58], "painted": true, "sheen": "reflet-baguette" },
-          { "product": "biere", "at": [1358, 684], "size": [26, 80], "painted": true, "sheen": "reflet-biere" }
-        ]
-      }
-    }
   },
   "aisleEndX": 3360,
   "exits": {

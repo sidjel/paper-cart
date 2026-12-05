@@ -29,6 +29,16 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 - **Tests** : `npm test` (vitest 344 + knip) OK, construction OK. E2E des parties touchées : a1, a7, a8, comptages, titre, diagnostic auto, départs, carton : 104 réussis, 2 échecs au 1ᵉʳ passage (le test « œufs dans le chariot, de profil », devenu « œufs du présentoir » : le héros va d'abord au présentoir, puis le scanne de face), relancé : 2 réussis. Le test de l'échange de carte (a7) vise maintenant la bière (x 2640) au lieu du steak. Le scan de profil (produit posé de côté) n'a plus de produit dans le jeu pour l'essayer en E2E. Captures vérifiées (œufs dans le casier, aucune erreur console). **Non vérifié** : PC et téléphone de l'auteur.
 - **Prochaine étape** : ② l'outil des rangées mortes, essayé sur une tablette du rayon 1.
 
+### Suite — version « ternes » supprimée ; « Les indispensables » en cours (choix 1B 2A)
+
+**Ce que le joueur voit de nouveau** : rien ne change à l'écran, le rayon 1 est en couleur comme avant. Le réglage « Rayon 1 : produits du décor » a disparu de ⚙.
+
+- **Choix de l'auteur** :
+  - 2A : supprimer la version « ternes ». Retirés : le réglage, le code qui choisissait entre deux versions d'un lieu, les 5 images `vrai-*.webp` et l'ancien fond. Le fond en couleur s'appelle maintenant `rayon-fond.webp`.
+  - 1B : la garniture de « Les indispensables » est refusée (produits trop grands, défauts visibles de mon recalage). L'auteur refait l'image, avec un prompt adapté.
+- **Ce qui a été appris** : ChatGPT a déplacé les tablettes aux deux essais (de 9 à 45 px). Les tablettes de « Les indispensables » sont plus rapprochées que celles de « Les essentiels » (125 px d'espace au lieu de 160) : copier la taille des produits de « Les essentiels » les rend trop grands. Le prompt donne maintenant la taille par rapport à l'espace entre deux tablettes.
+- **Tests** : `npm test` (347) OK, construction OK, série E2E complète : 145 réussis.
+
 ### Suite — « en couleur » par défaut, les 5 produits de « Les indispensables » (choix 1A 2A)
 
 **Ce que le joueur voit de nouveau** : en lançant le jeu, « Les essentiels » est en couleur ; les 5 vrais produits brillent par vagues avec leur tourbillon d'étoiles, qui s'éteint au scan. « Ternes » reste au choix dans ⚙.
