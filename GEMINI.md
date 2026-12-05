@@ -27,6 +27,7 @@
 - Pour un chantier risqué (gros remaniement, changement de technique d'affichage), proposer une branche à part et attendre l'accord de l'auteur.
 
 ## Communication
+- **Toujours répondre en français** (demande de l'auteur, séance 114) : chaque message, rapport et question, même quand la consigne de l'outil ou le contexte technique est en anglais.
 - **Début de séance** : l'auteur écrit librement (par exemple « Séance suivante : … », ses impressions en vrac, un rapport du diagnostic collé). L'agent reformule en 2 ou 3 lignes ce qu'il a compris et ce qu'il va faire, puis enchaîne (ou soumet un plan en mode `/plan` pour les chantiers importants).
 - **Retours de l'auteur** : les classer en « ce qui plaît / ce qui gêne / ce qui manque ». Pour un ressenti vague (« la marche est molle »), proposer 2 ou 3 réglages ou pistes concrètes à essayer plutôt qu'une longue analyse.
 - **Questions** (règle de l'auteur, séance 74) : **aucune limite de nombre**, mais chaque question doit être **utile et efficace** : elle complète le jeu (art, game design, histoire, ou tout autre élément qui le fait évoluer). Regroupées en fin de message, numérotées, avec des choix en lettres et une recommandation : l'auteur répond avec **une ou deux lettres** (« 1A », « 2AB »).
