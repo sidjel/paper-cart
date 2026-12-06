@@ -50,8 +50,8 @@ Donner à l’inspecteur **uniquement** :
 > - **Direction artistique Paper Cart** : décor et objets en papier découpé / carton plié / origami mat ; personnages en silhouettes de papier 2D avec liseré blanc fin uniforme.
 > - **Contours et transparence** : effet d’escalier (`0↔255`), bords flous ou doublés, restes de fond (blanc, crème, gris, gris-bleu), liseré de couleur parasite, trous ou pixels isolés, transparence perdue ou repeinte en opaque.
 > - **Raccords** : coutures visibles, décalages, bandes étirées, répétitions mécaniques.
-> - **Cohérence visuelle** : sens de la lumière, perspective, échelle, objets coupés, dédoublés, flottants ou mal placés (ex. une lampe derrière un pilier, un produit qui ne repose pas sur sa tablette, une superposition de profondeur erronée en jeu).
-> - Ne signale pas une perte normale de compression WebP ni une modification explicitement voulue dans le cadre de la demande.
+> - **Cohérence visuelle** : sens de la lumière, perspective, échelle, objets coupés, dédoublés, flottants ou mal placés (ex. une lampe derrière un pilier, un produit qui ne repose pas sur sa tablette, une superposition de profondeur erronée en jeu). Passe en revue objet par objet : chaque objet est-il présent une seule fois, entier, posé sur son support et à la bonne profondeur ?
+> - Ne signale pas une perte normale de compression WebP, les marches de pixels dues au zoom au plus proche voisin, la répétition normale de produits identiques dans une rangée, ni une modification explicitement voulue dans le cadre de la demande.
 >
 > **Format de réponse obligatoire (rien d’autre avant `LOT:`) :**
 > ```text
