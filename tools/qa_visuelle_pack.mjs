@@ -12,7 +12,7 @@
 //
 // Usage CLI :
 //   node tools/qa_visuelle_pack.mjs <fichier...> [--ref git:HEAD|<chemin>] [--zone x,y,w,h ...]
-//                                   [--bg-game <image>] [--lot <nom>] [--no-playwright] [--json]
+//                                   [--bg-game <image>] [--lot <nom>] [--aveugle] [--no-playwright] [--json]
 
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   checkLocalFile,
+  countTransparencyPixels,
   decodeRgbaFfmpeg,
   parseZoneArg,
   sha256File,
@@ -387,6 +388,7 @@ export async function buildQaPack(opts) {
     outRoot = join(repoRoot, '.qa-visuelle'),
     lotName = null,
     runPlaywright = true,
+    blind = false,
   } = opts;
 
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
@@ -409,6 +411,66 @@ export async function buildQaPack(opts) {
     const absPath = resolve(repoRoot, f);
     const relPath = relative(repoRoot, absPath).replace(/\\/g, '/');
     const slugF = basename(f).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+    if (blind) {
+      // Mode Cas B strictement aveugle : aucune alerte, aucune mesure, aucune carte des contours suspects, aucun original.
+      const cur = decodeRgbaFfmpeg(absPath);
+      const hasAlpha = countTransparencyPixels(cur.rgba, cur.width, cur.height).hasRealTransparency;
+      const neutralName = basename(absPath);
+      fileEntries.push({
+        file: neutralName,
+        sha256: sha256File(absPath),
+        width: cur.width,
+        height: cur.height,
+      });
+
+      const isSmall = Math.max(cur.width, cur.height) <= 320;
+      const vueScale = isSmall ? 3 : 1;
+      const vuePanels = [
+        vueScale > 1
+          ? renderCropNearest(cur, 0, 0, cur.width, cur.height, vueScale, BG_GRAY)
+          : renderOverview(cur, null, null),
+      ];
+      if (hasAlpha) {
+        vuePanels.push(renderCropNearest(cur, 0, 0, cur.width, cur.height, vueScale, BG_MAGENTA));
+      }
+      const vuePath = join(lotDir, `${slugF}_vue.png`);
+      savePngRgba(vuePanels.length > 1 ? stackH(vuePanels, 6) : vuePanels[0], vuePath);
+      boards.push({
+        path: relative(lotDir, vuePath).replace(/\\/g, '/'),
+        sha256: sha256File(vuePath),
+        kind: 'overview',
+        file: neutralName,
+        description: hasAlpha
+          ? `Vue entière ×${vueScale} (plus proche voisin) : fond gris neutre | fond magenta`
+          : 'Vue entière sur fond gris neutre',
+      });
+
+      if (!isSmall) {
+        // Découpage neutre et symétrique en 2 moitiés (avec léger recouvrement) à ×2 au plus proche voisin
+        const halfW = Math.ceil(cur.width * 0.55);
+        const halves = [
+          { x: 0, y: 0, w: Math.min(cur.width, halfW), h: cur.height, label: 'gauche' },
+          { x: Math.max(0, cur.width - halfW), y: 0, w: Math.min(cur.width, halfW), h: cur.height, label: 'droite' },
+        ];
+        halves.forEach((b, idx) => {
+          const panels = [renderCropNearest(cur, b.x, b.y, b.w, b.h, 2, BG_GRAY)];
+          if (hasAlpha) panels.push(renderCropNearest(cur, b.x, b.y, b.w, b.h, 2, BG_MAGENTA));
+          const dPath = join(lotDir, `${slugF}_detail${idx + 1}_x2.png`);
+          savePngRgba(panels.length > 1 ? stackV(panels, 6) : panels[0], dPath);
+          boards.push({
+            path: relative(lotDir, dPath).replace(/\\/g, '/'),
+            sha256: sha256File(dPath),
+            kind: 'detail-zoom',
+            file: neutralName,
+            box: { x: b.x, y: b.y, w: b.w, h: b.h },
+            scale: 2,
+            description: `Moitié ${b.label} (${b.x},${b.y} ${b.w}×${b.h}) agrandie ×2 plus proche voisin`,
+          });
+        });
+      }
+      continue;
+    }
 
     const res = checkLocalFile(absPath, { refPath: refPath ?? 'git:HEAD', zones, repoRoot });
     const { _internal, ...cleanRes } = res;
@@ -542,7 +604,7 @@ export async function buildQaPack(opts) {
 
   // 4. Captures Playwright en jeu (seulement si un lieu est touché et non désactivé)
   const gameCaptures = [];
-  if (runPlaywright && touchedPlaces.length > 0) {
+  if (!blind && runPlaywright && touchedPlaces.length > 0) {
     for (const p of touchedPlaces.slice(0, 2)) {
       const capPath = join(lotDir, `jeu_${p.id}.png`);
       const { consoleErrors } = await capturePlaceInGame(repoRoot, p.id, capPath);
@@ -555,15 +617,25 @@ export async function buildQaPack(opts) {
     }
   }
 
-  const manifest = {
-    lotId,
-    createdAt: new Date().toISOString(),
-    durationMs: Date.now() - t0,
-    ok: fileEntries.every((e) => e.ok) && gameCaptures.every((c) => c.consoleErrors.length === 0),
-    files: fileEntries,
-    boards,
-    gameCaptures,
-  };
+  const manifest = blind
+    ? {
+        lotId,
+        mode: 'cas-b-aveugle',
+        createdAt: new Date().toISOString(),
+        durationMs: Date.now() - t0,
+        files: fileEntries,
+        boards,
+        gameCaptures: [],
+      }
+    : {
+        lotId,
+        createdAt: new Date().toISOString(),
+        durationMs: Date.now() - t0,
+        ok: fileEntries.every((e) => e.ok) && gameCaptures.every((c) => c.consoleErrors.length === 0),
+        files: fileEntries,
+        boards,
+        gameCaptures,
+      };
 
   const manifestPath = join(lotDir, 'manifest.json');
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
@@ -577,6 +649,7 @@ export async function buildQaPack(opts) {
 async function mainCli(argv) {
   const asJson = argv.includes('--json');
   const noPlaywright = argv.includes('--no-playwright');
+  const blind = argv.includes('--aveugle');
   const refIdx = argv.indexOf('--ref');
   const refPath = refIdx >= 0 ? argv[refIdx + 1] : null;
   const bgIdx = argv.indexOf('--bg-game');
@@ -595,7 +668,7 @@ async function mainCli(argv) {
     files.push(a);
   }
   if (!files.length) {
-    console.error('Usage : node tools/qa_visuelle_pack.mjs <fichier...> [--ref git:HEAD|<chemin>] [--zone x,y,w,h] [--bg-game <img.webp>] [--no-playwright] [--json]');
+    console.error('Usage : node tools/qa_visuelle_pack.mjs <fichier...> [--ref git:HEAD|<chemin>] [--zone x,y,w,h] [--bg-game <img.webp>] [--lot <nom>] [--aveugle] [--no-playwright] [--json]');
     process.exit(2);
   }
 
@@ -606,10 +679,15 @@ async function mainCli(argv) {
     bgGamePath,
     lotName,
     runPlaywright: !noPlaywright,
+    blind,
   });
 
   if (asJson) console.log(JSON.stringify(manifest, null, 2));
-  else {
+  else if (blind) {
+    console.log(`Lot QA visuelle (aveugle Cas B) : ${manifest.lotId} (${manifest.durationMs} ms) -> ${lotDir}`);
+    console.log(`Manifeste                       : ${manifestPath}`);
+    console.log(`Fichiers (${manifest.files.length}) / Planches (${manifest.boards.length})`);
+  } else {
     console.log(`Lot QA visuelle : ${manifest.lotId} (${manifest.durationMs} ms) -> ${lotDir}`);
     console.log(`Manifeste       : ${manifestPath}`);
     console.log(`Statut auto     : ${manifest.ok ? 'OK' : 'ECHEC BLOQUANT'}`);
@@ -625,7 +703,7 @@ async function mainCli(argv) {
       for (const c of manifest.gameCaptures) console.log(`  - ${c.path} (erreurs console: ${c.consoleErrors.length})`);
     }
   }
-  process.exit(manifest.ok ? 0 : 1);
+  process.exit(blind || manifest.ok ? 0 : 1);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));

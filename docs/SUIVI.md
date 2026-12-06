@@ -54,6 +54,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 ### 4. Technique, fluidité et garde-fous (`🔧` / `❓`)
 | Point technique | Séance | État | Notes |
 |---|---|---|---|
+| Tests E2E CI intermittents passés à la relance | 114 | 🔧 | Deux échecs passés au vert après relance (`gh run rerun --failed`) : `tests/e2e/departs.spec.js:88` (run `47677969434`, attendu `"rayon-essai"`, reçu `"accueil"`) et `tests/e2e/webgl.spec.js:121` (run `47686989478`, délai de 10 s dépassé sous SwiftShader). **Règle** : au 3ᵉ échec de ce genre, ouvrir une enquête avec `.agents/skills/debogage/SKILL.md` au lieu de relancer. |
 | Cohérence des deux plafonds de pas de temps (`0,083 s` vs `0,1 s`) | 82 | 🔧 | `src/core/stepper.js` (5 × 1/60) vs `src/main.js` (`voices` et `places.revealStep`), hors urgence. |
 | Images > 33 ms pendant les transitions (9 sur PC, 52 sur téléphone, pire chargement 732 ms) | 96 | 🔧 | À examiner avec `.agents/skills/debogage/SKILL.md` le jour où on travaille les transitions (hors urgence). |
 | Petite carte du Panier créée à chaque scan (audit #8) | 50–63 | ❓ | Écart restant de faible coût (panneau caché) ; préparer les cases d'avance plus tard si souhaité. |

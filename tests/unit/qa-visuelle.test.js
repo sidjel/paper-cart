@@ -296,4 +296,46 @@ describe.runIf(HAS_FFMPEG)('QA visuelle — pipeline réel WebP / ffmpeg et plan
       expect(parseImageHeader(readFileSync(p), p).ok).toBe(true);
     }
   });
+
+  it('en mode --aveugle (Cas B), génère un manifeste et des planches neutres sans alerte, mesure ni carte suspecte', async () => {
+    const dir = makeTmpDir();
+    const spriteWebp = join(dir, 'img01.webp');
+    const sceneWebp = join(dir, 'img02.webp');
+    encodeWebp(makeSceneRgba(120, 120, { softEdge: false, fringeColor: [255, 0, 220, 255] }), 120, 120, spriteWebp, true, 92);
+    encodeWebp(makeSceneRgba(520, 340, { bg: [180, 160, 140, 255], softEdge: true }), 520, 340, sceneWebp, false, 92);
+
+    const { lotDir, manifestPath, manifest } = await buildQaPack({
+      files: [spriteWebp, sceneWebp],
+      repoRoot: dir,
+      outRoot: join(dir, '.qa-visuelle'),
+      lotName: 'lot-aveugle',
+      blind: true,
+    });
+
+    expect(existsSync(manifestPath)).toBe(true);
+    expect(manifest.lotId).toBe('lot-aveugle');
+    expect(manifest.mode).toBe('cas-b-aveugle');
+    expect(manifest).not.toHaveProperty('ok');
+    expect(manifest.files).toHaveLength(2);
+    for (const f of manifest.files) {
+      expect(f).not.toHaveProperty('ok');
+      expect(f).not.toHaveProperty('blockingErrors');
+      expect(f).not.toHaveProperty('warnings');
+      expect(f).not.toHaveProperty('contours');
+      expect(f).not.toHaveProperty('hasAlpha');
+      expect(f).not.toHaveProperty('ref');
+      expect(f.file).not.toContain('/');
+      expect(f.file).not.toContain('\\');
+    }
+    expect(manifest.boards.some((b) => b.kind === 'contour-zoom')).toBe(false);
+    expect(manifest.boards.some((b) => 'flags' in b)).toBe(false);
+    expect(manifest.boards.some((b) => /suspect|diff|alerte|escalier|liser/i.test(b.description))).toBe(false);
+    expect(manifest.boards.length).toBe(4); // 1 vue sprite + 1 vue scène + 2 moitiés scène ×2
+    for (const b of manifest.boards) {
+      const p = join(lotDir, b.path);
+      expect(existsSync(p)).toBe(true);
+      expect(b.sha256).toBe(sha256File(p));
+      expect(parseImageHeader(readFileSync(p), p).ok).toBe(true);
+    }
+  });
 });
