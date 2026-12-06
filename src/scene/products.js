@@ -131,19 +131,26 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   }
 
   // Place (ou replace) le Sprite d'un produit d'après son état : calque, niveau, position, visible ou non.
+  // Un produit peint dans le décor (it.painted) n'est pas monté dans le graphe de scène tant qu'il reste peint
+  // (−1 nœud par produit peint, zéro création en jeu : le Sprite reste pré-alloué pour un échange éventuel).
   function place(i) {
     const it = items[i];
     const s = sprites[i];
     const tex = images.get(it.image ?? it.def.image)?.texture;
     if (tex && s.texture !== tex) s.texture = tex;
     const into = it.loose ? loose.parent : parent;
+    if (it.painted) {
+      if (s.parent) s.parent.removeChild(s);
+      s.visible = false;
+      return;
+    }
     if (s.parent !== into) into.addChild(s);
     s.zIndex = it.loose ? loose.levelOf(it.on) + 0.1 : 0;
     s.alpha = 1;
     s.x = it.x;
     s.y = it.y;
     applyScale(s, it.w, it.h, 1);
-    s.visible = !it.scanned && !it.painted;
+    s.visible = !it.scanned;
   }
 
   const sprites = items.map((it) => {
@@ -257,7 +264,6 @@ export function createProducts(items, images, parent, effectsParent, settings, d
     }
   }
   drawShadows();
-  syncShadowAlpha();  drawShadows();
   syncShadowAlpha();
 
   // Réserve pour les échanges avec un produit venu d'un autre lieu (A7) : Sprites préparés au chargement.
@@ -441,6 +447,9 @@ export function createProducts(items, images, parent, effectsParent, settings, d
   }
 
   function destroy() {
+    for (const s of sprites) {
+      if (!s.parent && !s.destroyed) s.destroy();
+    }
     for (const sp of spares) {
       if (!sp.sprite.parent && !sp.sprite.destroyed) sp.sprite.destroy();
     }
