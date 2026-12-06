@@ -260,3 +260,21 @@ Doc officielle, à relire avant chaque prompt : <https://aistudio.google.com/doc
 - La doc ne parle pas de fond transparent : demander un **fond gris uni** (#808080), retiré par `tools/build_props.mjs`. Un format de décor qui n'est pas dans la liste (rayon : 10:3) se **centre dans un cadre 4:1 à marges gris uni**, puis se recadre.
 
 Exemple complet : `_assets_stock/rayon1-vide/prompts_nano_banana.md` (hors dépôt).
+
+## 7. QA visuelle automatique (`tools/qa_visuelle_check.mjs` et `tools/qa_visuelle_pack.mjs`)
+
+Contrôles objectifs et planches de vérification pour les images et décors du jeu (étape 1 du système de QA visuelle).
+
+- **Contrôles automatiques (`qa_visuelle_check.mjs`)** :
+  - Mode **CI** (`--ci`, pur JavaScript, zéro dépendance et sans `ffmpeg`) : lit les en-têtes WebP (`VP8`/`VP8L`/`VP8X` + drapeau alpha), PNG (`IHDR`/`tRNS`/`IEND`) et SVG, vérifie lisibilité, plafond `4 096 px` et non-perte de transparence par rapport à Git :
+    ```powershell
+    node tools/qa_visuelle_check.mjs --ci --base HEAD
+    ```
+  - Mode **local** (défaut, utilise `ffmpeg`) : lit les vrais pixels RGBA pour détecter aussi une transparence repeinte en opaque, tout changement hors de la zone visée (`--zone x,y,w,h`, tolère la perte WebP et ignore la couleur des pixels invisibles), et mesure la **qualité des contours** sur toute l'image (escalier `0↔255`, liserés/restes de fond, îlots et trous isolés ; seuils calibrés sur le héros, la mamie, les présentoirs et les produits validés) :
+    ```powershell
+    node tools/qa_visuelle_check.mjs public/art/rayon-essai/rayon-fond.webp --ref git:HEAD --zone 0,0,3600,350
+    ```
+- **Générateur de planches et manifeste (`qa_visuelle_pack.mjs`)** : fabrique dans `.qa-visuelle/<lot>/` (hors Git) la vue d'ensemble + carte des différences + carte des contours suspects, les zooms ×3–×4 au plus proche voisin des zones modifiées (gris ; gris + magenta si transparent), les zooms ×5 des contours suspects (gris, magenta, fond de jeu / ciel, masque), la capture Playwright si un lieu est touché, et `manifest.json` (identifiant du lot + SHA-256 des fichiers et planches) :
+  ```powershell
+  node tools/qa_visuelle_pack.mjs public/art/rayon-essai/rayon-fond.webp --ref git:HEAD
+  ```

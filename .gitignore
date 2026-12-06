@@ -12,3 +12,5 @@ Thumbs.db
 .env.*
 _assets_stock/
 _krita_mcp_test/
+.qa-visuelle/
+.claude/launch.json
