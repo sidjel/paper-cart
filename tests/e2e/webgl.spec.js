@@ -145,8 +145,10 @@ test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur c
     requestAnimationFrame(watch);
   });
   // Le héros s'approche (la caméra le suit) ; elle quitte sa pause de dos et se retourne pour partir.
+  // 1 050 px à 520 px/s ≈ 122 pas = au moins 25 images (maxStepsPerFrame=5) ; sous SwiftShader CI (2–4 i/s, 4 workers),
+  // cela peut prendre jusqu'à 12–13 s : même marge (30 s) que les attentes suivantes de ce test.
   await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.paperCart.hero().x > 1350, null, { timeout: 10_000 });
+  await page.waitForFunction(() => window.paperCart.hero().x > 1350, null, { timeout: 30_000 });
   await page.keyboard.up('ArrowRight');
   await page.waitForFunction(() => window.paperCart.mamie().turns > 0, null, { timeout: 30_000 });
   if (shots) {
