@@ -281,10 +281,10 @@
     "comment": "Haut-parleurs origami du plafond, dessinés dans le décor du fond (rayon-fond.webp, mêmes x). items = [x, y] sur la scène : bouche du haut-parleur.",
     "items": [
       [600, 68],
-      [1300, 68],
-      [1980, 68],
-      [2470, 68],
-      [3340, 68]
+      [1227, 68],
+      [1840, 68],
+      [2330, 68],
+      [3305, 68]
     ]
   },
   "mamie": {
