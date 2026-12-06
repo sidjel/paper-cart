@@ -52,6 +52,7 @@ Donner à l’inspecteur **uniquement** :
 > - **Raccords** : coutures visibles, décalages, bandes étirées, répétitions mécaniques.
 > - **Cohérence visuelle** : sens de la lumière, perspective, échelle, objets coupés, dédoublés, flottants ou mal placés (ex. une lampe derrière un pilier, un produit qui ne repose pas sur sa tablette, une superposition de profondeur erronée en jeu). Passe en revue objet par objet : chaque objet est-il présent une seule fois, entier, posé sur son support et à la bonne profondeur ?
 > - Ne signale pas une perte normale de compression WebP, les marches de pixels dues au zoom au plus proche voisin, la répétition normale de produits identiques dans une rangée, ni une modification explicitement voulue dans le cadre de la demande.
+> - Ne signale pas le style des décors déjà validés par l’auteur (ex. bout gauche du rayon 1, mur, panneau « ← Accueil », bandeau bleu), seulement leurs vrais défauts (contours, raccords, cohérence).
 >
 > **Format de réponse obligatoire (rien d’autre avant `LOT:`) :**
 > ```text
