@@ -19,6 +19,32 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 116 — 07/12/2026 — Rayon 1 « Les indispensables » garni et validé ; rayon 2 vidé des produits provisoires
+
+**Ce qui est jouable et changé maintenant** :
+- **Rayon 1 — « Les indispensables » (moitié droite, `a4486cc`, validé par l'auteur)** : le rayon de droite est entièrement garni dans le même style papier/origami mat que « Les essentiels » (`public/art/rayon-essai/rayon-fond.webp`, 12 blocs uniques bien serrés, 4 par tablette, zéro doublon, Huile Soleil v1). 5 nouveaux produits sont scannables hors des présentoirs (`Pâtes Zigzag`, `Riz Nuage`, `Café Réveil`, `Sucre Doux`, `Huile Soleil`), chacun avec son reflet animé aligné au pixel (`reflet-*.webp`), ses étincelles qui s'éteignent au scan et sa vignette dans le Panier (`public/art/produits/*.webp`).
+- **Rayon 2 nettoyé (ce commit)** : les 4 produits scannables provisoires (`pile`, `plante`, `oeufs`, `biere`) sont retirés de `src/data/places/rayon-2.json` à la demande de l'auteur. Seul le carton ouvrable sous l'arche centrale avec son rouleau de papier toilette reste en place, en attendant le vrai décor « Entretien & Papier ».
+- **Ressources archivées hors Git (`_assets_stock/`)** : 4 planches ChatGPT v3 transparentes de « Les indispensables » + script reproductible (`_assets_stock/rayon1-vide/indispensables-v3/` et `maitre/integrer_indispensables_v3.mjs`), et la nouvelle planche 8 vues du chariot en style papier à liseré blanc fournie par l'auteur (`_assets_stock/chariot-8vues-v2.png`).
+
+- **Ce qui a été vérifié, et comment** :
+  - **Livraison « Les indispensables » (`a4486cc`)** : QA visuelle `rayon-fond.webp` (`VERDICT: OK`, 0 pixel modifié hors zone `2388,370,1212,340`) ; les 5 vignettes Panier et 5 reflets ont reçu un `VERDICT: KO` sur les bords découpés dans une rangée mais ont été livrés en l'état avec accord explicite de l'auteur (`1A`) ; `tests/e2e/comptages-limites.json` relevé avec accord de l'auteur (`2A` : `stageNodes 103 → 123`, `visibleSprites 55 → 80`, budgets fixes `134/160` images et `29,77/40 Mpx` inchangés) ; `npm test` (372 tests + Knip), `npm run build`, E2E locaux PC (`comptages`, `titre`, `autodiag`, `a1`, `a7`, `a8`), et CI GitHub Actions verte (run `47876760618`, tests + déploiement Pages). **Validé par l'auteur après essai.**
+  - **Retrait des produits du rayon 2 (commit de fin de séance)** : QA visuelle sur `src/data/places/rayon-2.json` avec captures en jeu (`jeu_rayon-2.png`, `en-jeu-rayon2.png`, 0 produit, carton intact, 0 erreur console) → `visual-inspector` **`VERDICT: OK`** attesté ; `npm test` (42 fichiers, 372 tests + Knip OK), `npm run build` OK ; E2E locaux PC (`a7`, `carton`, `comptages`, `titre`, `autodiag`, `--reporter=dot`) : **20 réussis, 5 sautés, 0 échec** (`rayon-2` mesuré à `56` nœuds, `15` sprites visibles, `119` images, `18,82 Mpx`, `0` créé en jeu) ; CI complète sur le commit poussé.
+  - **Reste à vérifier par l'auteur** : passage rapide dans le rayon 2 sur PC/téléphone réel pour confirmer que les étagères vides et le carton ouvrable sont propres ; essai manette sur les 5 nouveaux produits du rayon 1.
+
+- **Comment tester (PC et téléphone)** :
+  1. Ouvrir `http://localhost:5173/?lieu=rayon-essai` (PC) ou `http://192.168.74.201:5173/?lieu=rayon-essai` (smartphone Wi-Fi).
+  2. Aller vers la droite dans « Les indispensables » (flèches / ZQSD ou doigt) et scanner les 5 produits (`Entrée` ou toucher le produit / bouton Scanner).
+  3. Ouvrir le Panier (`I` ou icône) pour vérifier les 5 nouvelles cartes.
+  4. Passer sous l'arche centrale vers le Rayon 2 (`↑`) : vérifier qu'aucun produit flottant ne reste sur les étagères et que le carton ouvrable sous l'arche fonctionne toujours (maintenir `Entrée` / bouton « Ouvrir »).
+
+- **Réglages ajoutés ou modifiés** : aucun.
+- **Décisions mineures prises seul** :
+  - `tests/e2e/a1.spec.js` mis à jour pour attendre 10 produits à étincelles dans le rayon 1 au lieu de 5.
+  - `tests/e2e/a7.spec.js` : le test d'échange d'une carte venue du rayon 2 est temporairement mis en attente (`test.skip`) tant que le rayon 2 n'a plus de produit scannable (la logique d'échange entre lieux reste couverte par `tests/unit/world.test.js`), et remplacé par un test vérifiant que le rayon 2 a 0 produit scannable.
+- **Ce que l'auteur doit préparer pour la suite** : aucune nouvelle image nécessaire tout de suite pour remplacer `chariot-vide.svg` (`_assets_stock/chariot-8vues-v2.png` suffit). Pense à rafraîchir ta sauvegarde hors PC du dossier `_assets_stock/` (nouvelles planches indispensables v3 et chariot v2).
+- **Proposition pour la séance suivante (séance 117)** : remplacer `public/art/placeholder/chariot-vide.svg` par la nouvelle planche 8 vues `_assets_stock/chariot-8vues-v2.png` (détourage, calibration de taille/point d'appui, intégration en 2 ou 8 directions selon le choix de l'auteur, QA visuelle).
+- **Serveur local & jeu en ligne** : PC `http://localhost:5173/?lieu=rayon-essai` · Smartphone Wi-Fi `http://192.168.74.201:5173/?lieu=rayon-essai` · En ligne : `https://sidjel.github.io/paper-cart/?v=a4486cc` (et le commit de fin de séance ci-dessous).
+
 ## Séance 115 — 06–07/12/2026 — Décor du rayon 1 réparé, contrôle visuel des images avant livraison (rattrapage du relais)
 
 > Rapport écrit après coup par Claude Code (07/12/2026), d'après `git log 2998b22..HEAD`, les Leçons de `docs/ARCHITECTURE.md` §15 et `docs/SUIVI.md`. Les commits `6776b6d` → `eaaa23c` ne disent pas quel agent les a faits ; aucun rapport n'avait été écrit (relais oublié).

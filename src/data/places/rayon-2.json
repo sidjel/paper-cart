@@ -205,13 +205,8 @@
     "exitAt": [2170, -140]
   },
   "shelfProducts": {
-    "comment": "[TEMP] Produits du rayon 2 (séance 114 : glace et fromage retirés, frais : futur rayon Frais & Surgelés ; le rangement « Entretien & Papier » viendra ensuite) calés sur les 3 tablettes origami (y = 486, 588, 692), sans chevaucher l'arche centrale (ni le carton, au pied de l'arche).",
-    "items": [
-      { "product": "pile", "at": [820, 588] },
-      { "product": "plante", "at": [1140, 486] },
-      { "product": "oeufs", "at": [1440, 588] },
-      { "product": "biere", "at": [2640, 588] }
-    ]
+    "comment": "Rayon 2 vidé de ses produits scannables provisoires (demande de l'auteur, séance 116) : seul le carton ouvrable avec le rouleau de papier toilette reste en attendant le vrai décor « Entretien & Papier ».",
+    "items": []
   },
   "exits": {
     "comment": "Passage unique vers le rayon 1 : au sol, devant, sous l'ouverture « ↓ RAYON 1 » ; on arrive au rayon 1 sous son arche centrale (x 2030).",

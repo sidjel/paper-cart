@@ -57,7 +57,15 @@ test('A7 : le passage central mène en face dans le rayon 2, et retour', async (
   expect([h.x, h.z]).toEqual([2030, 220]);
 });
 
-test('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son produit prend la place du produit scanné', async ({ page }, info) => {
+test('A7 : le rayon 2 n’a plus de produit scannable provisoire (seul le carton ouvrable reste)', async ({ page }) => {
+  await page.evaluate(() => window.paperCart.useExit('vers-rayon2-a'));
+  await arrivedIn(page, 'rayon-2');
+  expect(await page.evaluate(() => window.paperCart.products().length)).toBe(0);
+});
+
+test.skip('A7 : panier plein, on repose une carte du rayon 2 dans le rayon 7 : son produit prend la place du produit scanné', async ({ page }, info) => {
+  // Séance 116 : rayon 2 vidé de ses produits scannables provisoires (demande de l'auteur) ;
+  // à réactiver dès que le rayon 2 aura ses vrais produits. La logique d'échange entre lieux reste testée dans tests/unit/world.test.js.
   test.skip(info.project.name !== 'pc', 'clavier : PC');
   test.setTimeout(60_000);
   const scanState = () => page.evaluate(() => window.paperCart.scanState());
