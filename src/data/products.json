@@ -312,6 +312,111 @@
         "#6aa83a",
         "#d9662f"
       ]
+    },
+    "pates": {
+      "category": "alimentaire",
+      "name": "[TEMP] Pâtes Zigzag",
+      "description": "[TEMP] Un sachet de torsades qui ne se brisent jamais. Patientes, elles attendent leur tour au fond du panier.",
+      "image": "art/produits/pates.webp",
+      "size": [
+        52,
+        66
+      ],
+      "power": 3,
+      "stage": "frais",
+      "properties": [
+        "féculent",
+        "sec"
+      ],
+      "colors": [
+        "#c94b34",
+        "#e6a532",
+        "#efe0c2"
+      ]
+    },
+    "riz": {
+      "category": "alimentaire",
+      "name": "[TEMP] Riz Nuage",
+      "description": "[TEMP] Léger comme un nuage, il gonfle à la moindre goutte d'eau.",
+      "image": "art/produits/riz.webp",
+      "size": [
+        29,
+        64
+      ],
+      "power": 2,
+      "stage": "frais",
+      "properties": [
+        "féculent",
+        "sec"
+      ],
+      "colors": [
+        "#4c7ca8",
+        "#efe0c2",
+        "#8eb0cf"
+      ]
+    },
+    "cafe": {
+      "category": "alimentaire",
+      "name": "[TEMP] Café Réveil",
+      "description": "[TEMP] Une boîte ronde de café moulu. Une seule odeur suffit à réveiller tout le panier.",
+      "image": "art/produits/cafe.webp",
+      "size": [
+        42,
+        48
+      ],
+      "power": 4,
+      "stage": "frais",
+      "properties": [
+        "odorant",
+        "poudre"
+      ],
+      "colors": [
+        "#6b442a",
+        "#d89642",
+        "#f0dfbf"
+      ]
+    },
+    "sucre": {
+      "category": "alimentaire",
+      "name": "[TEMP] Sucre Doux",
+      "description": "[TEMP] Des morceaux bien rangés dans une boîte plate, qui adoucissent tout ce qui les touche.",
+      "image": "art/produits/sucre.webp",
+      "size": [
+        62,
+        28
+      ],
+      "power": 2,
+      "stage": "frais",
+      "properties": [
+        "sucré",
+        "poudre"
+      ],
+      "colors": [
+        "#c55a4d",
+        "#efe0c2",
+        "#e0988d"
+      ]
+    },
+    "huile": {
+      "category": "alimentaire",
+      "name": "[TEMP] Huile Soleil",
+      "description": "[TEMP] Dorée comme un été. Tout glisse sur elle… et elle glisse sur tout.",
+      "image": "art/produits/huile.webp",
+      "size": [
+        24,
+        76
+      ],
+      "power": 3,
+      "stage": "frais",
+      "properties": [
+        "liquide",
+        "gras"
+      ],
+      "colors": [
+        "#d99a32",
+        "#5b7548",
+        "#efe0c2"
+      ]
     }
   }
 }

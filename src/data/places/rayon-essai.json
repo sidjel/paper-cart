@@ -21,6 +21,11 @@
     "reflet-cereales": { "src": "art/rayon-essai/reflet-cereales.webp", "size": [67, 83] },
     "reflet-baguette": { "src": "art/rayon-essai/reflet-baguette.webp", "size": [36, 58] },
     "reflet-biere": { "src": "art/rayon-essai/reflet-biere.webp", "size": [26, 80] },
+    "reflet-pates": { "src": "art/rayon-essai/reflet-pates.webp", "size": [72, 91] },
+    "reflet-riz": { "src": "art/rayon-essai/reflet-riz.webp", "size": [39, 91] },
+    "reflet-cafe": { "src": "art/rayon-essai/reflet-cafe.webp", "size": [37, 41] },
+    "reflet-sucre": { "src": "art/rayon-essai/reflet-sucre.webp", "size": [59, 28] },
+    "reflet-huile": { "src": "art/rayon-essai/reflet-huile.webp", "size": [23, 75] },
     "presentoir-maxi-face": {
       "src": "art/rayon-essai/presentoir-maxi-face.webp",
       "size": [603, 955]
@@ -442,7 +447,12 @@
       { "product": "lait", "at": [1264, 569], "size": [50, 82], "painted": true, "sheen": "reflet-lait" },
       { "product": "cereales", "at": [1027, 569], "size": [67, 83], "painted": true, "sheen": "reflet-cereales" },
       { "product": "baguette", "at": [1134, 424], "size": [36, 58], "painted": true, "sheen": "reflet-baguette" },
-      { "product": "biere", "at": [1358, 684], "size": [26, 80], "painted": true, "sheen": "reflet-biere" }
+      { "product": "biere", "at": [1358, 684], "size": [26, 80], "painted": true, "sheen": "reflet-biere" },
+      { "product": "pates", "at": [2506, 489], "size": [72, 91], "painted": true, "sheen": "reflet-pates" },
+      { "product": "riz", "at": [3056, 488], "size": [39, 91], "painted": true, "sheen": "reflet-riz" },
+      { "product": "cafe", "at": [2475, 546], "size": [37, 41], "painted": true, "sheen": "reflet-cafe" },
+      { "product": "sucre", "at": [3117, 555], "size": [59, 28], "painted": true, "sheen": "reflet-sucre" },
+      { "product": "huile", "at": [3100, 696], "size": [23, 75], "painted": true, "sheen": "reflet-huile" }
     ]
   },
   "aisleEndX": 3360,

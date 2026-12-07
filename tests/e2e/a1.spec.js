@@ -1116,17 +1116,17 @@ test('A6 : l’agent est à sa place ; il interpelle le héros (figé), puis « 
   expect([Math.round(gd.x), gd.z]).toEqual([575, z0]); // l'agent n'a pas bougé
 });
 
-test('Rayon 1 (séance 114) : des étincelles sur les 5 vrais produits ; scanné, le produit perd ses étincelles', async ({ page }, info) => {
+test('Rayon 1 : des étincelles sur les 10 vrais produits ; scanné, le produit perd ses étincelles', async ({ page }, info) => {
   test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
   test.setTimeout(60_000);
-  await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras.length), { timeout: 10000 }).toBe(5);
+  await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras.length), { timeout: 10000 }).toBe(10);
   await toBanana(page);
   await expect.poll(async () => {
     if (!(await page.evaluate(() => window.paperCart.scanState().active))) await page.keyboard.press('Enter');
     return page.evaluate(() => window.paperCart.scanState().active);
   }, { timeout: 20000, intervals: [700] }).toBe(true);
   await expect.poll(async () => (await page.evaluate(() => window.paperCart.scanState())).cards, { timeout: 8000 }).toEqual(['Banane']);
-  await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras)).toEqual(['lait', 'cereales', 'baguette', 'biere']);
+  await expect.poll(() => page.evaluate(() => window.paperCart.scene().products.auras)).toEqual(['lait', 'cereales', 'baguette', 'biere', 'pates', 'riz', 'cafe', 'sucre', 'huile']);
   await page.screenshot({ path: `test-results/captures/decor-couleur-${info.project.name}.png` });
   // Étincelles retirées dans ⚙ : le rayon est reconstruit (après la fin du scan), la banane scannée le reste.
   await page.evaluate(() => window.paperCart.set('decor.sparks', 0));
