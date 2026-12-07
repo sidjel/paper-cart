@@ -298,3 +298,11 @@ Déplacés tels quels depuis `docs/SUIVI.md` sans rien supprimer (points `✅` /
 | Limites des comptages du hall | 57 | ❓ | **Couvert par P2.3** (proposer les limites PixiJS v8 de `accueil` et `rayon-2`). |
 | Récapitulatif « Points 👀 restants (à revoir avec A6) » (L261–266) | 53 | 👀 | **Doublon récapitulatif** des 3 points A6/audit (L102–104), conservés en `👀` dans le Bloc 2 de `docs/SUIVI.md`. |
 | Bloc « Règles de travail ajoutées par l'auteur » (6 puces, L268–274) | 4–74 | ✅ | **Déjà inscrits dans `GEMINI.md`** (source unique partagée, étape P1.3 `d9bfb60`). |
+
+## Archivé en séance 115 (07/12/2026)
+
+Déplacé tel quel depuis `docs/SUIVI.md` (point validé par l'auteur, commit `8b585a0`). Le point resté ouvert (céréales en trois quarts) reste dans `docs/SUIVI.md`.
+
+| Demande ou question | Séance | État | Notes |
+|---|---|---|---|
+| **Décor Rayon 1 : défauts anciens de contour et de détourage (`rayon-fond.webp`)** | 114 | ✅ | **Réparé et validé par l'auteur (séance 114, méthode 1A + 2A sur les calques maîtres HD `_assets_stock/rayon1-vide/maitre/` + QA visuelle Cas A)** : ① bannière « ↑ Épiceries » restaurée intacte depuis `plan2_rayon_final_v4` (`0` trou, flèche rouge `↑` entière, filet blanc supprimé) ; ② 4 verrières et arche nettoyées par dégradé alpha fin (`sigma = 0,65 px`) + décontamination RGB (`escalier 45,4 % → 0 %`, `liseré 49,8 % → 11,0 %`, `clairs 25,0 % → 4,1 %`, `trous 102 → 0`, `îlots 5 → 0`) ; ③ haut du pilier gauche de l'arche restauré à l'identique depuis V2 HD ; ④ bandeau bleu (`x ≈ 2595`) lissé et marche de tablette du bas + jointure du fond (`x ≈ 2970`) supprimées. Reste ouvert (hors périmètre de cette réparation, à ne pas corriger sans accord) : **`public/art/produits/cereales.webp`** (et boîtes peintes de « Les essentiels » dans `rayon-fond.webp`) en perspective de trois quarts au milieu de produits vus de face. |

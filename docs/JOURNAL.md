@@ -19,6 +19,28 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 115 — 06–07/12/2026 — Décor du rayon 1 réparé, contrôle visuel des images avant livraison (rattrapage du relais)
+
+> Rapport écrit après coup par Claude Code (07/12/2026), d'après `git log 2998b22..HEAD`, les Leçons de `docs/ARCHITECTURE.md` §15 et `docs/SUIVI.md`. Les commits `6776b6d` → `eaaa23c` ne disent pas quel agent les a faits ; aucun rapport n'avait été écrit (relais oublié).
+
+**Ce que le joueur voit de nouveau** : le haut du rayon 1 est propre. Les lampes du plafond ne sont plus coupées par le pilier, la 3ᵉ lampe n'est plus déchiquetée, les verrières sont entières et sans escalier ni restes de ciel sur leurs bords. La bannière « ↑ Épiceries » a retrouvé ses lettres et sa flèche rouge ; le bandeau bleu et la tablette du bas n'ont plus de marche. Les haut-parleurs sont recentrés sous le nouveau plafond. Rien d'autre ne change dans le jeu.
+
+- **Décor du rayon 1, plafond** (`c4a5070`) : plafond, lampes et verrières reconstruits depuis la version V2 HD (l'arche avait été décalée de 140 px par Nano Banana et le plafond collé sans suivre) ; haut-parleurs déplacés (`x` 1300/1980/2470/3340 → 1227/1840/2330/3305). Leçon §15 (3 essais de copie de lampes par script refusés).
+- **Décor du rayon 1, contours** (`8b585a0`, **validé par l'auteur**) : 4 verrières et arche nettoyées (escalier `45,4 % → 0 %`, liseré `49,8 % → 11,0 %`, trous `102 → 0`), bannière, pilier gauche, bandeau bleu et tablette réparés ; 1ᵉʳ usage réel de la QA visuelle (Cas A). Leçon §15.
+- **Produits peints** (`f8a6ad8`) : les sprites cachés des produits peints dans le décor ne sont plus montés dans la scène (nœuds du rayon 1 `103 → 98`) ; doublon `drawShadows` retiré.
+- **Test CI `webgl.spec.js:149`** (`8d174c0`) : échec intermittent expliqué par calcul (≥ 25 images à 2–4 i/s sous SwiftShader), délai relevé `10 s → 30 s`. Leçon §15.
+- **QA visuelle commune, Neon et Claude** :
+  - étape 1 (`6776b6d`) : `tools/qa_visuelle_check.mjs` (en-têtes, taille ≤ 4 096 px, transparence, contours) et `tools/qa_visuelle_pack.mjs` (planches zoomées au plus proche voisin) ;
+  - étape 2 (`df98616`, `372d4fd`, `50d0a01`) : procédure `.agents/skills/qa-visuelle/SKILL.md`, inspecteur `visual-inspector` en lecture seule (Antigravity et Claude), option `--aveugle` ;
+  - étape 3 (`b199652`, `3dba38a`) : barrière Git (`tools/qa_visuelle_gate.mjs`) qui refuse un commit d'image sans inspection liée à son empreinte, demande l'accord de l'auteur sur un KO, et empêche l'agent d'écrire lui-même l'attestation ;
+  - étape 4 (`eaaa23c`) : contrôle des images (`--ci`) dans la CI GitHub Actions ;
+  - correctif (`2f5cb49`, Claude Code) : le hook ne recevait jamais le verdict (Claude Code n'envoie pas `last_assistant_message`, l'inspecteur répond par `SubagentHandback`) → il lit le compte rendu en repli ; **un KO sur une version d'image bloque même si une inspection plus récente dit OK** (décision de l'auteur) ; « - aucun » accepté.
+- **Essai refusé** : « Les indispensables » par rangées posées par script (pas assez papier ni origami, trop répétitif). Fichiers non commités laissés tels quels (détail : `docs/SUIVI.md`).
+- **Règle ajoutée** (choix 1A de l'auteur) : `GEMINI.md`, « Une séance », points 1 et 4 : vérifier au début que le dernier rapport couvre les derniers commits ; proposer un message de relais avant tout changement de session ou d'agent.
+- **Vérifié** : CI verte sur chaque commit poussé (`6776b6d`, `f8a6ad8`, `df98616`, `372d4fd`, `8d174c0`, `8b585a0`, `b199652`, `eaaa23c`, `2f5cb49`) ; `50d0a01` rouge (le test `webgl` ci-dessus, corrigé au commit suivant) ; `3dba38a` annulé (remplacé par `eaaa23c`). Pour `2f5cb49` : 3 tests passés du rouge au vert, `npm test` 369, construction, E2E de fumée `titre` + `autodiag` 13 réussis (3 sautés) ; essai réel : la 2ᵉ inspection de `cafe.webp` a bien écrit l'attestation (journal `.qa-visuelle/hook-subagentstop.log`). Ce rapport (documents seulement, aucun code du jeu) : `npm test` 369 réussis, CI du commit de fin de séance. **Non vérifié ici** : décor réparé sur le PC et le téléphone de l'auteur (le décor a été validé par l'auteur).
+- **À surveiller** : les deux inspections de `cafe.webp` (image inchangée) ont donné KO puis OK ; la nouvelle règle de la barrière couvre ce cas. Les lignes « Remarques » écrites après `DEFAUTS:` sont comptées comme des défauts (sans effet sur la barrière).
+- **Proposition pour la séance suivante** : « Les indispensables » avec le prompt `_assets_stock/rayon1-vide/prompt_chatgpt_indispensables_rangees_v2.md`, image de l'auteur puis QA visuelle.
+
 ## Séance 114 — 04/12/2026 — Un vrai magasin : le rayon 1 rangé en « Petit-déjeuner & Épicerie » (Claude Code)
 
 **Ce que le joueur voit de nouveau** : le rayon 1 n'est plus un fourre-tout. On n'y scanne que des produits de petit-déjeuner et d'épicerie : banane, lait, céréales, baguette, bière, et sur les présentoirs pomme, chocolat et œufs. La fleur en pot reste sur le présentoir n°2, seule touche incongrue voulue. Les œufs ne flottent plus au-dessus du chariot abandonné : ils sont dans un casier du présentoir n°2. Les produits frais (pizza, steak, glace, fromage) ont disparu des rayons 1 et 2 ; ils reviendront dans un futur rayon Frais & Surgelés.
