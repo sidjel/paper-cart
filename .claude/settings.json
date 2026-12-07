@@ -21,14 +21,36 @@
       "Edit(/.agents/rules/**)",
       "Write(/.agents/rules/**)",
       "Edit(/.agents/agents/**)",
-      "Write(/.agents/agents/**)"
+      "Write(/.agents/agents/**)",
+      "Edit(/.agents/hooks.json)",
+      "Write(/.agents/hooks.json)",
+      "Edit(/.agents/hooks/**)",
+      "Write(/.agents/hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Write(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Write(/.claude/hooks/**)",
+      "Edit(/.claude/agents/**)",
+      "Write(/.claude/agents/**)",
+      "Edit(/.github/workflows/**)",
+      "Write(/.github/workflows/**)",
+      "Edit(/tools/qa_visuelle_*.mjs)",
+      "Write(/tools/qa_visuelle_*.mjs)",
+      "Edit(/.qa-visuelle/**)",
+      "Write(/.qa-visuelle/**)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/garde-git.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/garde-git.mjs\"",
+            "onFailure": "block"
+          }
+        ]
       }
     ],
     "SubagentStop": [

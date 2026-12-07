@@ -59,6 +59,9 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'git grep CLAUDE.md',
       'grep -n x tests/e2e/comptages-limites.json',
       'Select-String rayon tests/e2e/comptages-limites.json',
+      'node tools/qa_visuelle_pack.mjs public/art/rayon-essai/rayon-fond.webp --ref git:HEAD',
+      'node tools/qa_visuelle_gate.mjs --attest',
+      'node tools/qa_visuelle_check.mjs --ci',
     ]) {
       expect(checkCommand(c).decision, c).toBe('allow');
     }
@@ -82,6 +85,11 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'git checkout -- .agents/rules/core.md',
       'Remove-Item .agents/agents/visual-inspector.md',
       'Set-Content .agents/agents/visual-inspector.md "test"',
+      'echo x > .claude/settings.json',
+      'Remove-Item .claude/hooks/garde-git.mjs',
+      'echo x > .github/workflows/deploy.yml',
+      'echo x > tools/qa_visuelle_gate.mjs',
+      "node -e \"require('fs').writeFileSync('tools/qa_visuelle_check.mjs','')\"",
     ]) {
       expect(checkCommand(c).decision, c).toBe('force_ask');
     }
@@ -99,6 +107,11 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'C:\\Paper Cart - krita-codex-mcp\\.agents\\rules\\core.md',
       'c:/Paper Cart - krita-codex-mcp/.agents/agents/visual-inspector.md',
       'C:\\Paper Cart - krita-codex-mcp\\.agents\\agents\\visual-inspector.md',
+      'c:/Paper Cart - krita-codex-mcp/.claude/settings.json',
+      'c:/Paper Cart - krita-codex-mcp/.claude/hooks/garde-git.mjs',
+      'c:/Paper Cart - krita-codex-mcp/.github/workflows/deploy.yml',
+      'c:/Paper Cart - krita-codex-mcp/tools/qa_visuelle_gate.mjs',
+      'c:/Paper Cart - krita-codex-mcp/tools/qa_visuelle_check.mjs',
     ]) {
       expect(checkFileEdit(p).decision, p).toBe('force_ask');
     }
@@ -168,5 +181,26 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       },
     });
     expect(allowRes.decision).toBe('allow');
+  });
+
+  it('bloque par sécurité (fail-closed) si la barrière QA plante ou si stdin est illisible', () => {
+    const errCommit = checkCommand('git commit -m "x"', {
+      qaGate: () => { throw new Error('exception forcée'); },
+    });
+    expect(errCommit.decision).toBe('deny');
+    expect(errCommit.reason).toContain('exception forcée');
+
+    const errPush = checkCommand('git push origin main', {
+      qaGate: () => { throw new Error('crash push'); },
+    });
+    expect(errPush.decision).toBe('deny');
+
+    const badStdin = spawnSync(process.execPath, [HOOK_SCRIPT], {
+      input: '{json-casse',
+      encoding: 'utf8',
+    });
+    expect(badStdin.status).toBe(0);
+    const out = JSON.parse(badStdin.stdout);
+    expect(out.decision).toBe('deny');
   });
 });

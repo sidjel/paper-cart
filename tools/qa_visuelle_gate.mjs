@@ -440,7 +440,7 @@ function collectOutgoingFiles(parsedCmd, cwd = process.cwd()) {
 // 4. Évaluation de la barrière QA visuelle (pure & testable)
 // ============================================================================
 
-function loadValidAttestedLots(qaRoot) {
+function loadAttestedLots(qaRoot) {
   if (!existsSync(qaRoot)) return [];
   const lots = [];
   for (const name of readdirSync(qaRoot)) {
@@ -460,14 +460,16 @@ function loadValidAttestedLots(qaRoot) {
       if (manifest.mode === 'cas-b-aveugle') continue;
       if (manifest.ok !== true) continue;
       if (attestation.lotId !== manifest.lotId) continue;
-      if (attestation.verdict !== 'OK') continue;
+      if (attestation.verdict !== 'OK' && attestation.verdict !== 'KO') continue;
       if (attestation.manifestSha256 !== sha256Buffer(manifestRaw)) continue;
-      lots.push({ lotId: manifest.lotId, manifest, attestation });
+      const recordedMs = Date.parse(attestation.recordedAt ?? '') || statSync(attPath).mtimeMs || 0;
+      lots.push({ lotId: manifest.lotId, manifest, attestation, recordedMs });
     } catch {
       // Lot incomplet ou illisible : ignoré
     }
   }
-  return lots;
+  // Plus récent en premier : la dernière inspection liée aux empreintes fait foi
+  return lots.sort((a, b) => b.recordedMs - a.recordedMs);
 }
 
 function evaluateQaGate({
@@ -480,9 +482,10 @@ function evaluateQaGate({
     return { decision: 'allow', reason: '', visualFiles: [] };
   }
 
-  const validLots = loadValidAttestedLots(qaRoot);
+  const attestedLots = loadAttestedLots(qaRoot);
   const technicalErrors = [];
   const unattested = [];
+  const koInspections = [];
 
   for (const f of visualFiles) {
     const rel = normalizeRepoPath(f.relPath);
@@ -498,7 +501,7 @@ function evaluateQaGate({
         technicalErrors.push(`${rel} : ${hdr.errors.join(' ; ')}`);
       } else if (checkContours && hdr.info.format !== 'svg') {
         // Contrôle pixels : transparence repeinte en opaque + régression de contours (NOUVEAUX défauts uniquement)
-        const matchedEntry = validLots
+        const matchedEntry = attestedLots
           .flatMap((l) => l.manifest.files ?? [])
           .find((e) => normalizeRepoPath(e.path) === rel && e.sha256 === sha);
 
@@ -539,16 +542,22 @@ function evaluateQaGate({
       }
     }
 
-    // 2. Vérification manifeste + attestation `VERDICT: OK` liés à cette empreinte SHA-256 exacte
-    const attested = validLots.some((l) => {
+    // 2. Chercher la dernière inspection liée à cette empreinte SHA-256 exacte
+    const latestLot = attestedLots.find((l) => {
       const entry = (l.manifest.files ?? []).find(
         (e) => normalizeRepoPath(e.path) === rel && e.sha256 === sha && e.ok === true,
       );
       return Boolean(entry && l.attestation.files?.[rel] === sha);
     });
 
-    if (!attested) {
+    if (!latestLot) {
       unattested.push(`${rel} (${sha.slice(0, 8)})`);
+    } else if (latestLot.attestation.verdict === 'KO') {
+      koInspections.push({
+        file: rel,
+        lotId: latestLot.lotId,
+        defects: latestLot.attestation.defects ?? [],
+      });
     }
   }
 
@@ -559,6 +568,7 @@ function evaluateQaGate({
       visualFiles: visualFiles.map((f) => f.relPath),
       technicalErrors,
       unattested,
+      koInspections,
     };
   }
 
@@ -567,11 +577,30 @@ function evaluateQaGate({
       decision: 'deny',
       reason:
         `QA visuelle requise avant livraison pour : ${unattested.join(', ')}. ` +
-        `Lancez tools/qa_visuelle_pack.mjs, puis l'inspecteur visual-inspector (VERDICT: OK) ` +
+        `Lancez tools/qa_visuelle_pack.mjs, puis l'inspecteur visual-inspector ` +
         `et enregistrez l'attestation (.qa-visuelle/<lot>/attestation.json).`,
       visualFiles: visualFiles.map((f) => f.relPath),
       technicalErrors,
       unattested,
+      koInspections,
+    };
+  }
+
+  if (koInspections.length > 0) {
+    const details = koInspections
+      .map((k) => {
+        const list = k.defects.length ? k.defects.join(' ; ') : '(aucun détail listé)';
+        return `${k.file} [lot ${k.lotId}] : ${list}`;
+      })
+      .join(' | ');
+    return {
+      decision: 'ask',
+      reason:
+        `L'inspecteur visuel a rendu un verdict KO — accord explicite de l'auteur requis pour livrer malgré ces défauts : ${details}`,
+      visualFiles: visualFiles.map((f) => f.relPath),
+      technicalErrors,
+      unattested,
+      koInspections,
     };
   }
 
@@ -581,6 +610,7 @@ function evaluateQaGate({
     visualFiles: visualFiles.map((f) => f.relPath),
     technicalErrors: [],
     unattested: [],
+    koInspections: [],
   };
 }
 

@@ -248,21 +248,33 @@ describe('QA visuelle gate — intégration Git réelle (commit & push)', () => 
     git(repo, ['add', 'src/style.css']);
     expect(checkGitCommandQaGate('git commit -m "css"', { cwd: repo }).decision).toBe('deny');
 
-    // 4. Lot avec VERDICT: KO -> deny
+    // 4. Lot avec VERDICT: KO -> demande d'accord à l'écran (ask côté Claude, force_ask côté Antigravity) avec les défauts listés !
     const cssSha = sha256Buffer(readFileSync(join(repo, 'src', 'style.css')));
     writeManifest(repo, 'lot-ko', [{ path: 'src/style.css', sha256: cssSha }]);
     recordAttestation({
       repoRoot: repo,
       rawMessage: 'LOT: lot-ko\nVERDICT: KO\nPLANCHES_LUES: vue.png\nDEFAUTS:\n1. [src/style.css | global] couleur — contraste trop faible',
     });
-    expect(checkGitCommandQaGate('git commit -m "css"', { cwd: repo }).decision).toBe('deny');
+    const koGate = checkGitCommandQaGate('git commit -m "css"', { cwd: repo });
+    expect(koGate.decision).toBe('ask');
+    expect(koGate.reason).toContain('contraste trop faible');
+    const koAgy = checkCommand('git commit -m "css"', { cwd: repo });
+    expect(koAgy.decision).toBe('force_ask');
+    expect(koAgy.reason).toContain('contraste trop faible');
+    const [koClaudeDec, koClaudeReason] = checkClaude('git commit -m "css"', { cwd: repo });
+    expect(koClaudeDec).toBe('ask');
+    expect(koClaudeReason).toContain('contraste trop faible');
 
-    // 5. Lot avec VERDICT: OK et SHA exact -> allow au commit
+    // 5. Nouvelle inspection plus récente avec VERDICT: OK et SHA exact -> allow au commit
     writeManifest(repo, 'lot-ok', [{ path: 'src/style.css', sha256: cssSha }]);
-    recordAttestation({
+    const okRec = recordAttestation({
       repoRoot: repo,
       rawMessage: 'LOT: lot-ok\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)',
     });
+    // Garantir un horodatage strictement postérieur au lot KO même si les deux s'exécutent dans la même ms
+    const okAtt = JSON.parse(readFileSync(okRec.attestationPath, 'utf8'));
+    okAtt.recordedAt = new Date(Date.now() + 2000).toISOString();
+    writeFileSync(okRec.attestationPath, JSON.stringify(okAtt, null, 2));
     expect(checkGitCommandQaGate('git commit -m "css"', { cwd: repo }).decision).toBe('allow');
 
     // 6. Si le fichier change après le pack (SHA différent) -> redevient deny !
