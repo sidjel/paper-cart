@@ -19,7 +19,9 @@
       "Edit(/CLAUDE.md)",
       "Write(/CLAUDE.md)",
       "Edit(/.agents/rules/**)",
-      "Write(/.agents/rules/**)"
+      "Write(/.agents/rules/**)",
+      "Edit(/.agents/agents/**)",
+      "Write(/.agents/agents/**)"
     ]
   },
   "hooks": {
@@ -27,6 +29,12 @@
       {
         "matcher": "Bash",
         "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/garde-git.mjs\"" }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "visual-inspector",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/qa-visuelle-attestation.mjs\"" }]
       }
     ]
   }

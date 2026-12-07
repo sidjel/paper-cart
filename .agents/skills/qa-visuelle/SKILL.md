@@ -28,8 +28,8 @@ Le script crée `.qa-visuelle/<lot>/manifest.json` (identifiant `lotId`, SHA-256
 ## 2. Lancer l’inspecteur indépendant (lecture seule, contexte neuf)
 
 Lancer **un seul** sous-agent en **lecture seule**, sans lui résumer la séance, sans lui dire ce qui a été corrigé ni où chercher :
-- **Antigravity (Gemini Neon)** : `invoke_subagent` avec `TypeName: "visual-inspector"`, `Model: "pro"` (défini dans `.agents/agents/visual-inspector.md`, outils `read_file` et `send_message` uniquement). En repli seulement si le bug connu de validation de `tools` bloque l’agent Markdown : `define_subagent` (`EnableWriteTools: false`, `EnableMCPTools: false`, `EnableSubagentTools: false`) + `invoke_subagent(..., Model: "pro")`.
-- **Claude Code (Claude Opus)** : sous-agent `.claude/agents/visual-inspector.md` (`tools: Read`, `model: opus`).
+- **Antigravity (Gemini Neon)** : `invoke_subagent` avec `TypeName: "visual-inspector"`, `Model: "pro"` (défini dans `.agents/agents/visual-inspector.md`, outils `read_file` et `send_message` uniquement). En repli seulement si le bug connu de validation de `tools` bloque l’agent Markdown : `define_subagent` (`EnableWriteTools: false`, `EnableMCPTools: false`, `EnableSubagentTools: false`) + `invoke_subagent(..., Model: "pro")`. Enregistrer ensuite le verdict exact via `node tools/qa_visuelle_gate.mjs --attest` (crée `.qa-visuelle/<lot>/attestation.json`).
+- **Claude Code (Claude Opus)** : sous-agent `.claude/agents/visual-inspector.md` (`tools: Read`, `model: opus`). Le hook `SubagentStop` (`.claude/hooks/qa-visuelle-attestation.mjs`) enregistre automatiquement `.qa-visuelle/<lot>/attestation.json` à la fin de l’inspecteur.
 
 Donner à l’inspecteur **uniquement** :
 - le chemin du manifeste `.qa-visuelle/<lot>/manifest.json`,

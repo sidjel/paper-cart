@@ -276,7 +276,7 @@ export function decodeRgbaFfmpeg(filePath) {
   return { width: hdr.width, height: hdr.height, rgba, header: hdr };
 }
 
-function decodeRgbaFromBuffer(buf, fileName = 'img.webp') {
+export function decodeRgbaFromBuffer(buf, fileName = 'img.webp') {
   const hdr = parseImageHeader(buf, fileName);
   if (!hdr.ok) throw new Error(hdr.error);
   const rgba = execFileSync(
@@ -686,10 +686,53 @@ export function analyzeContoursRgba(rgba, w, h, thresholds = CONTOUR_THRESHOLDS)
     huePct,
     islands,
     holes,
+    islandsPer10k,
+    holesPer10k,
     zones,
     warnings,
     suspectMask,
   };
+}
+
+// Bloque uniquement les NOUVEAUX défauts de contour (nouvelle image ou régression par rapport à la référence).
+// Les défauts anciens stables ou améliorés restent des alertes (suivis dans docs/SUIVI.md).
+export function detectContourRegression(curContours, refContours = null, thresholds = CONTOUR_THRESHOLDS) {
+  if (!curContours || (curContours.totalEdge ?? 0) < 20) return [];
+  const errors = [];
+  const pctMetrics = [
+    ['hardPct', thresholds.hardPct, 'Escalier 0↔255'],
+    ['fringePct', thresholds.fringePct, 'Liserés / restes de fond'],
+    ['lightPct', thresholds.lightPct, 'Restes clairs / blancs'],
+  ];
+  for (const [key, limit, label] of pctMetrics) {
+    const curVal = curContours[key] ?? 0;
+    if (curVal <= limit) continue;
+    if (!refContours || (refContours.totalEdge ?? 0) < 20) {
+      errors.push(`Nouveau défaut de contour — ${label} : ${curVal}% (seuil ${limit}%)`);
+    } else {
+      const refVal = refContours[key] ?? 0;
+      if (refVal <= limit) {
+        errors.push(`Régression de contour — ${label} : ${refVal}% → ${curVal}% (seuil ${limit}%)`);
+      } else if (curVal > refVal + 3) {
+        errors.push(`Aggravation de contour — ${label} : ${refVal}% → ${curVal}% (seuil ${limit}%)`);
+      }
+    }
+  }
+  const curIslands = curContours.islandsPer10k ?? (curContours.totalEdge ? +((curContours.islands * 10000) / curContours.totalEdge).toFixed(1) : 0);
+  const refIslands = refContours?.totalEdge ? (refContours.islandsPer10k ?? +((refContours.islands * 10000) / refContours.totalEdge).toFixed(1)) : null;
+  if (curIslands > thresholds.maxIslandsPer10k) {
+    if (refIslands === null || refIslands <= thresholds.maxIslandsPer10k || curIslands > refIslands + 5) {
+      errors.push(`Nouveaux îlots opaques isolés (${curContours.islands}, ${curIslands}/10k px, seuil ${thresholds.maxIslandsPer10k})`);
+    }
+  }
+  const curHoles = curContours.holesPer10k ?? (curContours.totalEdge ? +((curContours.holes * 10000) / curContours.totalEdge).toFixed(1) : 0);
+  const refHoles = refContours?.totalEdge ? (refContours.holesPer10k ?? +((refContours.holes * 10000) / refContours.totalEdge).toFixed(1)) : null;
+  if (curHoles > thresholds.maxHolesPer10k) {
+    if (refHoles === null || refHoles <= thresholds.maxHolesPer10k || curHoles > refHoles + 5) {
+      errors.push(`Nouveaux trous transparents isolés (${curContours.holes}, ${curHoles}/10k px, seuil ${thresholds.maxHolesPer10k})`);
+    }
+  }
+  return errors;
 }
 
 // ============================================================================

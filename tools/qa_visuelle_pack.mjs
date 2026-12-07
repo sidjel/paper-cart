@@ -472,6 +472,22 @@ export async function buildQaPack(opts) {
       continue;
     }
 
+    if (!/\.(webp|png|svg)$/i.test(absPath)) {
+      fileEntries.push({
+        path: relPath,
+        sha256: sha256File(absPath),
+        kind: 'non-image',
+        width: 0,
+        height: 0,
+        hasAlpha: false,
+        ok: true,
+        blockingErrors: [],
+        warnings: [],
+        contours: null,
+      });
+      continue;
+    }
+
     const res = checkLocalFile(absPath, { refPath: refPath ?? 'git:HEAD', zones, repoRoot });
     const { _internal, ...cleanRes } = res;
     fileEntries.push({

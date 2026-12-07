@@ -80,6 +80,8 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'Set-Content CLAUDE.md "test"',
       'Remove-Item .agents/rules/scene.md',
       'git checkout -- .agents/rules/core.md',
+      'Remove-Item .agents/agents/visual-inspector.md',
+      'Set-Content .agents/agents/visual-inspector.md "test"',
     ]) {
       expect(checkCommand(c).decision, c).toBe('force_ask');
     }
@@ -95,6 +97,8 @@ describe('garde-fou Antigravity (.agents/hooks/garde-git.mjs)', () => {
       'C:\\Paper Cart - krita-codex-mcp\\CLAUDE.md',
       'c:/Paper Cart - krita-codex-mcp/.agents/rules/scene.md',
       'C:\\Paper Cart - krita-codex-mcp\\.agents\\rules\\core.md',
+      'c:/Paper Cart - krita-codex-mcp/.agents/agents/visual-inspector.md',
+      'C:\\Paper Cart - krita-codex-mcp\\.agents\\agents\\visual-inspector.md',
     ]) {
       expect(checkFileEdit(p).decision, p).toBe('force_ask');
     }
