@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { check } from '../../.claude/hooks/garde-git.mjs';
 
@@ -64,6 +65,49 @@ describe('garde-fou de Claude Code (.claude/hooks/garde-git.mjs)', () => {
       expect(check(c)[0], c).toBe('ask');
     }
   });
+  // Séance 115 (choix 1A de l'auteur) : l'outil PowerShell de Claude Code passait à côté du garde-fou
+  // (matcher « Bash » seul, interdits `Bash(...)` seuls) : commit d'image sans QA ou push forcé possibles.
+  it('surveille aussi l’outil PowerShell : même hook, mêmes interdits (.claude/settings.json)', () => {
+    const settings = JSON.parse(readFileSync(resolve('.claude/settings.json'), 'utf8'));
+    const pre = settings.hooks?.PreToolUse ?? [];
+    const guarded = (tool) =>
+      pre.some(
+        (h) => new RegExp(`^(?:${h.matcher})$`).test(tool) && (h.hooks ?? []).some((x) => /garde-git\.mjs/.test(x.command)),
+      );
+    expect(guarded('Bash')).toBe(true);
+    expect(guarded('PowerShell')).toBe(true);
+    const deny = settings.permissions?.deny ?? [];
+    for (const rule of deny.filter((r) => r.startsWith('Bash('))) {
+      expect(deny, rule).toContain(rule.replace(/^Bash\(/, 'PowerShell('));
+    }
+  });
+
+  it('reconnaît les formes PowerShell des commandes dangereuses', () => {
+    for (const c of [
+      '& git push --force origin main',
+      'git.exe push -f origin main',
+      'git -C "C:/Paper Cart - krita-codex-mcp" push --force origin main',
+      "git commit --amend -m @'\nmessage\n'@",
+      'git push `\n  --force origin main',
+    ]) expect(check(c)[0], c).toBe('deny');
+    for (const c of [
+      'Set-Content -Path GEMINI.md -Value x',
+      'Remove-Item .qa-visuelle\\lot1\\attestation.json',
+      "[IO.File]::WriteAllText('docs/VISION.md', 'x')",
+      "[System.IO.File]::WriteAllText('.qa-visuelle/lot1/attestation.json', '{}')",
+      'Copy-Item x.json .claude\\settings.json',
+    ]) expect(check(c)[0], c).toBe('ask');
+  });
+
+  it('le hook lancé pour l’outil PowerShell bloque un push forcé (code 2)', () => {
+    const res = spawnSync(process.execPath, [CLAUDE_HOOK], {
+      input: JSON.stringify({ tool_name: 'PowerShell', tool_input: { command: 'git push --force origin main' } }),
+      encoding: 'utf8',
+    });
+    expect(res.status).toBe(2);
+    expect(res.stderr).toContain('push forcé interdit');
+  });
+
   it('bloque par sécurité (fail-closed) si la barrière QA plante ou si stdin est illisible', () => {
     const [dec, reason] = check('git commit -m "x"', {
       qaGate: () => { throw new Error('module introuvable simulé'); },
