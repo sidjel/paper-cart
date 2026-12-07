@@ -221,7 +221,8 @@ export function parseVerdictText(rawText) {
     for (let i = defautsIdx + 1; i < lines.length; i++) {
       const l = lines[i].trim();
       if (!l) continue;
-      if (/^-\s*\(aucun/i.test(l) || /^aucun$/i.test(l)) continue;
+      // Absence de défaut : « - aucun », « - (aucun) », « aucun », « (aucun) » (point final toléré)
+      if (/^-\s*\(aucun/i.test(l) || /^(?:-\s*)?\(?aucun\)?\.?$/i.test(l)) continue;
       defects.push(l);
     }
   }
@@ -289,6 +290,22 @@ export function recordAttestation({
     if (f.path && f.sha256) filesMap[normalizeRepoPath(f.path)] = f.sha256;
   }
 
+  // Une réinspection du même lot garde les verdicts précédents (`history`) : un KO ne s'efface
+  // pas en relançant l'inspecteur jusqu'à obtenir un OK (décision de l'auteur du 07/12/2026).
+  const attestationPath = join(lotDir, 'attestation.json');
+  const history = [];
+  if (existsSync(attestationPath)) {
+    try {
+      const prev = JSON.parse(readFileSync(attestationPath, 'utf8'));
+      if (Array.isArray(prev.history)) history.push(...prev.history);
+      const prevRecord = { ...prev };
+      delete prevRecord.history;
+      history.push(prevRecord);
+    } catch {
+      // attestation précédente illisible : écrasée
+    }
+  }
+
   const attestation = {
     lotId: parsed.lotId,
     verdict: parsed.verdict,
@@ -299,9 +316,9 @@ export function recordAttestation({
     recordedAt: new Date().toISOString(),
     manifestSha256: sha256Buffer(manifestRaw),
     files: filesMap,
+    ...(history.length ? { history } : {}),
   };
 
-  const attestationPath = join(lotDir, 'attestation.json');
   writeFileSync(attestationPath, JSON.stringify(attestation, null, 2));
   return { ok: true, attestationPath, attestation, parsed };
 }
@@ -468,7 +485,7 @@ function loadAttestedLots(qaRoot) {
       // Lot incomplet ou illisible : ignoré
     }
   }
-  // Plus récent en premier : la dernière inspection liée aux empreintes fait foi
+  // Plus récent en premier (ordre d'affichage) ; un KO sur la même empreinte fait foi, même ancien
   return lots.sort((a, b) => b.recordedMs - a.recordedMs);
 }
 
@@ -542,22 +559,27 @@ function evaluateQaGate({
       }
     }
 
-    // 2. Chercher la dernière inspection liée à cette empreinte SHA-256 exacte
-    const latestLot = attestedLots.find((l) => {
+    // 2. Toutes les inspections liées à cette empreinte SHA-256 exacte (tous lots, historique compris).
+    //    Un seul KO sur cette version suffit à demander l'accord de l'auteur, même si une inspection
+    //    plus récente dit OK (décision de l'auteur du 07/12/2026).
+    const matchingLots = attestedLots.filter((l) => {
       const entry = (l.manifest.files ?? []).find(
         (e) => normalizeRepoPath(e.path) === rel && e.sha256 === sha && e.ok === true,
       );
       return Boolean(entry && l.attestation.files?.[rel] === sha);
     });
 
-    if (!latestLot) {
+    if (matchingLots.length === 0) {
       unattested.push(`${rel} (${sha.slice(0, 8)})`);
-    } else if (latestLot.attestation.verdict === 'KO') {
-      koInspections.push({
-        file: rel,
-        lotId: latestLot.lotId,
-        defects: latestLot.attestation.defects ?? [],
-      });
+    } else {
+      for (const l of matchingLots) {
+        const records = [...(Array.isArray(l.attestation.history) ? l.attestation.history : []), l.attestation];
+        for (const r of records) {
+          if (r?.verdict === 'KO' && r.files?.[rel] === sha) {
+            koInspections.push({ file: rel, lotId: l.lotId, defects: r.defects ?? [] });
+          }
+        }
+      }
     }
   }
 

@@ -29,7 +29,7 @@ Le script crée `.qa-visuelle/<lot>/manifest.json` (identifiant `lotId`, SHA-256
 
 Lancer **un seul** sous-agent en **lecture seule**, sans lui résumer la séance, sans lui dire ce qui a été corrigé ni où chercher :
 - **Antigravity (Gemini Neon)** : `invoke_subagent` avec `TypeName: "visual-inspector"`, `Model: "pro"` (défini dans `.agents/agents/visual-inspector.md`, outils `read_file` et `send_message` uniquement). En repli seulement si le bug connu de validation de `tools` bloque l’agent Markdown : `define_subagent` (`EnableWriteTools: false`, `EnableMCPTools: false`, `EnableSubagentTools: false`) + `invoke_subagent(..., Model: "pro")`. Enregistrer ensuite le verdict exact via `node tools/qa_visuelle_gate.mjs --attest` (crée `.qa-visuelle/<lot>/attestation.json`).
-- **Claude Code (Claude Opus)** : sous-agent `.claude/agents/visual-inspector.md` (`tools: Read`, `model: opus`). Le hook `SubagentStop` (`.claude/hooks/qa-visuelle-attestation.mjs`) enregistre automatiquement `.qa-visuelle/<lot>/attestation.json` à la fin de l’inspecteur.
+- **Claude Code (Claude Opus)** : sous-agent `.claude/agents/visual-inspector.md` (`tools: Read`, `model: opus`). Le hook `SubagentStop` (`.claude/hooks/qa-visuelle-attestation.mjs`) enregistre automatiquement `.qa-visuelle/<lot>/attestation.json` à la fin de l’inspecteur : il lit `last_assistant_message` s’il porte un verdict, sinon le rapport remis par `SubagentHandback` dans le compte rendu de l’inspecteur ; chaque passage est noté dans `.qa-visuelle/hook-subagentstop.log`.
 
 Donner à l’inspecteur **uniquement** :
 - le chemin du manifeste `.qa-visuelle/<lot>/manifest.json`,
@@ -67,4 +67,5 @@ Donner à l’inspecteur **uniquement** :
 ## 4. Réparation et nouvelle inspection
 
 - Si `VERDICT: KO` : corriger **tous** les défauts listés, relancer `tools/qa_visuelle_pack.mjs` (nouveau lot), puis relancer un **nouvel** inspecteur au contexte neuf.
+- Un KO vaut pour **cette version du fichier** (même empreinte SHA-256) : réinspecter le même fichier inchangé jusqu’à obtenir un OK ne débloque rien. Tant qu’une inspection de cette version a dit KO (autre lot ou même lot, l’attestation garde les verdicts précédents dans `history`), la barrière Git demande l’accord de l’auteur (décision de l’auteur du 07/12/2026).
 - Après **2 réparations** sans obtenir `VERDICT: OK`, s’arrêter et présenter les planches et le dernier rapport à l’auteur.

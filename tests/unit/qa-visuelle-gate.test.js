@@ -181,6 +181,19 @@ describe('QA visuelle gate — verdict et hook SubagentStop', () => {
     expect(parseVerdictText(missingLot).ok).toBe(false);
   });
 
+  it('accepte « - aucun », « - (aucun) » et « aucun » comme absence de défaut', () => {
+    for (const none of ['- aucun', '- (aucun)', 'aucun', '- Aucun.', '(aucun)']) {
+      const parsed = parseVerdictText(`LOT: lot-a\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n${none}`);
+      expect(parsed.ok, none).toBe(true);
+      expect(parsed.defects, none).toEqual([]);
+      const ko = parseVerdictText(`LOT: lot-a\nVERDICT: KO\nPLANCHES_LUES: vue.png\nDEFAUTS:\n${none}`);
+      expect(ko.ok, `KO + ${none}`).toBe(false);
+    }
+    // Un vrai défaut qui commence par « aucun » reste un défaut
+    const real = parseVerdictText('LOT: lot-a\nVERDICT: KO\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- aucun contour au bord droit');
+    expect(real.defects).toEqual(['- aucun contour au bord droit']);
+  });
+
   it('enregistre attestation.json via handleSubagentStop et ignore les autres sous-agents', () => {
     const tmp = makeTmpDir('pc-subagent-stop-');
     const sha = sha256Buffer(Buffer.from('css'));
@@ -213,14 +226,93 @@ describe('QA visuelle gate — verdict et hook SubagentStop', () => {
     expect(blindRes.ok).toBe(false);
   });
 
-  it('retourne le code 2 en CLI SubagentStop quand visual-inspector rend un verdict mal formé', () => {
+  // Séance du 07/12/2026 : l'inspecteur rend son rapport par l'outil SubagentHandback ;
+  // son dernier message n'est donc pas du texte et le verdict n'arrivait pas au hook.
+  function writeSubagentTranscript(dir, name, handbackMessage, opts = {}) {
+    const entries = [
+      // Un verdict « OK » glissé dans un message utilisateur ou un résultat d'outil ne compte jamais.
+      { type: 'user', message: { role: 'user', content: 'LOT: lot-hb\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)' } },
+      { type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Read', input: { file_path: 'vue.png' } }] } },
+      { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'VERDICT: OK' }] } },
+      { type: 'api-request-blob', message: { role: 'assistant', content: [{ type: 'text', text: 'LOT: lot-hb\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)' }] } },
+      { type: 'assistant', message: { role: 'assistant', content: [{ type: 'thinking', thinking: '' }] } },
+      { type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'SubagentHandback', input: { message: handbackMessage } }] } },
+      { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: '' }] } },
+    ];
+    const path = join(dir, name);
+    mkdirSync(join(path, '..'), { recursive: true });
+    writeFileSync(path, entries.map((e) => JSON.stringify(e)).join('\n') + (opts.truncatedTail ? '\n{"type":"assi' : '\n'));
+    return path;
+  }
+
+  it('retrouve le verdict dans l’appel SubagentHandback du compte rendu quand le dernier message n’est pas du texte', () => {
+    const tmp = makeTmpDir('pc-subagent-handback-');
+    const sha = sha256Buffer(Buffer.from('cafe'));
+    writeManifest(tmp, 'lot-hb', [{ path: 'public/art/produits/cafe.webp', sha256: sha }]);
+    const verdict = 'LOT: lot-hb\nVERDICT: KO\nPLANCHES_LUES: manifest.json, vue.png\nDEFAUTS:\n1. [vue.png | bord droit] Silhouette coupée par le cadre.';
+    const transcript = writeSubagentTranscript(tmp, 'agent.jsonl', verdict, { truncatedTail: true });
+
+    const res = handleSubagentStop(
+      { agent_type: 'visual-inspector', last_assistant_message: '', agent_transcript_path: transcript },
+      { repoRoot: tmp },
+    );
+    expect(res.handled).toBe(true);
+    expect(res.ok).toBe(true);
+    expect(res.verdictSource).toBe('transcript:SubagentHandback');
+    const saved = JSON.parse(readFileSync(res.attestationPath, 'utf8'));
+    expect(saved.verdict).toBe('KO');
+    expect(saved.defects).toHaveLength(1);
+    expect(saved.files['public/art/produits/cafe.webp']).toBe(sha);
+  });
+
+  it('garde last_assistant_message quand il porte un verdict, et ne lit le compte rendu qu’en repli', () => {
+    const tmp = makeTmpDir('pc-subagent-prio-');
+    writeManifest(tmp, 'lot-hb', [{ path: 'src/style.css', sha256: sha256Buffer(Buffer.from('css')) }]);
+    const transcript = writeSubagentTranscript(
+      tmp,
+      'agent.jsonl',
+      'LOT: lot-hb\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)',
+    );
+    const res = handleSubagentStop(
+      {
+        agent_type: 'visual-inspector',
+        last_assistant_message: 'LOT: lot-hb\nVERDICT: KO\nPLANCHES_LUES: vue.png\nDEFAUTS:\n1. [vue.png | haut] bord coupé',
+        agent_transcript_path: transcript,
+      },
+      { repoRoot: tmp },
+    );
+    expect(res.ok).toBe(true);
+    expect(res.verdictSource).toBe('last_assistant_message');
+    expect(res.attestation.verdict).toBe('KO');
+  });
+
+  it('retrouve le compte rendu du sous-agent à partir du transcript de la session et de agent_id', () => {
+    const tmp = makeTmpDir('pc-subagent-derive-');
+    writeManifest(tmp, 'lot-hb', [{ path: 'src/style.css', sha256: sha256Buffer(Buffer.from('css')) }]);
+    const verdict = 'LOT: lot-hb\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)';
+    writeSubagentTranscript(tmp, join('session-1', 'subagents', 'agent-abc123.jsonl'), verdict);
+
+    const res = handleSubagentStop(
+      { agent_type: 'visual-inspector', agent_id: 'abc123', transcript_path: join(tmp, 'session-1.jsonl') },
+      { repoRoot: tmp },
+    );
+    expect(res.ok).toBe(true);
+    expect(res.attestation.verdict).toBe('OK');
+  });
+
+  it('retourne le code 2 en CLI SubagentStop quand visual-inspector rend un verdict mal formé, et le note au journal', () => {
+    const tmp = makeTmpDir('pc-subagent-cli-');
     const hookPath = resolve('.claude/hooks/qa-visuelle-attestation.mjs');
     const res = spawnSync(process.execPath, [hookPath], {
-      input: JSON.stringify({ agent_type: 'visual-inspector', last_assistant_message: 'Tout est bon !' }),
+      input: JSON.stringify({ agent_type: 'visual-inspector', last_assistant_message: 'Tout est bon !', cwd: tmp }),
       encoding: 'utf8',
     });
     expect(res.status).toBe(2);
     expect(res.stderr).toContain('Verdict de visual-inspector invalide');
+    const log = readFileSync(join(tmp, '.qa-visuelle', 'hook-subagentstop.log'), 'utf8').trim().split('\n');
+    const last = JSON.parse(log.at(-1));
+    expect(last.ok).toBe(false);
+    expect(last.agentType).toBe('visual-inspector');
   });
 });
 
@@ -265,16 +357,47 @@ describe('QA visuelle gate — intégration Git réelle (commit & push)', () => 
     expect(koClaudeDec).toBe('ask');
     expect(koClaudeReason).toContain('contraste trop faible');
 
-    // 5. Nouvelle inspection plus récente avec VERDICT: OK et SHA exact -> allow au commit
+    // 5. Nouvelle inspection plus récente avec VERDICT: OK et SHA exact : le KO de la même version
+    //    fait toujours foi -> ask (décision de l'auteur du 07/12/2026 : un OK ne passe seul que si
+    //    aucune inspection de cette version n'a dit KO).
     writeManifest(repo, 'lot-ok', [{ path: 'src/style.css', sha256: cssSha }]);
     const okRec = recordAttestation({
       repoRoot: repo,
       rawMessage: 'LOT: lot-ok\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)',
     });
-    // Garantir un horodatage strictement postérieur au lot KO même si les deux s'exécutent dans la même ms
     const okAtt = JSON.parse(readFileSync(okRec.attestationPath, 'utf8'));
     okAtt.recordedAt = new Date(Date.now() + 2000).toISOString();
     writeFileSync(okRec.attestationPath, JSON.stringify(okAtt, null, 2));
+    const koThenOk = checkGitCommandQaGate('git commit -m "css"', { cwd: repo });
+    expect(koThenOk.decision).toBe('ask');
+    expect(koThenOk.reason).toContain('contraste trop faible');
+    expect(koThenOk.reason).toContain('lot-ko');
+
+    // 5 bis. Même lot réinspecté : un KO suivi d'un OK dans le même lot reste mémorisé -> ask
+    writeManifest(repo, 'lot-meme', [{ path: 'src/style.css', sha256: cssSha }]);
+    rmSync(join(repo, '.qa-visuelle', 'lot-ko'), { recursive: true, force: true });
+    rmSync(join(repo, '.qa-visuelle', 'lot-ok'), { recursive: true, force: true });
+    recordAttestation({
+      repoRoot: repo,
+      rawMessage: 'LOT: lot-meme\nVERDICT: KO\nPLANCHES_LUES: vue.png\nDEFAUTS:\n1. [src/style.css | titre] trop petit',
+    });
+    const sameLot = recordAttestation({
+      repoRoot: repo,
+      rawMessage: 'LOT: lot-meme\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- aucun',
+    });
+    expect(sameLot.attestation.verdict).toBe('OK');
+    expect(sameLot.attestation.history.map((h) => h.verdict)).toEqual(['KO']);
+    const sameLotGate = checkGitCommandQaGate('git commit -m "css"', { cwd: repo });
+    expect(sameLotGate.decision).toBe('ask');
+    expect(sameLotGate.reason).toContain('trop petit');
+
+    // 5 ter. L'auteur retire le KO (et ses traces) : seul l'OK reste -> allow
+    rmSync(join(repo, '.qa-visuelle', 'lot-meme'), { recursive: true, force: true });
+    writeManifest(repo, 'lot-ok', [{ path: 'src/style.css', sha256: cssSha }]);
+    recordAttestation({
+      repoRoot: repo,
+      rawMessage: 'LOT: lot-ok\nVERDICT: OK\nPLANCHES_LUES: vue.png\nDEFAUTS:\n- (aucun)',
+    });
     expect(checkGitCommandQaGate('git commit -m "css"', { cwd: repo }).decision).toBe('allow');
 
     // 6. Si le fichier change après le pack (SHA différent) -> redevient deny !
