@@ -213,8 +213,8 @@ Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.j
 
 ### Vidéos sources : prompts Gemini Omni 1.2 Flash (obligatoire, séance 112)
 
-Règle de l'auteur (`GEMINI.md`, « Images ») : chaque prompt vidéo respecte la documentation officielle, **relue avant d'écrire** (elle évolue) : [API Gemini, Omni Flash](https://ai.google.dev/gemini-api/docs/omni) et [guide de prompts DeepMind](https://deepmind.google/models/gemini-omni/prompt-guide/). Ce qu'elle dit (lu le 04/12/2026) :
-- Modèle `gemini-omni-1.2-flash` (la 1.1 est redirigée vers la 1.2 depuis le 03/12/2026). Durée en secondes entières, **3 à 15 s** (10 par défaut) ; **720p** par défaut ; format **9:16** ou 16:9 (16:9 par défaut : choisir 9:16 dans les réglages, pas seulement dans le texte).
+Règle de l'auteur (`GEMINI.md`, « Images ») : chaque prompt vidéo respecte la documentation officielle, **relue avant d'écrire** (elle évolue) : [Omni dans AI Studio](https://aistudio.google.com/docs/omni) (ancienne adresse ai.google.dev/gemini-api/docs/omni, redirigée) et [guide de prompts DeepMind](https://deepmind.google/models/gemini-omni/prompt-guide/). Ce qu'elle dit (lu le 04/12/2026, relu le 08/12/2026) :
+- Modèle `gemini-omni-1.2-flash` (la 1.1 est redirigée vers la 1.2 depuis le 03/12/2026). Durée en secondes entières, **3 à 15 s** (10 par défaut) ; **720p** par défaut (1080p et 4K possibles, agrandies par l'outil) ; format **9:16** ou 16:9 (16:9 par défaut : choisir 9:16 dans les réglages, pas seulement dans le texte).
 - Le prompt décrit, en anglais et en détail : **cadrage et mouvement de caméra, style, lumière, lieu, action**. Caméra fixe : « static, locked off », prise unique : « one continuous shot », pas de coupe (« no scene cuts »). Un prompt vague donne de moins bons résultats.
 - **Images de référence** : jusqu'à 6 (3 par personnage). Leur rôle se dit **en phrases** (« the woman from the reference images »), **sans balises** (`<FIRST_FRAME>`, `<IMAGE_REF_0>`… sont abandonnées). Première et dernière image : seulement de 3 à 10 s.
 - **Pas de champ « negative prompt »** : écrire les interdits dans le prompt, en phrases (« Do not … », « She never … »).
