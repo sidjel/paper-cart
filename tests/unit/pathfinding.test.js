@@ -31,10 +31,10 @@ describe('contourner les objets (toucher pour aller)', () => {
     expect(path[path.length - 1]).toEqual([750, 215]);
     checkPath(750, 40, path);
   });
-  it('contourne le chariot', () => {
-    const path = findPath(mask, 1417, 60, 1417, 200);
+  it('contourne le second présentoir pour aller derrière', () => {
+    const path = findPath(mask, 2800, 60, 2800, 215);
     expect(path.length).toBeGreaterThan(1);
-    checkPath(1417, 60, path);
+    checkPath(2800, 60, path);
   });
   it('un point touché sur un objet est ramené juste à côté', () => {
     const [x, z] = nearestWalkable(mask, 750, 140);

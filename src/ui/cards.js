@@ -90,6 +90,7 @@ export function createBasketUi(root, { onOpen, onClose, onFlip = () => {}, onIns
     onOpen();
   });
   const count = button.querySelector('.panier-count');
+  const icon = button.querySelector('.panier-icon');
 
   // Icône Scanette en bas à gauche, juste à droite du panier rouge.
   const scanetteBtn = document.createElement('button');
@@ -429,12 +430,16 @@ export function createBasketUi(root, { onOpen, onClose, onFlip = () => {}, onIns
       li.append(img, txt);
       objList.appendChild(li);
     },
-    // Le contenant change (le chariot remplace le panier) : nom du menu et du bouton.
+    // Le contenant change (le chariot remplace le panier) : nom du menu, du bouton et icône en bas à gauche.
     setName(n) {
       name = n;
       button.setAttribute('aria-label', `${n} (I)`);
       button.title = `${n} (I)`;
       panel.setAttribute('aria-label', n);
+      if (icon) {
+        const nextSrc = n === 'Chariot' ? `${base}art/objets/chariot.webp` : `${base}art/accueil/bouton-panier-origami.webp`;
+        if (icon.getAttribute('src') !== nextSrc) icon.src = nextSrc;
+      }
     },
     // Un objet n'est plus porté (le panier, rendu contre le chariot).
     removeObject(id) {

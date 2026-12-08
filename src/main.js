@@ -1065,13 +1065,13 @@ function render() {
   shown.x = worldToStageX(proj, x);
   shown.y = worldToStageY(proj, z);
   shown.scale = scaleAt(proj, z);
-  shown.level = actorLevel(depthRefs, z, chariot.heroNearer(z));
+  shown.level = actorLevel(depthRefs, z, chariot.heroNearer(z, a));
   shown.time = time;
   const emotion = voices.emotion(walker.moving);
   sprite.render(shown.x, shown.y, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
   sprite.setLevel(shown.level);
   guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
-  chariot.render(a, depthRefs);
+  chariot.render(a, depthRefs, z);
   mamie.render(a, depthRefs, z);
   carton.render(time);
   hud.setSkip(voices.canSkip() && !sm.is('pause') && !sm.is('menu'));
@@ -1280,7 +1280,7 @@ async function start() {
       markTaken();
       guard.attach(place, view, proj);
       hotesse.attach(place, view);
-      mamie.attach(place, view, proj, mask);
+      mamie.attach(place, view, proj, mask, walker);
       treadmill.setVisible(!!place.treadmill);
       chariot.attach(proj);
       carton.attach(place, view, here);
@@ -1312,6 +1312,7 @@ async function start() {
     },
     // Le héros vient d'être posé dans le nouveau lieu (une annonce en cours change de haut-parleur).
     onArrived() {
+      mamie.arrived(walker); // évite qu'elle soit collée à la porte d'arrivée (accueil ou rayon 2)
       chariot.arrived(); // poussé, le chariot arrive avec le héros
       voices.arrivedInPlace();
       resetCrowCalls(crowCalls);
@@ -1332,8 +1333,8 @@ async function start() {
     // Le personnage est un peu plus grand tout devant : on prépare ses images à sa taille maximale.
     ...characterImageEntries(heroData, rasterScale * frontScale).map((e) => ({ ...e, url: BASE + e.url })),
     { id: BASE + DUST_IMAGE, url: BASE + DUST_IMAGE, w: DUST_SIZE[0], h: DUST_SIZE[1], scale: rasterScale * heroData.scale * config.character.dustSize },
-    // Le chariot (A8), préparé à sa taille maximale, tout devant.
-    { id: BASE + CHARIOT_IMAGE, url: BASE + CHARIOT_IMAGE, w: CHARIOT_SIZE[0], h: CHARIOT_SIZE[1], scale: rasterScale * frontScale * 1.4 },
+    // Le chariot (A8), planche 8 vues (1216×608), préparée au chargement.
+    { id: BASE + CHARIOT_IMAGE, url: BASE + CHARIOT_IMAGE, w: CHARIOT_SIZE[0], h: CHARIOT_SIZE[1], scale: rasterScale * frontScale },
     // Produits à scanner (préparés à leur plus grande taille d'affichage).
     ...[...productScales()].map(([id, k]) => {
       const def = catalog.products[id];
@@ -1344,7 +1345,7 @@ async function start() {
   marker = createTargetMarker(places.backstage);
   dust = createDust(places.backstage, loadedImages.get(BASE + DUST_IMAGE), DUST_ANCHOR, config.character, config.display);
   sprite = createCharacterSprite(heroData, loadedImages, places.backstage, config.character, config.display, onFrameEvent, { isWebGL: renderer.isWebGL });
-  chariot = createChariotWiring({ walker: () => walker, place: () => place.id, onTurn: () => audio.play('grince'), onBumps: () => say('chariot_cogne'), onForgot: () => say('chariot_oublie') }, loadedImages.get(BASE + CHARIOT_IMAGE), places.backstage);
+  chariot = createChariotWiring({ walker: () => walker, place: () => place.id, onTurn: () => audio.play('grince'), onBumps: () => say('chariot_cogne'), onForgot: () => say('chariot_oublie') }, loadedImages.get(BASE + CHARIOT_IMAGE), places.backstage, { isWebGL: renderer.isWebGL });
   await places.load(place.id);
   input = createInput({
     surface: gameEl,

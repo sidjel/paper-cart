@@ -114,10 +114,12 @@ export const config = {
   },
   chariot: {
     offset: 125, // distance entre le héros et le milieu du chariot qu'il pousse (px du monde)
-    front: 95, // distance entre le milieu du chariot et son avant (il bute par là)
+    depthOffset: 42, // distance en profondeur (z) devant le héros en poussant vers le fond ou l'écran
+    front: 35, // distance entre le milieu du chariot et son avant en largeur (il bute par là)
+    depthFront: 10, // épaisseur en profondeur devant le chariot (fine feuille de papier, passe derrière les présentoirs)
     speed: 0.8, // vitesse du héros qui pousse (× vitesse de marche)
     weight: 0.35, // lourdeur : démarrage et freinage (× ceux du héros seul ; plus petit = plus lourd)
-    flipTime: 0.3, // durée du retournement du chariot quand le héros fait demi-tour (s)
+    flipTime: 0.3, // durée d'un demi-tour (180°) du chariot autour du héros (s)
     range: 200, // distance pour le prendre ou le lâcher (px du monde)
     size: 0.8, // [TEMP] taille du chariot à côté du héros
     drift: 22, // roue folle : il tire vers le fond en poussant de côté (px/s à pleine vitesse ; 0 = roue réparée)
@@ -379,7 +381,9 @@ export const TUNABLES = [
   { group: 'Scanner', key: 'carry.panier', label: 'Capacité du panier (cartes)', min: 1, max: 30, step: 1 },
   { group: 'Chariot', key: 'carry.chariot', label: 'Capacité du chariot (cartes)', min: 1, max: 40, step: 1 },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
-  { group: 'Chariot', key: 'chariot.front', label: 'Longueur avant (butée)', min: 0, max: 160, step: 5, unit: 'px' },
+  { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },
+  { group: 'Chariot', key: 'chariot.front', label: 'Longueur avant (butée largeur)', min: 0, max: 160, step: 5, unit: 'px' },
+  { group: 'Chariot', key: 'chariot.depthFront', label: 'Épaisseur avant (butée profondeur)', min: 0, max: 60, step: 2, unit: 'px' },
   { group: 'Chariot', key: 'chariot.speed', label: 'Vitesse en poussant (× marche)', min: 0.4, max: 1.2, step: 0.05 },
   { group: 'Chariot', key: 'chariot.weight', label: 'Lourdeur (démarrage, freinage ; petit = lourd)', min: 0.1, max: 1, step: 0.05 },
   { group: 'Chariot', key: 'chariot.flipTime', label: 'Retournement du chariot', min: 0, max: 0.8, step: 0.05, unit: 's' },

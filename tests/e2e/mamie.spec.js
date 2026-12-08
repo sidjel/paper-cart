@@ -105,3 +105,22 @@ test('la mamie se retourne lentement, sur place, puis repart (séance 109)', asy
   await waitGameTime(page, 1);
   expect((await mamie(page)).turning).toBe(false);
 });
+
+test('la mamie n’apparaît pas au même endroit lorsqu’on revient dans le rayon 1 (accueil ou rayon 2)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'PC seulement');
+  const first = await mamie(page);
+  // Sortie vers l'accueil puis retour au rayon 1.
+  expect(await page.evaluate(() => window.paperCart.useExit('vers-accueil'))).toBe(true);
+  await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'accueil', null, { timeout: 15000 });
+  expect(await page.evaluate(() => window.paperCart.useExit())).toBe(true);
+  await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-essai', null, { timeout: 15000 });
+  const fromAccueil = await mamie(page);
+  expect(Math.hypot(fromAccueil.x - first.x, fromAccueil.z - first.z)).toBeGreaterThan(150);
+  // Sortie vers le rayon 2 puis retour par l'arche centrale.
+  expect(await page.evaluate(() => window.paperCart.useExit('vers-rayon2-a'))).toBe(true);
+  await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-2', null, { timeout: 15000 });
+  expect(await page.evaluate(() => window.paperCart.useExit())).toBe(true);
+  await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-essai', null, { timeout: 15000 });
+  const fromRayon2 = await mamie(page);
+  expect(Math.hypot(fromRayon2.x - fromAccueil.x, fromRayon2.z - fromAccueil.z)).toBeGreaterThan(150);
+});

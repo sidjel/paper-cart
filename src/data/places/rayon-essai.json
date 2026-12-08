@@ -34,10 +34,6 @@
       "src": "art/rayon-essai/presentoir-maxi-profil.webp",
       "size": [472, 998]
     },
-    "chariot": {
-      "src": "art/placeholder/chariot.svg",
-      "size": [335, 250]
-    },
     "rayon-avant": {
       "src": "art/rayon-essai/rayon-avant.webp",
       "size": [4300, 175]
@@ -217,15 +213,6 @@
         ]
       },
       {
-        "name": "Chariot abandonné",
-        "points": [
-          [1325, 108],
-          [1505, 108],
-          [1505, 146],
-          [1325, 146]
-        ]
-      },
-      {
         "name": "Présentoir Maxi-Gouffre n°2",
         "points": [
           [2672, 110],
@@ -254,14 +241,6 @@
       "depthRef": 140,
       "perspectiveScale": 0.46,
       "comment": "Présentoir Maxi-Gouffre de l'auteur (séance 110), de face (les deux : choix de l'auteur). at : point du sol sous le bord avant, au milieu ; perspectiveScale : même loi de perspective que le héros (taille ≈ 1,15 × la mamie). depthRef : profondeur à laquelle le personnage passe de devant à derrière."
-    },
-    {
-      "id": "chariot",
-      "image": "chariot",
-      "at": [1417, 120],
-      "anchor": [212, 230],
-      "depthRef": 127,
-      "scale": 0.80
     },
     {
       "id": "presentoir-maxi-2",
@@ -298,10 +277,10 @@
     "anchor": [210, 662],
     "shadow": [130, 32],
     "scale": 0.5,
-    "start": [1700, 245],
+    "start": [1280, 245],
     "seed": 7,
     "roam": [200, -100, 3400, 150],
-    "pauseLine": { "z": 245, "x": [[790, 1770], [2570, 3380]] },
+    "pauseLine": { "z": 245, "x": [[820, 1580], [2570, 3380]] },
     "sheet": {
       "w": 420,
       "h": 700,

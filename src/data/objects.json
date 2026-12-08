@@ -39,7 +39,7 @@
         "pad": "[TEMP] Appuie sur X pour garer ou reprendre le chariot, et sur Y pour l'ouvrir."
       },
       "hint": "[TEMP] Ses roues grincent déjà, mais sa grille d'acier a l'air taillée pour encaisser bien plus que de simples courses…",
-      "image": "art/placeholder/chariot-vide.svg"
+      "image": "art/objets/chariot.webp"
     },
     "papier_toilette": {
       "name": "[TEMP] Rouleau de Papier Toilette",

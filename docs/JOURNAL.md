@@ -19,6 +19,44 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 117 — 07–08/12/2026 — Chariot 8 directions en feuille de papier 2.5D, ombre, icône HUD et apparition variée de la mamie
+
+**Ce qui est jouable et changé maintenant** :
+- **Nouveau chariot 8 directions (choix 1A, 2A, 3A)** : `public/art/placeholder/chariot-vide.svg` est remplacé par la planche 4×2 en style papier à liseré blanc (`public/art/objets/chariot-sheet.webp`, `1216×608`, 8 vues `E, S, W, N, SE, SW, NE, NW` alignées au sol) et son icône 3/4 (`public/art/objets/chariot.webp`, `277×303`) utilisée dans `src/data/objects.json` **et** sur le bouton HUD bas-gauche dès que le joueur obtient le chariot (`src/ui/cards.js`). Le héros garde sa marche actuelle collée derrière la poignée (0 image ajoutée).
+- **Retournement feuille de papier 2.5D + ombre au sol (demande de l'auteur + choix 2A)** : le chariot se retourne comme le héros et la mamie (`src/core/paperTurn.js` + `src/scene/sheetTurn.js`, torsion/reflet/chant/ombre portée sous WebGL hors `Léger`, repli amincissement en `Léger`/Canvas, instantané si « réduire les animations ») et projette la même ombre douce + contact au sol (`createGroundShadow`, 0 nouvelle texture).
+- **Empreinte papier fine dans les couloirs étroits (correctif sur retour 1B de l'auteur)** : le chariot ne bloque plus à l'entrée du couloir derrière les présentoirs bleus (`106 px` de profondeur) grâce à une butée fine en profondeur (`depthOffset: 42`, `depthFront: 10`, `front: 35`) et un glissement sur l'axe libre en diagonale (`src/core/chariot.js`). Leçon ajoutée dans `docs/ARCHITECTURE.md` §15.
+- **Ancien chariot gris supprimé du Rayon 1 (choix 4C)** : image `chariot.svg`, objet et obstacle `Chariot abandonné` retirés de `src/data/places/rayon-essai.json`.
+- **Apparition variée de la mamie dans le Rayon 1 (demande de l'auteur)** : à chaque entrée dans le Rayon 1 (depuis l'accueil ou en revenant du Rayon 2 par l'arche), la mamie apparaît à un endroit praticable différent, loin de la porte d'arrivée du héros (≥ 350 px) et jamais deux fois au même endroit (`src/core/wanderer.js`, `src/game/mamie.js`) ; `pauseLine.x` resserré (`[820, 1580]`, `[2570, 3380]`) pour éviter les piliers beiges.
+- **Ressources hors Git (`_assets_stock/`)** : script reproductible `_assets_stock/chariot-v2/build_chariot.mjs` et planche de contrôle `_assets_stock/chariot-v2/align_check.png`. `CREDITS.md` mis à jour.
+
+- **Ce qui a été vérifié, et comment** :
+  - **Tests unitaires + Knip** (`npm test`) : **42 fichiers, 378 tests verts** (dont nouveaux tests du retournement papier et du couloir `106 px` dans `tests/unit/chariot.test.js`, et de l'apparition variée dans `tests/unit/wanderer.test.js`).
+  - **Preuve du bug corrigé (passage derrière les présentoirs bleus)** : avant correction, la butée en profondeur (`123 px > 106 px`) empêchait d'entrer derrière les présentoirs bleus ; après correction (`52 px`), prouvé par test unitaire (`chariot.test.js`), test E2E clavier (`a8.spec.js`), essais au toucher simple (téléphone simulé) et clic/doigt maintenu + capture derrière le présentoir vitré.
+  - **Construction** (`npm run build`) : OK.
+  - **E2E locaux PC + téléphone simulé + WebGL (`--reporter=dot`)** :
+    - `a8.spec.js` + `mamie.spec.js` + `webgl.spec.js` (vrai WebGL NVIDIA GTX 970, dont retournement papier 2.5D du chariot et retour accueil/rayon-2 pour la mamie) : tous verts, 0 erreur console.
+    - `comptages.spec.js` : **9 réussis, 9 sautés, 0 échec**, 0 fuite mémoire après 5 allers-retours (`rayon-essai` : `125/125` nœuds après relèvement `123 → 125` avec accord 2A, `79/80` sprites visibles, `131/160` images, `30,27/40 Mpx` ; `accueil` : `78/82` nœuds, `37,83/40 Mpx` ; `rayon-2` : `59/75` nœuds, `19,38/40 Mpx`).
+    - `titre.spec.js` + `autodiag.spec.js` : **13 réussis, 3 sautés, 0 échec**.
+  - **QA visuelle** : contrôles techniques automatiques **OK** (`chariot-sheet.webp` : escalier `0,2 %`, liseré `3,8 %`, `0` îlot, `0` trou ; `chariot.webp` : escalier `0,2 %`, liseré `1,6 %`, `0` îlot, `0` trou). Lots `20261207212301-chariot-sheet` et `20261208085728-rayon-essai-json` inspectés par `visual-inspector` (`KO` sur le style de la planche source et sur des décors préexistants hors séance) et **livrés avec accord explicite de l'auteur (`1A`)**.
+  - **Reste à vérifier par l'auteur** : essai sur vraie manette et smartphone réel (passage derrière les présentoirs bleus, retournement 2.5D et apparition variée de la mamie en ligne).
+
+- **Comment tester (PC et téléphone)** :
+  1. Ouvrir `http://localhost:5173/?depart=chariot` (PC) ou `http://192.168.74.201:5173/?depart=chariot` (smartphone Wi-Fi).
+  2. Pousser le chariot dans les 8 directions et faire des demi-tours : observer les 8 vues, l'effet feuille de papier 2.5D, l'ombre au sol et la nouvelle icône en bas à gauche.
+  3. Passer dans le couloir derrière les présentoirs bleus (clavier, doigt simple/maintenu, manette).
+  4. Faire un aller-retour vers l'accueil (`←`) et vers le Rayon 2 (`↑`) : vérifier que la mamie apparaît à un autre endroit à chaque retour.
+
+- **Réglages ajoutés ou modifiés dans ⚙ (`Chariot`)** :
+  - `chariot.depthOffset` (`42 px`, distance en profondeur face/dos) ;
+  - `chariot.depthFront` (`10 px`, épaisseur avant en profondeur) ;
+  - `chariot.front` (`95 → 35 px`, butée avant en largeur).
+- **Décisions mineures prises seul** :
+  - `tests/unit/pathfinding.test.js` et `tests/unit/scene.test.js` mis à jour pour cibler le 2ᵉ présentoir (`x = 2800`) au lieu de l'ancien chariot abandonné retiré (`x = 1417`).
+  - `public/art/placeholder/chariot-vide.svg` conservé dans `placeholder/` (comme `hotesse.svg` et `chariot.svg`) pour ne pas casser les références historiques de `docs/JOURNAL.md` vérifiées par `tests/unit/regles.test.js`.
+- **Ce que l'auteur doit préparer pour la suite** : penser à rafraîchir la sauvegarde hors PC d'`_assets_stock/` (`_assets_stock/chariot-v2/`). Aucune nouvelle image requise tout de suite si on poursuit sur les mécaniques du chariot.
+- **Proposition pour la séance suivante (séance 118)** : continuer la refonte du chariot (gameplay A8 : tas de produits qui se remplit dans le chariot ou monter sur le chariot, ou bien préparer le vrai décor du Rayon 2 « Entretien & Papier »).
+- **Serveur local & jeu en ligne** : PC `http://localhost:5173/?depart=chariot` · Smartphone Wi-Fi `http://192.168.74.201:5173/?depart=chariot` · En ligne : lien du commit poussé en fin de séance (`https://sidjel.github.io/paper-cart/?v=<commit>`).
+
 ## Séance 116 — 07/12/2026 — Rayon 1 « Les indispensables » garni et validé ; rayon 2 vidé des produits provisoires
 
 **Ce qui est jouable et changé maintenant** :

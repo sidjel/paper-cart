@@ -21,6 +21,7 @@ const chariot = (page) => page.evaluate(() => window.paperCart.chariot());
 test('A8 : poussé devant le héros, il se retourne au demi-tour ; lâché, il reste ; repris, il repart ; menu « Chariot »', async ({ page }, info) => {
   test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
   await expect(page.locator('.panier-button')).toHaveAttribute('title', 'Chariot (I)');
+  await expect(page.locator('.panier-icon')).toHaveAttribute('src', /art\/objets\/chariot\.webp$/);
   await expect(page.locator('.panier-count')).toHaveText('0/12');
   // Vers la droite, jusqu'à un endroit où rien n'est à scanner : le chariot est devant, à droite.
   await page.keyboard.down('ArrowRight');
@@ -84,6 +85,51 @@ test('A8 : R lâche et reprend le chariot, même près d’un produit', async ({
   expect(await page.evaluate(() => window.paperCart.scene().hero.heldVisible)).toBe(0);
   await page.keyboard.press('KeyR');
   await expect.poll(async () => (await chariot(page)).pushed).toBe(true);
+});
+
+test('A8 : le chariot s’oriente sur les 8 directions de marche du héros', async ({ page }, info) => {
+  test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
+  // Aller dans une zone dégagée du rayon 1 (milieu de l'allée, loin des bords).
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => window.paperCart.hero().x > 460);
+  await page.keyboard.up('ArrowRight');
+  await expect.poll(async () => (await chariot(page)).dir).toBe('E');
+
+  const moves = [
+    { keys: ['ArrowRight', 'ArrowDown'], dir: 'SE' },
+    { keys: ['ArrowDown'], dir: 'S' },
+    { keys: ['ArrowLeft', 'ArrowDown'], dir: 'SW' },
+    { keys: ['ArrowLeft'], dir: 'W' },
+    { keys: ['ArrowLeft', 'ArrowUp'], dir: 'NW' },
+    { keys: ['ArrowUp'], dir: 'N' },
+    { keys: ['ArrowRight', 'ArrowUp'], dir: 'NE' },
+  ];
+  for (const m of moves) {
+    for (const k of m.keys) await page.keyboard.down(k);
+    await expect.poll(async () => (await chariot(page)).dir, { timeout: 5000 }).toBe(m.dir);
+    for (const k of m.keys) await page.keyboard.up(k);
+  }
+  // Vérifier la profondeur relative : en poussant vers le fond (NE/N), le chariot est derrière le héros (z > hero.z).
+  const h = await hero(page);
+  const c = await chariot(page);
+  expect(c.z).toBeGreaterThan(h.z);
+});
+
+test('A8 : le chariot passe dans le couloir entre le rayon et le présentoir bleu (clavier)', async ({ page }, info) => {
+  test.skip(info.project.name === 'telephone', 'clavier : PC seulement');
+  // Aller juste avant le présentoir bleu n°1 (x = 622..878, z = 110..170), monter au fond (z > 195), puis passer derrière (x > 780).
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => window.paperCart.hero().x > 460);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => window.paperCart.hero().z > 195);
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => window.paperCart.hero().x > 780);
+  await page.keyboard.up('ArrowRight');
+  const h = await hero(page);
+  expect(h.x).toBeGreaterThan(780);
+  expect(h.z).toBeGreaterThan(175);
 });
 
 test('A8 au doigt : toucher deux fois le chariot le lâche, puis le reprend', async ({ page }, info) => {

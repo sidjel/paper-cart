@@ -160,3 +160,23 @@ test('WebGL : la mamie se retourne en papier 2.5D comme le héros, sans erreur c
   await page.waitForFunction(() => window.__mamie25d > 0, null, { timeout: 30_000 });
   await page.evaluate(() => { window.__mamieStop = true; });
 });
+
+test('WebGL : le chariot se retourne en papier 2.5D comme le héros, sans erreur console', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('./?depart=chariot');
+  await page.waitForFunction(() => window.paperCart?.state() === 'play' && window.paperCart.chariot(), null, { timeout: 20_000 });
+  requireWebGL(await page.evaluate(() => window.paperCart.scene()));
+  await page.evaluate(() => {
+    window.__chariot25d = 0;
+    window.__chariotStop = false;
+    const watch = () => {
+      if (window.paperCart?.chariot?.()?.turn25d) window.__chariot25d++;
+      if (!window.__chariotStop) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(() => window.__chariot25d > 0, null, { timeout: 20_000 });
+  await page.keyboard.up('ArrowLeft');
+  await page.evaluate(() => { window.__chariotStop = true; });
+});

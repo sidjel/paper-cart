@@ -106,11 +106,11 @@ describe('rayon d’essai : on peut passer derrière les objets', () => {
   const m = compileMask(place.walkMask);
   it('couloir derrière le présentoir et derrière le chariot', () => {
     expect(isWalkable(m, 750, 215)).toBe(true);
-    expect(isWalkable(m, 1417, 200)).toBe(true);
+    expect(isWalkable(m, 2800, 215)).toBe(true);
   });
   it('les objets eux-mêmes bloquent', () => {
     expect(isWalkable(m, 750, 140)).toBe(false);
-    expect(isWalkable(m, 1417, 127)).toBe(false);
+    expect(isWalkable(m, 2800, 140)).toBe(false);
   });
   it('chaque point de référence de profondeur est dans l’emprise de son objet', () => {
     for (const p of place.props) expect(isWalkable(m, p.at[0], p.depthRef)).toBe(false);

@@ -28,20 +28,68 @@ const RESUME = 1.35; // il ne repart que si le héros est sorti d'une zone plus 
 const TAU = Math.PI * 2;
 const SLIDE_MIN = 0.2; // keepOut : en deçà (cosinus), il arrive pile de face et la contourne par l'avant
 const TARGET_IN = 1.15; // keepOut : un point visé dans son empreinte (un peu élargie) est abandonné au contact
+const START_HERO_GAP = 350; // distance minimale au point d'arrivée du héros (px du monde)
+const START_AVOID_GAP = 450; // distance minimale au point d'apparition précédent (px du monde)
+const START_TRIES = 32;
+
+function pickShelfX(spans, r) {
+  let total = 0;
+  for (const [a, b] of spans) total += b - a;
+  let t = r.next() * total;
+  let k = 0;
+  while (k < spans.length - 1 && t > spans[k][1] - spans[k][0]) {
+    t -= spans[k][1] - spans[k][0];
+    k++;
+  }
+  return spans[k][0] + Math.min(t, spans[k][1] - spans[k][0]);
+}
+
+// Tire une position de départ valide dans le lieu (devant les étagères ou dans l'allée), loin du héros
+// et différente de la visite précédente (demande de l'auteur, séance 117).
+function pickWandererStart(data, mask, rng, { hero = null, avoid = null, shelfOnly = false } = {}) {
+  const spans = data.pauseLine.x;
+  const [x0, z0, x1, z1] = data.roam;
+  const farEnough = (x, z, minHero, minAvoid) => {
+    if (hero && Math.hypot(x - hero.x, z - hero.z) < minHero) return false;
+    if (avoid && Math.hypot(x - avoid[0], z - avoid[1]) < minAvoid) return false;
+    return true;
+  };
+  for (const [minHero, minAvoid] of [[START_HERO_GAP, START_AVOID_GAP], [START_HERO_GAP, 180], [180, 0]]) {
+    for (let i = 0; i < START_TRIES; i++) {
+      const onShelf = shelfOnly || rng.next() < 0.55;
+      const x = onShelf ? pickShelfX(spans, rng) : rng.range(x0, x1);
+      const z = onShelf ? data.pauseLine.z : rng.range(z0, z1);
+      if (mask && !isWalkable(mask, x, z)) continue;
+      if (!farEnough(x, z, minHero, minAvoid)) continue;
+      return { x, z, atShelf: onShelf };
+    }
+  }
+  const [fx, fz] = data.start;
+  return { x: fx, z: fz, atShelf: Math.abs(fz - data.pauseLine.z) <= SHELF_NEAR };
+}
 
 // data : bloc du lieu (start, seed, roam [x0, z0, x1, z1], pauseLine { z, x: [[x0, x1], …] }).
-// Départ sur la ligne de l'étagère : il commence en pause, de dos, devant les produits.
-export function createWanderer(data) {
-  const [x, z] = data.start;
-  const atShelf = Math.abs(z - data.pauseLine.z) <= SHELF_NEAR;
+// opts (facultatif) : { mask, seed, hero, avoid, shelfOnly } pour varier la position à chaque entrée dans le lieu.
+export function createWanderer(data, opts = null) {
+  const rng = createRng(opts?.seed ?? data.seed ?? 1);
+  let x;
+  let z;
+  let atShelf;
+  if (opts?.mask) {
+    ({ x, z, atShelf } = pickWandererStart(data, opts.mask, rng, opts));
+  } else {
+    [x, z] = data.start;
+    atShelf = Math.abs(z - data.pauseLine.z) <= SHELF_NEAR;
+  }
+  const facing = opts?.mask ? (rng.next() < 0.5 ? 1 : -1) : 1;
   return {
     walker: createWalker(x, z),
-    rng: createRng(data.seed ?? 1),
+    rng,
     mode: atShelf ? 'pause' : 'stop', // 'walk' | 'stop' (courte halte) | 'pause' (de dos devant l'étagère) | 'wait' (héros sur la route)
-    timer: atShelf ? 3 : 1, // temps restant de la halte, de la pause ou de l'attente (s)
+    timer: atShelf ? 3 : 0.4, // temps restant de la halte, de la pause ou de l'attente (s)
     toShelf: false, // le but en cours est une place devant l'étagère
     view: atShelf ? 'back' : 'side', // 'side' (profil) | 'front' (face) | 'back' (dos)
-    facing: 1, // de profil : 1 = vers la droite, -1 = vers la gauche (image retournée)
+    facing, // de profil : 1 = vers la droite, -1 = vers la gauche (image retournée)
     animT: 0, // temps d'animation de la marche (s de vidéo)
   };
 }

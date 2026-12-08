@@ -356,3 +356,31 @@ describe('mamie : direction montrée pour le retournement papier (séance 109)',
     expect(wandererDir(st)).toBe('N');
   });
 });
+
+describe('mamie : apparition variée à chaque entrée dans le rayon 1 (séance 117)', () => {
+  it('ne réapparaît jamais au même endroit, reste sur le sol praticable et loin du héros (accueil ou rayon 2)', () => {
+    const rMask = compileMask(rayon.walkMask);
+    const entries = [
+      { seed: 101, hero: { x: 300, z: 60 }, shelfOnly: true }, // entrée par l'accueil
+      { seed: 202, hero: { x: 2030, z: 250 }, shelfOnly: false }, // retour par l'arche du rayon 2
+      { seed: 303, hero: { x: 300, z: 60 }, shelfOnly: false }, // retour par l'accueil
+      { seed: 404, hero: { x: 2030, z: 250 }, shelfOnly: false }, // retour par l'arche du rayon 2
+    ];
+    let prev = null;
+    const seen = [];
+    for (const e of entries) {
+      const st = createWanderer(rayon.mamie, { mask: rMask, seed: e.seed, hero: e.hero, avoid: prev, shelfOnly: e.shelfOnly });
+      const { x, z } = st.walker;
+      expect(isWalkable(rMask, x, z)).toBe(true);
+      expect(Math.hypot(x - e.hero.x, z - e.hero.z)).toBeGreaterThanOrEqual(350);
+      if (prev) expect(Math.hypot(x - prev[0], z - prev[1])).toBeGreaterThanOrEqual(180);
+      // Jamais plantée devant les piliers beiges (x ∈ 1600..2560 sur la ligne d'étagère).
+      if (Math.abs(z - rayon.mamie.pauseLine.z) <= 24) {
+        expect(x <= 1580 || x >= 2570).toBe(true);
+      }
+      seen.push([Math.round(x), Math.round(z)]);
+      prev = [x, z];
+    }
+    expect(new Set(seen.map((p) => p.join(','))).size).toBe(entries.length);
+  });
+});

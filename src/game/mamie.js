@@ -36,17 +36,25 @@ export function createMamieWiring() {
   let turns = 0; // retournements joués, pour les tests
   let studio = false; // salle de test libre : elle remplace le héros quand on la choisit
   let shown = true; // visible (toujours, hors salle de test)
+  let visits = 0; // compteur d'entrées dans le rayon : garantit une graine et une place différentes à chaque entrée
+  let lastStart = null; // [x, z] de la visite précédente, pour ne pas réapparaître au même endroit
   const fx = { lift: 0, brightness: 1 };
   const durations = { flip: 0, turn: 0 }; // ses durées de retournement (config.mamie), plus lentes que celles du héros
 
+  function spawnInPlace(hero = null, shelfOnly = false) {
+    visits++;
+    const seed = ((Date.now() & 0xffffffff) ^ Math.imul(visits, 2654435761)) >>> 0 || 1;
+    state = createWanderer(data, { mask, seed, hero, avoid: lastStart, shelfOnly });
+    lastStart = [state.walker.x, state.walker.z];
+    turn = createPaperTurn(wandererDir(state));
+    fromIdx = -1;
+    texIdx = 0;
+    lockFrame = -1;
+  }
+
   return {
-    attach(place, v, pr, mk) {
+    attach(place, v, pr, mk, hero = null) {
       data = place.mamie ?? null;
-      state = data ? createWanderer(data) : null;
-      turn = state ? createPaperTurn(wandererDir(state)) : null;
-      fromIdx = -1;
-      texIdx = 0;
-      lockFrame = -1;
       view = v.mamie;
       proj = pr;
       mask = mk;
@@ -54,6 +62,28 @@ export function createMamieWiring() {
       shownLevel = -1;
       studio = Boolean(place.mamieStudio);
       shown = !studio;
+      if (!data) {
+        state = null;
+        turn = null;
+        return;
+      }
+      if (studio) {
+        state = createWanderer(data);
+        turn = createPaperTurn(wandererDir(state));
+        fromIdx = -1;
+        texIdx = 0;
+        lockFrame = -1;
+        return;
+      }
+      spawnInPlace(hero, visits === 0);
+    },
+    // Appelé une fois le héros posé à sa porte d'arrivée (accueil ou rayon 2) : si la mamie était trop près de
+    // l'entrée par laquelle le héros vient d'arriver, on la replace ailleurs dans le rayon.
+    arrived(hero) {
+      if (!state || studio || !hero) return;
+      if (Math.hypot(state.walker.x - hero.x, state.walker.z - hero.z) < 350) {
+        spawnInPlace(hero, false);
+      }
     },
     // hero : le héros (x, z), qui peut lui barrer la route.
     // pose (salle de test seulement) : null (cachée) ou { dir, walking, dist } (core/wanderer.js, stepWandererStudio).

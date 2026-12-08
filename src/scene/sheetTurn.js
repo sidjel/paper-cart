@@ -21,6 +21,9 @@ export function createSheetTurn(parent, size, anchor, firstTex, label) {
   const paper = createPaperFlipRenderer(layer, size, firstTex, { isWebGL: true, liftShadow });
 
   return {
+    mount(to) {
+      to.addChild(liftShadow, layer);
+    },
     // o : { p, fromTex, fromRect, fromFlip, toTex, toRect, toFlip, sign, angle (retournement, core/paperTurn.js),
     //       (fromTex/toTex : images sans recadrage, rect : leur place [x, y, l, h] dans le cadre ; voir placeView.js)
     //       x, y (point d'appui à l'écran, soulèvement compris), s (échelle du dessin), level,
