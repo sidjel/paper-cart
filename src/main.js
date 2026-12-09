@@ -1009,7 +1009,25 @@ function onDoubleTap(cx, cy) {
     }
     return;
   }
-  // La mamie du rayon 1 : lui parler directement (ou s'approcher d'elle puis engager la discussion).
+  // D'abord le présentoir de l'accueil (si l'on touche une Scanette ou un panier pas encore pris),
+  // puis les produits à scanner (ne jamais gêner le scan quand la mamie passe devant un rayon).
+  let list = pickupState;
+  let i = pickTapped(pickupState, tmpStage.x, tmpStage.y, wx, margin, config.scan);
+  if (i < 0) {
+    list = productState;
+    i = pickTapped(productState, tmpStage.x, tmpStage.y, wx, margin, config.scan);
+  }
+  if (i >= 0) {
+    if (inReach(list, i, walker, config.scan)) {
+      arrive(list, i);
+      return;
+    }
+    walkTo(approachPoint(list[i], walker, config.scan, tmpWorld));
+    pendingScan = i;
+    pendingList = list;
+    return;
+  }
+  // La mamie du rayon 1 (hors produit visé) : lui parler directement (ou s'approcher d'elle puis engager la discussion).
   if (mamie.hit(tmpStage.x, tmpStage.y, margin)) {
     pendingScan = -1;
     if (mamie.action(walker)) {
@@ -1024,21 +1042,6 @@ function onDoubleTap(cx, cy) {
     }
     return;
   }
-  // D'abord le présentoir de l'accueil (si l'on touche une Scanette ou un panier pas encore pris).
-  let list = pickupState;
-  let i = pickTapped(pickupState, tmpStage.x, tmpStage.y, wx, margin, config.scan);
-  if (i < 0) {
-    list = productState;
-    i = pickTapped(productState, tmpStage.x, tmpStage.y, wx, margin, config.scan);
-  }
-  if (i < 0) return;
-  if (inReach(list, i, walker, config.scan)) {
-    arrive(list, i);
-    return;
-  }
-  walkTo(approachPoint(list[i], walker, config.scan, tmpWorld));
-  pendingScan = i;
-  pendingList = list;
 }
 
 // Pendant l'approche d'un double toucher : scanner à l'arrivée, annuler si le joueur reprend la main.
