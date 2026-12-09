@@ -38,6 +38,7 @@ async function walk(page, dir, seconds) {
 }
 
 test('le héros fait le même nombre de pas par seconde dans les 8 directions', async ({ page }, info) => {
+  test.setTimeout(60_000); // 8 marches mesurées : plus de 30 s quand la machine est chargée (série complète)
   const rows = [];
   for (const dir of Object.keys(KEYS)) {
     // Salle d'essai immense et vide : aucun mur ne freine la mesure.
