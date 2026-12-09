@@ -39,14 +39,16 @@ if (!items.length) {
   process.exit(2);
 }
 
+const FFMPEG = process.env.FFMPEG || 'ffmpeg';
+const FFPROBE = process.env.FFPROBE || 'ffprobe';
 const median = (a) => [...a].sort((p, q) => p - q)[a.length >> 1];
 const tmp = mkdtempSync(join(tmpdir(), 'gait-'));
 const rows = [];
 try {
   for (const it of items) {
-    const fps = eval(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', it.video]).toString().trim());
+    const fps = eval(execFileSync(FFPROBE, ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', it.video]).toString().trim());
     const raw = join(tmp, 'v.gray');
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', it.video, '-vf', `scale=${W}:${H},format=gray`, '-f', 'rawvideo', raw]);
+    execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', it.video, '-vf', `scale=${W}:${H},format=gray`, '-f', 'rawvideo', raw]);
     const b = readFileSync(raw);
     const n = b.length / F;
     const ink = (f, x, y) => b[f * F + y * W + x] < INK;

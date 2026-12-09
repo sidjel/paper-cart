@@ -89,10 +89,10 @@ export function createVoices(ui, game) {
     return ok;
   }
 
-  // Réplique directe d'un personnage (ex. hôtesse d'accueil, texte dans data/characters/hotesse.json).
-  function sayDirect(voice, rawText, { choices = null, onChoice = null } = {}) {
+  // Réplique directe d'un personnage (ex. hôtesse d'accueil, mamie du rayon 1).
+  function sayDirect(voice, rawText, { choices = null, onChoice = null, timed = true } = {}) {
     const cleanedChoices = choices ? choices.map((c) => ({ ...c, text: clean(c.text), reply: clean(c.reply), grantReply: c.grantReply ? clean(c.grantReply) : '' })) : null;
-    const ok = narrateDirect(narrator, voice, clean(rawText), config.narrator, true, cleanedChoices) !== null;
+    const ok = narrateDirect(narrator, voice, clean(rawText), config.narrator, timed, cleanedChoices) !== null;
     directChoiceCb = ok ? onChoice : null;
     return ok;
   }
@@ -113,12 +113,12 @@ export function createVoices(ui, game) {
     choiceFocus = 0;
     if (thought) {
       if (config.audio.rustle) audio.play('froissement'); // réglage « Froissement » (séance 66)
-    } else if (!reply && (!glance || scene) && narrator.voice !== 'hotesse') audio.play(hero ? 'aparte' : 'annonce');
+    } else if (!reply && (!glance || scene) && narrator.voice !== 'hotesse' && narrator.voice !== 'mamie') audio.play(hero ? 'aparte' : 'annonce');
     if (hero && !reply && !thought) game.vibrate('fort');
     if (glance && sm.is('play') && narrator.asideOk) faceScreen(walker); // petit regard caméra, sans texte
     // Le joueur répond : un froissement de papier, seulement avec le réglage « Froissement » (séance 66).
     if (narrator.voice === 'epaisseur' && config.audio.rustle) audio.play('froissement');
-    const bubble = hero || narrator.voice === 'agent' || narrator.voice === 'hotesse';
+    const bubble = hero || narrator.voice === 'agent' || narrator.voice === 'hotesse' || narrator.voice === 'mamie';
     // L'annonce sort du haut-parleur le plus proche du personnage (le même jusqu'à la fin de la réplique).
     const sp = game.place().speakers?.items ?? [];
     speaker = bubble || sp.length === 0 ? null : sp[nearestSpeaker(sp, walker.x)];
@@ -241,6 +241,10 @@ export function createVoices(ui, game) {
     } else if (narrator.voice === 'hotesse') {
       const h = game.hostessHead(); // l'hôtesse d'accueil : bulle au-dessus de sa tête
       game.stage().stageToClient(h.x, h.y, head);
+      narratorUi.placeBubble(head.x, head.y);
+    } else if (narrator.voice === 'mamie') {
+      const m = game.mamieHead(); // la mamie du rayon 1 : bulle au-dessus de sa tête
+      game.stage().stageToClient(m.x, m.y, head);
       narratorUi.placeBubble(head.x, head.y);
     } else if (speaker) {
       game.stage().stageToClient(speaker[0], speaker[1], mouth);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createWanderer, heroInWay, keepOut, stepWanderer, stepWandererStudio, wandererDir, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
+import { createWanderer, faceWandererTo, heroInWay, keepOut, setWandererTalking, stepWanderer, stepWandererStudio, wandererDir, wandererFrame, wandererGo } from '../../src/core/wanderer.js';
 import { createWalker, setPath, stepWalker } from '../../src/core/movement.js';
 import { findPath } from '../../src/core/pathfinding.js';
 import { compileMask, isWalkable } from '../../src/core/walkmask.js';
@@ -382,5 +382,43 @@ describe('mamie : apparition variée à chaque entrée dans le rayon 1 (séance 
       prev = [x, z];
     }
     expect(new Set(seen.map((p) => p.join(','))).size).toBe(entries.length);
+  });
+});
+
+describe('mamie en discussion (séance 118)', () => {
+  it('s’arrête net, se tourne vers le héros (face/profil/dos), puis reprend sa promenade après la bulle', () => {
+    const st = createWanderer({ ...data, start: [1280, 120] });
+    st.mode = 'walk';
+    setPath(st.walker, [[2200, 120]]);
+    for (let i = 0; i < 20; i++) step(st);
+    const x0 = st.walker.x;
+    const z0 = st.walker.z;
+
+    // Héros à gauche : elle s'arrête et se tourne en profil gauche (W).
+    setWandererTalking(st, true, { x: x0 - 150, z: z0 }, proj.k);
+    expect(st.mode).toBe('talk');
+    expect(st.view).toBe('side');
+    expect(st.facing).toBe(-1);
+    expect(wandererDir(st)).toBe('W');
+    for (let i = 0; i < 120; i++) step(st, { x: x0 - 150, z: z0 });
+    expect(st.walker.x).toBe(x0);
+    expect(st.walker.z).toBe(z0);
+    expect(st.walker.moving).toBe(false);
+    expect(wandererFrame(st, data.sheet)).toBe(data.sheet.stand.side);
+
+    // Héros devant elle : elle passe de face (S).
+    faceWandererTo(st, x0, z0 - 150, proj.k);
+    expect(st.view).toBe('front');
+    expect(wandererDir(st)).toBe('S');
+
+    // Fin de discussion : courte halte puis elle repart marcher.
+    setWandererTalking(st, false, { x: x0, z: z0 - 150 }, proj.k);
+    expect(st.mode).toBe('stop');
+    let walked = false;
+    for (let i = 0; i < 120; i++) {
+      step(st, far);
+      if (st.mode === 'walk') walked = true;
+    }
+    expect(walked).toBe(true);
   });
 });

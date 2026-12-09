@@ -17,7 +17,8 @@
     "test:e2e": "playwright test --trace off",
     "build:npc": "node tools/build_npc_spritesheet.mjs",
     "check:spritesheet": "node tools/check_spritesheet.mjs",
-    "build:props": "node tools/build_props.mjs"
+    "build:props": "node tools/build_props.mjs",
+    "measure:gait": "node tools/measure_gait.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.23.0"

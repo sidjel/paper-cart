@@ -96,6 +96,7 @@ export const config = {
     turnInPlace: true, // elle s'arrête le temps de se retourner, puis repart (sinon elle glisse pendant le retournement)
     bodyX: 30, // empreinte au sol de la mamie (pieds et canne), demi-largeur (px à échelle 1) : le héros la contourne
     bodyZ: 14, // empreinte au sol de la mamie, demi-profondeur (px à échelle 1)
+    talkRange: 210, // distance à laquelle on peut engager la discussion avec la mamie (px du monde)
   },
   places: {
     fade: 0.34, // changement de lieu : durée du fondu enchaîné pur (s) ; 0 = direct
@@ -346,6 +347,7 @@ export const TUNABLES = [
   { group: 'Personnage', key: 'mamie.blockZ', label: 'Mamie : zone « héros sur sa route », profondeur', min: 10, max: 200, step: 5, unit: 'px' },
   { group: 'Personnage', key: 'mamie.bodyX', label: 'Mamie : empreinte au sol (contournée par le héros), largeur', min: 0, max: 100, step: 2, unit: 'px' },
   { group: 'Personnage', key: 'mamie.bodyZ', label: 'Mamie : empreinte au sol, profondeur', min: 0, max: 60, step: 1, unit: 'px' },
+  { group: 'Personnage', key: 'mamie.talkRange', label: 'Mamie : portée pour lui parler', min: 100, max: 360, step: 10, unit: 'px' },
   { group: 'Contrôles', key: 'input.virtualJoystick', label: 'Joystick virtuel (téléphone)', type: 'bool' },
   { group: 'Contrôles', key: 'input.joystickRadius', label: 'Taille du joystick', min: 30, max: 120, step: 5, unit: 'px' },
   { group: 'Contrôles', key: 'input.doubleTapTime', label: 'Double toucher : délai max', min: 0.15, max: 0.7, step: 0.05, unit: 's' },

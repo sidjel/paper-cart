@@ -85,7 +85,7 @@ export function createWanderer(data, opts = null) {
   return {
     walker: createWalker(x, z),
     rng,
-    mode: atShelf ? 'pause' : 'stop', // 'walk' | 'stop' (courte halte) | 'pause' (de dos devant l'étagère) | 'wait' (héros sur la route)
+    mode: atShelf ? 'pause' : 'stop', // 'walk' | 'stop' (courte halte) | 'pause' (de dos devant l'étagère) | 'wait' (héros sur la route) | 'talk' (en discussion)
     timer: atShelf ? 3 : 0.4, // temps restant de la halte, de la pause ou de l'attente (s)
     toShelf: false, // le but en cours est une place devant l'étagère
     view: atShelf ? 'back' : 'side', // 'side' (profil) | 'front' (face) | 'back' (dos)
@@ -184,10 +184,55 @@ function arrive(st, data, p) {
   if (atShelf) st.view = 'back'; // face à l'étagère
 }
 
+// Oriente la mamie vers un point (le héros pendant une discussion), avec les mêmes vues que sa marche.
+export function faceWandererTo(st, tx, tz, k = 0.73) {
+  const dx = tx - st.walker.x;
+  const dz = tz - st.walker.z;
+  const sx = Math.abs(dx);
+  const sz = Math.abs(dz) * k;
+  if (sx < 1e-3 && sz < 1e-3) return;
+  if (sz > sx * TURN_BIAS) {
+    st.view = dz < 0 ? 'front' : 'back';
+  } else {
+    st.view = 'side';
+    st.facing = dx < 0 ? -1 : 1;
+  }
+}
+
+// Met la mamie en pause de discussion (tournée vers le héros) ou la libère pour qu'elle reprenne sa promenade.
+export function setWandererTalking(st, talking, hero, k = 0.73) {
+  const w = st.walker;
+  if (talking) {
+    if (st.mode !== 'talk') {
+      st.mode = 'talk';
+      w.hasTarget = false;
+      w.vx = 0;
+      w.vz = 0;
+      w.moving = false;
+      w.prevX = w.x;
+      w.prevZ = w.z;
+    }
+    if (hero) faceWandererTo(st, hero.x, hero.z, k);
+    return;
+  }
+  if (st.mode === 'talk') {
+    st.mode = 'stop';
+    st.timer = 0.6; // petit battement calme avant de reprendre sa promenade
+  }
+}
+
 // Un pas de logique. hero : { x, z } du héros ; p : réglages (config.mamie) ; s : échelle de perspective
 // à sa profondeur ; k : px d'écran par unité de profondeur (projection du lieu).
 export function stepWanderer(st, data, mask, hero, p, dt, s, k) {
   const w = st.walker;
+  if (st.mode === 'talk') {
+    w.prevX = w.x;
+    w.prevZ = w.z;
+    w.vx = 0;
+    w.vz = 0;
+    w.moving = false;
+    return;
+  }
   if (st.mode !== 'walk') {
     w.prevX = w.x;
     w.prevZ = w.z;

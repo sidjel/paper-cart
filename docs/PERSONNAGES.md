@@ -30,8 +30,9 @@
 - 🧪 À TESTER : c'est le même personnage que **le Vigile Syndiqué** de l'Acte II, retrouvé plus tard en adversaire.
 
 ## Acte I
+- **La Mamie du Rayon 1** (✅ séances 107–118) : flâne dans « Petit-déjeuner & Épicerie » (`src/data/characters/mamie.json`, [TEMP]) ; elle croit être venue faire ses courses avec son mari (**le Vieux Monsieur**, parti sous l'arche vers le Rayon 2), ne sait plus depuis quand elle tourne en rond, s'étonne des produits qui brillent et des verrières ensoleillées alors qu'il pleuvait dehors, et glisse un clin d'œil involontaire à l'Huile Soleil. Ne brise jamais le 4ᵉ mur.
 - **Kévin, le caissier** : allié ; donne sa carte et un Mixeur.
-- **Le Vieux Monsieur** : allié ; donne Grand-Mère Perdue, puis meurt sur une flaque d'huile.
+- **Le Vieux Monsieur** : allié (mari de la Mamie du Rayon 1, parti au Rayon 2) ; donne Grand-Mère Perdue, puis meurt sur une flaque d'huile.
 - **La Cliente pressée** : adversaire du tutoriel.
 - **Chad Prot'** : influenceur, adversaire.
 

@@ -8,6 +8,7 @@ import accueil from '../../src/data/places/accueil.json';
 import rayon2 from '../../src/data/places/rayon-2.json';
 import salleTest from '../../src/data/places/salle-test.json';
 import heroTest from '../../src/data/characters/heros-test.json';
+import mamieFile from '../../src/data/characters/mamie.json';
 import help from '../../src/data/aide-reglages.json';
 import { TUNABLES } from '../../src/config.js';
 
@@ -55,6 +56,17 @@ describe('données : références entre fichiers', () => {
       expect(def.description?.startsWith('[TEMP] '), id).toBe(true);
       expect(def.description.length, id).toBeLessThan(140);
     }
+  });
+  it('dialogues de la mamie (rayon 1) : structure valide et textes [TEMP]', () => {
+    expect(mamieFile.first.text.startsWith('[TEMP] ')).toBe(true);
+    expect(mamieFile.first.choices).toHaveLength(2);
+    for (const c of mamieFile.first.choices) {
+      expect(c.text.startsWith('[TEMP] ')).toBe(true);
+      expect(c.reply.startsWith('[TEMP] ')).toBe(true);
+    }
+    expect(mamieFile.chariot.startsWith('[TEMP] ')).toBe(true);
+    expect(mamieFile.lines.length).toBeGreaterThanOrEqual(4);
+    for (const l of mamieFile.lines) expect(l.startsWith('[TEMP] ')).toBe(true);
   });
   it('chaque objet du décor utilise une image du lieu, chaque calque aussi', () => {
     for (const p of place.props) expect(place.images[p.image], p.id).toBeDefined();

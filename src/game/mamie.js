@@ -9,7 +9,9 @@
 // (core/wanderer.js, stepWandererStudio), pour la regarder marcher et se retourner de près.
 
 import { config } from '../config.js';
-import { createWanderer, keepOut, stepWanderer, stepWandererStudio, wandererDir, wandererFrame } from '../core/wanderer.js';
+import mamieFile from '../data/characters/mamie.json';
+import { createWanderer, keepOut, setWandererTalking, stepWanderer, stepWandererStudio, wandererDir, wandererFrame } from '../core/wanderer.js';
+import { createMamieTalk, mamieAction, mamieApproachPoint, talkToMamie } from '../core/mamieTalk.js';
 import { createPaperTurn, stepPaperTurn } from '../core/paperTurn.js';
 import { worldToStageX, worldToStageY, scaleAt } from '../scene/projection.js';
 import { actorLevel } from '../scene/depth.js';
@@ -17,6 +19,8 @@ import { flipEffects, flipWidth } from '../scene/animation.js';
 import { minWidthForAngle, shouldUsePaperFlip25d } from '../scene/paperFlip.js';
 
 const mirrorOf = (dir) => (dir === 'W' ? -1 : 1); // profil vers la gauche : image en miroir
+const HEAD_HEIGHT = 648; // haut de la tête au-dessus des pieds (px du cadre 420×700, ancre y = 662)
+const HIT_HALF_W = 115; // demi-largeur de la silhouette pour le double toucher (px du cadre 420×700)
 
 export function createMamieWiring() {
   let data = null;
@@ -38,8 +42,17 @@ export function createMamieWiring() {
   let shown = true; // visible (toujours, hors salle de test)
   let visits = 0; // compteur d'entrées dans le rayon : garantit une graine et une place différentes à chaque entrée
   let lastStart = null; // [x, z] de la visite précédente, pour ne pas réapparaître au même endroit
+  const talk = createMamieTalk(); // mémoire de ses discussions (persiste entre deux visites du rayon 1)
+  const head = { x: 0, y: 0 }; // position de la tête sur la scène, pour sa bulle (pré-alloué)
+  const approach = { x: 0, z: 0 }; // point d'approche au double toucher (pré-alloué)
   const fx = { lift: 0, brightness: 1 };
   const durations = { flip: 0, turn: 0 }; // ses durées de retournement (config.mamie), plus lentes que celles du héros
+
+  function syncHead(x, z) {
+    const s = scaleAt(proj, z) * data.scale;
+    head.x = worldToStageX(proj, x);
+    head.y = worldToStageY(proj, z) - HEAD_HEIGHT * s;
+  }
 
   function spawnInPlace(hero = null, shelfOnly = false) {
     visits++;
@@ -87,20 +100,24 @@ export function createMamieWiring() {
     },
     // hero : le héros (x, z), qui peut lui barrer la route.
     // pose (salle de test seulement) : null (cachée) ou { dir, walking, dist } (core/wanderer.js, stepWandererStudio).
-    step(hero, dt, pose = null) {
+    // talking : sa bulle de dialogue est ouverte (elle s'arrête et se tourne vers le héros).
+    step(hero, dt, pose = null, talking = false) {
       if (!state) return;
       durations.flip = config.mamie.turnDuration;
       durations.turn = config.mamie.turnDuration90;
       if (studio) {
         shown = Boolean(pose);
         if (pose) stepWandererStudio(state, hero.x, hero.z, pose.dir, pose.walking, pose.dist, config.mamie);
-      } else if (turn.p >= 0 && config.mamie.turnInPlace) {
-        // Elle se retourne sur place, puis repart (la promenade attend la fin du retournement).
-        const w = state.walker;
-        w.prevX = w.x;
-        w.prevZ = w.z;
       } else {
-        stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
+        setWandererTalking(state, talking, hero, proj.k);
+        if (turn.p >= 0 && config.mamie.turnInPlace) {
+          // Elle se retourne sur place, puis repart (la promenade attend la fin du retournement).
+          const w = state.walker;
+          w.prevX = w.x;
+          w.prevZ = w.z;
+        } else {
+          stepWanderer(state, data, mask, hero, config.mamie, dt, scaleAt(proj, state.walker.z), proj.k);
+        }
       }
       stepPaperTurn(turn, wandererDir(state), dt, config.character, config.display.reduceMotion, durations);
       if (turn.p === 0) {
@@ -156,6 +173,8 @@ export function createMamieWiring() {
       if (!firstHalf) shownFrame = idx;
       const footX = worldToStageX(proj, x);
       const footY = worldToStageY(proj, z);
+      head.x = footX;
+      head.y = footY - HEAD_HEIGHT * s;
       // Entre deux objets du décor : sous le héros s'il est plus près, au-dessus sinon (niveaux .5, entre ceux du héros).
       const level = actorLevel(refs, z) - 1 + (z < heroZ ? 2.5 : 0.5);
       if (level !== shownLevel) {
@@ -200,9 +219,51 @@ export function createMamieWiring() {
       view.sprite.y = liftY;
       view.sprite.scale.set((flip * view.size[0] * s) / Math.max(1, tex.width), (view.size[1] * s) / Math.max(1, tex.height));
     },
+    action: (walker) => (state && !studio ? mamieAction(state.walker, walker, config.mamie.talkRange) : ''),
+    interact: (gear) => (state && !studio ? talkToMamie(talk, mamieFile, { hasChariot: Boolean(gear?.chariot) }) : null),
+    point: () => (state && !studio ? { x: state.walker.x, z: state.walker.z } : null),
+    approachPoint(walker) {
+      if (!state || studio) return null;
+      const w = state.walker;
+      const s = scaleAt(proj, w.z);
+      const rx = (config.walk.footRadiusX + config.mamie.bodyX) * s;
+      const rz = (config.walk.footRadiusZ + config.mamie.bodyZ) * s;
+      return mamieApproachPoint(w, walker, rx, rz, mask, approach);
+    },
+    head() {
+      if (state && proj && data) syncHead(state.walker.x, state.walker.z);
+      return head;
+    },
+    hit(sx, sy, margin) {
+      if (!state || studio || !shown) return false;
+      const w = state.walker;
+      const s = scaleAt(proj, w.z) * data.scale;
+      const fx = worldToStageX(proj, w.x);
+      const fy = worldToStageY(proj, w.z);
+      return sx >= fx - HIT_HALF_W * s - margin && sx <= fx + HIT_HALF_W * s + margin && sy >= fy - HEAD_HEIGHT * s - margin && sy <= fy + margin;
+    },
     info: () =>
       state
-        ? { shown, x: state.walker.x, z: state.walker.z, mode: state.mode, view: state.view, facing: state.facing, frame: shownFrame, level: shownLevel, gap, shadow: Boolean(view.shadow?.container.visible), dir: turn.shownDir, turning: turn.p >= 0, turnP: turn.p, turns, turn25d: Boolean(view.turn?.active) }
+        ? {
+            shown,
+            x: state.walker.x,
+            z: state.walker.z,
+            mode: state.mode,
+            view: state.view,
+            facing: state.facing,
+            frame: shownFrame,
+            level: shownLevel,
+            gap,
+            shadow: Boolean(view.shadow?.container.visible),
+            dir: turn.shownDir,
+            turning: turn.p >= 0,
+            turnP: turn.p,
+            turns,
+            turn25d: Boolean(view.turn?.active),
+            met: talk.met,
+            talkCount: talk.talkCount,
+            chariotSaid: talk.chariotSaid,
+          }
         : null,
   };
 }

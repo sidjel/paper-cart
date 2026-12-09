@@ -277,10 +277,12 @@ let pickupReach = -1;
 let shownPush = false; // le héros est montré en train de pousser
 let chariotAction = ''; // 'pousser', 'lacher' ou '' (bouton d'action)
 let hotesseAction = ''; // 'parler', 'echanger' ou '' (bouton d'action devant le comptoir)
+let mamieAction = ''; // 'parler' ou '' (bouton d'action près de la mamie du rayon 1)
+let pendingMamieTalk = false; // double toucher sur la mamie : engager la discussion dès l'arrivée à portée
 let cartonAction = false; // le carton fermé est à portée (bouton « Ouvrir »)
 const BLOCKED_LINE = { sans_scanette: 'sans_scanette', sans_panier: 'sans_panier', plein: 'panier_plein' };
 
-// Action (Entrée, Espace, A, bouton) : prendre ce qui est à portée au présentoir, sinon scanner, sinon hôtesse ou chariot.
+// Action (Entrée, Espace, A, bouton) : prendre ce qui est à portée au présentoir, sinon scanner, sinon hôtesse, mamie ou chariot.
 function tryScan() {
   if (!sm.is('play') || scan.active) return;
   const k = nearestProduct(pickupState, walker, config.scan);
@@ -298,12 +300,27 @@ function tryScan() {
     talkHotesse();
     return;
   }
+  if (mamie.action(walker)) {
+    talkMamie();
+    return;
+  }
   if (toggleChariot()) return;
   if (voices.typing()) {
     voices.skip();
     return;
   }
   say('rien_a_scanner') || say('aparte_vide'); // le haut-parleur d'abord, sinon le héros
+}
+
+function talkMamie() {
+  pendingMamieTalk = false;
+  const pt = mamie.point();
+  if (pt) faceProduct(walker, pt.x, pt.z, config.scan.awayDepth);
+  const res = mamie.interact(gear);
+  if (!res) return;
+  voices.sayDirect('mamie', res.text, { choices: res.choices, timed: false });
+  marker.hide();
+  hud.playerMoved();
 }
 
 function talkHotesse() {
@@ -497,13 +514,14 @@ const voices = createVoices(uiEl, {
   walker: () => walker,
   camera: () => camera,
   speakerWaves: () => speakerWaves,
-  heroBusy: () => scan.active || pendingScan >= 0,
+  heroBusy: () => scan.active || pendingScan >= 0 || pendingMamieTalk,
   hasScanette: () => gear.scanette,
   aisleEndX: () => endOfAisleX,
   walkTo: (pt) => walkTo(pt),
   hideMarker: () => marker.hide(),
   guardHead: () => guard.head(),
   hostessHead: () => hotesse.head(),
+  mamieHead: () => mamie.head(),
 });
 const say = voices.say;
 // La partie commence (après l'écran titre, ou l'intro passée ou non) : la scène se dévoile depuis l'écran noir
@@ -705,7 +723,7 @@ const measure = createMeasureTools(uiEl, {
     equipAll();
     gear.papier_toilette = false;
     gear.jeton = false;
-    for (const t of ['arrivee', 'rencontre', 'reflexion_1', 'premier_scan', 'premier_panier', 'panier', 'aparte_panier', 'chariot_cogne', 'chariot_oublie', 'bout_rayon']) {
+    for (const t of ['arrivee', 'rencontre', 'reflexion_1', 'premier_scan', 'premier_panier', 'panier', 'aparte_panier', 'chariot_cogne', 'chariot_oublie', 'bout_rayon', 'mamie_bavardage']) {
       voices.markSaid(t);
     }
     voices.skipArrival();
@@ -828,6 +846,7 @@ function handleAction(action) {
         if (voices.typing()) voices.skip();
         else voices.answerFocused();
       } else if (who === 'scene') voices.skip();
+      else if (who === 'play' && voices.narrator.voice === 'mamie' && voices.narrator.line) voices.skip();
       else if (who === 'play' && voices.typing() && voices.narrator.voice !== 'narrateur') voices.skip();
       else if (who === 'play') tryScan();
       else if (who === 'erreur') places.retry(); // manette (A), Entrée : « Réessayer »
@@ -934,6 +953,7 @@ function onTarget(cx, cy) {
     return;
   }
   pendingScan = -1;
+  pendingMamieTalk = false;
   stage.clientToStage(cx, cy, tmpStage);
   tmpWorld.x = stageToWorldX(proj, tmpStage.x);
   tmpWorld.z = stageToWorldZ(proj, tmpStage.y);
@@ -989,6 +1009,21 @@ function onDoubleTap(cx, cy) {
     }
     return;
   }
+  // La mamie du rayon 1 : lui parler directement (ou s'approcher d'elle puis engager la discussion).
+  if (mamie.hit(tmpStage.x, tmpStage.y, margin)) {
+    pendingScan = -1;
+    if (mamie.action(walker)) {
+      clearTarget(walker);
+      talkMamie();
+    } else {
+      const pt = mamie.approachPoint(walker);
+      if (pt) {
+        walkTo(pt);
+        pendingMamieTalk = true;
+      }
+    }
+    return;
+  }
   // D'abord le présentoir de l'accueil (si l'on touche une Scanette ou un panier pas encore pris).
   let list = pickupState;
   let i = pickTapped(pickupState, tmpStage.x, tmpStage.y, wx, margin, config.scan);
@@ -1012,6 +1047,21 @@ function stepPendingScan() {
   const r = approachStep(pendingList, pendingScan, walker, intent.moveX !== 0 || intent.moveZ !== 0, config.scan);
   if (r === 'scan') arrive(pendingList, pendingScan);
   else if (r === 'cancel') pendingScan = -1;
+}
+
+// Pendant l'approche d'un double toucher sur la mamie : engager la discussion dès l'arrivée à portée.
+function stepPendingMamieTalk() {
+  if (!pendingMamieTalk) return;
+  if (intent.moveX !== 0 || intent.moveZ !== 0) {
+    pendingMamieTalk = false;
+    return;
+  }
+  if (mamie.action(walker)) {
+    clearTarget(walker);
+    talkMamie();
+  } else if (!walker.hasTarget && !walker.moving) {
+    pendingMamieTalk = false;
+  }
 }
 
 // Arrivé devant ce qu'on visait : le prendre (présentoir) ou le scanner (produit).
@@ -1094,15 +1144,17 @@ function render() {
   hotesse.render(storeTime, voices.typing() && voices.narrator.voice === 'hotesse', config.display.reduceMotion);
   if (pk >= 0) products.markAt(1000 + pk, pickupState[pk].x, pickupState[pk].y - pickupState[pk].h, storeTime);
   else products.setMarker(reach, storeTime);
-  // Rien à prendre ni à scanner : hôtesse d'accueil, sinon lâcher ou pousser le chariot.
+  // Rien à prendre ni à scanner : hôtesse d'accueil, mamie du rayon 1, sinon lâcher ou pousser le chariot.
   const ha = free && pk < 0 && !co && reach < 0 ? hotesse.action(walker, gear) : '';
-  const ca = free && pk < 0 && !co && reach < 0 && !ha ? chariot.action() : '';
+  const ma = free && pk < 0 && !co && reach < 0 && !ha ? mamie.action(walker) : '';
+  const ca = free && pk < 0 && !co && reach < 0 && !ha && !ma ? chariot.action() : '';
   hud.setHold(co ? carton.progress() : 0);
-  if (reach !== highlighted || pk !== pickupReach || co !== cartonAction || ha !== hotesseAction || ca !== chariotAction) {
+  if (reach !== highlighted || pk !== pickupReach || co !== cartonAction || ha !== hotesseAction || ma !== mamieAction || ca !== chariotAction) {
     hotesseAction = ha;
+    mamieAction = ma;
     chariotAction = ca;
     cartonAction = co;
-    hud.setAction(pk >= 0 ? 'prendre' : co ? 'ouvrir' : reach >= 0 ? 'scanner' : ha || ca);
+    hud.setAction(pk >= 0 ? 'prendre' : co ? 'ouvrir' : reach >= 0 ? 'scanner' : ha || ma || ca);
     highlighted = reach;
     pickupReach = pk;
   }
@@ -1212,8 +1264,10 @@ function frame(now) {
       chariot.step(mask, stepper.step); // le chariot poussé bute contre le décor, puis suit le héros
       carton.step(walker, !auto && actionHeld(), stepper.step); // le carton s'ouvre en maintenant le bouton d'action
       guard.step(walker, intent, stepper.step);
-      if (voices.asideP === 0) mamie.step(walker, stepper.step, studioMamiePose(heroDist)); // figée pendant un aparté, comme le temps du magasin
+      const mamieTalking = voices.narrator.line !== null && voices.narrator.voice === 'mamie';
+      if (voices.asideP === 0) mamie.step(walker, stepper.step, studioMamiePose(heroDist), mamieTalking); // figée pendant un aparté, comme le temps du magasin
       stepPendingScan();
+      stepPendingMamieTalk();
       onScanEvent(stepScan(scan, stepper.step, config.scan));
     }
     if (sm.is('play') && !places.busy) {
@@ -1266,8 +1320,8 @@ async function start() {
     commonImages: () => loadedImages,
     actors: () => [marker, dust, sprite, chariot],
     walker: () => walker,
-    // On ne quitte un lieu que héros libre : ni scan, ni aparté, ni approche en cours.
-    canLeave: () => !scan.active && !heroAside() && pendingScan < 0,
+    // On ne quitte un lieu que héros libre : ni scan, ni aparté, ni approche ni choix en cours.
+    canLeave: () => !scan.active && !heroAside() && pendingScan < 0 && !pendingMamieTalk && !voices.waitingAnswer(),
     isScanning: () => scan.active,
     // Un lieu vient d'être construit : le jeu s'y branche.
     onLoaded({ place: pl, proj: pr, mask: mk, here, view }) {
@@ -1296,14 +1350,18 @@ async function start() {
       highlighted = -2; // le bouton d'action est recalculé
       pickupReach = -2;
       hotesseAction = '';
+      mamieAction = '';
       chariotAction = '';
       cartonAction = false;
       pendingScan = -1;
+      pendingMamieTalk = false;
       camera.ready = false;
       lastCamTime = -1;
       layout();
     },
     onLeaving() {
+      pendingMamieTalk = false;
+      if (voices.narrator.voice === 'mamie') voices.silence();
       marker.hide(true);
       fgLayers = [];
       clouds = null;

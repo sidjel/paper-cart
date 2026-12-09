@@ -179,6 +179,12 @@
       "strong": true,
       "cooldown": 8,
       "comment": "scan refusé : le chariot est à plus d'un rayon d'écart"
+    },
+    "mamie_bavardage": {
+      "follows": "@mamie",
+      "once": true,
+      "strong": true,
+      "comment": "le haut-parleur réagit une fois juste après la première discussion avec la mamie du rayon 1 (séance 118, choix 2A)"
     }
   },
   "lines": [
@@ -567,6 +573,11 @@
       "id": "chariot_loin_2",
       "trigger": "chariot_loin",
       "text": "[TEMP] Le Maxi-Gouffre rappelle que les achats voyagent mal. Rapprochez-vous de votre chariot."
+    },
+    {
+      "id": "mamie_bavardage_1",
+      "trigger": "mamie_bavardage",
+      "text": "[TEMP] Rappel clientèle : les conversations prolongées entre articles… pardon, entre clients, ralentissent le flux. Votre conjoint a peut-être été réaffecté en tête de gondole."
     }
   ]
 }

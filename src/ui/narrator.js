@@ -97,10 +97,11 @@ export function createNarratorUi(root, { onSkip, onChoose }) {
         this.hide();
         return;
       }
-      const el = voice === 'heros' || voice === 'pensee' || voice === 'agent' || voice === 'hotesse' ? bubble : voice === 'epaisseur' ? player : band;
+      const el = voice === 'heros' || voice === 'pensee' || voice === 'agent' || voice === 'hotesse' || voice === 'mamie' ? bubble : voice === 'epaisseur' ? player : band;
       bubble.classList.toggle('thought', voice === 'pensee');
       bubble.classList.toggle('agent', voice === 'agent'); // l'agent de sécurité parle (bulle au-dessus de lui)
       bubble.classList.toggle('hotesse', voice === 'hotesse'); // l'hôtesse d'accueil parle (bulle au-dessus du comptoir)
+      bubble.classList.toggle('mamie', voice === 'mamie'); // la mamie du rayon 1 parle (bulle au-dessus de sa tête)
       if (current && current !== el) {
         current.hidden = true;
         current.classList.remove('visible');

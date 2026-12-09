@@ -19,6 +19,41 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 118 — 08–09/12/2026 — Interaction et discussions avec la Mamie dans le Rayon 1 (validée)
+
+**Ce qui est jouable et changé maintenant** :
+- **Discussion complète avec la mamie du Rayon 1 (choix 1A, 2A, 3A — validée par l'auteur)** :
+  - **Déclenchement aux 3 modes d'entrée** : bouton HUD « Parler » (clavier `Entrée`/`Espace`, manette `A`, bouton tactile ≥ 44 px CSS) dès que le héros est à portée (`mamie.talkRange = 210 px`), sans jamais gêner le scan quand un produit est à portée, plus **double toucher / double clic sur la mamie** pour s'approcher automatiquement et lancer la conversation (`src/core/mamieTalk.js`, `src/game/mamie.js`, `src/main.js`).
+  - **Comportement cohérent pendant la parole** : la mamie passe en mode `'talk'` (`src/core/wanderer.js`), s'arrête net de flâner et se tourne vers le héros avec son retournement en feuille de papier ; sa bulle (`.hero-bubble.mamie`, bordure ocre `#b86a3a`) s'affiche au-dessus de sa tête (`src/game/voices.js`, `src/ui/narrator.js`, `src/style.css`, une seule voix à la fois), ses répliques s'inscrivent dans `Pause › Dialogues` sous « Mamie » (`src/ui/journal.js`), puis elle attend un court battement et reprend sa promenade.
+  - **Écriture `[TEMP]` fidèle au lore (sans 4ᵉ mur)** : 1ʳᵉ rencontre avec 2 choix de réponse (mari perdu sous l'arche vers le Rayon 2, flou temporel, pluie dehors vs soleil sous les verrières), suivie d'une **réaction unique du haut-parleur** (`mamie_bavardage` dans `src/data/narrator.json`, choix 2A) ; puis remarques variées (produits qui brillent, clin d'œil discret à son mari et à l'Huile Soleil, profil mince du héros, nuages qui tournent en rond) dans `src/data/characters/mamie.json`.
+  - **Compatibilité chariot (choix 3A)** : on peut lui parler directement sans lâcher le chariot (`R`/`X`/double toucher chariot restent dédiés au chariot) et elle glisse sa remarque dédiée au chariot dès la 2ᵉ discussion.
+  - **Documentation** : fiche de la Mamie du Rayon 1 ajoutée à `docs/PERSONNAGES.md` (en lien avec « Le Vieux Monsieur »).
+
+- **Ce qui a été vérifié, et comment** :
+  - **Tests unitaires + Knip** (`npm test`) : **44 fichiers, 392 tests verts** (dont nouveaux tests `tests/unit/mamieTalk.test.js`, `tests/unit/wanderer.test.js`, `tests/unit/data.test.js` + `tests/unit/prompt-docs-gate.test.js`).
+  - **Construction** (`npm run build`) : OK.
+  - **E2E locaux PC + téléphone simulé (`--reporter=dot`)** :
+    - `mamie.spec.js` : **11 réussis, 5 sautés, 0 échec** (clavier + choix + réaction haut-parleur + journal + reprise promenade ; chariot poussé ; bouton « Parler » ≥ 44 px et choix au doigt sur téléphone simulé).
+    - `a8.spec.js`, `comptages.spec.js`, `titre.spec.js`, `autodiag.spec.js` : **verts**, 0 erreur console ; comptages `rayon-essai` inchangés (`125/125` nœuds, `79/80` sprites visibles, `131/160` images, `30,27/40 Mpx`, `0` créé/canvas/DOM/pixelRead/renderTexture en jeu).
+  - **QA visuelle** : lot `20261209111940-style-css` sur `src/style.css` (`Statut auto : OK`, 0 erreur console). `visual-inspector` a rendu `VERDICT: KO` uniquement sur des éléments préexistants hors séance (`jeu_rayon-2.png` : pilule `.hint` initiale recouvrant « ↓ RAYON 1 » avant le 1ᵉʳ mouvement ; `jeu_accueil.png` : raccord bord droit du premier plan plantes) ; **livré avec validation explicite de l'auteur** (« 1 : je valide la séance 118 »).
+  - **Essai réel** : validé par l'auteur après essai local ; reste à confirmer à l'occasion sur vraie manette.
+  - **CI GitHub Actions** : contrôlée après push sur `main`.
+
+- **Comment tester (PC et téléphone)** :
+  1. Ouvrir `http://localhost:5173/?lieu=rayon-essai` (PC) ou `http://10.155.181.201:5173/?lieu=rayon-essai` (smartphone Wi-Fi).
+  2. Approcher de la mamie (`ZQSD`/flèches, stick ou toucher) et appuyer sur `Entrée`/`A`/bouton « Parler » (ou double toucher/double clic sur elle).
+  3. Répondre à l'un des 2 choix de la 1ʳᵉ rencontre, fermer sa réponse et écouter l'annonce unique du haut-parleur qui suit (puis vérifier `Pause › Dialogues`).
+  4. Lui reparler 3-4 fois pour parcourir ses remarques variées, puis tester avec le chariot (`/?depart=chariot`) sans le lâcher.
+
+- **Réglages ajoutés dans ⚙ (`Personnage`)** : `mamie.talkRange` (`210 px`, portée pour lui parler, documenté dans `src/data/aide-reglages.json`).
+- **Décisions mineures prises seul** :
+  - Portée en profondeur réglée à `0,72 × talkRange` (`~151 px`) pour pouvoir parler confortablement devant l'étagère du fond sans entrer dans la zone `minDepth = 150` du scan.
+  - `sayDirect` enrichi d'un paramètre `timed` (`false` pour la mamie) afin de laisser un temps de lecture proportionnel à ses phrases sans accélérer la frappe, tout en restant passable d'un clic / `Entrée` / `Tab`.
+  - Réaction du haut-parleur câblée nativement via `follows: "@mamie"` dans `src/data/narrator.json` (0 logique ad hoc ajoutée).
+- **Note de relais Git** : ce commit embarque uniquement les fichiers de la séance 118 (+ `"measure:gait"` dans `package.json` et `FFMPEG`/`FFPROBE` dans `tools/measure_gait.mjs` pour que Knip passe en CI sur le commit amont `4b80a37` de Claude). Les fichiers non commités du garde-fou des prompts de Claude (`tools/prompt_docs_gate.mjs`, `tools/docs-ia/`, `.agents/hooks/garde-prompts.mjs`, `.claude/hooks/garde-prompts.mjs`, `tests/unit/prompt-docs-gate.test.js`) ont été laissés intacts dans l'arbre de travail.
+- **Proposition pour la séance suivante** : tester Nano Banana 3 (décomposition en calques PNG RGBA + bande avant parallaxe) pour préparer le vrai décor du Rayon 2 « Entretien & Papier ».
+- **Serveur local & jeu en ligne** : PC `http://localhost:5173/?lieu=rayon-essai` · Smartphone Wi-Fi `http://10.155.181.201:5173/?lieu=rayon-essai` · En ligne : lien du commit poussé en fin de séance (`https://sidjel.github.io/paper-cart/?v=<commit>`).
+
 ## Séance 117 — 07–08/12/2026 — Chariot 8 directions en feuille de papier 2.5D, ombre, icône HUD et apparition variée de la mamie
 
 **Ce qui est jouable et changé maintenant** :

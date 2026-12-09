@@ -165,6 +165,7 @@
     "mamie.blockZ": "Mamie : profondeur de cette même zone.",
     "mamie.bodyX": "Mamie : largeur de sa place au sol (pieds et canne). Le héros ne la traverse pas : il glisse autour. Largeur et profondeur à 0 : il passe à travers.",
     "mamie.bodyZ": "Mamie : profondeur de sa place au sol (contournée par le héros).",
+    "mamie.talkRange": "Mamie : distance à laquelle le bouton « Parler » apparaît pour engager la discussion (à pied comme avec le chariot).",
     "places.waitAfter": "Changement de lieu : si le chargement dure plus que ce temps, trois petits points de papier apparaissent sur le volet de transition.",
     "places.prefetchDelay": "Délai après l'arrivée dans un lieu avant de pré-télécharger discrètement les images des lieux voisins dans le cache réseau.",
     "places.fade": "Changement de lieu : durée du fondu enchaîné pur entre l'ancien et le nouveau décor (0 : passage direct dès que le lieu est chargé).",

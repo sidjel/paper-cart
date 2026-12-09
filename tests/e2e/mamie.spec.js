@@ -17,6 +17,7 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => window.paperCart?.state() === 'play');
   await page.evaluate(() => {
     window.paperCart.equip();
+    window.paperCart.markSaid('arrivee');
     window.paperCart.markSaid('rencontre');
   });
 });
@@ -123,4 +124,149 @@ test('la mamie n’apparaît pas au même endroit lorsqu’on revient dans le ra
   await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-essai', null, { timeout: 15000 });
   const fromRayon2 = await mamie(page);
   expect(Math.hypot(fromRayon2.x - fromAccueil.x, fromRayon2.z - fromAccueil.z)).toBeGreaterThan(150);
+});
+
+// Helper E2E : guide le héros au clavier jusqu'à portée de parole de la mamie (allée libre z ≈ 50 pour contourner les présentoirs bleus).
+async function walkNearMamie(page) {
+  const held = new Set();
+  const hold = async (keys) => {
+    for (const k of held) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k); }
+    for (const k of keys) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); }
+  };
+  try {
+    for (let i = 0; i < 80; i++) {
+      const ready = await page.evaluate(() => {
+        const b = document.querySelector('.scan-button');
+        return Boolean(b?.classList.contains('visible') && /Parler/i.test(b.textContent ?? ''));
+      });
+      if (ready) return true;
+      const { h, m } = await page.evaluate(() => ({ h: window.paperCart.hero(), m: window.paperCart.mamie() }));
+      const farX = Math.abs(m.x - h.x) > 130;
+      // Tant qu'on est loin en X, rester dans l'allée dégagée (z ≈ 50, devant les présentoirs bleus z = 110..170) ;
+      // une fois aligné en X, se placer juste devant elle (z ≤ 135 pour rester hors portée des produits de l'étagère).
+      const tz = farX ? 50 : Math.min(135, m.z - 25);
+      const keys = [];
+      if (m.x - h.x > 65) keys.push('ArrowRight');
+      else if (h.x - m.x > 65) keys.push('ArrowLeft');
+      if (tz - h.z > 22) keys.push('ArrowUp');
+      else if (h.z - tz > 22) keys.push('ArrowDown');
+      await hold(keys);
+      await waitGameTime(page, 0.25);
+    }
+    return false;
+  } finally {
+    await hold([]);
+  }
+}
+
+test('discussion complète avec la mamie au clavier : arrêt, retournement, choix, haut-parleur et reprise (séance 118)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'au clavier, sur PC');
+  expect(await walkNearMamie(page)).toBe(true);
+
+  // Déclenche la 1re discussion avec Entrée.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie', null, { timeout: 5000 });
+  await expect(page.locator('.hero-bubble.mamie.visible')).toBeVisible();
+
+  // La mamie s'est arrêtée en mode 'talk' et ne marche plus.
+  const talking = await mamie(page);
+  expect(talking.mode).toBe('talk');
+  expect(talking.met).toBe(true);
+
+  // Affiche tout le texte (Entrée) puis attend les 2 choix de réponse.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().waiting === true, null, { timeout: 5000 });
+  await expect(page.locator('.hero-choices.ready .hero-choice')).toHaveCount(2);
+
+  // Choisit la 1re réponse au clavier → la mamie répond.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie' && !window.paperCart.narrator().waiting, null, { timeout: 5000 });
+  const replyText = await page.evaluate(() => window.paperCart.narrator().text);
+  expect(replyText).toContain('étagères vides');
+
+  // Ferme la réponse de la mamie (2 fois Entrée : finir l'écriture puis fermer).
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice !== 'mamie', null, { timeout: 5000 });
+
+  // Le haut-parleur réagit une fois juste après la 1re discussion (choix 2A).
+  await page.waitForFunction(
+    () => window.paperCart.narrator().voice === 'narrateur' && window.paperCart.narrator().text.includes('conjoint'),
+    null,
+    { timeout: 10000 },
+  );
+
+  // Historique des dialogues : la mamie, la réponse du joueur et le haut-parleur y figurent.
+  const log = await page.evaluate(() => window.paperCart.journal());
+  expect(log.some((l) => l.startsWith('mamie:'))).toBe(true);
+  expect(log.some((l) => l.startsWith('epaisseur:'))).toBe(true);
+  expect(log.some((l) => l.startsWith('narrateur:'))).toBe(true);
+
+  // La mamie quitte le mode 'talk' et reprend sa promenade.
+  await page.waitForFunction(() => window.paperCart.mamie().mode === 'walk', null, { timeout: 15000 });
+});
+
+test('avec le chariot poussé : on peut lui parler sans le lâcher et elle le remarque (choix 3A)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'au clavier, sur PC');
+  await page.goto('./?depart=chariot');
+  await page.waitForFunction(() => window.paperCart?.state() === 'play', null, { timeout: 15000 });
+  await page.evaluate(() => window.paperCart.markSaid('rencontre'));
+
+  expect(await page.evaluate(() => window.paperCart.chariot().pushed)).toBe(true);
+  expect(await walkNearMamie(page)).toBe(true);
+
+  // 1re rencontre (avec le chariot toujours poussé).
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie', null, { timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().waiting === true, null, { timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie' && !window.paperCart.narrator().waiting, null, { timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice !== 'mamie', null, { timeout: 5000 });
+
+  // 2e discussion : remarque dédiée au chariot, qui est resté poussé tout du long.
+  expect(await walkNearMamie(page)).toBe(true);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie', null, { timeout: 5000 });
+  const text = await page.evaluate(() => window.paperCart.narrator().text);
+  expect(text).toContain('chariot');
+  expect(await page.evaluate(() => window.paperCart.mamie().chariotSaid)).toBe(true);
+  expect(await page.evaluate(() => window.paperCart.chariot().pushed)).toBe(true);
+});
+
+test('téléphone : bouton « Parler » (≥ 44 px) et choix au doigt fonctionnent', async ({ page }, info) => {
+  test.skip(info.project.name !== 'telephone', 'téléphone simulé');
+  // Guide le héros jusqu'à la mamie en touchant le sol devant elle (le pathfinding contourne les présentoirs).
+  for (let i = 0; i < 20; i++) {
+    const ready = await page.evaluate(() => {
+      const b = document.querySelector('.scan-button');
+      return Boolean(b?.classList.contains('visible') && /Parler/i.test(b.textContent ?? ''));
+    });
+    if (ready) break;
+    const pt = await page.evaluate(() => {
+      const m = window.paperCart.mamie();
+      return window.paperCart.worldToClient(m.x, Math.min(130, m.z - 40));
+    });
+    const vp = page.viewportSize();
+    const tx = Math.max(40, Math.min(vp.width - 40, pt.x));
+    const ty = Math.max(40, Math.min(vp.height - 40, pt.y));
+    await page.touchscreen.tap(tx, ty);
+    await waitGameTime(page, 0.7);
+  }
+  const btn = page.locator('.scan-button');
+  await expect(btn).toHaveClass(/visible/);
+  await expect(btn).toContainText('Parler');
+  const box = await btn.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+
+  await btn.tap();
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie', null, { timeout: 5000 });
+  await page.locator('.hero-bubble').tap();
+  await page.waitForFunction(() => window.paperCart.narrator().waiting === true, null, { timeout: 5000 });
+  await page.locator('.hero-choice').nth(1).tap();
+  await page.waitForFunction(() => window.paperCart.narrator().voice === 'mamie' && !window.paperCart.narrator().waiting, null, { timeout: 5000 });
+  const reply = await page.evaluate(() => window.paperCart.narrator().text);
+  expect(reply).toContain('verrières');
 });

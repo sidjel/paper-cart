@@ -1,0 +1,23 @@
+{
+  "comment": "Dialogues de la mamie qui flâne dans le rayon 1 (séance 118 ; docs/PERSONNAGES.md, docs/HISTOIRE.md). Tous les textes sont [TEMP] et respectent le lore (seul le héros brise le 4e mur). 1re rencontre avec 2 choix de réponse, puis remarques variées (produits, mari/huile, profil mince, verrières/nuages) et remarque dédiée quand le héros a le chariot.",
+  "first": {
+    "text": "[TEMP] Oh, bonjour ! Dites-moi… vous n'auriez pas croisé mon mari ? Il est parti voir sous l'arche, vers le rayon d'à côté, il y a cinq minutes… enfin, je crois que c'était il y a cinq minutes.",
+    "choices": [
+      {
+        "text": "[TEMP] Je vais ouvrir l'œil dans le rayon d'à côté.",
+        "reply": "[TEMP] Vous êtes bien aimable. S'il a l'air perdu devant des étagères vides, c'est bien lui !"
+      },
+      {
+        "text": "[TEMP] Vous êtes là depuis longtemps ?",
+        "reply": "[TEMP] Oh, trois fois rien… On était juste entrés se mettre à l'abri de la pluie. Mais regardez les verrières : il fait un soleil radieux. C'est curieux, non ?"
+      }
+    ]
+  },
+  "chariot": "[TEMP] Oh, vous avez trouvé un chariot ! Le nôtre a dû rester à l'entrée… à moins qu'on n'en ait jamais pris.",
+  "lines": [
+    "[TEMP] Vous avez vu ces marques ? « Pâtes Zigzag », « Riz Nuage », « Huile Soleil »… Et certaines boîtes brillent toutes seules sur l'étagère. C'est nouveau, au Maxi-Gouffre ?",
+    "[TEMP] Mon mari est si distrait… il voulait absolument du papier toilette et une bouteille d'Huile Soleil. Je lui dis toujours de regarder où il met les pieds : il glisse sur un rien…",
+    "[TEMP] Pardonnez-moi, mais vous avez l'air bien mince quand vous vous tournez. Vous ne mangez pas assez… Enfin, ici rien n'a de date de péremption, je ne vous blâme pas.",
+    "[TEMP] Je fais le tour de l'allée, j'attends qu'il revienne, et puis j'oublie ce que je cherchais. Les nuages là-haut passent toujours dans le même sens, vous avez remarqué ?"
+  ]
+}
