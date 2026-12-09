@@ -1507,7 +1507,7 @@ async function start() {
     chariot: () => chariot.info(),
     carton: () => carton.info(),
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)
-    hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget }),
+    hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget, distance: walker.distance }),
     // Scanner : produit à portée, scan en cours, cartes du Panier.
     scanState: () => ({ reach: highlighted, pickup: pickupReach, active: scan.active, phase: scan.phase, cards: basket.cards.map((c) => c.name), gear: { ...gear } }),
     // Tests automatiques : le héros prend tout au présentoir (Scanette et panier), sans s'y rendre.

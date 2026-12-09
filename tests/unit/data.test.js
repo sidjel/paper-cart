@@ -10,7 +10,7 @@ import salleTest from '../../src/data/places/salle-test.json';
 import heroTest from '../../src/data/characters/heros-test.json';
 import mamieFile from '../../src/data/characters/mamie.json';
 import help from '../../src/data/aide-reglages.json';
-import { TUNABLES } from '../../src/config.js';
+import { TUNABLES, config } from '../../src/config.js';
 
 // Les données se citent entre elles (produits, images, objets) : une référence cassée doit
 // échouer ici, pas planter le jeu au chargement.
@@ -91,3 +91,19 @@ describe('réglages : chacun a son explication (séance 77)', () => {
   });
 });
 
+
+// Même marche dans toutes les directions (demande de l'auteur, séance 118) : à vitesse égale, le même nombre de pas
+// par seconde. Il faut donc la même vitesse dans toutes les directions, et la même distance pour un cycle de marche
+// (2 pas = pas × nombre d'images) dans chaque vue. Vérifié aussi en jeu par tests/e2e/cadence.spec.js.
+describe('marche : même cadence dans toutes les directions (séance 118)', () => {
+  it('même vitesse vers le fond et l’avant que sur les côtés', () => {
+    expect(config.walk.depthFactor).toBe(1);
+  });
+  it('heros-test : même distance pour un cycle de marche dans chaque vue', () => {
+    const cycles = Object.entries(heroTest.views).filter(([, v]) => v.walk?.stride > 0)
+      .map(([view, v]) => [view, v.walk.stride * v.walk.frames.length]);
+    expect(cycles.length).toBeGreaterThan(1);
+    const ref = cycles[0][1];
+    for (const [view, d] of cycles) expect(Math.abs(d - ref) / ref, `vue ${view} : ${d} px au lieu de ${ref}`).toBeLessThan(0.01);
+  });
+});

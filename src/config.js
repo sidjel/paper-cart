@@ -14,7 +14,7 @@ export const config = {
     maxSpeed: 520, // vitesse de marche, en pixels de scène par seconde
     acceleration: 10000, // pour atteindre la vitesse max (px/s²)
     deceleration: 12000, // pour s'arrêter quand on lâche (px/s²)
-    depthFactor: 0.8, // vitesse quand on va vers le fond ou vers l'avant (× vitesse de marche)
+    depthFactor: 1, // vitesse quand on va vers le fond ou vers l'avant (× vitesse de marche) ; 1 = même vitesse et même cadence de pas dans toutes les directions (demande de l'auteur, séance 118)
     arrivalRadius: 4, // distance à laquelle on considère être arrivé au point touché (px)
     footRadiusX: 46, // demi-largeur de l'empreinte des pieds au sol à échelle 1 (px, adaptée par la perspective)
     footRadiusZ: 20, // demi-profondeur de l'empreinte des pieds au sol à échelle 1 (adaptée par la perspective)
