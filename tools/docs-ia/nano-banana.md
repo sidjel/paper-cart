@@ -9,6 +9,9 @@ Le garde-fou `tools/prompt_docs_gate.mjs` refuse d'écrire un prompt Nano Banana
 - Guide de prompts Nano Banana 3 : <https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana> (09/12/2026)
 - Guide développeur Nano Banana 3 : <https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3> (09/12/2026)
 - Fiche du modèle : <https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3>
+- Annonce (« Split any image into layers ») : <https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/> (08/12/2026)
+- Nano Banana 3 dans l'application Gemini : <https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/> (08/12/2026)
+- Fond transparent et calques (Vertex) : <https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images>
 - Bonnes pratiques : <https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices>
 
 ## Modèles
@@ -24,6 +27,19 @@ Le garde-fou `tools/prompt_docs_gate.mjs` refuse d'écrire un prompt Nano Banana
 - **Taille** : 1K et 2K natifs, agrandissement jusqu'en 4K ou 8K. Le **2K** est conseillé pour les textures fines.
 - **Fond transparent** : c'est un réglage (« background: transparent »), en PNG seulement, pas une phrase du prompt. Dans le prompt, écrire « isolated on a transparent background ». Ne pas écrire « checkerboard » ni « white background » : ces mots créent des bords ou un damier peint.
 - **Images de référence** : jusqu'à 14, dont 4 personnages au plus pour Nano Banana 3.
+
+## Découper une image en calques (Nano Banana 3 seulement)
+- **Où** : la doc ne le décrit que pour **AI Studio et l'API** (« Available only on Gemini Nano Banana 3 … on v1beta »). L'application Gemini n'en parle pas : elle annonce seulement les fonds transparents. L'annonce prévient que les fonctions varient selon le produit.
+- **Comment** : c'est le **prompt** qui le demande, sans réglage spécial. On joint l'image et on écrit « Decompose this image into N separate full-canvas registered layers », puis la liste numérotée des calques.
+- **Résultat** : **3 à 6 calques PNG**, chacun **de la taille de l'image entière** et à la même place.
+  - Calque 0 : le **fond, opaque**, avec les objets retirés et l'arrière **repeint** (« fully inpainted »).
+  - Calques 1 à N : un plan ou un objet chacun, **sur fond transparent**, empilés au-dessus du calque 0.
+- **Les parties cachées ne sont refaites que si on le demande** : nommer ce qu'il faut reconstruire derrière chaque objet (« reconstruct the … behind … »).
+- **Tout ce qui n'est pas nommé reste collé dans le fond.** Nommer chaque plan ou objet à séparer donne des bords plus propres qu'un simple « split into layers ».
+- **Garder la place exacte** : écrire « Keep every layer at its exact original position and size » (sinon le modèle peut rendre des découpes agrandies et centrées). Réflexion (« thinking ») **haute** conseillée.
+- **Réglages** : sortie en **PNG** (sinon le calque 0 sort en JPEG) ; **même format que l'image** (16:9 pour un décor) ; **ne pas** activer le fond transparent (il rendrait aussi le fond transparent).
+- **Limites** : calques en pixels, pas en vecteurs ; le calque 0 est **repeint en entier**, donc ses pixels peuvent bouger un peu même hors des objets retirés ; un découpage complexe peut prendre plusieurs minutes ; **chaque calque est facturé comme une image**. La doc ne promet ni l'absence de trous ni un alignement parfait : on vérifie.
+- **Taille maximale de l'image envoyée** : non précisée.
 
 ## Écrire le prompt
 - **Images jointes** : les désigner par leur numéro (« image 1 ») et donner leur rôle, en disant ce qu'il ne faut **pas** copier.
