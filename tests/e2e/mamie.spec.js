@@ -127,31 +127,76 @@ test('la mamie n’apparaît pas au même endroit lorsqu’on revient dans le ra
 });
 
 // Helper E2E : guide le héros au clavier jusqu'à portée de parole de la mamie (allée libre z ≈ 50 pour contourner les présentoirs bleus).
+// Il ne rend la main que dans une position STABLE (séance 118, Leçon §15) : bouton « Parler » affiché, héros arrêté
+// (touches lâchées depuis au moins une mesure) et héros bien à l'intérieur de la portée, pas au bord. Sinon, entre la
+// mesure et l'appui sur Entrée, le héros encore lancé entrait dans la portée d'un produit (« Scanner ») ou la mamie,
+// qui marche, sortait de portée (bouton caché) : Entrée faisait alors, à juste titre, autre chose que parler.
+// Si elle fait sa pause derrière un présentoir garni (n° 2, x ≈ 2600–3000), aucune place n'est à portée d'elle sans
+// l'être aussi des produits (« Scanner » passe avant « Parler ») : on attend dans l'allée qu'elle s'en aille.
+const TALK_RANGE = 210; // config.mamie.talkRange (src/config.js)
+const TALK_DEPTH = Math.max(40, TALK_RANGE * 0.72); // portée en profondeur (src/core/mamieTalk.js)
+const TALK_MARGIN = 0.81; // (distance / portée)² ≤ 0,81 : au moins 10 % de marge (≥ 15 px), soit ≥ 0,24 s de marche de la mamie
 async function walkNearMamie(page) {
   const held = new Set();
   const hold = async (keys) => {
     for (const k of held) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k); }
     for (const k of keys) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); }
   };
+  let last = null;
+  let zCap = 125; // devant l'étagère : assez près pour la marge de parole, hors de portée des produits (baissé si un produit prend la main)
+  let avoidX = null; // elle se tient là où les produits passent avant elle : attendre qu'elle s'éloigne de cet endroit
   try {
-    for (let i = 0; i < 80; i++) {
-      const ready = await page.evaluate(() => {
+    for (let i = 0; i < 400; i++) {
+      const { label, h, m } = await page.evaluate(() => {
         const b = document.querySelector('.scan-button');
-        return Boolean(b?.classList.contains('visible') && /Parler/i.test(b.textContent ?? ''));
+        return {
+          label: b?.classList.contains('visible') ? (b.textContent ?? '') : '',
+          h: window.paperCart.hero(),
+          m: window.paperCart.mamie(),
+        };
       });
-      if (ready) return true;
-      const { h, m } = await page.evaluate(() => ({ h: window.paperCart.hero(), m: window.paperCart.mamie() }));
+      const parler = /Parler/i.test(label);
+      const nx = (h.x - m.x) / TALK_RANGE;
+      const nz = (h.z - m.z) / TALK_DEPTH;
+      const inside = nx * nx + nz * nz <= TALK_MARGIN;
+      const still = held.size === 0 && last && last.x === h.x && last.z === h.z;
+      last = h;
+      if (parler && inside && still) return true;
       const farX = Math.abs(m.x - h.x) > 130;
-      // Tant qu'on est loin en X, rester dans l'allée dégagée (z ≈ 50, devant les présentoirs bleus z = 110..170) ;
-      // une fois aligné en X, se placer juste devant elle (z ≤ 135 pour rester hors portée des produits de l'étagère).
-      const tz = farX ? 50 : Math.min(135, m.z - 25);
+      if (avoidX !== null && Math.abs(m.x - avoidX) > 150) {
+        avoidX = null; // elle est partie ailleurs : nouvelle approche
+        zCap = 125;
+      }
+      if (farX && avoidX === null) zCap = 125; // nouvelle approche : on repart de la place habituelle
+      // Un produit (ou le présentoir) passe avant la mamie : se placer un peu plus loin de l'étagère, sinon attendre.
+      else if (!farX && avoidX === null && /Scanner|Prendre|Ouvrir/i.test(label)) {
+        if (zCap > 95) zCap -= 8;
+        else avoidX = m.x;
+      }
+      const waiting = avoidX !== null;
+      // Tant qu'on est loin en X (ou qu'on attend), rester dans l'allée dégagée (z ≈ 50, devant les présentoirs bleus
+      // z = 110..170) ; une fois aligné en X, se placer juste devant elle.
+      const tz = farX || waiting ? 50 : Math.min(zCap, m.z - 25);
+      const tolX = farX ? 65 : 30;
+      const tolZ = farX ? 22 : 10;
       const keys = [];
-      if (m.x - h.x > 65) keys.push('ArrowRight');
-      else if (h.x - m.x > 65) keys.push('ArrowLeft');
-      if (tz - h.z > 22) keys.push('ArrowUp');
-      else if (h.z - tz > 22) keys.push('ArrowDown');
-      await hold(keys);
-      await waitGameTime(page, 0.25);
+      if (!(parler && inside)) {
+        if (waiting) { /* immobile en x : on attend qu'elle s'en aille */ }
+        else if (m.x - h.x > tolX) keys.push('ArrowRight');
+        else if (h.x - m.x > tolX) keys.push('ArrowLeft');
+        if (tz - h.z > tolZ) keys.push('ArrowUp');
+        else if (h.z - tz > tolZ) keys.push('ArrowDown');
+      }
+      if (farX) {
+        await hold(keys);
+        await waitGameTime(page, 0.25);
+      } else {
+        // Près d'elle : petits pas (touches appuyées un court instant puis lâchées), pour ne pas dépasser la place visée.
+        await hold(keys);
+        if (keys.length) await waitGameTime(page, 0.04);
+        await hold([]);
+        await waitGameTime(page, 0.06);
+      }
     }
     return false;
   } finally {
@@ -161,6 +206,7 @@ async function walkNearMamie(page) {
 
 test('discussion complète avec la mamie au clavier : arrêt, retournement, choix, haut-parleur et reprise (séance 118)', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'au clavier, sur PC');
+  test.setTimeout(90_000); // l'approche peut attendre la fin d'une pause de la mamie derrière un présentoir
   expect(await walkNearMamie(page)).toBe(true);
 
   // Déclenche la 1re discussion avec Entrée.
@@ -208,6 +254,7 @@ test('discussion complète avec la mamie au clavier : arrêt, retournement, choi
 
 test('avec le chariot poussé : on peut lui parler sans le lâcher et elle le remarque (choix 3A)', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'au clavier, sur PC');
+  test.setTimeout(90_000); // deux approches, qui peuvent attendre la fin d'une pause de la mamie derrière un présentoir
   await page.goto('./?depart=chariot');
   await page.waitForFunction(() => window.paperCart?.state() === 'play', null, { timeout: 15000 });
   await page.evaluate(() => window.paperCart.markSaid('rencontre'));
