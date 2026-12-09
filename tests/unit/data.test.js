@@ -98,6 +98,7 @@ describe('réglages : chacun a son explication (séance 77)', () => {
 describe('marche : même cadence dans toutes les directions (séance 118)', () => {
   it('même vitesse vers le fond et l’avant que sur les côtés', () => {
     expect(config.walk.depthFactor).toBe(1);
+    expect(config.mamie.depthFactor, 'mamie (choix 1A de l’auteur, séance 118)').toBe(1);
   });
   it('heros-test : même distance pour un cycle de marche dans chaque vue', () => {
     const cycles = Object.entries(heroTest.views).filter(([, v]) => v.walk?.stride > 0)

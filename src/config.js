@@ -80,7 +80,7 @@ export const config = {
     footLock: true, // pieds collés au sol : sa position à l'écran n'avance qu'à chaque nouvelle image de marche (12 fois par seconde), comme ses jambes
     acceleration: 300, // démarrage en douceur (px/s²)
     deceleration: 300, // arrêt en douceur (px/s²)
-    depthFactor: 0.8, // vitesse vers le fond ou vers l'avant (× vitesse de marche, comme le héros)
+    depthFactor: 1, // vitesse vers le fond ou vers l'avant (× vitesse de marche) ; 1 = même marche dans toutes les directions, comme le héros (choix 1A de l'auteur, séance 118)
     arrivalRadius: 4, // distance à laquelle elle est arrivée à son but (px)
     animSpeed: 1, // vitesse des images de marche (× ; 1 = rythme de la vidéo à la vitesse prévue)
     pauseChance: 0.5, // part des trajets qui finissent devant l'étagère, de dos (0 à 1)
