@@ -238,22 +238,27 @@ test('avec le chariot poussé : on peut lui parler sans le lâcher et elle le re
 
 test('téléphone : bouton « Parler » (≥ 44 px) et choix au doigt fonctionnent', async ({ page }, info) => {
   test.skip(info.project.name !== 'telephone', 'téléphone simulé');
-  // Guide le héros jusqu'à la mamie en touchant le sol devant elle (le pathfinding contourne les présentoirs).
-  for (let i = 0; i < 20; i++) {
+  test.setTimeout(60_000);
+  // Guide le héros jusqu'à la mamie en touchant le sol (zone libre, loin des boutons HUD sur les bords).
+  const vp = page.viewportSize();
+  for (let i = 0; i < 35; i++) {
     const ready = await page.evaluate(() => {
       const b = document.querySelector('.scan-button');
       return Boolean(b?.classList.contains('visible') && /Parler/i.test(b.textContent ?? ''));
     });
     if (ready) break;
-    const pt = await page.evaluate(() => {
+    const stepInfo = await page.evaluate(() => {
+      const h = window.paperCart.hero();
       const m = window.paperCart.mamie();
-      return window.paperCart.worldToClient(m.x, Math.min(130, m.z - 40));
+      const farX = Math.abs(m.x - h.x) > 220;
+      const targetZ = farX ? 40 : m.z > 160 ? 105 : m.z;
+      const targetX = farX ? m.x : m.x + (h.x <= m.x ? -75 : 75);
+      return { farX, pt: window.paperCart.worldToClient(targetX, targetZ) };
     });
-    const vp = page.viewportSize();
-    const tx = Math.max(40, Math.min(vp.width - 40, pt.x));
-    const ty = Math.max(40, Math.min(vp.height - 40, pt.y));
+    const tx = Math.max(120, Math.min(vp.width - 150, stepInfo.pt.x));
+    const ty = Math.max(80, Math.min(vp.height - 90, stepInfo.pt.y));
     await page.touchscreen.tap(tx, ty);
-    await waitGameTime(page, 0.7);
+    await waitGameTime(page, stepInfo.farX ? 1.1 : 0.6);
   }
   const btn = page.locator('.scan-button');
   await expect(btn).toHaveClass(/visible/);

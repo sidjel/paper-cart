@@ -46,12 +46,21 @@ export function createNarratorUi(root, { onSkip, onChoose }) {
   const bubbleParts = textParts(bubble.querySelector('.hero-bubble-text'));
   const tail = bubble.querySelector('.hero-bubble-tail');
   // Deux réponses possibles (créées une fois, réutilisées).
+  // Anti-faux-clic (.agents/rules/ui.md) : un bouton de choix ne répond au clic/toucher (e.detail > 0)
+  // que si le pointerdown a commencé sur lui (sinon, le tap qui révèle la fin du texte pouvait cliquer un choix
+  // devenu cliquable juste sous le doigt, séance 118).
   const choiceBox = bubble.querySelector('.hero-choices');
   const choiceBtns = [...bubble.querySelectorAll('.hero-choice')];
+  let armedChoice = -1;
   choiceBtns.forEach((b, k) => {
-    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    b.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      armedChoice = k;
+    });
     b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (e.detail > 0 && armedChoice !== k) return;
+      armedChoice = -1;
       onChoose(k);
     });
   });
@@ -139,6 +148,7 @@ export function createNarratorUi(root, { onSkip, onChoose }) {
       parts[0].data = '';
       parts[1].data = t; // place réservée pour le texte entier
       // Réponses : place réservée dès le début (invisibles tant que la question n'est pas écrite).
+      armedChoice = -1;
       choiceBox.hidden = !choices;
       choiceBox.classList.remove('ready');
       if (choices) choiceBtns.forEach((b, k) => (b.textContent = `${k + 1}. ${choices[k]}`));
@@ -203,6 +213,7 @@ export function createNarratorUi(root, { onSkip, onChoose }) {
     },
     hide() {
       if (!current) return;
+      armedChoice = -1;
       current.hidden = true;
       current.classList.remove('visible');
       current = null;

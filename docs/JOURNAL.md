@@ -37,6 +37,7 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
     - `a8.spec.js`, `comptages.spec.js`, `titre.spec.js`, `autodiag.spec.js` : **verts**, 0 erreur console ; comptages `rayon-essai` inchangés (`125/125` nœuds, `79/80` sprites visibles, `131/160` images, `30,27/40 Mpx`, `0` créé/canvas/DOM/pixelRead/renderTexture en jeu).
   - **QA visuelle** : lot `20261209111940-style-css` sur `src/style.css` (`Statut auto : OK`, 0 erreur console). `visual-inspector` a rendu `VERDICT: KO` uniquement sur des éléments préexistants hors séance (`jeu_rayon-2.png` : pilule `.hint` initiale recouvrant « ↓ RAYON 1 » avant le 1ᵉʳ mouvement ; `jeu_accueil.png` : raccord bord droit du premier plan plantes) ; **livré avec validation explicite de l'auteur** (« 1 : je valide la séance 118 »).
   - **Essai réel** : validé par l'auteur après essai local ; reste à confirmer à l'occasion sur vraie manette.
+  - **Preuve du bug corrigé (anti-faux-clic bulle à choix sur téléphone)** : un toucher sur `.hero-bubble` pour finir l'écriture rendait `.hero-choices.ready` cliquable sous le doigt et activait le choix 1 dans le même tap (3/5 sur `mamie.spec.js --project=telephone --repeat-each=5`). Corrigé dans `src/ui/narrator.js` (`armedChoice` vérifie que le `pointerdown` a commencé sur le bouton) → **5/5 verts** ; Leçon ajoutée dans `docs/ARCHITECTURE.md` §15.
   - **CI GitHub Actions** : contrôlée après push sur `main`.
 
 - **Comment tester (PC et téléphone)** :
