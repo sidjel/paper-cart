@@ -37,7 +37,7 @@ Le garde-fou `tools/prompt_docs_gate.mjs` refuse d'écrire un prompt Nano Banana
 - **Les parties cachées ne sont refaites que si on le demande** : nommer ce qu'il faut reconstruire derrière chaque objet (« reconstruct the … behind … »).
 - **Tout ce qui n'est pas nommé reste collé dans le fond.** Nommer chaque plan ou objet à séparer donne des bords plus propres qu'un simple « split into layers ».
 - **Garder la place exacte** : écrire « Keep every layer at its exact original position and size » (sinon le modèle peut rendre des découpes agrandies et centrées). Réflexion (« thinking ») **haute** conseillée.
-- **Réglages** : sortie en **PNG** (sinon le calque 0 sort en JPEG) ; **même format que l'image** (16:9 pour un décor) ; **ne pas** activer le fond transparent (il rendrait aussi le fond transparent).
+- **Réglages** : sortie en **PNG** (sinon le calque 0 sort en JPEG) ; **même format que l'image** (16:9 pour un décor) ; réglage du fond (« background ») sur **** ou laissé vide : la doc l'écrit (« For layer decomposition, omit response_format.background or set it to "auto" »). « transparent » rend aussi le calque 0 transparent ; « opaque » force un fond opaque, en JPEG par défaut.
 - **Limites** : calques en pixels, pas en vecteurs ; le calque 0 est **repeint en entier**, donc ses pixels peuvent bouger un peu même hors des objets retirés ; un découpage complexe peut prendre plusieurs minutes ; **chaque calque est facturé comme une image**. La doc ne promet ni l'absence de trous ni un alignement parfait : on vérifie.
 - **Taille maximale de l'image envoyée** : non précisée.
 
