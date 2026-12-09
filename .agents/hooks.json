@@ -22,5 +22,19 @@
         ]
       }
     ]
+  },
+  "garde-prompts": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/garde-prompts.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

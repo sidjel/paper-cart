@@ -213,13 +213,7 @@ Exemple complet d'un personnage en pied : `_assets_stock/agent_v1/agent_config.j
 
 ### Vidéos sources : prompts Gemini Omni 1.2 Flash (obligatoire, séance 112)
 
-Règle de l'auteur (`GEMINI.md`, « Images ») : chaque prompt vidéo respecte la documentation officielle, **relue avant d'écrire** (elle évolue) : [Omni dans AI Studio](https://aistudio.google.com/docs/omni) (ancienne adresse ai.google.dev/gemini-api/docs/omni, redirigée) et [guide de prompts DeepMind](https://deepmind.google/models/gemini-omni/prompt-guide/). Ce qu'elle dit (lu le 04/12/2026, relu le 08/12/2026) :
-- Modèle `gemini-omni-1.2-flash` (la 1.1 est redirigée vers la 1.2 depuis le 03/12/2026). Durée en secondes entières, **3 à 15 s** (10 par défaut) ; **720p** par défaut (1080p et 4K possibles, agrandies par l'outil) ; format **9:16** ou 16:9 (16:9 par défaut : choisir 9:16 dans les réglages, pas seulement dans le texte).
-- Le prompt décrit, en anglais et en détail : **cadrage et mouvement de caméra, style, lumière, lieu, action**. Caméra fixe : « static, locked off », prise unique : « one continuous shot », pas de coupe (« no scene cuts »). Un prompt vague donne de moins bons résultats.
-- **Images de référence** : jusqu'à 6 (3 par personnage). Leur rôle se dit **en phrases** (« the woman from the reference images »), **sans balises** (`<FIRST_FRAME>`, `<IMAGE_REF_0>`… sont abandonnées). Première et dernière image : seulement de 3 à 10 s.
-- **Pas de champ « negative prompt »** : écrire les interdits dans le prompt, en phrases (« Do not … », « She never … »).
-- **Le son est généré par défaut**, sans réglage pour l'enlever : écrire « No dialogue, no music, no sound effects. » (on ne garde de toute façon que les images).
-- Aucune syntaxe de boucle ni de cadence d'images documentée : la boucle se choisit après coup dans les images (outil de recherche de boucle : écart image à image).
+Règle de l'auteur (`GEMINI.md`, « Images ») : chaque prompt vidéo respecte la documentation officielle, **relue avant d'écrire**. Liens, version du modèle et résumé daté : [`tools/docs-ia/gemini-omni.md`](docs-ia/gemini-omni.md). Le garde-fou `tools/prompt_docs_gate.mjs` refuse un prompt si ce résumé a plus de 7 jours.
 
 Exigences du jeu, à mettre dans chaque prompt d'un même personnage : mêmes **images de référence** pour toutes les vues ; une image d'une vidéo déjà validée (tête, cheveux) ne s'ajoute que si l'image principale ne suffit pas, et **jamais d'une autre vue que celle filmée** (choix 1A de l'auteur, séance 118 : une image de face pousse Omni à tourner le personnage vers la caméra), **mêmes proportions** écrites noir sur blanc (taille de la tête par rapport au corps, longueur de la veste…), même fond uni crème, même lumière douce de face, corps entier dans le cadre avec une marge, marche **sur place** (tapis caché), canne dans la même main. **Même cadence dans toutes les vidéos de marche** (séance 118) : avant la planche, `node tools/measure_gait.mjs <vidéo>:side|front|back …` donne pour chacune les pas par seconde, la régularité et, de profil, l'écart des pieds ; il échoue si une cadence s'écarte de plus de 8 % de la première. Dans le prompt, demander une marche franche et régulière, d'environ deux pas par seconde. Puis fabrication et contrôle automatique des vues (§4) : une vidéo refusée se refait.
 
@@ -241,23 +235,13 @@ Réglages (fichier hors dépôt, à côté du dessin) : `source`, `webpQuality`,
 
 ### Images sources : prompts ChatGPT Images (obligatoire, séance 112)
 
-Docs officielles, à relire avant chaque prompt : <https://developers.openai.com/api/docs/guides/image-generation> et le guide de prompts du cookbook OpenAI. Points retenus :
-- Fond transparent : le demander en toutes lettres (« fully transparent background ») avec une sortie PNG ou WebP. Un damier dessiné n'est pas de la transparence. Redemander la transparence à chaque retouche. Formats : 1024×1024, 1536×1024, 1024×1536.
-- Ordre du prompt : d'abord l'image voulue, puis des sections nommées (sujet, composition, style, contraintes).
-- Images jointes : les numéroter et donner le rôle de chacune (« Image 1 = référence de couleurs… »).
-- Cohérence entre deux vues : écrire « change only … », lister ce qui doit rester identique et répéter les détails clés (couleurs, forme, contour).
-- Texte dans l'image : le texte exact entre guillemets. Exclusions en phrases simples (« No watermark », « no logos »).
-- Adapter au jeu : couleurs relevées sur une capture du lieu (codes hexadécimaux), style papier plié, caméra de face à hauteur d'adulte, pas d'ombre au sol (le jeu ajoute la sienne).
+Doc officielle, liens et résumé daté : [`tools/docs-ia/chatgpt-images.md`](docs-ia/chatgpt-images.md). Pour le jeu : couleurs relevées sur une capture du lieu (codes hexadécimaux), style papier plié, caméra de face à hauteur d'adulte, pas d'ombre au sol (le jeu ajoute la sienne).
 
 Exemple complet : `_assets_stock/presentoir-maxi/prompt_chatgpt_images.md` (hors dépôt).
 
-### Images sources : prompts Nano Banana (Gemini, séance 114)
+### Images sources : prompts Nano Banana (Gemini, séances 114 et 118)
 
-Doc officielle, à relire avant chaque prompt : <https://aistudio.google.com/docs/image-generation>. Points retenus (04/12/2026) :
-- Modèles : **Nano Banana 2.1** (`gemini-nano-banana-2.1`, le modèle courant) ; Nano Banana Pro (`gemini-3-pro-image`, meilleur texte, mais **pas de 4:1**). Formats 2.1 : 1:1 à 8:1, dont **4:1** (2K = 4096 × 1024, 4K = 8192 × 2048) et 21:9 ; tailles 1K, 2K, 4K. Sans réglage, la sortie reprend la taille de l'image jointe.
-- Retouche : image jointe + consigne « Using the provided image of …, change only … Keep everything else exactly the same » ; **une seule modification par tour**, dans la même conversation (multi-tours recommandé). Jusqu'à 14 images de référence (10 objets, 4 personnages).
-- Prompt très précis (matières, formes, couleurs, but de l'image), scène décrite en phrases ; interdits écrits **en positif** (« bare, empty shelf boards » plutôt que « no products ») ; caméra en termes de photo ; texte de l'image entre guillemets, mot pour mot. Anglais conseillé.
-- La doc ne parle pas de fond transparent : demander un **fond gris uni** (#808080), retiré par `tools/build_props.mjs`. Un format de décor qui n'est pas dans la liste (rayon : 10:3) se **centre dans un cadre 4:1 à marges gris uni**, puis se recadre.
+Doc officielle, modèles et résumé daté : [`tools/docs-ia/nano-banana.md`](docs-ia/nano-banana.md) (Nano Banana 3 depuis le 08/12/2026). Pour un décor : fond gris uni (#808080) retiré par `tools/build_props.mjs` ; un format absent de la liste (rayon : 10:3) se centre dans un cadre 4:1 à marges gris uni, puis se recadre. Pour un personnage : fond blanc uni, comme les vidéos qu'il servira à animer.
 
 Exemple complet : `_assets_stock/rayon1-vide/prompts_nano_banana.md` (hors dépôt).
 
