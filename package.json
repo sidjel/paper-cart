@@ -28,5 +28,11 @@
     "knip": "^6.45.1",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
+  },
+  "knip": {
+    "entry": [
+      ".agents/hooks/garde-prompts.mjs",
+      ".claude/hooks/garde-prompts.mjs"
+    ]
   }
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkPromptWrite, isPromptFile, readReviewDate, DOCS } from '../../tools/prompt_docs_gate.mjs';
+import { checkPromptWrite, isPromptFile, readReviewDate, DOCS, MAX_AGE_DAYS } from '../../tools/prompt_docs_gate.mjs';
 
 const doc = (date) => `# Résumé\n\nRelue le : ${date}\n`;
 const reader = (dates) => (file) => {
@@ -22,6 +22,7 @@ describe('garde-fou des prompts (tools/prompt_docs_gate.mjs, séance 118)', () =
     expect(readReviewDate('rien')).toBeNull();
   });
   it('laisse passer un prompt Omni si la doc est relue depuis 7 jours au plus', () => {
+    expect(MAX_AGE_DAYS).toBe(7);
     const r = checkPromptWrite('_assets_stock/h/prompts_omni.md', 'Static shot…', { now: NOW, read: reader({ 'gemini-omni.md': '2026-12-02' }) });
     expect(r.decision).toBe('allow');
   });
