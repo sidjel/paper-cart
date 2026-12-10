@@ -56,6 +56,9 @@
 - **SP Combos** ✔ (RPGFan, Bear Wiseman) : des cartes précises jouées **dans l'ordre, seules dans le combo**, créent une nouvelle carte, reçue **dans le butin de fin de combat**. Environ 141 recettes, certaines devinables, d'autres absurdes, quelques-unes données par des « recettes secrètes » trouvées dans le monde. Exemples : Bloc de glace puis Couteau à sculpter = Sculpture de glace ; Concombre + Miel = Melon miel.
 - Fin de combat ✔ : l'expérience se garde et s'applique **à l'église** (grande fleur aux points de sauvegarde), jusqu'à 10 niveaux d'un coup ; **une seule** carte de butin « à choisir » par combat, quel que soit le nombre d'ennemis ; les cartes « gratuites » toutes. Pas d'argent gagné en combat : on **vend les photos** des ennemis (carte appareil photo). ? choix au nom seulement.
 
+- Autres faits (Wikipédia) ✔ : plus de 1 000 cartes, qui servent aussi d'**inventaire** et aux quêtes ; 3 types en combat : **armes** (attaque), **armures** (défense), **effets** (soin…) ; le **Fromage soigne plus que le Lait**, une **banane pourrie blesse** si on la mange ; les **Finishers** sont des coups propres à chaque personnage, trouvés en jouant ; un niveau augmente PV, attaque ou défense.
+- **Le joueur est un « esprit gardien »** invisible : ses réponses dans les dialogues renforcent les **liens** avec les personnages, qui aident en combat ✔ (Wikipédia). *(Parallèle avec Paper Cart : le joueur est « l'Épaisseur », `VISION.md`.)*
+
 ## 6. Critiques connues (à éviter ou à corriger dans Paper Cart)
 - Trop de **chance** (RPGFan) : main bloquée par des cartes injouables (que des armures quand on doit attaquer, ou l'inverse), aucun moyen de chercher une carte ni de défausser.
 - Faiblesses des boss jamais annoncées ; SP Combos introuvables sans guide, parfois obligatoires.
