@@ -1,43 +1,38 @@
 # Carte du Maxi-Gouffre
 
 > La liste des lieux, leurs liens, ce qu'on y fait et leur taille. On la fait **avant** de générer les images d'un lieu (séance 118, choix 1A, 2A et 3A de l'auteur).
-> Balises : ✅ VALIDÉ · 🧪 À TESTER · ❓ À DÉFINIR · [TEMP] provisoire. Taille : largeur × hauteur de la scène, en pixels (l'écran fait 1920 × 1080).
+> Balises : ✅ VALIDÉ · 🧪 À TESTER · ❓ À DÉFINIR · [TEMP] provisoire.
 
-## Schéma de l'Acte I (premier jet)
+## Plan de l'Acte I (premier jet)
 
-```mermaid
-flowchart LR
-  A["Accueil ✅<br/>2600"] <--> R1["Rayon 1 ✅<br/>Petit-déjeuner & Épicerie<br/>3600"]
-  R1 <-->|arche centrale| R2["Rayon 2 ✅<br/>Entretien & Papier<br/>3600"]
-  R2 -.->|Réserve fermée| RES["Réserve ❓<br/>(Acte II ?)"]
-  R1 -.-> X1["❓ Frais & Surgelés"]
-  R2 -.-> X2["❓ Bricolage"]
-  X1 -.-> C["❓ Caisses (Kévin)"]
-  X2 -.-> C
-  C -.-> REV["❓ La Révélation"]
-```
+![Plan de l'Acte I](carte-acte1.svg)
 
-En trait plein : ce qui existe dans le jeu. En pointillés : les pistes notées dans les docs, sans place décidée.
+- **Comment le lire** : vu du dessus, nord en haut, **à l'échelle**. La largeur d'une boîte est la largeur du lieu dans le jeu (l'écran en montre 1920) ; sa hauteur est la profondeur du sol où l'on marche. Trait plein : existe dans le jeu ; pointillés : proposé. La caméra de chaque lieu regarde vers le nord.
+- **Passages** : vert = passage (plein : existe ; pointillé : proposé) ; orange = arche de la Réserve, fermée ; rouge = portes et portiques, sortie interdite.
+- Le plan est fabriqué par `tools/carte.mjs` (tailles relevées dans `src/data/places/`) ; il sera refait à chaque changement.
 
-## Lieux qui existent
-| Lieu | Taille | Sorties | On y fait | Personnages |
-|---|---|---|---|---|
-| **Accueil** ✅ | 2600 × 1080 (essai à 4:1 décidé : 4320) | droite → Rayon 1 ; portiques (sortie interdite) | prendre la Scanette et le panier ; échanger un rouleau de Papier Toilette contre le chariot | agent de sécurité, hôtesse |
-| **Rayon 1** ✅ « Petit-déjeuner & Épicerie » | 3600 × 1080 | gauche → Accueil ; arche centrale → Rayon 2 | premiers scans ; première rencontre avec le narrateur | la Mamie |
-| **Rayon 2** ✅ « Entretien & Papier » | 3600 × 1080 | passage → Rayon 1 ; arche de la Réserve fermée | ouvrir le carton, trouver le Papier Toilette ; rayon Papier Toilette vide | (le Vieux Monsieur y est parti) |
+## Décisions de l'auteur (séance 118)
+- ✅ (1A) **Un hall central** : une allée centrale d'où partent les rayons ; on y repasse souvent (pratique pour garer et retrouver le chariot).
+- ✅ (2A) **5 ou 6 lieux dans l'Acte I** : Accueil, Rayon 1, Rayon 2, Bricolage, Frais & Surgelés, allée centrale (avec les caisses au bout).
+- ✅ (3A) Le **Vieux Monsieur meurt au rayon des huiles** du Rayon 1 (« Les indispensables »), ce qui donne son sens au clin d'œil de la Mamie à l'Huile Soleil.
+- ✅ (4A) **Premier combat au Rayon 2** : la Cliente pressée veut le dernier rouleau de Papier Toilette.
+- ✅ (5A) **Les caisses au bout de l'allée centrale** : une rangée de caisses fermées, la fausse sortie. Kévin tient la seule caisse ouverte, qui refuse d'encaisser le héros, et c'est ce qui lance la Révélation.
 
-## Ce que l'histoire demande déjà (lieu pas encore choisi)
-- **Frais & Surgelés** : les produits frais dans des frigos vitrés (`GAME_DESIGN.md`, « La logique des rayons »).
-- **Bricolage** : la burette d'huile qui répare la roue folle du chariot.
-- **Le Vieux Monsieur** : il donne Grand-Mère Perdue, puis meurt en glissant sur une flaque d'huile (le choc de l'Acte I).
-- **Combats de l'Acte I** : la Cliente pressée (le tutoriel), Chad Prot'.
-- **Kévin, le caissier** : un allié, qui donne sa carte et un Mixeur.
-- **La Révélation** : panne, puis passage aux coulisses (Acte II : réserves, zones interdites).
+## Lieux et passages
+| Lieu | Taille (scène) | Passages | Repères du plan |
+|---|---|---|---|
+| **Accueil** ✅ | 2600 × 1080 aujourd'hui ; 4320 × 1080 décidé (4:1) | droite ↔ Rayon 1 ; portiques au fond (sortie interdite) | ① Scanette et panier · ② comptoir : chariot contre un rouleau |
+| **Rayon 1** ✅ Petit-déjeuner & Épicerie | 3600 × 1080, sol 960 de profondeur | gauche ↔ Accueil ; arche centrale ↔ Rayon 2 ; 🧪 bout droit ↔ allée | ③ la Mamie (« Les essentiels ») · ④ le Vieux Monsieur (huiles, « Les indispensables ») |
+| **Rayon 2** ✅ Entretien & Papier | 3600 × 1080, sol 470 | arche centrale ↔ Rayon 1 ; arche de la Réserve (fermée) ; 🧪 bout droit ↔ allée | ⑤ carton : le rouleau · ⑥ combat contre la Cliente pressée |
+| **Allée centrale** 🧪 | ≈ 2150 de long ❓ | bouts des rayons 1 et 2 ; Frais & Surgelés ; Bricolage ; caisses au bout | |
+| **Frais & Surgelés** 🧪 | ❓ | ↔ allée | frigos vitrés (pizza, steak, glace, fromage) |
+| **Bricolage** 🧪 | ❓ | ↔ allée | ⑧ la burette d'huile (répare la roue folle) |
+| **Caisses** 🧪 | ❓ | bout de l'allée | ⑦ Kévin ; départ de la Révélation |
+| **Réserve** (Acte II) | ❓ | arche fermée du Rayon 2 | coulisses après la Révélation |
 
 ## Questions ouvertes ❓
-- La forme du magasin : un couloir de lieux l'un après l'autre, ou un hall central d'où partent les rayons ?
-- Combien de lieux dans l'Acte I, et dans quel ordre ?
-- Dans quels lieux ont lieu les combats ?
-- Où meurt le Vieux Monsieur, et où sont Kévin et ses caisses ?
-- Ce qui déclenche la Révélation.
-- Les sorties de l'Accueil en 4:1 : seulement le Rayon 1 à droite, ou d'autres passages ?
+- Disposition réaliste (vraie allée centrale, rayons de chaque côté), ou plan libre ?
+- La caméra de l'allée centrale : elle regarde les rayons de face, ou elle longe l'allée ?
+- L'accueil donne-t-il aussi sur l'allée, ou seulement sur le Rayon 1 ?
+- Où est Chad Prot' ?
+- Les tailles de l'allée, de Frais & Surgelés, du Bricolage et des caisses.

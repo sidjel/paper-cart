@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1757 574">
+<style>
+.ok{fill:#f3e6c8;stroke:#5a4630;stroke-width:2}
+.new{fill:#fbf6ea;stroke:#8a7a60;stroke-width:2;stroke-dasharray:8 5}
+.res{fill:#e8e2d8;stroke:#7a7068;stroke-width:2;stroke-dasharray:3 4}
+.gond{fill:#b9a88a}
+.arch{fill:#f3e6c8}
+.p{stroke:#2f9a4a;stroke-width:7}
+.pn{stroke:#2f9a4a;stroke-width:7;stroke-dasharray:6 4}
+.shut{stroke:#d08a20;stroke-width:7;stroke-dasharray:4 3}
+.stop{stroke:#c23a2a;stroke-width:7}
+.ev{fill:#3a5fb0;stroke:#fff;stroke-width:2}
+text{font-family:Segoe UI,Arial,sans-serif}
+.n{font-size:15px;font-weight:700;fill:#3b2e20}
+.n2{font-size:13px;font-weight:700;fill:#5a524a}
+.nv{font-size:12px;font-weight:700;fill:#3b2e20}
+.s{font-size:11px;fill:#5a4630}
+.sr{font-size:11px;fill:#c23a2a}
+.sw{font-size:10px;fill:#2f7a3a}
+.s2{font-size:11px;fill:#7a6040;font-style:italic}
+.evt{font-size:12px;font-weight:600;fill:#1e3a78}
+.cam{font-size:11px;fill:#666}
+.title{font-size:20px;font-weight:700;fill:#3b2e20}
+.lg{font-size:12px;fill:#333}</style>
+<rect width="100%" height="100%" fill="#fffdf8"/>
+<text x="30" y="34" class="title">Maxi-Gouffre — Acte I, plan du magasin (premier jet, séance 118)</text>
+<rect x="30" y="361" width="604.8" height="63.0" class="ok"/>
+<rect x="634.8" y="289.6" width="504.0" height="134.4" class="ok"/>
+<rect x="634.8" y="268.6" width="504.0" height="21.0" class="gond"/>
+<rect x="634.8" y="202.8" width="504.0" height="65.8" class="ok"/>
+<rect x="1138.8" y="123" width="84.0" height="301.0" class="new"/>
+<rect x="1222.8" y="289.6" width="504.0" height="134.4" class="new"/>
+<rect x="1222.8" y="268.6" width="504.0" height="21.0" class="gond"/>
+<rect x="1222.8" y="202.8" width="504.0" height="65.8" class="new"/>
+<rect x="1052" y="69.8" width="257.6" height="53.2" class="new"/>
+<rect x="856" y="123" width="161.0" height="58.8" class="res"/>
+<line x1="634.8" y1="424" x2="634.8" y2="361" class="p"/>
+<rect x="894.5" y="268.6" width="49.0" height="21.0" class="arch"/>
+<line x1="894.5" y1="289.6" x2="943.5" y2="289.6" class="p"/>
+<line x1="894.5" y1="268.6" x2="943.5" y2="268.6" class="p"/>
+<line x1="907.8" y1="202.8" x2="955.4" y2="202.8" class="shut"/>
+<line x1="275" y1="361" x2="333.8" y2="361" class="stop"/>
+<line x1="1138.8" y1="396" x2="1138.8" y2="326" class="pn"/>
+<line x1="1138.8" y1="258.8" x2="1138.8" y2="212.6" class="pn"/>
+<line x1="1222.8" y1="396" x2="1222.8" y2="326" class="pn"/>
+<line x1="1222.8" y1="258.8" x2="1222.8" y2="212.6" class="pn"/>
+<line x1="1138.8" y1="123" x2="1222.8" y2="123" class="pn"/>
+<text x="332.4" y="391.8" class="n" text-anchor="middle">ACCUEIL</text>
+<text x="332.4" y="408.6" class="s" text-anchor="middle">4320 × 1080 (4:1, décidé) · sol 450</text>
+<text x="332.4" y="345.6" class="sr" text-anchor="middle">portes + portiques : sortie interdite</text>
+<text x="886.8" y="317.6" class="n" text-anchor="middle">RAYON 1</text>
+<text x="886.8" y="331.6" class="s" text-anchor="middle">Petit-déjeuner &amp; Épicerie · 3600 × 1080 · sol 960</text>
+<text x="760.8" y="358.2" class="s2" text-anchor="middle">« Les essentiels »</text>
+<text x="1012.8" y="358.2" class="s2" text-anchor="middle">« Les indispensables »</text>
+<text x="772" y="218.2" class="n" text-anchor="middle">RAYON 2</text>
+<text x="772" y="232.2" class="s" text-anchor="middle">Entretien &amp; Papier · 3600 × 1080 · sol 470</text>
+<text x="886.8" y="279.1" class="sw" text-anchor="middle">arche</text>
+<text x="1180.8" y="284" class="nv" text-anchor="middle">ALLÉE</text>
+<text x="1180.8" y="300.8" class="nv" text-anchor="middle">CENTRALE</text>
+<text x="1180.8" y="317.6" class="s" text-anchor="middle">≈ 2150 ❓</text>
+<text x="1474.8" y="326" class="n" text-anchor="middle">FRAIS &amp; SURGELÉS</text>
+<text x="1474.8" y="340" class="s" text-anchor="middle">frigos vitrés · taille ❓</text>
+<text x="1474.8" y="222.4" class="n" text-anchor="middle">BRICOLAGE</text>
+<text x="1474.8" y="236.4" class="s" text-anchor="middle">taille ❓</text>
+<text x="1248" y="90.8" class="n" text-anchor="middle">CAISSES</text>
+<text x="1248" y="106.2" class="s" text-anchor="middle">fausse sortie · taille ❓</text>
+<text x="936.5" y="145.4" class="n2" text-anchor="middle">RÉSERVE</text>
+<text x="936.5" y="159.4" class="s" text-anchor="middle">(Acte II)</text>
+<circle cx="51" cy="376.4" r="8" class="ev"/><text x="63" y="380.4" class="evt">① Scanette</text>
+<circle cx="513" cy="376.4" r="8" class="ev"/><text x="525" y="380.4" class="evt">② chariot</text>
+<circle cx="660" cy="401.6" r="8" class="ev"/><text x="672" y="405.6" class="evt">③ Mamie</text>
+<circle cx="940" cy="401.6" r="8" class="ev"/><text x="952" y="405.6" class="evt">④ Vieux Monsieur</text>
+<circle cx="912" cy="249" r="8" class="ev"/><text x="924" y="253" class="evt">⑤ rouleau</text>
+<circle cx="1010" cy="219.6" r="8" class="ev"/><text x="1022" y="223.6" class="evt">⑥ combat</text>
+<circle cx="1066" cy="81" r="8" class="ev"/><text x="1078" y="85" class="evt">⑦ Kévin</text>
+<circle cx="1556" cy="253.2" r="8" class="ev"/><text x="1568" y="257.2" class="evt">⑧ burette</text>
+<text x="332.4" y="442.2" class="cam" text-anchor="middle">▲ caméra : on regarde vers le nord</text>
+<text x="886.8" y="442.2" class="cam" text-anchor="middle">▲ caméra</text>
+<text x="1474.8" y="442.2" class="cam" text-anchor="middle">▲ caméra</text>
+<text x="1180.8" y="442.2" class="cam" text-anchor="middle">caméra ❓</text>
+<rect x="30" y="482" width="26" height="16" class="ok"/><text x="64" y="495" class="lg">Lieu qui existe dans le jeu</text><rect x="290" y="482" width="26" height="16" class="new"/><text x="324" y="495" class="lg">Lieu proposé (taille ❓)</text><rect x="550" y="482" width="26" height="16" class="res"/><text x="584" y="495" class="lg">Acte II</text><line x1="30" y1="522" x2="56" y2="522" class="p"/><text x="64" y="526" class="lg">Passage qui existe</text><line x1="290" y1="522" x2="316" y2="522" class="pn"/><text x="324" y="526" class="lg">Passage proposé</text><line x1="550" y1="522" x2="576" y2="522" class="shut"/><text x="584" y="526" class="lg">Passage fermé (Réserve)</text><line x1="810" y1="522" x2="836" y2="522" class="stop"/><text x="844" y="526" class="lg">Sortie interdite (portiques)</text><text x="30" y="556" class="lg">Vu du dessus, nord en haut, à l'échelle : largeur d'une boîte = largeur du lieu dans le jeu ; hauteur = profondeur du sol où l'on marche. Bande gris-brun = gondole (étagère).</text>
+</svg>
