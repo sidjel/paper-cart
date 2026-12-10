@@ -37,6 +37,6 @@
 | **Réserve** (Acte II) | ❓ | arche fermée du Rayon 2 | coulisses après la Révélation |
 
 ## Questions ouvertes ❓
-- Les noms et les raisons des 6 rayons fermés, et lesquels s'ouvrent à l'Acte II.
+- Les noms et les raisons des 6 rayons fermés, et lesquels s'ouvrent à l'Acte II. À revoir avec le deck de cartes (séance 118, demande de l'auteur) : les rayons suivent les produits dont le jeu aura besoin.
 - Les tailles de Frais & Surgelés, du Bricolage et des caisses.
 - Avant les portiques, le héros peut-il passer sans Scanette ?
