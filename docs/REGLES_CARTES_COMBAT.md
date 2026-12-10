@@ -20,10 +20,9 @@
 4. **À potentiel de fusion** : fusionnables selon leurs propriétés ou à un stade précis.
 - Règle **Surgelé** 🧪 À TESTER : longtemps Frais, très brièvement Mûr, puis Pourri.
 
-## Déclenchement du vieillissement ❓ À DÉFINIR (avant B)
-- **A** : temps de jeu écoulé, hors menus et pauses (comme *Baten Kaitos*).
-- **B** : par actions de jeu ou cartes jouées.
-- **C** : hybride.
+## Déclenchement du vieillissement ✅ VALIDÉ (choix 1A de l'auteur, séance 120)
+- **Temps de jeu passé à explorer** (comme *Baten Kaitos*) ; horloge arrêtée en combat, menus, pauses et dialogues : une carte ne change **jamais de stade en plein combat** (sinon tout pourrirait en un ou deux combats, sans retour possible).
+- Remplace « Chaque carte jouée fait vieillir les autres » du texte d'origine du prototype B (`PROTOTYPES.md`). Durées : `COMBAT_PROPOSITION.md`.
 
 ## Réserve de cartes et de fusions 🧪 À TESTER
 Reprise de `docs/archive/maxi-gouffre-GAME_DESIGN.md` §7.3 et §7.4. **Effets de plateau et puissances à réécrire** pour le face à face avant de coder B (ici : noms des stades et notes seulement).
@@ -58,7 +57,7 @@ Reprise de `docs/archive/maxi-gouffre-GAME_DESIGN.md` §7.3 et §7.4. **Effets d
 ## Technique du combat 🧪 À TESTER (prototype B ; noté séance 64)
 - Le combat se joue **dans le décor déjà chargé** (aucun rechargement de lieu) ; la caméra cadre le duel ; marche, scan et animations d'ambiance sont en pause.
 - Les cartes en main utilisent des **emplacements préparés et réutilisés**, jamais recréés à chaque pioche.
-- Le vieillissement n'avance **jamais en temps réel** ni pendant un menu ou une pause, quel que soit le déclenchement choisi (❓ le déclenchement reste à décider par l'auteur).
+- Le vieillissement avance avec le **temps de jeu** (pas fixe de la boucle), **jamais avec l'horloge réelle** (onglet caché, appareil en veille) ; figé en combat, menus, pauses et dialogues (✅ séance 120).
 - Une carte qui change de stade est signalée (animation, son court) et **ne change jamais pendant qu'on la sélectionne**.
 - Les combos et recettes sont **dans les données**, jamais écrits dans le code.
 
