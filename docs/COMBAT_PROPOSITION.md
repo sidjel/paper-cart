@@ -1,6 +1,7 @@
 # Prototype B — Proposition de règles du combat (à valider)
 
 > Proposition de Claude, séance 120 (v2, après les choix 1A et 2A de l'auteur). Tout est 🧪 À TESTER sauf mention ✅. Une fois validée, elle sera versée dans `REGLES_CARTES_COMBAT.md` et ce fichier sera supprimé. Toutes les valeurs seront réglables dans ⚙ ; une simulation de centaines de combats aidera à les régler.
+> ⚠️ **À retrier** (séance 120) : l'auteur a fait de *Baten Kaitos* l'unique référence (`REFERENCE_BATEN_KAITOS.md`) ; cette proposition sera revue point par point après le tri.
 > Question du prototype : **est-ce fun de faire pourrir ses cartes et de les lancer ?**
 
 ## Vieillissement ✅ choix 1A de l'auteur (séance 120)
