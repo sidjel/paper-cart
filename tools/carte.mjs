@@ -1,12 +1,10 @@
-// Usage : node tools/carte.mjs actuel docs/carte-acte1.svg
-//         node tools/carte.mjs realiste docs/carte-acte1-realiste.svg
+// Usage : node tools/carte.mjs docs/carte-acte1.svg
 // Plan vu du dessus de l'Acte I, à l'échelle (1 unité du jeu = S px). Nord en haut.
 // Tailles des lieux existants relevées dans src/data/places/ (largeur de la scène, profondeur du sol où l'on marche).
 import { writeFileSync } from 'node:fs';
-const [variant, file] = process.argv.slice(2);
+const [file] = process.argv.slice(2);
 const S = 0.14, M = 30, TOP = 60;
 const out = [];
-let W = 0, H = 0;
 const X = (x) => +(M + x * S).toFixed(1);
 const Y = (y) => +(TOP + (H - y) * S).toFixed(1);
 const rect = (x, y, w, h, cls) => out.push(`<rect x="${X(x)}" y="${Y(y + h)}" width="${(w * S).toFixed(1)}" height="${(h * S).toFixed(1)}" class="${cls}"/>`);
@@ -40,44 +38,27 @@ const frais = (x0, y0) => {
   mark(x0 + 2380, y0 + 1220, '⑧ burette');
 };
 
-let title, notes;
-if (variant === 'actuel') {
-  W = 12120; H = 2600;
-  title = 'Acte I — A. disposition actuelle prolongée';
-  rect(0, 0, 4320, 450, 'ok');
-  text(2160, 230, 'ACCUEIL', 'n'); text(2160, 110, '4320 × 1080 (4:1, décidé) · sol 450', 's');
-  pass(1750, 450, 420, 'h', 'stop'); text(2160, 560, 'portiques au fond : sortie interdite', 'sr');
-  mark(150, 340, '① Scanette'); mark(3450, 340, '② chariot');
-  pass(4320, 0, 450, 'v', 'p');
-  rayons12(4320, 0, 'ok');
-  rect(7920, 0, 600, 2150, 'new');
-  text(8220, 1000, 'ALLÉE', 'nv'); text(8220, 880, 'CENTRALE', 'nv'); text(8220, 760, '≈ 2150 ❓', 's');
-  frais(8520, 0);
-  pass(7920, 200, 500, 'v', 'pn'); pass(7920, 1180, 330, 'v', 'pn');
-  pass(8520, 200, 500, 'v', 'pn'); pass(8520, 1180, 330, 'v', 'pn');
-  rect(7300, 2150, 1840, 380, 'new'); pass(7920, 2150, 600, 'h', 'pn');
-  text(8700, 2380, 'CAISSES', 'n'); text(8700, 2270, 'fausse sortie · taille ❓', 's'); mark(7400, 2450, '⑦ Kévin');
-  text(2160, -130, '▲ caméra : on regarde vers le nord', 'cam');
-  notes = 'Les portiques sont au fond de l\'accueil, et l\'on entre dans le Rayon 1 directement depuis l\'accueil.';
-} else {
-  W = 8520; H = 2800;
-  title = 'Acte I — B. disposition réaliste (proposée)';
-  rect(0, 0, 4320, 450, 'new');
-  text(2160, 230, 'ACCUEIL', 'n'); text(2160, 110, '4320 × 1080 (4:1) · sol 450', 's');
-  pass(0, 0, 450, 'v', 'stop'); out.push(`<text x="${X(0)}" y="${Y(-130)}" class="sr">portes du dehors : sortie interdite (agent)</text>`);
-  mark(400, 340, '① Scanette'); mark(2600, 340, '② chariot');
-  pass(4320, 0, 450, 'v', 'pq'); text(4320, -130, 'portiques : « bip »', 'sq');
-  rect(4320, 0, 600, 2330, 'new');
-  text(4620, 1250, 'ALLÉE', 'nv'); text(4620, 1130, 'CENTRALE', 'nv'); text(4620, 1010, '≈ 2330 ❓', 's');
-  rayons12(720, 600, 'ok');
-  pass(4320, 800, 500, 'v', 'pn'); pass(4320, 1780, 330, 'v', 'pn');   // bouts droits des rayons 1 et 2
-  frais(4920, 600);
-  pass(4920, 800, 500, 'v', 'pn'); pass(4920, 1780, 330, 'v', 'pn');
-  rect(3800, 2330, 1640, 380, 'new'); pass(4320, 2330, 600, 'h', 'pn');
-  text(4620, 2560, 'CAISSES', 'n'); text(4620, 2450, 'au bout : « de l\'autre côté »', 's'); mark(3900, 2620, '⑦ Kévin');
-  text(2160, 520, '(mur)', 's');
-  notes = 'Portes du dehors → accueil → portiques → allée centrale → rayons. Les rayons existants gardent leur intérieur ; seules leurs entrées changent (bout droit sur l\'allée).';
-}
+// Disposition réaliste (séance 118, choix 1A de l'auteur) : portes du dehors → accueil → portiques → allée centrale → rayons.
+const W = 8520, H = 2800;
+const title = 'Maxi-Gouffre — Acte I, plan du magasin (séance 118)';
+rect(0, 0, 4320, 450, 'new');
+text(2160, 230, 'ACCUEIL', 'n'); text(2160, 110, '4320 × 1080 (4:1) · sol 450', 's');
+pass(0, 0, 450, 'v', 'stop'); out.push(`<text x="${X(0)}" y="${Y(-130)}" class="sr">portes du dehors : sortie interdite (agent)</text>`);
+mark(400, 340, '① Scanette'); mark(2600, 340, '② chariot');
+pass(4320, 0, 450, 'v', 'pq'); text(4320, -130, 'portiques : « bip », il devient papier', 'sq');
+rect(4320, 0, 600, 2330, 'new');
+text(4620, 1250, 'ALLÉE', 'nv'); text(4620, 1130, 'CENTRALE', 'nv'); text(4620, 1010, '≈ 2330 ❓', 's');
+out.push(`<line x1="${X(4620)}" y1="${Y(150)}" x2="${X(4620)}" y2="${Y(800)}" class="camline"/><polygon points="${X(4620) - 7},${Y(760)} ${X(4620) + 7},${Y(760)} ${X(4620)},${Y(860)}" class="camhead"/>`);
+rayons12(720, 600, 'ok');
+pass(4320, 800, 500, 'v', 'pn'); pass(4320, 1780, 330, 'v', 'pn');   // bouts droits des rayons 1 et 2
+frais(4920, 600);
+pass(4920, 800, 500, 'v', 'pn'); pass(4920, 1780, 330, 'v', 'pn');
+rect(3800, 2330, 1640, 380, 'new'); pass(4320, 2330, 600, 'h', 'pn');
+text(4620, 2560, 'CAISSES', 'n'); text(4620, 2450, 'au bout : « de l’autre côté »', 's'); mark(3900, 2620, '⑦ Kévin');
+text(2160, 520, '(mur)', 's');
+text(2160, -260, '▲ caméra : regarde vers le nord, suit de gauche à droite', 'cam');
+out.push(`<text x="${X(4980)}" y="${Y(-260)}" class="cam">▲ allée : la caméra avance dans la profondeur (vers les caisses)</text>`);
+const notes = 'Les rayons existants gardent leur intérieur ; seules leurs entrées changent (bout droit sur l’allée). Rayons et Frais/Bricolage : caméra qui suit de gauche à droite.';
 
 const legendY = Math.round(TOP + H * S + 70);
 const css = `
@@ -91,6 +72,8 @@ const css = `
 .pq{stroke:#7a3ab0;stroke-width:7}
 .shut{stroke:#d08a20;stroke-width:7;stroke-dasharray:4 3}
 .stop{stroke:#c23a2a;stroke-width:7}
+.camline{stroke:#666;stroke-width:3;stroke-dasharray:6 4}
+.camhead{fill:#666}
 .ev{fill:#3a5fb0;stroke:#fff;stroke-width:2}
 text{font-family:Segoe UI,Arial,sans-serif}
 .n{font-size:15px;font-weight:700;fill:#3b2e20}

@@ -20,8 +20,8 @@
 - Ensemble, une personne entière : le joueur décide (où aller, quoi scanner, quelle carte jouer), le héros vit et réagit. D'où ses apartés : il demande où aller, s'inquiète, conteste parfois.
 - Le **relief** explique surtout le visuel : c'est ce qui manque au héros quand il pivote et devient presque invisible de profil.
 
-## La mémoire du héros ✅ VALIDÉ (séance 34)
-- Il se souvient de tout **jusqu'aux portes automatiques** du Maxi-Gouffre.
+## La mémoire du héros ✅ VALIDÉ (séance 34 ; lieu revu séance 118)
+- Il se souvient de tout **jusqu'aux portiques de sécurité**, juste après l'accueil (séance 118, choix 1B de l'auteur ; remplace « jusqu'aux portes automatiques » de la séance 34).
 - Pas du **moment précis où il a été aplati** : à cet instant il perdait son Épaisseur, donc son **regard** (la partie qui voit et comprend). Il a vécu ce moment sans pouvoir le « voir ».
 - **Pas d'amnésie complète.**
 
@@ -59,15 +59,15 @@ Structure ✅ VALIDÉ · fin mot de l'histoire ❓ À DÉFINIR.
 
 ## L'accueil, un lieu à part ✅ VALIDÉ (séance 37 ; A6 construite et validée temporairement `379f554`)
 - Distinct du premier rayon (`src/data/places/accueil.json`, où la partie commence) : grand hall d'entrée, portes automatiques, **portiques de sécurité**, **agent de sécurité**, présentoir de Scanettes et de paniers, **comptoir** d'échange panier → chariot. Un **point de retour** du joueur.
-- ❓ À DÉFINIR : c'est en passant le portique que le héros est **scanné par le magasin et aplati** (enregistré comme un article) ; le « bip » du portique serait le **dernier son** dont il se souvient avant son trou de mémoire.
+- ✅ VALIDÉ (séance 118, choix 1B) : c'est en passant les portiques, **après l'accueil**, que le héros est **scanné par le magasin et aplati** (enregistré comme un article) ; le « bip » est le **dernier son** dont il se souvient avant son trou de mémoire. Le moment se joue **en direct** : avant les portiques, il n'a **ni liseré blanc ni retournement de feuille**. 🧪 Mise en scène au bip : figé, écrasé un instant, le liseré se dessine, premier retournement de feuille, puis « pourquoi je me sens si plat ? ». Disposition des lieux : `CARTE.md`.
 
 ## L'intro du jeu 🧪 À TESTER (séance 43, textes [TEMP] dans `src/data/intro.json`)
-- Aucun personnage en 3D : le héros apparaît directement en papier. Écran noir, texte blanc ligne par ligne, des sons : **pluie réaliste CC0** (`public/audio/pluie-intro.mp3`), portes qui coulissent, « ding ». Toucher : ligne suivante ; « Passer » ; puis fondu sur le hall **ensoleillé** (anomalie Backrooms : dehors dans l'intro il pleuvait des cordes de nuit, mais derrière les vitres du Maxi-Gouffre il fait grand soleil, et le héros s'en étonne).
-- Puis le narrateur : « Bienvenue au Maxi-Gouffre. Nous avons pris la liberté d'optimiser votre format. » (piste : le « bip » du portique de sécurité juste avant, voir « L'accueil, un lieu à part »)
+- Aucun personnage dessiné en 3D : à l'accueil, avant les portiques, il n'a simplement pas encore les signes du papier (séance 118, voir « L'accueil, un lieu à part »). Écran noir, texte blanc ligne par ligne, des sons : **pluie réaliste CC0** (`public/audio/pluie-intro.mp3`), portes qui coulissent, « ding ». Toucher : ligne suivante ; « Passer » ; puis fondu sur le hall **ensoleillé** (anomalie Backrooms : dehors dans l'intro il pleuvait des cordes de nuit, mais derrière les vitres du Maxi-Gouffre il fait grand soleil, et le héros s'en étonne).
+- Puis le narrateur : « Bienvenue au Maxi-Gouffre. Nous avons pris la liberté d'optimiser votre format. » (✅ séance 118 : juste après le « bip » des portiques, voir « L'accueil, un lieu à part »)
 - 🧪 **Arrivée** (séance 43) : annonce, puis 4 pensées du héros (le trou de mémoire, « pourquoi je me sens si plat ? », l'objectif : la Caisse Finale puis rentrer, « il me manque quelque chose… on me regarde. D'en haut. »).
 - **Première rencontre** ✅ VALIDÉ (séances 44 à 47) : après la **première carte**, jamais manquée ni interrompue, relisible (historique). Mise en scène 🧪 : il s'avance au milieu de l'écran en deux temps (« Hum ?… » à mi-chemin) ; bords violets ondulés, interface effacée (flou réel en option, coûteux).
 - Déroulé 🧪 [TEMP] : il sent une présence, se sent plat, « Qui es-tu ? » → **le joueur répond sans choix** (✅ ni bulle ni cadre : l'écran parle, mots violets en bas) → **il propose un nom** (✅ « Épaisseur » par défaut ; propositions dans `src/data/joueur.json` ou nom tapé ; changeable dans Options → Jeu) → seulement alors un choix (« On trouve la sortie ensemble ? »).
-- La scène de l'aplatissement est révélée plus tard (pendant la Révélation ?), en quelques dessins : le héros a d'abord du volume, puis il est plaqué à plat.
+- La scène de l'aplatissement est révélée plus tard (pendant la Révélation ?), en quelques dessins : le héros a d'abord du volume, puis il est plaqué à plat. ❓ Séance 118 : le bip se joue désormais en direct ; garder en plus ces dessins à la Révélation ?
 
 ## Gags d'intro 🧪 À TESTER
 - Bouton « Jouer » qui fuit 3 fois ; formulaire absurde d'entrée **sans donnée personnelle réelle** (nom de produit, catégorie commerciale, date de péremption estimée, valeur marchande).
