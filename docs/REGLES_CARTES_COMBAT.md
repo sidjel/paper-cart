@@ -2,6 +2,7 @@
 
 > Lire seulement pour B et C (combat, vieillissement, combos). Balises : ✅ VALIDÉ · 🧪 À TESTER · ❓ À DÉFINIR · [TEMP] provisoire.
 > Avant de coder B : une page de règles exactes et 12 cartes de départ, à faire valider (`PROTOTYPES.md`).
+> **Proposition en attente de validation (séance 120)** : `COMBAT_PROPOSITION.md` (règles exactes, 12 cartes de départ, la Cliente pressée).
 
 ## Combat face à face ✅ VALIDÉ (prototype B)
 - **Abandon de l'ancien plateau 5×2** de Maxi-Gouffre.
