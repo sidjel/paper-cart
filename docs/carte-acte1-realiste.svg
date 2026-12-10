@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1253 618">
+<style>
+.ok{fill:#f3e6c8;stroke:#5a4630;stroke-width:2}
+.new{fill:#fbf6ea;stroke:#8a7a60;stroke-width:2;stroke-dasharray:8 5}
+.res{fill:#e8e2d8;stroke:#7a7068;stroke-width:2;stroke-dasharray:3 4}
+.gond{fill:#b9a88a}
+.arch{fill:#f3e6c8}
+.p{stroke:#2f9a4a;stroke-width:7}
+.pn{stroke:#2f9a4a;stroke-width:7;stroke-dasharray:6 4}
+.pq{stroke:#7a3ab0;stroke-width:7}
+.shut{stroke:#d08a20;stroke-width:7;stroke-dasharray:4 3}
+.stop{stroke:#c23a2a;stroke-width:7}
+.ev{fill:#3a5fb0;stroke:#fff;stroke-width:2}
+text{font-family:Segoe UI,Arial,sans-serif}
+.n{font-size:15px;font-weight:700;fill:#3b2e20}
+.n2{font-size:13px;font-weight:700;fill:#5a524a}
+.nv{font-size:12px;font-weight:700;fill:#3b2e20}
+.s{font-size:11px;fill:#5a4630}
+.sr{font-size:11px;fill:#c23a2a}
+.sq{font-size:11px;fill:#7a3ab0}
+.sw{font-size:10px;fill:#2f7a3a}
+.s2{font-size:11px;fill:#7a6040;font-style:italic}
+.evt{font-size:12px;font-weight:600;fill:#1e3a78}
+.cam{font-size:11px;fill:#666}
+.title{font-size:20px;font-weight:700;fill:#3b2e20}
+.lg{font-size:12px;fill:#333}</style>
+<rect width="100%" height="100%" fill="#fffdf8"/>
+<text x="30" y="34" class="title">Acte I — B. disposition réaliste (proposée)</text>
+<rect x="30" y="389" width="604.8" height="63.0" class="new"/>
+<text x="332.4" y="419.8" class="n" text-anchor="middle">ACCUEIL</text>
+<text x="332.4" y="436.6" class="s" text-anchor="middle">4320 × 1080 (4:1) · sol 450</text>
+<line x1="30" y1="452" x2="30" y2="389" class="stop"/>
+<text x="30" y="470.2" class="sr">portes du dehors : sortie interdite (agent)</text>
+<circle cx="86" cy="404.4" r="8" class="ev"/><text x="98" y="408.4" class="evt">① Scanette</text>
+<circle cx="394" cy="404.4" r="8" class="ev"/><text x="406" y="408.4" class="evt">② chariot</text>
+<line x1="634.8" y1="452" x2="634.8" y2="389" class="pq"/>
+<text x="634.8" y="470.2" class="sq" text-anchor="middle">portiques : « bip »</text>
+<rect x="634.8" y="125.8" width="84.0" height="326.2" class="new"/>
+<text x="676.8" y="277" class="nv" text-anchor="middle">ALLÉE</text>
+<text x="676.8" y="293.8" class="nv" text-anchor="middle">CENTRALE</text>
+<text x="676.8" y="310.6" class="s" text-anchor="middle">≈ 2330 ❓</text>
+<rect x="130.8" y="233.6" width="504.0" height="134.4" class="ok"/>
+<rect x="130.8" y="212.6" width="504.0" height="21.0" class="gond"/>
+<rect x="130.8" y="146.8" width="504.0" height="65.8" class="ok"/>
+<rect x="390.5" y="212.6" width="49.0" height="21.0" class="arch"/>
+<line x1="390.5" y1="233.6" x2="439.5" y2="233.6" class="p"/>
+<line x1="390.5" y1="212.6" x2="439.5" y2="212.6" class="p"/>
+<line x1="403.8" y1="146.8" x2="451.4" y2="146.8" class="shut"/>
+<text x="382.8" y="261.6" class="n" text-anchor="middle">RAYON 1</text>
+<text x="382.8" y="275.6" class="s" text-anchor="middle">Petit-déjeuner &amp; Épicerie · 3600 × 1080 · sol 960</text>
+<text x="256.8" y="302.2" class="s2" text-anchor="middle">« Les essentiels »</text>
+<text x="508.8" y="302.2" class="s2" text-anchor="middle">« Les indispensables »</text>
+<text x="268" y="162.2" class="n" text-anchor="middle">RAYON 2</text>
+<text x="268" y="176.2" class="s" text-anchor="middle">Entretien &amp; Papier · 3600 × 1080 · sol 470</text>
+<text x="415" y="223.1" class="sw" text-anchor="middle">arche</text>
+<circle cx="156" cy="345.6" r="8" class="ev"/><text x="168" y="349.6" class="evt">③ Mamie</text>
+<circle cx="436" cy="345.6" r="8" class="ev"/><text x="448" y="349.6" class="evt">④ Vieux Monsieur</text>
+<circle cx="408" cy="193" r="8" class="ev"/><text x="420" y="197" class="evt">⑤ rouleau</text>
+<circle cx="506" cy="163.6" r="8" class="ev"/><text x="518" y="167.6" class="evt">⑥ combat</text>
+<rect x="352" y="67" width="161.0" height="58.8" class="res"/>
+<text x="432.5" y="89.4" class="n2" text-anchor="middle">RÉSERVE</text>
+<text x="432.5" y="103.4" class="s" text-anchor="middle">(Acte II)</text>
+<line x1="634.8" y1="340" x2="634.8" y2="270" class="pn"/>
+<line x1="634.8" y1="202.8" x2="634.8" y2="156.6" class="pn"/>
+<rect x="718.8" y="233.6" width="504.0" height="134.4" class="new"/>
+<rect x="718.8" y="212.6" width="504.0" height="21.0" class="gond"/>
+<rect x="718.8" y="146.8" width="504.0" height="65.8" class="new"/>
+<text x="970.8" y="270" class="n" text-anchor="middle">FRAIS &amp; SURGELÉS</text>
+<text x="970.8" y="284" class="s" text-anchor="middle">frigos vitrés · taille ❓</text>
+<circle cx="802.8" cy="340" r="8" class="ev"/><text x="814.8" y="344" class="evt">⑨ Chad Prot'</text>
+<text x="970.8" y="166.4" class="n" text-anchor="middle">BRICOLAGE</text>
+<text x="970.8" y="180.4" class="s" text-anchor="middle">taille ❓</text>
+<circle cx="1052" cy="197.2" r="8" class="ev"/><text x="1064" y="201.2" class="evt">⑧ burette</text>
+<line x1="718.8" y1="340" x2="718.8" y2="270" class="pn"/>
+<line x1="718.8" y1="202.8" x2="718.8" y2="156.6" class="pn"/>
+<rect x="562" y="72.6" width="229.6" height="53.2" class="new"/>
+<line x1="634.8" y1="125.8" x2="718.8" y2="125.8" class="pn"/>
+<text x="676.8" y="93.6" class="n" text-anchor="middle">CAISSES</text>
+<text x="676.8" y="109" class="s" text-anchor="middle">au bout : « de l'autre côté »</text>
+<circle cx="576" cy="85.2" r="8" class="ev"/><text x="588" y="89.2" class="evt">⑦ Kévin</text>
+<text x="332.4" y="379.2" class="s" text-anchor="middle">(mur)</text>
+<rect x="30" y="510" width="26" height="16" class="ok"/><text x="64" y="523" class="lg">Lieu qui existe (intérieur)</text><rect x="270" y="510" width="26" height="16" class="new"/><text x="304" y="523" class="lg">Lieu à faire ou à refaire</text><rect x="510" y="510" width="26" height="16" class="res"/><text x="544" y="523" class="lg">Acte II</text><line x1="30" y1="550" x2="56" y2="550" class="p"/><text x="64" y="554" class="lg">Passage qui existe</text><line x1="270" y1="550" x2="296" y2="550" class="pn"/><text x="304" y="554" class="lg">Passage proposé</text><line x1="510" y1="550" x2="536" y2="550" class="shut"/><text x="544" y="554" class="lg">Réserve (fermée)</text><line x1="750" y1="550" x2="776" y2="550" class="stop"/><text x="784" y="554" class="lg">Sortie interdite</text><text x="30" y="582" class="lg">Portes du dehors → accueil → portiques → allée centrale → rayons. Les rayons existants gardent leur intérieur ; seules leurs entrées changent (bout droit sur l'allée).</text><text x="30" y="602" class="lg">Vu du dessus, nord en haut, à l'échelle : largeur d'une boîte = largeur du lieu ; hauteur = profondeur du sol. Bande gris-brun = gondole.</text>
+</svg>

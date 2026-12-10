@@ -3,13 +3,19 @@
 > La liste des lieux, leurs liens, ce qu'on y fait et leur taille. On la fait **avant** de générer les images d'un lieu (séance 118, choix 1A, 2A et 3A de l'auteur).
 > Balises : ✅ VALIDÉ · 🧪 À TESTER · ❓ À DÉFINIR · [TEMP] provisoire.
 
-## Plan de l'Acte I (premier jet)
+## Plan de l'Acte I (premier jet) : deux dispositions à comparer ❓
 
-![Plan de l'Acte I](carte-acte1.svg)
+**A. Disposition actuelle prolongée** (portiques au fond de l'accueil, Rayon 1 juste après l'accueil) :
+
+![Plan A](carte-acte1.svg)
+
+**B. Disposition réaliste** (portes du dehors → accueil → portiques → allée centrale → rayons ; l'intérieur des rayons existants ne change pas, seules leurs entrées bougent) :
+
+![Plan B](carte-acte1-realiste.svg)
 
 - **Comment le lire** : vu du dessus, nord en haut, **à l'échelle**. La largeur d'une boîte est la largeur du lieu dans le jeu (l'écran en montre 1920) ; sa hauteur est la profondeur du sol où l'on marche. Trait plein : existe dans le jeu ; pointillés : proposé. La caméra de chaque lieu regarde vers le nord.
 - **Passages** : vert = passage (plein : existe ; pointillé : proposé) ; orange = arche de la Réserve, fermée ; rouge = portes et portiques, sortie interdite.
-- Le plan est fabriqué par `tools/carte.mjs` (tailles relevées dans `src/data/places/`) ; il sera refait à chaque changement.
+- Le plan est fabriqué par `tools/carte.mjs` (`node tools/carte.mjs actuel|realiste <fichier.svg>`, tailles relevées dans `src/data/places/`) ; il sera refait à chaque changement.
 
 ## Décisions de l'auteur (séance 118)
 - ✅ (1A) **Un hall central** : une allée centrale d'où partent les rayons ; on y repasse souvent (pratique pour garer et retrouver le chariot).
@@ -34,5 +40,5 @@
 - Disposition réaliste (vraie allée centrale, rayons de chaque côté), ou plan libre ?
 - La caméra de l'allée centrale : elle regarde les rayons de face, ou elle longe l'allée ?
 - L'accueil donne-t-il aussi sur l'allée, ou seulement sur le Rayon 1 ?
-- Où est Chad Prot' ?
+- ✅ (4A, séance 118) Chad Prot' est à Frais & Surgelés, devant les protéines et les steaks.
 - Les tailles de l'allée, de Frais & Surgelés, du Bricolage et des caisses.
