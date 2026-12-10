@@ -18,7 +18,8 @@
     "build:npc": "node tools/build_npc_spritesheet.mjs",
     "check:spritesheet": "node tools/check_spritesheet.mjs",
     "build:props": "node tools/build_props.mjs",
-    "measure:gait": "node tools/measure_gait.mjs"
+    "measure:gait": "node tools/measure_gait.mjs",
+    "carte": "node tools/carte.mjs docs/carte-acte1.svg"
   },
   "dependencies": {
     "pixi.js": "^8.23.0"

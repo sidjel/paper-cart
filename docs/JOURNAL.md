@@ -19,6 +19,40 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 118 (suite, Claude) — 09–10/12/2026 — Même marche partout, calques Nano Banana 3, carte de l'Acte I
+
+**Ce qui est jouable et changé maintenant** :
+- **Même marche dans toutes les directions** (choix 1A de l'auteur) : le héros et la mamie vont aussi vite vers le fond que sur les côtés (`walk.depthFactor` et `mamie.depthFactor` à 1). Contrôles : `tests/unit/data.test.js` et `tests/e2e/cadence.spec.js` (marche réelle dans les 8 directions dans la salle de test, temps limite 60 s). Commits `6365c17`, `3fc9d0a`, `58207a1`, `aef0c27` (déjà en ligne).
+- **Docs des outils d'IA** : découpage d'une image en calques avec Nano Banana 3 (`tools/docs-ia/nano-banana.md`) : fond **Auto**, format PNG/JPEG seulement par l'API, citations de la doc.
+- **Essai du nouvel accueil** (dossier `C:\Paper Cart - essai-accueil`, branche `essai/nouvel-accueil`, commit `f9b574e`, **pas en ligne**, gardé en parallèle de `main` à la demande de l'auteur) : hall en 4 plans découpés par Nano Banana 3 (ciel, paysage, hall, plante), ciel et plante en parallaxe ; mode « calques » de `tools/build_props.mjs` (rognage à alpha ≥ 16, érosion du liseré clair).
+- **Carte de l'Acte I** (nouveau `docs/CARTE.md`, plan à l'échelle `docs/carte-acte1.svg` fabriqué par `npm run carte`) : disposition réaliste portes du dehors → accueil → portiques → allée centrale (caméra en profondeur) → rayons ; 10 rayons visibles dont 4 ouverts ; caisses au bout. Le jeu ne change pas encore.
+- **Prompts** (dans `_assets_stock/`, hors Git) : héros v3 (marche sans les mains dans les poches, arrêt puis mains dans les poches et respiration, choix 2C), calques de l'accueil, séparation ciel et nuages en 6 calques.
+- **Ménage** : essai « livre animé » (`essai/pop-up-papier`, 14 fichiers jamais commités) supprimé à la demande de l'auteur ; `C:\Paper Cart` (vide) supprimé par l'auteur.
+
+**Décisions de l'auteur** (détail : `docs/CARTE.md`, `docs/HISTOIRE.md`) :
+- Accueil en 4:1, à obtenir en prolongeant le hall actuel (1A 2A) ; carte avant toute nouvelle image (1A 2A 3A).
+- Hall central, 5 ou 6 lieux à l'Acte I, Vieux Monsieur mort aux huiles du Rayon 1, premier combat au Rayon 2 pour le dernier rouleau, caisses au bout de l'allée avec Kévin, Chad Prot' à Frais & Surgelés.
+- Disposition réaliste avec bizarreries justifiées ; **le héros devient papier en passant les portiques, en direct** (remplace « mémoire jusqu'aux portes automatiques » de la séance 34) ; repasser les portiques ne rend pas l'épaisseur (« Article déjà enregistré. » puis « Hein ?! Toujours plat ?… » et un regard vers l'écran).
+- Caméra en profondeur dans l'allée centrale ; 10 rayons visibles dont 6 fermés, chacun pour sa raison, à revoir avec le deck de cartes ; certains s'ouvriront à l'Acte II.
+- Pas de Scanette, pas de passage : le narrateur arrête le héros (2A).
+
+**Ce qui a été vérifié, et comment** :
+- `npm test` : 44 fichiers, **394 tests verts**, Knip sans alerte (le nouvel outil `tools/carte.mjs` déclaré par le script `carte`).
+- `npm run build` : OK.
+- E2E `titre.spec.js` + `autodiag.spec.js` (`--reporter=dot`) : **13 réussis, 3 sautés, 0 échec**. Avant l'envoi de `aef0c27` : `mamie`, `cadence`, `titre`, `autodiag` : 26 réussis.
+- Plan de la carte : rendu vérifié dans le navigateur. Essai de l'accueil : QA visuelle `20261209202839-accueil-ciel` OK.
+- **Non vérifié** : rien de jouable n'a changé depuis `aef0c27` ; l'essai de l'accueil n'est pas en ligne.
+
+**Comment voir** : ouvrir `docs/CARTE.md` (le plan s'affiche) ; pour l'essai de l'accueil, lancer le serveur dans `C:\Paper Cart - essai-accueil`.
+
+**Décisions mineures prises seul** : la caméra des rayons et des autres lieux continue de suivre de gauche à droite ; noms et raisons des 6 rayons fermés [TEMP].
+
+**À préparer par l'auteur** : sauvegarde hors PC de `_assets_stock/` (nouveaux prompts et calques de l'accueil).
+
+**Proposition pour la séance suivante** : essai de la **caméra en profondeur** dans `essai-accueil`, sur une allée en formes grises (plan à valider avant de coder).
+
+**Serveur local & jeu en ligne** : PC `http://localhost:5173/` · Smartphone Wi-Fi `http://10.155.181.201:5173/` · En ligne : lien du commit poussé en fin de séance.
+
 ## Séance 118 — 08–09/12/2026 — Interaction et discussions avec la Mamie dans le Rayon 1 (validée)
 
 **Ce qui est jouable et changé maintenant** :

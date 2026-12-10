@@ -9,7 +9,7 @@
 
 - **Comment le lire** : vu du dessus, nord en haut, **à l'échelle**. La largeur d'une boîte est la largeur du lieu dans le jeu (l'écran en montre 1920) ; sa hauteur est la profondeur du sol où l'on marche. Trait plein : existe dans le jeu ; pointillés : à faire ou à refaire.
 - **Passages** : vert = passage (plein : existe ; pointillé : proposé) ; orange = arche de la Réserve, fermée ; gris foncé = rayon fermé ; violet = portiques (le « bip ») ; rouge = portes du dehors, sortie interdite.
-- Le plan est fabriqué par `tools/carte.mjs` (`node tools/carte.mjs docs/carte-acte1.svg`, tailles relevées dans `src/data/places/`) ; il sera refait à chaque changement.
+- Le plan est fabriqué par `tools/carte.mjs` (`npm run carte`, tailles relevées dans `src/data/places/`) ; il sera refait à chaque changement.
 
 ## Décisions de l'auteur (séance 118)
 - ✅ (1A) **Un hall central** : une allée centrale d'où partent les rayons ; on y repasse souvent (pratique pour garer et retrouver le chariot).
