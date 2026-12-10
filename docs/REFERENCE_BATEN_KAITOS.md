@@ -20,12 +20,14 @@
 - Ensuite, on choisit la carte suivante **pendant que l'attaque précédente s'exécute**, sinon le tour s'arrête.
 - **Combo** = nombre de cartes d'attaque par tour : **2 en classe 1, 9 en classe 6**.
 - Cartes **grisées** : défenses pendant une attaque, ou cartes dont la condition de place dans le combo (« ComboMax ») n'est pas remplie.
-- **Éléments opposés** dans un même combo (ex. feu puis eau) s'annulent, totalement ou en partie.
+- **Éléments opposés** dans un même combo (ex. feu puis eau) s'annulent, totalement ou en partie. ✔ 6 éléments en 3 paires : **feu/eau, vent/temps (chronos), lumière/ténèbres** (RPGFan) ; conseil : un seul élément par paire dans un deck.
+- Le temps pour enchaîner dépend de **la durée de l'animation** du personnage : court pour un personnage rapide, plus long pour la magie (RPGFan, Bear Wiseman).
 - Fin du tour : un écran de résultats (dégâts, défense de l'ennemi, Prizes, total).
 
 ## 3. Défense ✔ (guide §2.5)
 - Le héros visé ressort **la main qu'il avait à la fin de son tour** ; seules ses défenses (armures…) sont jouables.
-- **Quelques secondes** pour choisir la 1ʳᵉ défense, puis une défense **par coup ennemi**, tant que l'ennemi attaque. Coup raté = non paré, mais on continue sur les coups suivants.
+- **Quelques secondes** pour choisir la 1ʳᵉ défense, puis une défense **par coup ennemi**, tant que l'ennemi attaque. Coup raté = non paré, mais on continue sur les coups suivants. Les premiers coups sont souvent trop rapides (RPGFan).
+- Même sans carte pour chaque coup, la défense du personnage, l'élément et les Prizes réduisent les dégâts (RPGFan).
 - **Pour Paper Cart** : ❓ (les chronos contredisent « sans chrono » ✅ de `REGLES_CARTES_COMBAT.md`).
 
 ## 4. Nombres spirituels et Prizes ✔ (guide §2.5)
@@ -49,12 +51,19 @@
 | Avec 9 | 19 / −15 | 42 / −29 | 67 / −40 | 96 / −48 | 129 / −56 | 166 / −62 | 208 / −67 | — |
 
 ## 5. Classes, évolution des cartes, fusions, butin (autres sources, à confirmer par le guide)
-- Classe 1 : deck 20, main 3, combo 2, IT infini ✔. ? Classes 2 à 6 (premier texte : decks 30-60, mains 4-7, combos 3-9, IT 30 s à 5 s ; seuls le combo 9 de la classe 6 et « IT selon la classe » sont confirmés).
-- Cartes qui **changent avec le temps** ✔ (Wikipédia, LP Archive) : Lait Pow → Yaourt → Fromage, bananes qui noircissent, épée de feu qui refroidit en épée courte. ? durées, ? changement en plein combat. **Pour Paper Cart** : ✅ temps d'exploration, figé en combat (choix 1A).
-- **Cartes combinées en combat** pour en créer une nouvelle ✔ (Wikipédia : Concombre + Miel = Melon miel). ? le moment où on la reçoit.
-- Fin de combat ✔ (Wikipédia, LP Archive) : l'expérience s'applique **dans une église** (fleurs bleues) ; on prend **une seule** carte « à choisir », les cartes « gratuites » toutes. ? choix au nom seulement.
+- Classe 1 : deck 20, main 3, combo 2, IT infini ✔. ? Classes 2 à 6 (premier texte : decks 30-60, mains 4-7, combos 3-9, IT 30 s à 5 s ; seuls le combo 9 de la classe 6 et « IT selon la classe » sont confirmés). Classe plus haute = plus de cartes mais **moins de temps** ✔ (RPGFan). La classe monte avec des **objets spéciaux utilisés à l'église** ✔ (Bear Wiseman).
+- Cartes qui **changent avec le temps** ✔ (Wikipédia, LP Archive, RPGFan) : **la plupart** des cartes changent ; la nourriture pourrit puis moisit, alors qu'elle est **la principale source de soin** ; beaucoup d'objets finissent inutilisables. Exemples : Lait Pow → Yaourt → Fromage, bananes qui noircissent, épée de feu qui refroidit en épée courte. ? durées. Selon RPGFan, on peut **piocher en plein combat une carte qui a changé** (mauvaise surprise). **Pour Paper Cart** : ✅ temps d'exploration, figé en combat (choix 1A).
+- **SP Combos** ✔ (RPGFan, Bear Wiseman) : des cartes précises jouées **dans l'ordre, seules dans le combo**, créent une nouvelle carte, reçue **dans le butin de fin de combat**. Environ 141 recettes, certaines devinables, d'autres absurdes, quelques-unes données par des « recettes secrètes » trouvées dans le monde. Exemples : Bloc de glace puis Couteau à sculpter = Sculpture de glace ; Concombre + Miel = Melon miel.
+- Fin de combat ✔ : l'expérience se garde et s'applique **à l'église** (grande fleur aux points de sauvegarde), jusqu'à 10 niveaux d'un coup ; **une seule** carte de butin « à choisir » par combat, quel que soit le nombre d'ennemis ; les cartes « gratuites » toutes. Pas d'argent gagné en combat : on **vend les photos** des ennemis (carte appareil photo). ? choix au nom seulement.
+
+## 6. Critiques connues (à éviter ou à corriger dans Paper Cart)
+- Trop de **chance** (RPGFan) : main bloquée par des cartes injouables (que des armures quand on doit attaquer, ou l'inverse), aucun moyen de chercher une carte ni de défausser.
+- Faiblesses des boss jamais annoncées ; SP Combos introuvables sans guide, parfois obligatoires.
+- Temps de réaction inégal selon les personnages ; un seul deck par personnage, pas de decks de rechange.
+- Remaster 2023 : seul changement noté pour le combat, la possibilité de couper les rencontres.
 
 ## Sources
 - Guide GameFAQs n° 47134, §2.5 (texte collé par l'auteur ; site illisible en automatique).
+- [Critique RPGFan (2024, remaster Switch)](https://www.rpgfan.com/review/baten-kaitos-eternal-wings-and-the-lost-ocean-3/) · [Critique Bear Wiseman (remaster 2023)](https://www.bearwiseman.com/game-reviews/game-review-baten-kaitos-eternal-wings-and-the-lost-ocean-2023) · discussion GameFAQs n° 54328640 : illisible en automatique.
 - [Wikipédia (anglais), « Gameplay »](https://en.wikipedia.org/wiki/Baten_Kaitos:_Eternal_Wings_and_the_Lost_Ocean) · [LP Archive, parties 1, 2, 5](https://lparchive.org/Baten-Kaitos-Eternal-Wings-and-the-Lost-Ocean/) · [All The Tropes](https://allthetropes.org/wiki/Baten_Kaitos)
 - **Parties du guide encore utiles** : types de cartes (Magnus), classes et église, cartes qui changent avec le temps, combinaisons de cartes, butin de fin de combat.
