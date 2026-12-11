@@ -34,7 +34,8 @@
 - Chaque carte a **1 nombre** (début du jeu) puis **jusqu'à 4**, un par coin. Par défaut : celui du haut à droite ; le stick C permet d'en choisir un autre.
 - En attaque, le Prize **augmente** les dégâts (après la défense) ; en défense, il **réduit** les dégâts subis.
 - **Suite** : nombres **strictement** à la suite, croissants ou décroissants, sans carte en trop (1-2-3-4 oui ; 1-2-3-4-3 non). **Groupes** : chaque carte doit appartenir à un groupe (6-6-7-7-7 oui ; 6-6-7 rien).
-- ✘ Les pourcentages du premier texte étaient faux. Les vrais (attaque / défense ; « avec 9 » = groupe ou suite contenant des 9, plus fort) :
+- Plusieurs **groupes se cumulent** (ex. 2 paires) ; une **suite ne se cumule avec rien** (wiki Fandom, page « Prize » collée par l'auteur ✔).
+- ✘ Les pourcentages du premier texte étaient faux. Les vrais (attaque / défense ; « avec 9 » = groupe ou suite contenant des 9, plus fort) ; **le wiki donne les mêmes chiffres en attaque** ✔ ; en défense il diffère sur 2 cases (suite de 8 : −71 % ; 9→1 : −75 %), le guide paraît plus cohérent :
 
 | Groupe de N cartes identiques | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|
