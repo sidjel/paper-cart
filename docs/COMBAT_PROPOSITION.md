@@ -51,7 +51,7 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 ## L'ennemi : la Cliente pressée (forme provisoire)
 - **250 PV** ; le héros a **150 PV**. **Faible au Moisi** (×1,5), **résiste au Propre** (×0,5).
 - Ses coups (tirés à graine ; on n'en voit que le nombre et la couleur) : **Coup de cabas** (1 coup de 30, Contondant) ; **Rafale de coupons** (3 coups de 12, Sec) ; **Lingette désinfectante** (2 coups de 18, Propre, Liquide) ; **Charge de chariot** (1 coup de 45, Contondant).
-- Exemple de défense logique : contre la Lingette (Liquide), l'Éponge (Sec) pare le double.
+- Exemple de défense logique : la Lingette est **surtout Propre**, avec un peu de Liquide ; une armure de nature opposée à l'une des deux pare le double (Moisi contre Propre, Sec contre Liquide : l'Éponge).
 
 ## Recettes (B4) : dans l'ordre, seules dans le tour
 - Banane + Lait (aucun pourri) → **Milkshake Protéiné** (Soin 90 · Sucré, Liquide).
