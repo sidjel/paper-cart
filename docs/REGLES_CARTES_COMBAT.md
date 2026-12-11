@@ -12,7 +12,11 @@
 - (4B) Une carte jouée est **aussitôt remplacée** par la suivante du deck ; deck vide = **un tour perdu** pour remélanger ; option **« Passe »** : changer des cartes de sa main au prix de son tour.
 - (5A) **Le stade décide du type** de la carte (armure, soin, arme, arme lancée), donc du moment où l'on peut la jouer. Une carte pourrie mangée ferait mal : on la lance.
 - (6A) **Nombres de 1 à 9** = le **chiffre du prix** sur l'étiquette ; paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages.
-- (7A) **Éléments** qui s'annulent par paires dans un même tour ; les ennemis ont des faiblesses. ❓ **En révision** (séance 120) : une carte doit pouvoir avoir plusieurs natures (glacée et tranchante…), qui changent avec le stade ; une banane pourrie n'est pas « Sale » ni forcément « Sucrée » (moisi, acide, amer…).
+- (7A, revu : choix 1A 2A 3A 4A suivants) **Natures** (remplacent l'élément unique de *Baten Kaitos*) : chaque carte a **1 ou 2 natures**, en petites icônes, qui **changent avec le stade**. Le stade (âge) et la nature (goût, matière) sont deux choses différentes : un aliment pourri devient en général **Moisi**.
+  - **4 paires qui s'annulent** dans un même tour : **Chaud ↔ Glacé, Sucré ↔ Salé, Propre ↔ Moisi, Liquide ↔ Sec**.
+  - **7 natures sans contraire**, qui se cumulent : **Tranchant, Contondant, Électrique, Gras, Acide, Amer, Piquant**.
+  - Les ennemis ont des faiblesses et des résistances à des natures. **Électrique + Liquide** dans le même tour = **court-circuit** (bonus, prototype C).
+  - À part, des **familles d'ingrédients** pour les recettes seulement (Fruit, Viande, Laitage, Boulangerie, Végétal, Papier, Outil…) : une recette peut demander « n'importe quel fruit ».
 - (8B) À terme : **le héros seul, plus le chariot allié**, contre jusqu'à 3 ennemis (prototype B : 1 contre 1).
 - (9A) **Le contenant fait la classe** : le deck, c'est ce qu'on porte. **Panier à main = classe 2** (25 cartes, main de 4, 3 cartes par tour, choix 1B) ; chariot = classe 3 (30, 5, 4) ; puis des contenants plus grands. *(Règle la question de la séance 51 ; capacité [TEMP] du panier : 6 → 25.)*
 - (10A) **Points de fidélité** gagnés en combat, dépensés seulement à **la borne de l'accueil** (PV, attaque, défense).
