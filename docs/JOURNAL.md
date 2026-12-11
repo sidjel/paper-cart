@@ -19,6 +19,39 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120 (Claude) — 10–11/12/2026 — Règles du combat d'après *Baten Kaitos*, puis B1 : le premier duel de cartes
+
+**Ce qui est jouable et changé maintenant** :
+- **B1 — le duel** (lien `?depart=combat`, ou ⚙ → Départ → « Combat de cartes ») : le héros affronte la **Cliente pressée** au rayon 2 avec le **panier d'essai de 25 cartes** (stades mélangés, sans vieillissement). Main de 4 ; à son tour, **attaquer** (Arme, Lancer) **ou se soigner** (Soin), jusqu'à 3 cartes, chaque carte jouée **aussitôt remplacée** ; ou **Passe** (jeter des cartes, en piocher autant). Au tour de la Cliente, **chaque coup se pare** avec une Armure, ou « Encaisser ». On voit **le nombre de coups** qu'elle prépare (pastilles rouges), pas leur force. **Panier vide** : le tour suivant sert à remélanger (tour perdu). Poison (Bactérie, Sucre Toxique…) : dégâts pendant 3 tours. Victoire ou défaite, puis « Rejouer » / « Recommencer » / « Retour au rayon ».
+- **Les événements se montrent un par un** (chiffre qui saute, secousse, phrase), environ 0,7 s chacun ; un toucher, un clic ou l'action les fait défiler d'un coup (sans jouer aussi la carte touchée). Silhouette provisoire `[TEMP]` de la Cliente (papier découpé, en SVG) en attendant un dessin.
+- **Règles du combat** (commits `a3755b2` à `2c0dcee`) : référence vérifiée `docs/REFERENCE_BATEN_KAITOS.md` (sources, vrais pourcentages des Prizes, classes, recettes) ; tri validé dans `docs/REGLES_CARTES_COMBAT.md` (1C à 13A, panier = classe 2, natures en 4 paires Chaud ↔ Glacé, Sucré ↔ Salé, Propre ↔ Moisi, Liquide ↔ Sec + 7 libres) ; proposition v4 `docs/COMBAT_PROPOSITION.md` (validée pour B1) ; pilier 3 de `docs/VISION.md` (on voit le nombre de coups et leur couleur).
+- **Fichiers** : logique `src/core/combat.js` (tests `tests/unit/combat.test.js`), cartes et ennemi `src/data/combat.json`, écran `src/ui/combat.js`, état `combat` (`src/core/state.js`), simulation `tools/simulate_combat.mjs` (`npm run simulate:combat`, `tools/README.md` §8).
+
+**Chiffres réglés par la simulation** (3 000 combats, joueur automatique simple) : avec la Cliente à 250 PV et ses coups d'origine, **100 % de victoires** sans jamais être en danger (les armures paraient presque tout). Choisi : **400 PV et des coups deux fois plus forts** (cabas 60, coupons 3 × 24, lingette 2 × 36, chariot 90) → 84 % de victoires, 6 tours, le héros finit à 85 PV en moyenne. À recalculer en B2 (faiblesse au Moisi).
+
+**Réglages ajoutés (⚙, groupe « Combat »)** : PV du héros (150), cartes en main (4), cartes jouées par tour (3), PV des ennemis (× 1).
+
+**Ce qui a été vérifié, et comment** :
+- `npm test` : **405 tests verts**, Knip sans alerte. Logique du combat : 11 tests (main, sorte fixée par la 1re carte, remplacement immédiat, défense coup par coup, poison 3 tours, Passe, panier vide = tour perdu, victoire et défaite, données du panier).
+- E2E `tests/e2e/combat.spec.js` (PC et téléphone simulé, répétés 4 fois car le mélange change à chaque partie : 16/16) : un combat entier au clavier jusqu'au retour au rayon ; doigt (carte jouée et remplacée, parade au toucher) ; le toucher qui fait défiler ne joue pas aussi une carte ; manette simulée (croix et A).
+- Bug trouvé et corrigé pendant la séance : sur un bouton, Entrée déclenche le clic natif du bouton, qui ignorait le défilement des événements (le combat restait bloqué au clavier). Preuve : le test clavier échouait (400 appuis sans fin de combat), il passe depuis le correctif.
+- Série E2E complète en local (le changement touche la boucle et les entrées) : 157 réussis, 74 sautés, **2 échecs** dans `titre.spec.js` (le nom du nouveau départ contenait « Rayon 2 » et doublait le bouton cherché) → nom raccourci, puis `titre.spec.js`, `autodiag.spec.js`, `departs.spec.js` et `combat.spec.js` relancés : 25 réussis, 9 sautés, 0 échec.
+- QA visuelle (`src/style.css` + 3 captures du combat, Cas B) : lot `20261211091712-style-css`, verdict **KO** de l'inspecteur indépendant pour un seul défaut, **déjà là avant** : au début du rayon 2, la bulle d'aide « ZQSD, flèches ou clic pour marcher » cache le nom du panneau de sortie « ↓ RAYON 1 » (capture `jeu_rayon-2.png`). Les changements de `src/style.css` sont seulement ajoutés à la fin et limités à l'écran de combat (`.combat…`, `.card.stage-outil`) ; rien dans les 3 captures du combat. Défaut noté dans `docs/SUIVI.md`. **Livré avec accord explicite de l'auteur (`1A`).**
+- **Pas vérifié** : vraie manette, vrai téléphone, ressenti du rythme (0,7 s par événement) ; le panneau du navigateur intégré ne dessinait aucune image (fenêtre non visible) : les captures viennent des tests automatiques.
+
+**Comment tester** :
+1. PC : ouvrir le lien `?depart=combat` (ou F2 → Départ → « Combat de cartes »).
+2. Toucher ou cliquer les cartes (ou flèches + Entrée) ; « Frapper ! » pour valider moins de 3 cartes ; « Passe » si rien n'est jouable.
+3. Au tour de la Cliente, toucher une Armure pour chaque coup, ou « Encaisser ».
+4. Téléphone : même lien, au doigt.
+5. Changer les PV dans ⚙ → Combat si c'est trop dur ou trop facile.
+
+**Quoi essayer et à quoi faire attention** : est-ce lisible (quelle carte fait quoi) ? Le rythme des événements est-il trop lent ou trop rapide ? Gagner 8 fois sur 10 est-il le bon niveau pour la 1re ennemie ? Garder ses Armures pour la Charge de chariot (90) vaut-il le coup ?
+
+**Décisions mineures prises seul** : silhouette SVG provisoire de la Cliente ; « Retour » (Échap, B) n'annule que la Passe (on ne fuit pas un combat) ; pas de pause pendant le combat (rien n'y avance sans le joueur) ; pas de son nouveau ; les cartes sans image (Glaçons, outils) gardent la place de l'image vide.
+
+**Proposition pour la séance suivante** : B2 — les prix sur l'étiquette (paires, suites) et les natures (faiblesse au Moisi, armure de nature opposée qui pare double), avec la couleur des coups de la Cliente.
+
 ## Séance 118 (suite, Claude) — 09–10/12/2026 — Même marche partout, calques Nano Banana 3, carte de l'Acte I
 
 **Ce qui est jouable et changé maintenant** :

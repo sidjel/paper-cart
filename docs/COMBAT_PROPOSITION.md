@@ -49,8 +49,9 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 - Exceptions voulues : la **Baguette** et la **Pile** sont meilleures fraîches (le pain sèche, la pile s'use) ; le **Lait** se bonifie (le pire au milieu, le meilleur à la fin).
 
 ## L'ennemi : la Cliente pressée (forme provisoire)
-- **250 PV** ; le héros a **150 PV**. **Faible au Moisi** (×1,5), **résiste au Propre** (×0,5).
-- Ses coups (tirés à graine ; on n'en voit que le nombre et la couleur) : **Coup de cabas** (1 coup de 30, Contondant) ; **Rafale de coupons** (3 coups de 12, Sec) ; **Lingette désinfectante** (2 coups de 18, Propre, Liquide) ; **Charge de chariot** (1 coup de 45, Contondant).
+- **400 PV** ; le héros a **150 PV** (B1 : avec 250 PV et des coups deux fois moins forts, la simulation gagnait 100 % des combats sans jamais être en danger). **Faible au Moisi** (×1,5), **résiste au Propre** (×0,5).
+- Ses coups (tirés à graine ; on n'en voit que le nombre et la couleur) : **Coup de cabas** (1 coup de 60, Contondant) ; **Rafale de coupons** (3 coups de 24, Sec) ; **Lingette désinfectante** (2 coups de 36, Propre, Liquide) ; **Charge de chariot** (1 coup de 90, Contondant).
+- Simulation B1 (`tools/simulate_combat.mjs`, joueur automatique simple, 3 000 combats) : 84 % de victoires, 6 tours par combat, le héros finit avec 85 PV en moyenne. À recalculer en B2 (la faiblesse au Moisi rendra les combats plus faciles).
 - Exemple de défense logique : la Lingette est **surtout Propre**, avec un peu de Liquide ; une armure de nature opposée à l'une des deux pare le double (Moisi contre Propre, Sec contre Liquide : l'Éponge).
 
 ## Recettes (B4) : dans l'ordre, seules dans le tour

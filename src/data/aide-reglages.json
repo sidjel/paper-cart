@@ -194,6 +194,10 @@
     "autodiag.minBatteryPct": "Conditions de mesure sur téléphone : niveau de batterie minimal pour une mesure de référence.",
     "autodiag.maxSpeedDriftPct": "Conditions de mesure sur téléphone : ralentissement maximal accepté entre le début et la fin (chauffe du téléphone).",
     "debug.showWalkMask": "Montre la zone où le héros peut marcher (en couleur), et les obstacles. Touche F4.",
-    "debug.showPerspective": "Affiche la ligne d'horizon, le point de fuite, les rayons de perspective et les lignes de profondeur (z et taille du héros). Touche F6."
+    "debug.showPerspective": "Affiche la ligne d'horizon, le point de fuite, les rayons de perspective et les lignes de profondeur (z et taille du héros). Touche F6.",
+    "combat.heroHp": "Points de vie du héros au début d’un combat. Plus haut : on encaisse plus de coups.",
+    "combat.handSize": "Nombre de cartes en main pendant le combat (le panier : 4). Plus haut : plus de choix à chaque tour.",
+    "combat.perTurn": "Nombre de cartes qu’on peut jouer au plus à son tour (le panier : 3). Plus haut : attaques et soins plus forts.",
+    "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs."
   }
 }

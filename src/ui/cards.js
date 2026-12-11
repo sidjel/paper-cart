@@ -5,6 +5,7 @@ const STAGE_INFO = {
   frais: { label: 'Frais', shape: '<circle cx="10" cy="10" r="7"/>' },
   mur: { label: 'Mûr', shape: '<path d="M10 2 L18 17 H2 Z"/>' },
   pourri: { label: 'Pourri', shape: '<rect x="3" y="3" width="14" height="14" rx="2"/>' },
+  outil: { label: 'Outil', shape: '<path d="M10 2 L17 6 V14 L10 18 L3 14 V6 Z"/>' }, // ne vieillit pas (combat)
 };
 
 const MAX_PROPS = 4; // propriétés affichées au plus (éléments préparés à l'avance)
@@ -25,7 +26,7 @@ function setText(el, v) {
 }
 
 // Une carte vide (structure seulement), à remplir avec fillCard.
-function cardShell() {
+export function cardShell() {
   const el = document.createElement('div');
   el.innerHTML = `
     <div class="card-top">
@@ -44,7 +45,7 @@ function cardShell() {
 
 // Remplit une carte déjà construite (la grande carte du Panier est préparée une fois et remplie à
 // chaque ouverture : rien n'est créé).
-function fillCard(el, card, imageUrl, extra = '') {
+export function fillCard(el, card, imageUrl, extra = '') {
   const info = STAGE_INFO[card.stage] ?? STAGE_INFO.frais;
   el.className = `card stage-${card.stage}${extra}`;
   setText(el.querySelector('.card-power'), String(card.power));

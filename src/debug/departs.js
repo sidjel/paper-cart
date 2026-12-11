@@ -2,7 +2,7 @@
 // Le jeu se recharge, puis se met dans l'état choisi (data/departs.json). Recalculé à partir du jeu
 // actuel : reste valable après une mise à jour (ce n'est pas une sauvegarde). Sorti de main.js à la séance 54.
 //
-// game : { sm, equipAll(), giveChariot(), markSaid(moment), skipArrival(), products(), capacity(), giveCard(indice), refreshCount() }
+// game : { sm, equipAll(), giveChariot(), markSaid(moment), skipArrival(), products(), capacity(), giveCard(indice), startCombat(), refreshCount() }
 
 import departsFile from '../data/departs.json';
 import { findDepart, cardCount, pickProducts, saidFor } from '../core/departs.js';
@@ -57,6 +57,7 @@ export function createDepartTools(game) {
     const free = game.products().map((it, i) => ({ i, category: it.def.category ?? 'alimentaire', ok: !it.scanned })).filter((x) => x.ok);
     for (const k of pickProducts(free, cardCount(def, game.capacity()))) game.giveCard(free[k].i);
     game.refreshCount();
+    if (def.combat) game.startCombat(); // combat de cartes (prototype B)
   }
 
   return {

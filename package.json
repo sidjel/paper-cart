@@ -19,6 +19,7 @@
     "check:spritesheet": "node tools/check_spritesheet.mjs",
     "build:props": "node tools/build_props.mjs",
     "measure:gait": "node tools/measure_gait.mjs",
+    "simulate:combat": "node tools/simulate_combat.mjs",
     "carte": "node tools/carte.mjs docs/carte-acte1.svg"
   },
   "dependencies": {

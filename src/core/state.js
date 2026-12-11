@@ -7,10 +7,11 @@ export const TRANSITIONS = {
   title: ['play', 'menu', 'options', 'intro'], // écran titre : Commencer, Options
   intro: ['play'], // texte d'introduction (noir et blanc), puis la partie
   options: ['title', 'pause'], // options du joueur (depuis l'écran titre, ou la pause en jeu)
-  play: ['pause', 'menu', 'panier', 'transition'],
+  play: ['pause', 'menu', 'panier', 'transition', 'combat'],
   transition: ['play', 'erreur'], // changement de lieu : fondu au noir, rien ne bouge
   erreur: ['play'], // un lieu n'a pas pu être chargé, même le lieu de départ : écran « Réessayer »
   panier: ['play'], // écran du Panier (les cartes obtenues)
+  combat: ['play'], // combat de cartes (prototype B) : on n'en sort qu'à la fin (victoire ou défaite)
   pause: ['play', 'menu', 'options'],
   menu: ['play', 'pause', 'bench', 'title'],
   bench: ['play'], // banc d'essai : le personnage se déplace tout seul, on mesure

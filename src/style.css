@@ -1590,3 +1590,84 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .title-departs button { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 2px solid #f3ecdc; background: #2e2820; color: #f3ecdc; font: inherit; font-size: 0.85em; text-align: left; }
 .title-departs button.current { border-color: #e9c24a; }
 .title-departs .title-departs-close { align-self: flex-end; text-align: center; }
+
+/* ---------- Combat de cartes (prototype B, étape B1 : src/ui/combat.js) ----------
+   Plein écran par-dessus la scène figée (comme un menu) : ennemi en haut, héros et main en bas. */
+.combat {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: var(--paper);
+  overflow: hidden;
+}
+.combat [hidden] { display: none !important; }
+.combat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.combat-who { position: relative; min-width: min(280px, 40vw); }
+.combat-name { font-weight: 700; font-size: calc(16px * var(--ts, 1)); }
+.combat-bar { position: relative; height: 20px; margin-top: 3px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); overflow: hidden; }
+.combat-fill { position: absolute; inset: 0; background: #c0503f; transform-origin: left; transition: transform 0.35s ease-out; }
+.combat-hero .combat-fill { background: #6f8f6a; }
+.combat-hp { position: relative; display: block; text-align: center; font-weight: 700; font-size: calc(12px * var(--ts, 1)); line-height: 16px; }
+.combat-poison { min-height: 1em; font-size: calc(12px * var(--ts, 1)); color: #6b5a1e; font-weight: 700; }
+.combat-intent { text-align: right; font-weight: 700; font-size: calc(13px * var(--ts, 1)); }
+.combat-pips { display: inline-flex; gap: 5px; margin-left: 6px; vertical-align: middle; }
+.combat-pips i { width: 16px; height: 16px; border-radius: 50%; background: #c0503f; border: 2px solid var(--ink); }
+.combat-pips i.done { opacity: 0.25; }
+.combat-pips i.now { transform: scale(1.3); }
+.combat-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; text-align: center; }
+.combat-log { margin: 0; font-size: calc(15px * var(--ts, 1)); font-weight: 700; }
+.combat-prompt { margin: 0; font-size: calc(13px * var(--ts, 1)); font-style: italic; }
+.combat-played { display: flex; gap: 6px; min-height: 0; }
+.combat-bottom { display: flex; align-items: flex-end; gap: 10px; justify-content: center; }
+.combat-side { display: flex; flex-direction: column; gap: 4px; align-self: stretch; justify-content: flex-end; min-width: 0; }
+.combat-side .combat-who { min-width: min(200px, 22vw); }
+.combat-deck { font-size: calc(12px * var(--ts, 1)); }
+.combat-hand { display: flex; gap: 6px; }
+.combat-buttons { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+.combat-buttons button { min-height: 44px; }
+.combat-slot { padding: 0; border: 0; background: none; min-height: 44px; border-radius: 10px; }
+.combat-slot.empty { width: clamp(76px, 13vw, 124px); height: 60px; border: 2px dashed rgb(61 53 42 / 0.35); }
+.combat-slot:disabled { cursor: default; }
+.combat-slot:disabled .card { opacity: 0.4; }
+.combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
+.combat-slot:focus-visible { outline: 3px solid #5f7a96; outline-offset: 2px; }
+.card.card-combat { width: clamp(76px, 13vw, 124px); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
+.card-combat .card-img { width: 100%; height: clamp(30px, 11vh, 80px); }
+.card-combat .card-name { font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
+.card-combat .card-stage-label { display: none; }
+.card.stage-outil { --stage: #8a8f99; }
+.card-combat.kind-soin .card-power { background: #4f7a4a; }
+.card-combat.kind-armure .card-power { background: #5f7a96; }
+.card-combat.kind-lancer .card-power { background: #8a5a2b; }
+.card-combat.picked { outline: 3px solid #c0503f; outline-offset: 2px; transform: translateY(-6px); }
+.card.card-combat.card-played { width: clamp(60px, 9vw, 92px); }
+.card-played .card-img { height: clamp(22px, 7vh, 54px); }
+.card-played .card-props { display: none; }
+.combat-pop { position: absolute; right: 0; top: -4px; font-weight: 700; font-size: calc(22px * var(--ts, 1)); opacity: 0; pointer-events: none; }
+.combat-pop.hurt { color: #c0503f; }
+.combat-pop.heal { color: #4f7a4a; }
+.combat-pop.run-0 { animation: combat-pop-0 0.9s ease-out; }
+.combat-pop.run-1 { animation: combat-pop-1 0.9s ease-out; }
+@keyframes combat-pop-0 { 0% { opacity: 1; transform: translateY(6px); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes combat-pop-1 { 0% { opacity: 1; transform: translateY(6px); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+.combat-who.shake-0, .combat-foe.shake-0 { animation: combat-shake-0 0.3s; }
+.combat-who.shake-1, .combat-foe.shake-1 { animation: combat-shake-1 0.3s; }
+@keyframes combat-shake-0 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes combat-shake-1 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.combat.calm .combat-who, .combat.calm .combat-foe, .combat.calm .combat-pop, .combat.calm .combat-fill, .combat.calm .card-combat { animation: none; transition: none; }
+.combat.calm .combat-pop { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .combat-who, .combat-foe, .combat-pop, .combat-fill, .card-combat { animation: none; transition: none; }
+  .combat-pop { opacity: 1; }
+}
+.combat-foe { position: relative; height: clamp(56px, 24vh, 190px); aspect-ratio: 3 / 4; }
+.combat-foe svg { width: 100%; height: 100%; display: block; }
+.combat-foe .combat-pop { right: auto; left: 100%; top: 10%; font-size: calc(28px * var(--ts, 1)); }
+.combat-foe.beaten { opacity: 0.35; transform: translateX(40px) rotate(8deg); transition: transform 0.6s ease-in, opacity 0.6s; }
+.combat.busy .combat-slot { cursor: default; }
+.combat:focus { outline: none; }

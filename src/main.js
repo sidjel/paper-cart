@@ -13,6 +13,9 @@ import { createBasket, addToBasket, removeFromBasket } from './core/cards.js';
 import objectsFile from './data/objects.json';
 import { createGear, takeItem, capacity, scanBlocked } from './core/gear.js';
 import { createConfirm } from './ui/confirm.js';
+import { createCombatUi } from './ui/combat.js';
+import { buildDeck, createCombat } from './core/combat.js';
+import combatData from './data/combat.json';
 import { createItemReveal } from './ui/itemReveal.js';
 import { createTreadmillUi } from './ui/treadmill.js';
 import { createTitleScreen } from './ui/title.js';
@@ -148,6 +151,29 @@ const basketUi = createBasketUi(uiEl, {
 basketUi.setReduceMotion(() => config.display.reduceMotion);
 const flyingCard = createFlyingCard(uiEl);
 const confirm = createConfirm(uiEl);
+// Combat de cartes (prototype B, étape B1) : la Cliente pressée contre le panier d'essai de 25 cartes.
+const COMBAT_IMAGES = [...new Set(buildDeck(combatData, 'panier-b1').map((k) => k.product).filter(Boolean))];
+const combatUi = createCombatUi(uiEl, {
+  create() {
+    const enemy = combatData.enemies.cliente;
+    return createCombat({
+      cards: buildDeck(combatData, 'panier-b1'),
+      enemy,
+      heroHp: config.combat.heroHp,
+      enemyHp: enemy.hp * config.combat.enemyHp,
+      handSize: config.combat.handSize,
+      perTurn: config.combat.perTurn,
+      seed: Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine)
+    });
+  },
+  imageUrl: (id) => BASE + catalog.products[id].image,
+  imageIds: COMBAT_IMAGES,
+  onExit: () => sm.go('play'),
+  reduceMotion: () => config.display.reduceMotion,
+});
+function startCombat() {
+  if (sm.go('combat')) combatUi.start();
+}
 const itemReveal = createItemReveal(uiEl, { objects: objectsFile.objects, base: BASE, device: touch ? 'touch' : 'keys' });
 const treadmill = createTreadmillUi(uiEl, {
   onDirection: (dir) => setTreadmillDirection(walker, dir),
@@ -745,6 +771,7 @@ const departs = createDepartTools({
   products: () => productState,
   capacity: () => capacity(gear, config.carry),
   giveCard,
+  startCombat: () => startCombat(),
   refreshCount() {
     if (basket.cards.length) basketUi.setCount(basket.cards.length);
   },
@@ -780,6 +807,7 @@ function handleAction(action) {
       else if (who === 'options') sm.back(); // vers l'écran titre ou la pause, d'où l'on vient
       else if (who === 'title') titleUi.back(); // liste des départs (mode dev)
       else if (who === 'confirm') confirm.no();
+      else if (who === 'combat') combatUi.back(); // annule la Passe ; on ne fuit pas un combat
       else if (who === 'card') basketUi.closeDetail(); // d'abord la grande carte
       else if (who === 'panier' || who === 'pause') sm.go('play');
       else if (inGame(who)) sm.go('pause');
@@ -829,6 +857,7 @@ function handleAction(action) {
       else if (who === 'pause') journal.move(dir);
       else if (who === 'name') voices.namePicker.move(dir);
       else if (who === 'panier') basketUi.move(dir);
+      else if (who === 'combat') combatUi.move(dir, true);
       break;
     case 'action':
       if (who === 'intro') skipLine(introRun);
@@ -840,6 +869,7 @@ function handleAction(action) {
       } else if (who === 'options') playerOptions.press();
       else if (who === 'title') titleUi.press();
       else if (who === 'confirm') confirm.yes(); // manette : A = oui
+      else if (who === 'combat') combatUi.press();
       else if (who === 'card' || who === 'panier') basketUi.press(); // la carte mise en avant (ou retourner la grande)
       else if (who === 'name') voices.namePicker.press();
       else if (who === 'choice') {
@@ -863,6 +893,7 @@ function handleAction(action) {
       if (who === 'options') playerOptions.adjust(dir);
       else if (who === 'title') titleUi.move(dir);
       else if (who === 'confirm') confirm.focus(action === 'right');
+      else if (who === 'combat') combatUi.move(dir);
       else if (who === 'card' || who === 'panier') basketUi.switchTab();
       else if (who === 'name') voices.namePicker.move(dir);
       else if (who === 'choice') {
@@ -936,6 +967,7 @@ sm.onChange((now, before) => {
   if (now === 'play' && before === 'panier') say('aparte_panier');
   if (now === 'bench') voices.reset(); // les mesures se font sans voix ni mise en scène
   if (before === 'panier') basketUi.close();
+  if (before === 'combat') combatUi.close();
   // Pas de touche « collée » après pause/menu/panier ; mais on garde la direction tenue pendant un changement de lieu pour ne pas couper la marche.
   if (before === 'play' && now !== 'transition') input?.clear();
   if (now === 'play' || now === 'bench') stepper.reset();
@@ -1292,6 +1324,8 @@ function frame(now) {
     stepper.reset();
   } else if (sm.is('intro')) {
     updateIntro(Math.min(dt / 1000, 0.1));
+  } else if (sm.is('combat')) {
+    combatUi.update(Math.min(dt / 1000, 0.1)); // défilement des événements du combat (la scène reste figée)
   } else if (sm.is('panier')) {
     voices.update(Math.min(dt / 1000, 0.1));
     if (auto) measure.stepAutodiagOverlay(Math.min(dt / 1000, 0.1));
@@ -1506,6 +1540,8 @@ async function start() {
     mamie: () => mamie.info(),
     chariot: () => chariot.info(),
     carton: () => carton.info(),
+    combat: () => combatUi.info(),
+    startCombat: () => startCombat(),
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)
     hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget, distance: walker.distance }),
     // Scanner : produit à portée, scan en cours, cartes du Panier.

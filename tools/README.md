@@ -262,3 +262,7 @@ Contrôles objectifs et planches de vérification pour les images et décors du 
   ```powershell
   node tools/qa_visuelle_pack.mjs public/art/rayon-essai/rayon-fond.webp --ref git:HEAD
   ```
+
+## 8. Simulation des combats de cartes (`tools/simulate_combat.mjs`, séance 120)
+
+Rejoue des centaines de duels du prototype B avec un joueur automatique simple (soin sous la moitié des PV, sinon les plus fortes attaques ; la plus petite armure qui pare tout le coup), pour régler les chiffres [TEMP] avant les essais de l'auteur : `npm run simulate:combat -- 3000 150 400 1` (nombre de combats, PV du héros, PV de l'ennemi, force des coups ×). Donne le taux de victoires, le nombre de tours, les PV restants, les dégâts et les tours perdus à remélanger. Un ordre de grandeur, pas la vérité : seul l'essai de l'auteur dit si c'est fun.

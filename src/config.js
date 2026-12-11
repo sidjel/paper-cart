@@ -113,6 +113,12 @@ export const config = {
     panier: 6, // [TEMP] capacité du panier à main (nombre de cartes) — à régler par l'auteur
     chariot: 12, // [TEMP] capacité du chariot (A8) — à régler par l'auteur
   },
+  combat: {
+    heroHp: 150, // [TEMP] PV du héros au début d'un combat (prototype B)
+    handSize: 4, // cartes en main (panier : classe 2 de Baten Kaitos)
+    perTurn: 3, // cartes jouées au plus par tour (panier : classe 2)
+    enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 400)
+  },
   chariot: {
     offset: 125, // distance entre le héros et le milieu du chariot qu'il pousse (px du monde)
     depthOffset: 42, // distance en profondeur (z) devant le héros en poussant vers le fond ou l'écran
@@ -382,6 +388,10 @@ export const TUNABLES = [
   { group: 'Affichage', key: 'display.behindPlantsOpacity', label: 'Opacité du premier plan devant le héros', min: 0.15, max: 1, step: 0.05 },
   { group: 'Scanner', key: 'carry.panier', label: 'Capacité du panier (cartes)', min: 1, max: 30, step: 1 },
   { group: 'Chariot', key: 'carry.chariot', label: 'Capacité du chariot (cartes)', min: 1, max: 40, step: 1 },
+  { group: 'Combat', key: 'combat.heroHp', label: 'PV du héros', min: 30, max: 400, step: 10 },
+  { group: 'Combat', key: 'combat.handSize', label: 'Cartes en main', min: 3, max: 5, step: 1 },
+  { group: 'Combat', key: 'combat.perTurn', label: 'Cartes jouées par tour (au plus)', min: 1, max: 4, step: 1 },
+  { group: 'Combat', key: 'combat.enemyHp', label: 'PV des ennemis', min: 0.25, max: 3, step: 0.05, unit: '×' },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
   { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },
   { group: 'Chariot', key: 'chariot.front', label: 'Longueur avant (butée largeur)', min: 0, max: 160, step: 5, unit: 'px' },
