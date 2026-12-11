@@ -30,7 +30,7 @@ Inspirée de Paper Mario et de Baten Kaitos : personnages et produits plats en p
 
 1. **La pourriture change le rôle d'une carte** : la jouer maintenant ou attendre ?
 2. **La découverte** : combos par propriétés (liquide, poudre, froid, électrique, gras…) et quelques recettes secrètes nommées ; évolutions cachées (« ? ») tant qu'elles n'ont pas été vues ; un carnet qui se remplit.
-3. **Combats lisibles** : l'ennemi annonce son prochain coup ; pas de hasard injuste.
+3. **Combats lisibles** : on voit combien de coups l'ennemi prépare et leur élément (la couleur de ses cartes) ; pas de hasard injuste. *(Demande de l'auteur, séance 120.)*
 4. **Épique absurde** : une jauge, puis une attaque ultime mise en scène.
 5. **Le narrateur** commente, se moque et récompense les découvertes.
 
