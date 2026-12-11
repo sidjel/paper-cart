@@ -71,7 +71,19 @@
 - Autres faits (Wikipédia) ✔ : plus de 1 000 cartes, qui servent aussi d'**inventaire** et aux quêtes ; 3 types en combat : **armes** (attaque), **armures** (défense), **effets** (soin…) ; le **Fromage soigne plus que le Lait**, une **banane pourrie blesse** si on la mange ; les **Finishers** sont des coups propres à chaque personnage, trouvés en jouant ; un niveau augmente PV, attaque ou défense.
 - **Le joueur est un « esprit gardien »** invisible : ses réponses dans les dialogues renforcent les **liens** avec les personnages, qui aident en combat ✔ (Wikipédia). *(Parallèle avec Paper Cart : le joueur est « l'Épaisseur », `VISION.md`.)*
 
-## 6. Critiques connues (à éviter ou à corriger dans Paper Cart)
+## 6. Comment sont faites les 141 recettes (SP Combos) ✔ (wiki Fandom, page collée par l'auteur)
+- Ingrédients **dans l'ordre** indiqué, sauf mention contraire ; de 2 à 5 cartes.
+- **Les cartes d'attaque servent d'ustensiles** : **Feu** = cuire, **Lame** = couper ou sculpter, **Eau** = arroser, **Lumière** = sécher au soleil, **Ténèbres** = faire pourrir. Ex. Œuf + feu faible = Œuf mollet ; Œuf + feu moyen = Œuf au plat ; Blé + Eau + feu moyen = Pain frais ; Fleur + Ténèbres = Fleur morte.
+- **L'intensité compte** : viande + feu faible ou moyen = viande séchée ; + feu fort = Viande carbonisée.
+- **Des familles d'ingrédients** : n'importe quel fruit, poisson, viande, bois, papier, « nourriture froide »… Beaucoup sont classées **bonnes ou mauvaises** (fraîches ou abîmées).
+- **L'état de la carte change le résultat** : 4 bons poissons = Plateau de sashimis frais, 4 mauvais = Plateau de sashimis rassis ; 4 bons fruits = Corne d'abondance, 4 mauvais = Corne pourrie ; Bon vin + Fromage = Fondue, Mauvais vin + Fromage = Moisissure verte ; Poupée + Bonne fleur = Poupée mignonne, + Mauvaise fleur = Poupée qui pleure.
+- **Des recettes en chaîne** : un résultat sert d'ingrédient (Riz → Riz à sushi → Sushi de luxe ; trois sculptures → Trésor ; Lettres d'amour 1, 2, 3 → Lettre de harceleur ; Recettes secrètes 1 à 9 dans l'ordre → Recette secrète 10).
+- **De l'absurde assumé** : Avocat + Sauce soja = Thon gras ; Miel + Fromage = Châtaignes ; Viande + feu + Gomme de bouleau = Glace à la vanille.
+- Exemples proches de nos produits : Lait + Fraises + Sucre = Lait-fraise ; Bon fruit + Sucre = Tarte aux fruits ; Glace + bon fruit = Sorbet ; Pain frais + Confiture + Lait = Petit-déjeuner occidental ; Fromage + Feu + Pain frais = Fondue.
+- Certaines recettes améliorent des cartes de soutien (« Yell » niv. 1 → 4).
+- *Rapprochements avec Paper Cart (pour le tri, ❓)* : combos « par propriétés » du pilier 2 de `VISION.md` = les familles d'ingrédients ; stade Frais / Pourri = bon / mauvais ingrédient ; Ténèbres = faire pourrir exprès.
+
+## 7. Critiques connues (à éviter ou à corriger dans Paper Cart)
 - Trop de **chance** (RPGFan) : main bloquée par des cartes injouables (que des armures quand on doit attaquer, ou l'inverse), aucun moyen de chercher une carte ni de défausser.
 - Faiblesses des boss jamais annoncées ; SP Combos introuvables sans guide, parfois obligatoires.
 - Temps de réaction inégal selon les personnages ; un seul deck par personnage, pas de decks de rechange.
