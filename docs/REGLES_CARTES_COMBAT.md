@@ -1,17 +1,22 @@
 # Règles des cartes et du combat
 
 > Lire seulement pour B et C (combat, vieillissement, combos). Balises : ✅ VALIDÉ · 🧪 À TESTER · ❓ À DÉFINIR · [TEMP] provisoire.
-> Avant de coder B : une page de règles exactes et 12 cartes de départ, à faire valider (`PROTOTYPES.md`).
-> ✅ **Référence unique (séance 120)** : *Baten Kaitos*, résumé et vérifié dans `REFERENCE_BATEN_KAITOS.md` ; tri à faire (ce qu'on garde, ce qu'on modifie).
-> Proposition en attente, à retrier d'après cette référence : `COMBAT_PROPOSITION.md`.
+> ✅ **Référence unique (séance 120)** : *Baten Kaitos*, résumé et vérifié dans `REFERENCE_BATEN_KAITOS.md`. Une décision validée qui nuit à la cohérence du combat se revoit (demande de l'auteur).
+> Règles exactes, chiffres et panier de départ, à valider : `COMBAT_PROPOSITION.md`.
 
-## Combat face à face ✅ VALIDÉ (prototype B)
-- **Abandon de l'ancien plateau 5×2** de Maxi-Gouffre.
-- Face à face, tour par tour, sans chrono (*Baten Kaitos*, *Final Fantasy*).
-- Points de vie des deux côtés.
-- Panier de 12 cartes, main de 5, jusqu'à 3 cartes jouées par tour.
-- ❓ À DÉFINIR avant B (séance 51) : « Panier de 12 cartes » ne colle pas avec le contenant porté ([TEMP] panier = 6, chariot plus grand : `GAME_DESIGN.md`). Combien de cartes en combat, et d'où viennent-elles (tout le contenu du panier ou du chariot ? un choix avant le combat ?) ?
-- L'ennemi **annonce son prochain coup**.
+## Combat ✅ VALIDÉ (tri de *Baten Kaitos*, choix de l'auteur séance 120 : 1C 2A 3A 4B 5A 6A 7A 8B 9A 10A 11A 12A 13A)
+- **Abandon de l'ancien plateau 5×2** de Maxi-Gouffre. Face à face, tour par tour, points de vie des deux côtés.
+- (1C) On voit **combien de coups** l'ennemi va porter et **leur élément** : une couleur émane de ses cartes. On ne voit pas leur force. *(Remplace « l'ennemi annonce son prochain coup ».)*
+- (2A) **Deux moments séparés** : à son tour, on attaque **ou** on soigne, une seule cible pour tout le tour ; au tour de l'ennemi, on pare **chaque coup** avec une carte de défense de sa main. Les cartes qui ne servent pas à ce moment sont grisées.
+- (3A) **Jamais de chronomètre**, ni pour jouer ni pour se défendre.
+- (4B) Une carte jouée est **aussitôt remplacée** par la suivante du deck ; deck vide = **un tour perdu** pour remélanger ; option **« Passe »** : changer des cartes de sa main au prix de son tour.
+- (5A) **Le stade décide du type** de la carte (armure, soin, arme, arme lancée), donc du moment où l'on peut la jouer. Une carte pourrie mangée ferait mal : on la lance.
+- (6A) **Nombres de 1 à 9** = le **chiffre du prix** sur l'étiquette ; paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages.
+- (7A) **Éléments** en 3 paires qui s'annulent dans un même tour : **Chaud ↔ Froid, Sucré ↔ Salé, Propre ↔ Sale** ; les ennemis ont des faiblesses.
+- (8B) À terme : **le héros seul, plus le chariot allié**, contre jusqu'à 3 ennemis (prototype B : 1 contre 1).
+- (9A) **Le contenant fait la classe** : le deck, c'est ce qu'on porte. Panier à main = classe 1 (20 cartes, main de 3, 2 cartes par tour) ; chariot = classe 2 (25, 4, 3) ; puis des contenants plus grands. *(Règle la question de la séance 51 ; capacité [TEMP] du panier : 6 → 20.)*
+- (10A) **Points de fidélité** gagnés en combat, dépensés seulement à **la borne de l'accueil** (PV, attaque, défense).
+- (11A) **Butin** : on **scanne l'ennemi vaincu** et on choisit **une carte parmi 3**.
 - Jauge épique et attaque ultime mise en scène : prototype C.
 
 ## 4 familles d'évolution des cartes ✅ VALIDÉ (esprit *Baten Kaitos*)
@@ -24,6 +29,11 @@
 ## Déclenchement du vieillissement ✅ VALIDÉ (choix 1A de l'auteur, séance 120)
 - **Temps de jeu passé à explorer** (comme *Baten Kaitos*) ; horloge arrêtée en combat, menus, pauses et dialogues : une carte ne change **jamais de stade en plein combat** (sinon tout pourrirait en un ou deux combats, sans retour possible).
 - Remplace « Chaque carte jouée fait vieillir les autres » du texte d'origine du prototype B (`PROTOTYPES.md`). Durées : `COMBAT_PROPOSITION.md`.
+
+## Recettes ✅ VALIDÉ (choix 12A et 13A de l'auteur, séance 120, d'après *Baten Kaitos*)
+- On joue les cartes de la recette **dans l'ordre et seules dans le tour** : le nom se révèle aussitôt, le narrateur réagit, la nouvelle carte arrive **dans le butin**, la recette s'inscrit **au carnet**.
+- **Le stade change le résultat** (bon ou mauvais ingrédient, deux plats différents) ; une recette ratée donne un **résultat raté** (comme les Cendres).
+- **Ustensiles** : cartes outils du magasin, **stables** : Briquet = cuire, Ciseaux = couper, Glaçons = refroidir.
 
 ## Réserve de cartes et de fusions 🧪 À TESTER
 Reprise de `docs/archive/maxi-gouffre-GAME_DESIGN.md` §7.3 et §7.4. **Effets de plateau et puissances à réécrire** pour le face à face avant de coder B (ici : noms des stades et notes seulement).
