@@ -52,7 +52,18 @@
 | Avec 9 | 19 / −15 | 42 / −29 | 67 / −40 | 96 / −48 | 129 / −56 | 166 / −62 | 208 / −67 | — |
 
 ## 5. Classes, évolution des cartes, fusions, butin (autres sources, à confirmer par le guide)
-- Classe 1 : deck 20, main 3, combo 2, IT infini ✔. ? Classes 2 à 6 (premier texte : decks 30-60, mains 4-7, combos 3-9, IT 30 s à 5 s ; seuls le combo 9 de la classe 6 et « IT selon la classe » sont confirmés). Classe plus haute = plus de cartes mais **moins de temps** ✔ (RPGFan). La classe monte avec des **objets spéciaux utilisés à l'église** ✔ (Bear Wiseman).
+- **Classes** ✔ (wiki Fandom, page « Class » collée par l'auteur ; ✘ le premier texte se trompait à partir de la classe 2) :
+
+| Classe | Deck max | Main | Combo | Temps pour la 1ʳᵉ carte | Attaque d'esprit |
+|---|---|---|---|---|---|
+| 1 | 20 | 3 | 2 | infini | 70 (élément 50) |
+| 2 | 25 | 4 | 3 | infini | 140 (100) |
+| 3 | 30 | 5 | 4 | 30 s | 210 (150) |
+| 4 | 40 | 6 | 5 | 10 s | 280 (200) |
+| 5 | 50 | 7 | 6 | 7 s | 350 (250) |
+| 6 | 60 | 7 | 9 | 5 s | 420 (300) |
+
+- La classe monte (« Class Up ») en présentant **la carte de classe du personnage** au prêtre de l'église ; une classe peut être sautée. Les personnages ne commencent pas tous en classe 1 (certains en classe 2 ou 3).
 - Cartes qui **changent avec le temps** ✔ (Wikipédia, LP Archive, RPGFan) : **la plupart** des cartes changent ; la nourriture pourrit puis moisit, alors qu'elle est **la principale source de soin** ; beaucoup d'objets finissent inutilisables. Exemples : Lait Pow → Yaourt → Fromage, bananes qui noircissent, épée de feu qui refroidit en épée courte. ? durées. Selon RPGFan, on peut **piocher en plein combat une carte qui a changé** (mauvaise surprise). **Pour Paper Cart** : ✅ temps d'exploration, figé en combat (choix 1A).
 - **SP Combos** ✔ (RPGFan, Bear Wiseman) : des cartes précises jouées **dans l'ordre, seules dans le combo**, créent une nouvelle carte, reçue **dans le butin de fin de combat**. Environ 141 recettes, certaines devinables, d'autres absurdes, quelques-unes données par des « recettes secrètes » trouvées dans le monde. Exemples : Bloc de glace puis Couteau à sculpter = Sculpture de glace ; Concombre + Miel = Melon miel.
 - Fin de combat ✔ : l'expérience se garde et s'applique **à l'église** (grande fleur aux points de sauvegarde), jusqu'à 10 niveaux d'un coup ; **une seule** carte de butin « à choisir » par combat, quel que soit le nombre d'ennemis ; les cartes « gratuites » toutes. Pas d'argent gagné en combat : on **vend les photos** des ennemis (carte appareil photo). ? choix au nom seulement.
