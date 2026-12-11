@@ -12,9 +12,9 @@
 - (4B) Une carte jouée est **aussitôt remplacée** par la suivante du deck ; deck vide = **un tour perdu** pour remélanger ; option **« Passe »** : changer des cartes de sa main au prix de son tour.
 - (5A) **Le stade décide du type** de la carte (armure, soin, arme, arme lancée), donc du moment où l'on peut la jouer. Une carte pourrie mangée ferait mal : on la lance.
 - (6A) **Nombres de 1 à 9** = le **chiffre du prix** sur l'étiquette ; paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages.
-- (7A) **Éléments** en 3 paires qui s'annulent dans un même tour : **Chaud ↔ Froid, Sucré ↔ Salé, Propre ↔ Sale** ; les ennemis ont des faiblesses.
+- (7A) **Éléments** qui s'annulent par paires dans un même tour ; les ennemis ont des faiblesses. ❓ **En révision** (séance 120) : une carte doit pouvoir avoir plusieurs natures (glacée et tranchante…), qui changent avec le stade ; une banane pourrie n'est pas « Sale » ni forcément « Sucrée » (moisi, acide, amer…).
 - (8B) À terme : **le héros seul, plus le chariot allié**, contre jusqu'à 3 ennemis (prototype B : 1 contre 1).
-- (9A) **Le contenant fait la classe** : le deck, c'est ce qu'on porte. Panier à main = classe 1 (20 cartes, main de 3, 2 cartes par tour) ; chariot = classe 2 (25, 4, 3) ; puis des contenants plus grands. *(Règle la question de la séance 51 ; capacité [TEMP] du panier : 6 → 20.)*
+- (9A) **Le contenant fait la classe** : le deck, c'est ce qu'on porte. **Panier à main = classe 2** (25 cartes, main de 4, 3 cartes par tour, choix 1B) ; chariot = classe 3 (30, 5, 4) ; puis des contenants plus grands. *(Règle la question de la séance 51 ; capacité [TEMP] du panier : 6 → 25.)*
 - (10A) **Points de fidélité** gagnés en combat, dépensés seulement à **la borne de l'accueil** (PV, attaque, défense).
 - (11A) **Butin** : on **scanne l'ennemi vaincu** et on choisit **une carte parmi 3**.
 - Jauge épique et attaque ultime mise en scène : prototype C.
@@ -33,7 +33,7 @@
 ## Recettes ✅ VALIDÉ (choix 12A et 13A de l'auteur, séance 120, d'après *Baten Kaitos*)
 - On joue les cartes de la recette **dans l'ordre et seules dans le tour** : le nom se révèle aussitôt, le narrateur réagit, la nouvelle carte arrive **dans le butin**, la recette s'inscrit **au carnet**.
 - **Le stade change le résultat** (bon ou mauvais ingrédient, deux plats différents) ; une recette ratée donne un **résultat raté** (comme les Cendres).
-- **Ustensiles** : cartes outils du magasin, **stables** : Briquet = cuire, Ciseaux = couper, Glaçons = refroidir.
+- **Ustensiles** : cartes outils du magasin, **stables** : Briquet = cuire, Ciseaux = couper, **Pain de glace** = refroidir (le bloc bleu des glacières, qui ne fond pas ; choix 3A). Les **Glaçons** sont une carte surgelée qui fond (Glaçons → Eau froide → Flaque).
 
 ## Réserve de cartes et de fusions 🧪 À TESTER
 Reprise de `docs/archive/maxi-gouffre-GAME_DESIGN.md` §7.3 et §7.4. **Effets de plateau et puissances à réécrire** pour le face à face avant de coder B (ici : noms des stades et notes seulement).
