@@ -11,7 +11,7 @@
 | Deck **mélangé** au début du combat ; la **main** dépend de la classe (3 cartes en classe 1) | ❓ |
 | Une carte jouée est **aussitôt remplacée** par la suivante du deck | ❓ |
 | Deck épuisé : **un tour du personnage sert à remélanger**, puis nouvelle main | ❓ |
-| ✘ **Pas d'option « Passe »** ni de défausse dans ce jeu (All The Tropes ; le guide n'en parle pas) | ❓ |
+| ✘ **Pas d'option « Passe »** ni de défausse dans ce jeu (All The Tropes ; le guide n'en parle pas). Mais un deck plus petit que sa taille est complété par des **cartes « Passe »** qu'on joue comme les autres (guide français collé par l'auteur) | ❓ |
 | ? Cible verrouillée dès la 1ʳᵉ carte : le guide n'en parle pas | ❓ |
 | La main de l'ennemi est **cachée** | ❓ |
 
@@ -80,6 +80,7 @@
 - **Des recettes en chaîne** : un résultat sert d'ingrédient (Riz → Riz à sushi → Sushi de luxe ; trois sculptures → Trésor ; Lettres d'amour 1, 2, 3 → Lettre de harceleur ; Recettes secrètes 1 à 9 dans l'ordre → Recette secrète 10).
 - **De l'absurde assumé** : Avocat + Sauce soja = Thon gras ; Miel + Fromage = Châtaignes ; Viande + feu + Gomme de bouleau = Glace à la vanille.
 - Exemples proches de nos produits : Lait + Fraises + Sucre = Lait-fraise ; Bon fruit + Sucre = Tarte aux fruits ; Glace + bon fruit = Sorbet ; Pain frais + Confiture + Lait = Petit-déjeuner occidental ; Fromage + Feu + Pain frais = Fondue.
+- Guide français collé par l'auteur ✔ : le combo ne marche que si l'on joue **seulement les cartes demandées**, sans attaque ni défense après. L'intensité vient de **la carte jouée** (Éclat de feu 1-2 = faible, 3-4 = moyen, 5-6 = puissant). **Bananes vertes et Bananes mûres comptent comme « mauvais fruits »** : seul le fruit à point est « bon » (comme notre Mûr = meilleur stade). **Un feu trop fort rate presque tout** : beaucoup de recettes donnent alors des **Cendres** (l'échec a son propre résultat). Certaines recettes sont révélées par des **Recettes secrètes** trouvées en jeu.
 - Certaines recettes améliorent des cartes de soutien (« Yell » niv. 1 → 4).
 - *Rapprochements avec Paper Cart (pour le tri, ❓)* : combos « par propriétés » du pilier 2 de `VISION.md` = les familles d'ingrédients ; stade Frais / Pourri = bon / mauvais ingrédient ; Ténèbres = faire pourrir exprès.
 
