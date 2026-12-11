@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../src/data/combat.json';
 import catalog from '../../src/data/products.json';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable } from '../../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot } from '../../src/core/combat.js';
 
-// Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin, défense coup par coup,
-// deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
+// Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin (chaque carte agit dès qu'elle est jouée,
+// comme dans Baten Kaitos 1), défense coup par coup, bilans, deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
 
 const card = (uid, kind, value, extra = {}) => ({ uid, family: 'x', stage: 'frais', name: `c${uid}`, kind, value, poison: 0, product: null, price: 1, natures: [], ...extra });
 const enemy = (hp = 100, hits = [10]) => ({ name: '[TEMP] Essai', hp, moves: [{ id: 'm', name: 'Coup', hits, weight: 1 }] });
@@ -59,35 +59,73 @@ describe('combat B1', () => {
     expect(c.hand[0].uid).toBe(5); // aussitôt remplacée
   });
 
-  it('attaque : la somme des cartes ; au 3e coup le tour se résout et l’ennemi attaque', () => {
+  it('attaque : chaque carte frappe dès qu’elle est jouée ; à 3 cartes le combo s’arrête, bilan, puis l’ennemi attaque', () => {
     const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'arme', 20), card(3, 'lancer', 30)], hp: 100 });
     play(c, 0);
+    expect(c.enemy.hp).toBe(90); // aussitôt (choix 2A de l'auteur, comme Baten Kaitos 1)
     play(c, 1);
+    expect(c.enemy.hp).toBe(70);
     expect(c.phase).toBe('hero');
     play(c, 2);
     expect(c.enemy.hp).toBe(40);
+    expect(c.phase).toBe('defend'); // limite atteinte : le combo s'arrête seul
+    const ev = takeEvents(c);
+    expect(ev.map((e) => e.type)).toEqual(['joue', 'degats', 'joue', 'degats', 'joue', 'degats', 'bilan', 'attaque']);
+    expect(ev.filter((e) => e.type === 'degats').map((e) => [e.card.uid, e.amount, e.hp])).toEqual([[1, 10, 90], [2, 20, 70], [3, 30, 40]]);
+    const bilan = ev.find((e) => e.type === 'bilan');
+    expect([bilan.side, bilan.mode, bilan.total, bilan.count, bilan.reason]).toEqual(['hero', 'attaque', 60, 3, 'limite']);
+    expect(bilan.parts.map((p) => p.amount)).toEqual([10, 20, 30]);
+  });
+
+  it('« Fin du combo » : le joueur arrête après 1 carte ; sans carte jouée, rien ne se passe', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'arme', 20)], deck: [card(3, 'arme', 5)], hp: 100 });
+    expect(endTurn(c)).toBe(false);
+    play(c, 0);
+    expect(endTurn(c)).toBe(true);
     expect(c.phase).toBe('defend');
-    expect(takeEvents(c).map((e) => e.type)).toEqual(['joue', 'joue', 'joue', 'degats', 'attaque']);
+    expect(takeEvents(c).find((e) => e.type === 'bilan').reason).toBe('fin');
+  });
+
+  it('le combo s’arrête seul quand plus aucune carte ne peut suivre', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'soin', 20)], deck: [card(3, 'armure', 5)], hp: 100 });
+    play(c, 0); // reste un soin et une armure : rien ne peut suivre une attaque
+    expect(c.phase).toBe('defend');
+    expect(takeEvents(c).find((e) => e.type === 'bilan').reason).toBe('bloque');
+  });
+
+  it('l’ennemi K.O. au milieu du combo : victoire aussitôt, les cartes suivantes ne sont pas jouées', () => {
+    const c = fixed({ hand: [card(1, 'arme', 60), card(2, 'arme', 60)], deck: [card(3, 'arme', 5)], hp: 50 });
+    play(c, 0);
+    expect(c.phase).toBe('won');
+    expect(play(c, 1)).toBe(false);
+    const ev = takeEvents(c);
+    expect(ev.map((e) => e.type)).toEqual(['joue', 'degats', 'bilan', 'victoire']);
+    expect(ev[2]).toMatchObject({ total: 50, reason: 'ko' });
   });
 
   it('soin : rend des PV sans dépasser le maximum', () => {
     const c = fixed({ hand: [card(1, 'soin', 50)], deck: [card(2, 'arme', 1)], heroHp: 100 });
     c.hero.hp = 70;
-    play(c, 0);
-    endTurn(c);
+    play(c, 0); // aussitôt ; l'arme piochée ne peut pas suivre un soin : fin du combo
     expect(c.hero.hp).toBe(100);
+    expect(c.phase).toBe('defend');
   });
 
   it('défense : chaque coup se pare avec une armure, ou sans défense', () => {
     const c = fixed({ hand: [card(1, 'arme', 1), card(2, 'armure', 15)], deck: [card(3, 'arme', 1), card(4, 'arme', 1), card(5, 'arme', 1)], hits: [20, 20], heroHp: 100 });
     play(c, 0);
     endTurn(c);
+    takeEvents(c);
     expect(canPlay(c, 0)).toBe(false); // une arme ne pare pas
     defend(c, 1);
     expect(c.hero.hp).toBe(95);
     defend(c, null);
     expect(c.hero.hp).toBe(75);
     expect(c.phase).toBe('hero');
+    // bilan de son attaque : force totale, paré, perdu
+    const bilan = takeEvents(c).find((e) => e.type === 'bilan');
+    expect(bilan).toMatchObject({ side: 'enemy', strength: 40, parried: 15, total: 25, of: 2 });
+    expect(bilan.parts.map((p) => [p.strength, p.parried, p.amount, p.card?.uid ?? null])).toEqual([[20, 15, 5, 2], [20, 0, 20, null]]);
   });
 
   it('poison : X dégâts au début de chacun des 3 tours suivants de l’ennemi', () => {
@@ -128,7 +166,6 @@ describe('combat B1', () => {
   it('victoire à 0 PV de l’ennemi, défaite à 0 PV du héros', () => {
     const w = fixed({ hand: [card(1, 'arme', 200)], deck: [card(2, 'arme', 1)], hp: 100 });
     play(w, 0);
-    endTurn(w);
     expect(w.phase).toBe('won');
     const l = fixed({ hand: [card(1, 'arme', 1)], deck: [card(2, 'arme', 1)], hits: [500], heroHp: 100 });
     play(l, 0);
@@ -136,5 +173,43 @@ describe('combat B1', () => {
     defend(l, null);
     expect(l.phase).toBe('lost');
     expect(defend(l, null)).toBe(false);
+  });
+});
+
+describe('pourquoi une carte est grisée (B1.1 : la description l’explique)', () => {
+  it('à son tour : armure, autre sorte ; en défense : seules les armures', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'soin', 10), card(3, 'armure', 10), card(4, 'arme', 10)], deck: [card(5, 'arme', 1), card(6, 'arme', 1), card(7, 'arme', 1)], perTurn: 2, hits: [5] });
+    expect(whyNot(c, 0)).toBe(null);
+    expect(whyNot(c, 2)).toBe('armure');
+    play(c, 0);
+    expect(whyNot(c, 1)).toBe('attaque');
+    endTurn(c);
+    expect(c.phase).toBe('defend');
+    expect(whyNot(c, 1)).toBe('defense');
+    expect(whyNot(c, 2)).toBe(null);
+  });
+  it('une place vide n’a pas de raison', () => {
+    const c = fixed({ hand: [null, card(1, 'arme', 10)] });
+    expect(whyNot(c, 0)).toBe(null);
+  });
+});
+
+describe('steak haché cru : il nourrit, mais donne mal au ventre (choix de l’auteur, séance 120)', () => {
+  it('soin aussitôt, puis des dégâts au début de chacun des 3 tours suivants du héros', () => {
+    const steak = card(1, 'soin', 40, { sick: 10 });
+    const c = fixed({ hand: [steak, card(2, 'armure', 50), card(3, 'armure', 50), card(4, 'armure', 50)], deck: Array.from({ length: 12 }, (_, i) => card(10 + i, 'armure', 50)), heroHp: 100, hits: [5] });
+    c.hero.hp = 50;
+    play(c, 0); // reste des armures : le combo s'arrête seul
+    expect(c.hero.hp).toBe(90);
+    let ev = takeEvents(c);
+    expect(ev.map((e) => e.type)).toContain('malade');
+    for (let t = 0; t < 3; t++) {
+      defend(c, c.hand.findIndex((k) => k && k.kind === 'armure')); // l'armure pare le coup de 5
+      ev = takeEvents(c);
+      expect(ev.find((e) => e.type === 'malaise')?.amount, `tour ${t + 1}`).toBe(10);
+      if (t < 2) pass(c, [c.hand.findIndex(Boolean)]);
+    }
+    expect(c.hero.hp).toBe(60);
+    expect(c.hero.sick).toEqual([]);
   });
 });

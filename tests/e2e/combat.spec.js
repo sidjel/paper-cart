@@ -35,7 +35,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
     phases.add(c.phase);
     if (c.phase === 'won' || c.phase === 'lost') break;
     if (c.busy) {
-      await page.keyboard.press('Enter'); // fait défiler les événements
+      await page.keyboard.press('Enter'); // fait défiler les événements (ou, pendant ton combo, joue la carte suivante)
       continue;
     }
     // Passe : Entrée choisit la carte mise en avant, puis bas (vers « Jeter ») et Entrée.
@@ -48,6 +48,18 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   await ready(page);
   await expect(page.locator('.combat [data-b="leave"]')).toBeVisible();
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-fin.png` });
+  // Historique : tout le combat en texte, à copier ; Échap le referme.
+  await page.locator('.combat [data-b="hist"]').click();
+  const h = await info(page);
+  expect(h.historyOpen).toBe(true);
+  expect(h.history).toContain('— Tour 1 : toi —');
+  expect(h.history).toMatch(/Coup 1\/\d : force \d+/);
+  expect(h.history).toMatch(/Victoire|Défaite/);
+  await expect(page.locator('.combat-history [data-h="copy"]')).toBeFocused();
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-historique.png` });
+  await page.keyboard.press('Escape');
+  expect((await info(page)).historyOpen).toBe(false);
+  await page.locator('.combat [data-b="again"]').focus();
   // « Rejouer » ou « Recommencer » est mis en avant ; à droite, « Retour au rayon ».
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
@@ -55,14 +67,24 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   await expect(page.locator('.combat')).toBeHidden();
 });
 
-test('doigt : toucher une carte la joue (aussitôt remplacée), les coups se parent au toucher', async ({ page }, run) => {
+// Une carte jouable (pas grisée) ; au doigt, un 1er toucher la décrit, un 2e la joue (B1.1, choix 3A).
+const PLAYABLE = '.combat-slot:not([disabled]):not(.off)';
+
+test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt remplacée) ; les coups se parent au toucher', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
+  expect((await info(page)).turn).toBe('hero');
+  await expect(page.locator('.combat-turn')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png` });
   // Jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
-  const playable = page.locator('.combat-slot:not([disabled])');
+  const playable = page.locator(PLAYABLE);
   if (await playable.count()) {
     const deck = (await info(page)).deck;
+    await playable.first().tap();
+    const read = await info(page);
+    expect(read.deck, '1er toucher : rien n’est joué').toBe(deck);
+    expect(read.info).toMatch(/Touche encore/);
+    await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-description.png` });
     await playable.first().tap();
     await expect.poll(async () => (await info(page)).deck).toBe(deck - 1); // remplacée par la suivante du deck
     const c = await info(page);
@@ -75,15 +97,27 @@ test('doigt : toucher une carte la joue (aussitôt remplacée), les coups se par
   // Les événements défilent seuls, puis l'ennemi attaque : on pare (ou on encaisse) chaque coup.
   await ready(page);
   expect((await info(page)).phase).toBe('defend');
+  expect((await info(page)).turn).toBe('enemy');
+  expect((await info(page)).foe).toMatch(/Coup 1 sur \d \| \?/); // sa carte d'attaque en haut à gauche, force cachée jusqu'au coup
   await expect(page.locator('.combat-prompt')).toContainText('pare avec une Armure');
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-defense.png` });
   const hits = (await info(page)).hits;
   for (let h = 0; h < hits; h++) {
     await ready(page);
-    const armor = page.locator('.combat-slot:not([disabled])');
-    if (await armor.count()) await armor.first().tap();
-    else await page.locator('.combat [data-b="noDef"]').tap();
+    const armor = page.locator(PLAYABLE);
+    if (await armor.count()) {
+      await armor.first().tap();
+      await armor.first().tap();
+    } else await page.locator('.combat [data-b="noDef"]').tap();
+    if (h === 0) {
+      expect((await info(page)).foe).toMatch(/= \d+\sPV perdus/); // le calcul du coup : force − paré = perdus
+      expect((await info(page)).rail).toMatch(/parade/);
+      await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup.png` });
+    }
   }
+  // Après le dernier coup : le bilan de son attaque (coups, parades, PV perdus).
+  await expect.poll(async () => (await info(page)).bilan).toMatch(/^Bilan : .*Tu perds \d+ PV/);
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
   await ready(page);
   expect(['hero', 'defend']).toContain((await info(page)).phase);
 });
@@ -91,14 +125,15 @@ test('doigt : toucher une carte la joue (aussitôt remplacée), les coups se par
 test('doigt : le toucher qui fait défiler les événements ne joue pas aussi une carte', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
-  const playable = page.locator('.combat-slot:not([disabled])');
+  const playable = page.locator(PLAYABLE);
   test.skip((await playable.count()) === 0, 'main sans carte jouable (tirage)');
+  await playable.first().tap();
   await playable.first().tap();
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').tap();
   expect((await info(page)).busy).toBe(true);
   const before = await info(page);
   // Pendant le défilement : toucher une carte active (une Armure, qui pourrait parer), sinon l'ennemi.
-  const target = page.locator('.combat-slot:not([disabled])');
+  const target = page.locator(PLAYABLE);
   if (await target.count()) await target.first().tap();
   else await page.locator('.combat-foe').tap();
   const after = await info(page);
@@ -140,4 +175,58 @@ test('manette : A joue la carte mise en avant, la croix déplace la sélection',
   const after = await info(page);
   if (start === 'pass') expect(after.passMode).toBe(true);
   else expect(after.played + (after.phase !== 'hero' ? 1 : 0)).toBeGreaterThan(c.played);
+});
+
+test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ page }, run) => {
+  test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
+  await openCombat(page);
+  const off = page.locator('.combat-slot.off');
+  test.skip((await off.count()) === 0, 'main sans carte grisée (tirage)');
+  const before = await info(page);
+  // force : Playwright refuse de toucher un élément aria-disabled, un vrai doigt le peut (la carte grisée se lit).
+  await off.first().tap({ force: true });
+  await off.first().tap({ force: true });
+  const after = await info(page);
+  expect(after.played).toBe(before.played);
+  expect(after.deck).toBe(before.deck);
+  expect(after.info).toMatch(/Pas maintenant|Pas ce tour/);
+});
+
+// Comme Baten Kaitos 1 (choix de l'auteur, séance 120) : la carte agit dès qu'on la choisit ; pendant qu'elle agit,
+// on choisit déjà la suivante (« Suivante » en haut à gauche) ; le bilan du combo suit.
+test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle agit, puis le bilan', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'PC');
+  await openCombat(page);
+  const enemy = (await info(page)).enemy;
+  // Deux cartes de la même sorte (attaque ou soin), sinon le tirage ne permet pas l'essai.
+  const kinds = (await info(page)).hand.map((k) => (k ? (k.kind === 'soin' ? 'soin' : k.kind === 'armure' ? '' : 'attaque') : ''));
+  const sort = ['attaque', 'soin'].find((x) => kinds.filter((k) => k === x).length >= 2);
+  test.skip(!sort, 'main sans deux cartes de la même sorte (tirage)');
+  const [a, b] = kinds.map((k, i) => (k === sort ? i : -1)).filter((i) => i >= 0);
+  await page.locator(`.combat-slot[data-slot="${a}"]`).click();
+  const one = await info(page);
+  if (sort === 'attaque') expect(one.enemy, 'la carte frappe tout de suite').toBeLessThan(enemy);
+  expect(one.busy).toBe(true);
+  expect(one.rail).toMatch(/^1 (coup|soin) · limite 3/);
+  await page.locator(`.combat-slot[data-slot="${b}"]`).click();
+  const two = await info(page);
+  expect(two.played).toBe(2);
+  expect(two.rail).toContain('Suivante');
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png` });
+  if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
+  await expect.poll(async () => (await info(page)).bilan, { timeout: 10_000 }).toMatch(/Bilan de (ton combo|tes soins).*Total/);
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
+});
+
+test('clavier : la petite main montre la carte choisie, pas à la souris', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'PC');
+  await openCombat(page);
+  await page.keyboard.press('ArrowRight');
+  const cursor = page.locator('.combat-slot:focus .combat-cursor');
+  await expect(cursor).toHaveCSS('opacity', '1');
+  expect((await info(page)).keys).toBe(true);
+  await page.mouse.move(5, 5);
+  await page.mouse.move(40, 40);
+  expect((await info(page)).keys).toBe(false);
+  await expect(cursor).toHaveCSS('opacity', '0');
 });

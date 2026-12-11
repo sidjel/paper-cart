@@ -238,3 +238,13 @@ test('traversée de bord : au contact du bord gauche, le héros avance seul à 3
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.paperCart.place())).toBe('accueil');
 });
+
+test('l’aide « pour marcher » n’apparaît qu’au premier pas dans l’accueil, pas en partant d’un autre lieu', async ({ page }) => {
+  // Séance 120 (QA visuelle) : en partant du rayon 2, la bulle recouvrait le panneau « ↓ RAYON 1 » et les pieds du héros.
+  await page.goto('./?lieu=rayon-2');
+  await page.waitForFunction(() => window.paperCart?.state() === 'title');
+  await page.evaluate(() => window.paperCart.startGame());
+  await page.waitForFunction(() => window.paperCart?.state() === 'play');
+  await expect(page.locator('.hint')).toHaveClass(/gone/);
+  expect(errors).toEqual([]);
+});

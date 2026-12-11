@@ -3,12 +3,13 @@
 // Les navigateurs n'autorisent le son qu'après un premier geste (touche, clic, toucher) : unlock().
 
 import { createSamples } from './samples.js';
+import { combatSounds } from './combatSounds.js';
 
 const HERO_BLIP = 0.05; // force du petit bip d'écriture du héros (séance 66 : adouci, 0,09 avant)
 
 export function createAudio(settings, base = '') {
   let ctx = null;
-  let master, musicBus, sfxBus, birdsBus, scanBus, voiceBus, heroBus, introBus, noise;
+  let master, musicBus, sfxBus, birdsBus, scanBus, voiceBus, heroBus, introBus, combatBus, noise;
   const samples = createSamples(base);
   let introRainOn = false;
   let paused = false;
@@ -45,8 +46,10 @@ export function createAudio(settings, base = '') {
     bip: 'scanner', aspire: 'scanner', carte: 'scanner', prise: 'scanner',
     grince: 'chariot', annonce: 'voix', ding: 'voix',
     aparte: 'aparte', corbeau: 'ambiance', portes: 'ambiance', menu: 'ui',
+    pose: 'combat', frappe: 'combat', lance: 'combat', soigne: 'combat', pare: 'combat', encaisse: 'combat',
+    passe: 'combat', melange: 'combat', poison: 'combat', aToi: 'combat', aElle: 'combat', victoire: 'combat', defaite: 'combat',
   };
-  const FAMILY_LIMITS = { pas: 2, texte: 3, papier: 2, scanner: 4, voix: 2, aparte: 1, ambiance: 2, ui: 3 };
+  const FAMILY_LIMITS = { pas: 2, texte: 3, papier: 2, scanner: 4, voix: 2, aparte: 1, ambiance: 2, ui: 3, combat: 4 };
   const playing = {}; // famille → sons en cours [{ sources, left }], du plus ancien au plus récent
   let collecting = null; // sources créées par le son en train de démarrer
   function limit(family) {
@@ -107,6 +110,8 @@ export function createAudio(settings, base = '') {
     heroBus.connect(master);
     introBus = ctx.createGain(); // pluie réaliste de l'intro (continue même musique figée)
     introBus.connect(master);
+    combatBus = ctx.createGain(); // bruitages du combat de cartes (prototype B)
+    combatBus.connect(master);
     // Une seconde de bruit blanc, créée une fois, réutilisée par les pas et les souffles.
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noise.getChannelData(0);
@@ -134,6 +139,7 @@ export function createAudio(settings, base = '') {
     voiceBus.gain.setTargetAtTime(settings.voiceVolume, t, 0.03);
     heroBus.gain.setTargetAtTime(settings.heroVolume, t, 0.03);
     introBus.gain.setTargetAtTime(1, t, 0.05);
+    combatBus.gain.setTargetAtTime(settings.combatVolume ?? 0.7, t, 0.03);
   }
 
   // Petite note : forme d'onde, fréquence de départ et d'arrivée, début, durée, volume.
@@ -163,7 +169,11 @@ export function createAudio(settings, base = '') {
   // aucun filtre ni oscillateur créé. Tant qu'ils ne sont pas prêts (quelques millisecondes), ils sont
   // fabriqués comme avant.
   let prepared = null; // { nom: [AudioBuffer par variante] }
+
+  const COMBAT_SOUNDS = combatSounds(toneGraph, () => noise); // [TEMP] bruitages du combat (combatSounds.js), préparés comme les pas
   const PREPARED = {
+    ...Object.fromEntries(Object.entries(COMBAT_SOUNDS).map(([name, v]) => [name, [v]])),
+
     pas: [0, 1].map((f) => ({ len: 0.14, draw: (c, out) => [stepGraph(c, out, 0, f)] })),
     blip: [0, 1, 2].map((n) => ({ len: 0.06, draw: (c, out) => [toneGraph(c, out, 'square', 620 + n * 40, 620 + n * 40, 0, 0.03, 0.05)] })),
     blipHeros: [0, 1, 2].map((n) => ({ len: 0.07, draw: (c, out) => [toneGraph(c, out, 'triangle', 330 + n * 30, 300 + n * 30, 0, 0.04, HERO_BLIP)] })),
@@ -501,6 +511,7 @@ export function createAudio(settings, base = '') {
 
   const menu = () => tone('triangle', 620, 760, ctx.currentTime, 0.045, 0.14);
   const SOUNDS = { pas: step, bip, aspire, carte, retourne, prise, decouverte, grince, annonce, blip, froissement, blipHeros, aparte, corbeau, portes, ding, menu };
+  for (const name of Object.keys(COMBAT_SOUNDS)) SOUNDS[name] = () => playPrepared(name, 0, combatBus, () => COMBAT_SOUNDS[name].draw(ctx, combatBus, ctx.currentTime));
 
   return {
     // Appelé au premier geste du joueur.

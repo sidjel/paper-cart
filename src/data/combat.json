@@ -1,5 +1,5 @@
 {
-  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme ou lancer (attaque), soin, armure (défense). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
+  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme ou lancer (attaque), soin, armure (défense). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi ; sick : un soin qui rend malade (viande crue), dégâts au héros au début de ses 3 prochains tours. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
   "families": {
     "banane": {
       "price": 2,
@@ -14,8 +14,8 @@
       "price": 5,
       "product": "steak",
       "stages": {
-        "frais": { "name": "[TEMP] Steak Haché Premier Prix", "kind": "armure", "value": 30, "natures": ["gras"] },
-        "mur": { "name": "[TEMP] Steak Douteux", "kind": "arme", "value": 45, "natures": ["gras"] },
+        "frais": { "name": "[TEMP] Steak Haché Cru", "kind": "soin", "value": 40, "sick": 10, "natures": ["gras"] },
+        "mur": { "name": "[TEMP] Steak Douteux", "kind": "lancer", "value": 30, "natures": ["gras"] },
         "pourri": { "name": "[TEMP] Bactérie Mortelle", "kind": "lancer", "value": 20, "poison": 10, "natures": ["moisi"] }
       }
     },
@@ -32,7 +32,7 @@
       "price": 3,
       "product": "cereales",
       "stages": {
-        "frais": { "name": "[TEMP] Céréales Fluo", "kind": "armure", "value": 20, "natures": ["sec", "sucre"] },
+        "frais": { "name": "[TEMP] Boîte de Céréales Fluo", "kind": "armure", "value": 25, "natures": ["sec", "sucre"] },
         "mur": { "name": "[TEMP] Céréales Molles", "kind": "soin", "value": 40, "natures": ["sucre", "liquide"] },
         "pourri": { "name": "[TEMP] Sucre Toxique", "kind": "lancer", "value": 30, "poison": 10, "natures": ["sucre", "acide"] }
       }
@@ -50,17 +50,17 @@
       "price": 4,
       "product": "glace",
       "stages": {
-        "frais": { "name": "[TEMP] Glace Vanille", "kind": "armure", "value": 40, "natures": ["glace", "sucre"] },
-        "mur": { "name": "[TEMP] Soupe Sucrée", "kind": "soin", "value": 70, "natures": ["liquide", "sucre"] },
+        "frais": { "name": "[TEMP] Glace Vanille", "kind": "soin", "value": 50, "natures": ["glace", "sucre"] },
+        "mur": { "name": "[TEMP] Glace Fondue", "kind": "lancer", "value": 20, "natures": ["liquide", "sucre"] },
         "pourri": { "name": "[TEMP] Flotte Collante", "kind": "lancer", "value": 20, "natures": ["liquide", "acide"] }
       }
     },
     "glacons": {
       "price": 4,
       "stages": {
-        "frais": { "name": "[TEMP] Glaçons", "kind": "armure", "value": 30, "natures": ["glace"] },
+        "frais": { "name": "[TEMP] Poignée de Glaçons", "kind": "lancer", "value": 25, "natures": ["glace"] },
         "mur": { "name": "[TEMP] Eau Froide", "kind": "soin", "value": 15, "natures": ["liquide"] },
-        "pourri": { "name": "[TEMP] Flaque", "kind": "lancer", "value": 10, "natures": ["liquide"] }
+        "pourri": { "name": "[TEMP] Flaque", "kind": "armure", "value": 15, "natures": ["liquide"] }
       }
     },
     "pizza": {
@@ -68,7 +68,7 @@
       "product": "pizza",
       "stages": {
         "frais": { "name": "[TEMP] Pizza Ananas", "kind": "soin", "value": 45, "natures": ["chaud", "sale"] },
-        "mur": { "name": "[TEMP] Pizza Tiède", "kind": "armure", "value": 30, "natures": ["sale", "gras"] },
+        "mur": { "name": "[TEMP] Pizza Tiède", "kind": "soin", "value": 30, "natures": ["sale", "gras"] },
         "pourri": { "name": "[TEMP] Scandale Culinaire", "kind": "lancer", "value": 40, "natures": ["moisi", "gras"] }
       }
     },
@@ -77,7 +77,7 @@
       "product": "biere",
       "stages": {
         "frais": { "name": "[TEMP] Bière Fraîche", "kind": "soin", "value": 25, "natures": ["liquide", "glace"] },
-        "mur": { "name": "[TEMP] Bière Chaude", "kind": "arme", "value": 40, "natures": ["liquide"] },
+        "mur": { "name": "[TEMP] Bière Secouée", "kind": "lancer", "value": 35, "natures": ["liquide"] },
         "pourri": { "name": "[TEMP] Vomi de Soirée", "kind": "lancer", "value": 30, "poison": 10, "natures": ["moisi", "acide"] }
       }
     },
@@ -95,56 +95,55 @@
       "product": "plante",
       "stages": {
         "frais": { "name": "[TEMP] Plante Verte", "kind": "armure", "value": 25, "natures": ["amer"] },
-        "mur": { "name": "[TEMP] Plante Florissante", "kind": "soin", "value": 50, "natures": [] },
-        "pourri": { "name": "[TEMP] Tige Morte", "kind": "lancer", "value": 15, "natures": ["sec"] }
+        "mur": { "name": "[TEMP] Aloe Vera", "kind": "soin", "value": 50, "natures": ["amer"] },
+        "pourri": { "name": "[TEMP] Tige Morte", "kind": "arme", "value": 15, "natures": ["sec"] }
       }
     },
     "briquet": {
       "price": 9,
-      "stages": { "outil": { "name": "[TEMP] Briquet", "kind": "arme", "value": 30, "natures": ["chaud"] } }
+      "stages": { "outil": {"name": "[TEMP] Briquet", "kind": "arme", "value": 30, "natures": ["chaud"]} }
     },
     "ciseaux": {
       "price": 6,
-      "stages": { "outil": { "name": "[TEMP] Ciseaux", "kind": "arme", "value": 35, "natures": ["tranchant"] } }
+      "stages": { "outil": {"name": "[TEMP] Ciseaux", "kind": "arme", "value": 35, "natures": ["tranchant"]} }
     },
     "pain-de-glace": {
       "price": 4,
-      "stages": { "outil": { "name": "[TEMP] Pain de glace", "kind": "armure", "value": 35, "natures": ["glace"] } }
+      "stages": { "outil": {"name": "[TEMP] Pain de glace", "kind": "armure", "value": 35, "natures": ["glace"]} }
     },
     "eponge": {
       "price": 8,
-      "stages": { "outil": { "name": "[TEMP] Éponge", "kind": "armure", "value": 25, "natures": ["propre", "sec"] } }
+      "stages": { "outil": {"name": "[TEMP] Éponge", "kind": "armure", "value": 25, "natures": ["propre", "sec"]} }
+    },
+    "couvercle": {
+      "price": 5,
+      "stages": { "outil": {"name": "[TEMP] Couvercle de Casserole", "kind": "armure", "value": 40, "natures": []} }
     }
   },
   "decks": {
     "panier-b1": [
       ["banane", "frais"], ["banane", "mur"], ["banane", "pourri"],
-      ["steak", "frais"], ["steak", "pourri"],
-      ["baguette", "frais"], ["baguette", "mur"],
-      ["cereales", "frais"], ["cereales", "pourri"],
-      ["lait", "frais"], ["lait", "pourri"],
-      ["glace", "frais"],
-      ["glacons", "frais"],
-      ["pizza", "mur"],
-      ["biere", "mur"],
-      ["pile", "frais"], ["pile", "mur"],
-      ["plante", "mur"],
-      ["briquet", "outil"], ["briquet", "outil"],
-      ["ciseaux", "outil"], ["ciseaux", "outil"],
-      ["pain-de-glace", "outil"],
-      ["eponge", "outil"], ["eponge", "outil"]
+      ["steak", "frais"], ["steak", "pourri"], ["baguette", "frais"],
+      ["baguette", "mur"], ["cereales", "frais"], ["cereales", "pourri"],
+      ["lait", "frais"], ["lait", "pourri"], ["glace", "frais"],
+      ["glacons", "pourri"], ["pizza", "mur"], ["biere", "mur"],
+      ["pile", "frais"], ["pile", "mur"], ["plante", "frais"],
+      ["briquet", "outil"], ["briquet", "outil"], ["ciseaux", "outil"],
+      ["couvercle", "outil"], ["pain-de-glace", "outil"], ["eponge", "outil"],
+      ["eponge", "outil"]
     ]
   },
   "enemies": {
     "cliente": {
       "name": "[TEMP] Cliente pressée",
-      "hp": 400,
+      "banner": "[TEMP] La Cliente attaque !",
+      "hp": 330,
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [
         { "id": "cabas", "name": "[TEMP] Coup de cabas", "hits": [60], "natures": ["contondant"], "weight": 3 },
-        { "id": "coupons", "name": "[TEMP] Rafale de coupons", "hits": [24, 24, 24], "natures": ["sec"], "weight": 3 },
-        { "id": "lingette", "name": "[TEMP] Lingette désinfectante", "hits": [36, 36], "natures": ["propre", "liquide"], "weight": 2 },
+        { "id": "coupons", "name": "[TEMP] Rafale de coupons", "hits": [24,24,24], "natures": ["sec"], "weight": 3 },
+        { "id": "lingette", "name": "[TEMP] Lingette désinfectante", "hits": [36,36], "natures": ["propre", "liquide"], "weight": 2 },
         { "id": "chariot", "name": "[TEMP] Charge de chariot", "hits": [90], "natures": ["contondant"], "weight": 1 }
       ]
     }

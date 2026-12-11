@@ -13,6 +13,8 @@ Le héros contre la Cliente pressée au Rayon 2. On voit **combien de coups** el
    - **Se soigner** : 1 à 3 cartes **Soin** sur soi ;
    - **Passe** : jeter 1 à 4 cartes de sa main et en piocher autant ; le tour s'arrête.
    La 1ʳᵉ carte fixe la cible : les cartes de l'autre sorte sont grisées. **Chaque carte jouée est aussitôt remplacée** par la suivante du deck.
+   ✅ **Comme Baten Kaitos 1** (séance 120, choix 1A et 2A de l'auteur, d'après la vidéo) : **chaque carte agit dès qu'on la choisit** ; pendant qu'elle agit, on choisit déjà la suivante. Le combo s'arrête à 3 cartes, quand plus aucune carte ne peut suivre, ou avec « Fin du combo » (pas de temps compté pour l'instant, choix 2A précédent). Un **bilan** suit chaque tour, des deux côtés (4A). (Remplace « Frapper » obligatoire, choix 1B.)
+   🧪 **Plus tard** : l'ennemi pare aussi avec ses propres cartes (3A) ; chiffres d'esprit, suites et paires (4A).
 3. **Tour de l'ennemi** : pour **chaque coup**, on joue **une Armure** ou « pas de défense ». Pas de chronomètre : le jeu attend notre choix à chaque coup.
 4. **Fin du tour de l'ennemi** : il prépare le suivant ; on voit **le nombre de coups** et **la couleur** de chacun (sa nature), pas sa force.
 5. **Deck vide** : le tour suivant du héros sert à remélanger la défausse (tour perdu). Toutes les cartes jouées, même lancées, reviennent ainsi.
@@ -31,25 +33,27 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 | Carte (nb, prix) | Frais | Mûr | Pourri |
 |---|---|---|---|
 | Banane (3, 2) | Banane Verte : Arme 15 · Contondant | Banane Parfaite : Soin 60 · Sucré | Bouillie Brune : Lancer 25 · Moisi, Acide |
-| Steak (2, 5) | Steak Haché Premier Prix : Armure 30 · Gras | Steak Douteux : Arme 45 · Gras | Bactérie Mortelle : Lancer 20 + Poison 10 · Moisi |
+| Steak (2, 5) | Steak Haché Cru : Soin 40, mais **mal au ventre** (10 dégâts à chacun de tes 3 tours suivants) · Gras — cuit (recette B4 avec le Briquet) : Steak Grillé, Soin 60 sans risque | Steak Douteux : Lancer 30 · Gras | Bactérie Mortelle : Lancer 20 + Poison 10 · Moisi |
 | Baguette (2, 1) | Pain Baguette : Soin 30 · — | Baguette Dure : Arme 20 · Sec, Contondant (casse vite) | Poussière de Pain : Lancer 10 · Sec |
-| Céréales (2, 3) | Céréales Fluo : Armure 20 · Sec, Sucré | Céréales Molles : Soin 40 · Sucré, Liquide | Sucre Toxique : Lancer 30 + Poison 10 · Sucré, Acide |
+| Céréales (2, 3) | Boîte de Céréales Fluo : Armure 25 (on se cache derrière le carton) · Sec, Sucré | Céréales Molles : Soin 40 · Sucré, Liquide | Sucre Toxique : Lancer 30 + Poison 10 · Sucré, Acide |
 | Lait (2, 1 ; se bonifie) | Lait Entier : Soin 35 · Liquide, Glacé | Lait Tourné : Lancer 15 · Liquide, Acide | **Fromage Vivant : Arme 80 · Moisi** (il mord) |
-| Glace (1, 4 ; surgelé) | Glace Vanille : Armure 40 · Glacé, Sucré | Soupe Sucrée : Soin 70 · Liquide, Sucré | Flotte Collante : Lancer 20 · Liquide, Acide |
-| Glaçons (1, 4 ; surgelé) | Glaçons : Armure 30 · Glacé | Eau Froide : Soin 15 · Liquide | Flaque : Lancer 10 · Liquide |
-| Pizza (1, 6) | Pizza Ananas : Soin 45 · Chaud, Salé | Pizza Tiède : Armure 30 · Salé, Gras | Scandale Culinaire : Lancer 40 · Moisi, Gras |
-| Bière (1, 3) | Bière Fraîche : Soin 25 · Liquide, Glacé | Bière Chaude : Arme 40 · Liquide (mousse) | Vomi de Soirée : Lancer 30 + Poison 10 · Moisi, Acide |
+| Glace (1, 4 ; surgelé) | Glace Vanille : Soin 50 · Glacé, Sucré | Glace Fondue : Lancer 20 · Liquide, Sucré | Flotte Collante : Lancer 20 · Liquide, Acide |
+| Glaçons (1, 4 ; surgelé) | Poignée de Glaçons : Lancer 25 · Glacé | Eau Froide : Soin 15 · Liquide | Flaque : Armure 15 (elle glisse dessus, son coup perd de la force) · Liquide |
+| Pizza (1, 6) | Pizza Ananas : Soin 45 · Chaud, Salé | Pizza Tiède : Soin 30 · Salé, Gras (on la mange quand même ; choix 2A de l'auteur) | Scandale Culinaire : Lancer 40 · Moisi, Gras |
+| Bière (1, 3) | Bière Fraîche : Soin 25 · Liquide, Glacé | Bière Secouée : Lancer 35 · Liquide | Vomi de Soirée : Lancer 30 + Poison 10 · Moisi, Acide |
 | Pile (2, 7 ; s'use) | Pile LR6 Neuve : Arme 40 · Électrique | Pile Faible : Arme 20 · Électrique | Acide de Pile : Lancer 25 + Poison 10 · Acide, Électrique |
-| Plante (1, 8) | Plante Verte : Armure 25 · Amer | Plante Florissante : Soin 50 · — | Tige Morte : Lancer 15 · Sec |
+| Plante (1, 8) | Plante Verte : Armure 25 (on se cache derrière le pot) · Amer | Aloe Vera : Soin 50 · Amer | Tige Morte : Arme 15 (petit fouet) · Sec |
 | Briquet (2, 9 ; outil) | Arme 30 · Chaud — ne vieillit pas | | |
-| Ciseaux (2, 6 ; outil) | Arme 35 · Tranchant — ne vieillit pas | | |
+| Ciseaux (1, 6 ; outil) | Arme 35 · Tranchant — ne vieillit pas | | |
+| Couvercle de Casserole (1, 5 ; outil) | Armure 40 (bouclier de cuisine) — ne vieillit pas | | |
 | Pain de glace (1, 4 ; outil) | Armure 35 · Glacé — ne vieillit pas | | |
 | Éponge (2, 8 ; outil) | Armure 25 · Propre, Sec — ne vieillit pas | | |
 
+- ✅ **Réécriture logique (séance 120, demande de l'auteur ; validée « pour le moment, à ajuster ensuite », choix 2A)** : chaque carte fait ce que ferait le vrai produit. Une nourriture se mange (Soin) ou se lance ; un objet rigide frappe (Arme) ; seul ce derrière quoi on peut se cacher, ou qui gêne l'adversaire, est une Armure (Boîte de Céréales, Plante, Flaque, Pain de glace, Éponge, Couvercle). Le panier d'essai : 8 Armes, 4 Lancers, 6 Soins, 7 Armures. Simulation : Cliente à **330 PV** → 82 % de victoires, 5,6 tours.
 - Exceptions voulues : la **Baguette** et la **Pile** sont meilleures fraîches (le pain sèche, la pile s'use) ; le **Lait** se bonifie (le pire au milieu, le meilleur à la fin).
 
 ## L'ennemi : la Cliente pressée (forme provisoire)
-- **400 PV** ; le héros a **150 PV** (B1 : avec 250 PV et des coups deux fois moins forts, la simulation gagnait 100 % des combats sans jamais être en danger). **Faible au Moisi** (×1,5), **résiste au Propre** (×0,5).
+- **330 PV** (400 avant la réécriture des cartes) ; le héros a **150 PV** (B1 : avec 250 PV et des coups deux fois moins forts, la simulation gagnait 100 % des combats sans jamais être en danger). **Faible au Moisi** (×1,5), **résiste au Propre** (×0,5).
 - Ses coups (tirés à graine ; on n'en voit que le nombre et la couleur) : **Coup de cabas** (1 coup de 60, Contondant) ; **Rafale de coupons** (3 coups de 24, Sec) ; **Lingette désinfectante** (2 coups de 36, Propre, Liquide) ; **Charge de chariot** (1 coup de 90, Contondant).
 - Simulation B1 (`tools/simulate_combat.mjs`, joueur automatique simple, 3 000 combats) : 84 % de victoires, 6 tours par combat, le héros finit avec 85 PV en moyenne. À recalculer en B2 (la faiblesse au Moisi rendra les combats plus faciles).
 - Exemple de défense logique : la Lingette est **surtout Propre**, avec un peu de Liquide ; une armure de nature opposée à l'une des deux pare le double (Moisi contre Propre, Sec contre Liquide : l'Éponge).
@@ -64,6 +68,7 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 
 ## Ordre de construction (chaque étape jouable, arrêt pour essai)
 - **B1** : le duel (deck, main de 4, attaque ou soin jusqu'à 3 cartes, défense coup par coup, coups préparés visibles, deck vide, Passe, victoire et défaite ; clavier, manette, doigt) et la simulation pour régler les chiffres.
+- **B1.1** (lisibilité, retours de l'auteur après B1) : bannière de tour « À toi ! » / « La Cliente attaque ! » et côté actif en lumière (1A) ; description de chaque carte (type, effet, stade, natures, pourquoi elle est grisée), au doigt un 1er toucher la décrit et un 2e la joue (3A) ; un bruitage par action (4A).
 - **B2** : les prix sur l'étiquette, les natures, faiblesses et résistances.
 - **B3** : le vieillissement avec le temps d'exploration ; le combat avec ses propres cartes ; le butin (scanner l'ennemi vaincu, 1 carte parmi 3).
 - **B4** : les recettes, le carnet, ~10 répliques [TEMP] du narrateur.

@@ -122,6 +122,8 @@ let renderLine = '';
 
 const audio = createAudio(config.audio, BASE);
 const hud = createHud(uiEl, { version: VERSION, onAction: handleAction, device: touch ? 'touch' : 'keys', muted: config.audio.muted, dev: config.debug.devMode });
+// L'aide « … pour marcher » est celle du premier pas, dans l'accueil : un départ ailleurs (point de départ de test) ne l'affiche pas.
+if (place.id !== accueilPlace.id) hud.playerMoved();
 // Historique des dialogues (Pause → Dialogues), pour relire une réplique passée trop vite.
 const journal = createJournal(hud.pauseCard, config.narrator.logMax, { onFirstButton: () => hud.focusResume() });
 
@@ -169,6 +171,8 @@ const combatUi = createCombatUi(uiEl, {
   imageUrl: (id) => BASE + catalog.products[id].image,
   imageIds: COMBAT_IMAGES,
   onExit: () => sm.go('play'),
+  sound: (name) => audio.play(name),
+  pace: () => config.combat.pace,
   reduceMotion: () => config.display.reduceMotion,
 });
 function startCombat() {

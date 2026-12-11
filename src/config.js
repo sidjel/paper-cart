@@ -115,6 +115,7 @@ export const config = {
   },
   combat: {
     heroHp: 150, // [TEMP] PV du héros au début d'un combat (prototype B)
+    pace: 1, // durée d'affichage des effets du combat (× ; plus haut : plus lent, plus lisible)
     handSize: 4, // cartes en main (panier : classe 2 de Baten Kaitos)
     perTurn: 3, // cartes jouées au plus par tour (panier : classe 2)
     enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 400)
@@ -242,6 +243,7 @@ export const config = {
     stepSound: 'mix', // son de pas retenu : 'mix' (les 3 pas alternés), ou 'carrelage', 'pas1', 'pas2', 'pas3', 'synthese'
     birdsVolume: 0.4, // volume des corbeaux / oiseaux dehors
     scanVolume: 0.6, // volume des sons du scanner (bip, aspiration, carte)
+    combatVolume: 0.7, // volume des bruitages du combat de cartes (prototype B)
     voiceVolume: 0.5, // volume du narrateur (annonce, petits bips du texte)
     heroVolume: 0.5, // volume des sons du héros (bips, froissement, aparté) ; plus dans le panneau (séance 66, demande de l'auteur : remplacé par les deux interrupteurs ci-dessous)
     heroBlips: true, // petits bips d'écriture du héros (apartés, pensées)
@@ -392,6 +394,7 @@ export const TUNABLES = [
   { group: 'Combat', key: 'combat.handSize', label: 'Cartes en main', min: 3, max: 5, step: 1 },
   { group: 'Combat', key: 'combat.perTurn', label: 'Cartes jouées par tour (au plus)', min: 1, max: 4, step: 1 },
   { group: 'Combat', key: 'combat.enemyHp', label: 'PV des ennemis', min: 0.25, max: 3, step: 0.05, unit: '×' },
+  { group: 'Combat', key: 'combat.pace', label: 'Durée des effets', min: 0.5, max: 2.5, step: 0.1, unit: '×' },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
   { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },
   { group: 'Chariot', key: 'chariot.front', label: 'Longueur avant (butée largeur)', min: 0, max: 160, step: 5, unit: 'px' },
@@ -430,6 +433,7 @@ export const TUNABLES = [
   { group: 'Scanner', key: 'scan.particles', label: 'Nombre de confettis', min: 0, max: 24, step: 1, reload: true },
   { group: 'Scanner', key: 'scan.productShadow', label: 'Ombre sous les produits', min: 0, max: 1, step: 0.05 },
   { group: 'Son', key: 'audio.scanVolume', label: 'Sons du scanner', min: 0, max: 1, step: 0.05 },
+  { group: 'Son', key: 'audio.combatVolume', label: 'Sons du combat', min: 0, max: 1, step: 0.05 },
   { group: 'Son', key: 'audio.voiceVolume', label: 'Narrateur (annonce, bips)', min: 0, max: 1, step: 0.05 },
   { group: 'Narrateur', key: 'intro.enabled', label: 'Introduction après « Commencer »', type: 'bool' },
   { group: 'Narrateur', key: 'intro.fadeIn', label: 'Intro : apparition d’une ligne', min: 0.1, max: 3, step: 0.1, unit: 's' },

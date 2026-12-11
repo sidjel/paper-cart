@@ -19,6 +19,77 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 4 (Claude) — 11/12/2026 — Le combat de Baten Kaitos 1
+
+**Ce que montre la vidéo de l'auteur** (partie 1, Baten Kaitos 1, images extraites une par seconde) : chaque carte agit dès qu'on la choisit ; la suivante se choisit pendant l'animation (« NEXT ») ; « COMBO MAX 3/3 » descend ; pas de bouton de validation ; l'ennemi montre sa carte d'attaque en haut à gauche ; on pare coup par coup ; un écran « FINAL RESULTS » après chaque tour. L'ennemi pare aussi avec ses propres cartes (gardé pour plus tard).
+
+**Choix de l'auteur** : 1A (Baten Kaitos 1), 2A (la carte agit aussitôt ; le combo s'arrête à 3 cartes ou avec « Fin du combo »), 3A (l'ennemi pare avec ses cartes : plus tard), 4A (bilan à chaque tour, des deux côtés), 5A (sa carte d'attaque en haut à gauche, tes armures à côté). Avant : 3ABCD (cartes en haut à gauche avec bandeau, compteur, pile du panier, petite main), 2A (pas de temps compté), 4A (chiffres d'esprit plus tard). **Remplace le « Frapper » obligatoire (1B) de la suite 3.**
+
+**Ce qui est jouable et changé maintenant** :
+- **La carte agit dès qu'on la choisit** (« Briquet : 30 dégâts ! ») ; pendant son animation, on choisit déjà la suivante, marquée « Suivante » en haut à gauche. Le combo s'arrête à 3 cartes, quand plus aucune carte ne peut suivre (choix simple de l'agent : sans temps compté, un clic inutile sinon), ou avec le bouton **« Fin du combo »**. Si la Cliente tombe à 0 PV, la victoire arrive aussitôt.
+- **En haut à gauche** : le compteur « 2 coups · limite 3 », le bandeau jaune avec le nom de la carte qui agit, les cartes du combo (« Coup 1 », « Coup 2 »). Au tour de la Cliente : bandeau rouge avec le nom de son coup, **sa carte d'attaque** (« Coup 1 sur 2 », force « ? » puis le vrai chiffre, « 90 − 25 = 65 PV perdus ») et **tes armures posées à côté** (« Paré 1 »). Le cadre rose du milieu est retiré.
+- **Bilan de fin de tour**, au centre (2,2 s, un toucher le passe) : chaque carte et ses dégâts (ou soins), la raison de la fin du combo, le total en gros ; pour la Cliente : chaque coup « force − paré (armure) », puis « Tu perds 65 PV ». Aussi dans l'historique.
+- **Pile du panier** en bas à droite, avec son nombre de cartes.
+- **Petite main** en papier `[TEMP]` qui montre la carte choisie au clavier et à la manette (cachée au doigt et à la souris).
+- Code : `src/core/combat.js` (résolution immédiate, fin du combo, bilans), `src/ui/combatStage.js` (nouveau : le centre), `src/ui/combat.js` allégé.
+- Équilibre : la simulation ne change pas (83 % de victoires, 5,5 tours ; Cliente 330 PV).
+
+**Ce qui a été vérifié, et comment** :
+- Tests de logique : carte qui frappe aussitôt, arrêt à 3 cartes, « Fin du combo », arrêt quand rien ne peut suivre, victoire au milieu du combo, bilans des deux côtés, historique.
+- E2E `combat.spec.js` (répété 4 fois) : nouveaux essais « la 2e carte se choisit pendant que la 1re agit, puis le bilan » (souris) et « la petite main suit le clavier, pas la souris » ; anciens essais clavier, doigt, manette adaptés.
+- Essai à l'œil dans le navigateur (PC 1600 × 900 et téléphone simulé 914 × 411) : combo, « Suivante », bilan, carte d'attaque et « Paré 1 ». Corrigé : la carte soulevée mordait sur le bandeau ; les étiquettes passent sous les cartes.
+- Tests : logique 413 ✔ (+ Knip) ; E2E complète 164 ✔, 0 échec ; puis combat (répété), titre et autodiag ✔ après les retouches de style.
+- **QA visuelle** (lot `20261211205928-style-css`, captures du combat ajoutées à la main, 3 passages de l'inspecteur) : corrigés : sur téléphone, les petites cartes du haut débordaient sur la main et sur la phrase du milieu (compteur et bandeau passés à leur gauche, cartes réduites, phrase centrée à droite) ; le bilan couvrait la Cliente puis une armure (posé à droite d'elle) ; la phrase du milieu redisait le bilan (cachée pendant le bilan) ; petites cartes de hauteurs inégales ; cadre rouge de ta carte en cours (jaune pour ta carte, bleu pour ton armure : le rouge reste à la Cliente) ; « −0 » dans le bilan ; carte encore mise en avant en fin de combat ; « Couvercle » qui mordait le cadre (coupure et cartes plus larges, mesuré à la main). **Verdict final OK.** Restent, déjà là avant : texte gris de la barre de la Cliente peu contrasté, outils sans image, espacement serré « Mal au ventre ». Le fichier d'attestation n'a pas été écrit tout seul : la session tourne depuis le dossier `essai-accueil` et le crochet y cherche le lot (même cas que le 09/12).
+- **Pas vérifié ici** : vraie manette, vrai téléphone.
+
+## Séance 120, suite 3 (Claude) — 11/12/2026 — On valide soi-même son tour
+
+**Choix de l'auteur** : 1B (le tour part seulement avec « Frapper », même à 3 cartes), 2A (cartes remises en logique validées pour le moment, à ajuster ensuite), 3B (corriger les cartes de hauteurs inégales et la bulle du rayon 2 avant de publier).
+- **« Frapper » obligatoire** : à 3 cartes, rien ne part ; la consigne dit « Tes 3 cartes sont prêtes : appuie sur « Frapper ! » ». Logique dans `src/core/combat.js` (`play` ne résout plus le tour), testée.
+- **Cartes de la main à la même hauteur**, quel que soit le nombre d'étiquettes.
+- **Bulle d'aide du rayon 2** : elle n'apparaît plus qu'en partant de l'accueil (là où elle sert) ; preuve avant/après par `entrees.spec.js`, Leçon ajoutée (`docs/ARCHITECTURE.md` §15).
+- Baten Kaitos (question de l'auteur) : seules sources lisibles ici (Wikipédia, critiques) : quelques secondes pour jouer un nombre limité de cartes par tour ; rien de sûr sur la fin automatique du tour ni sur l'affichage des coups ennemis (wiki Fandom illisible ici).
+
+## Séance 120, suite 2 (Claude) — 11/12/2026 — Voir ce qui se passe vraiment
+
+**Retour de l'auteur** : ce qui gêne : on ne voit pas quand la Cliente attaque, l'action va trop vite, on ne sait pas quelle force a son coup ni combien on a paré ; le Steak Haché en Armure n'a pas de sens. Ce qui manque : un historique à copier-coller ; des cartes logiques.
+
+**Ce qui est jouable et changé maintenant** :
+- **Chaque carte agit à son tour**, comme dans Baten Kaitos : la carte se soulève, son chiffre saute (« Briquet : 30 dégâts ! »), puis la suivante, puis « Total : 65 dégâts ». Même chose pour les soins. (La règle ne change pas : la somme est la même.)
+- **Le coup de la Cliente, au centre, à côté d'elle** : son nom (« Charge de chariot »), « Coup 1 sur 1 », sa force (« ? » tant qu'il n'a pas frappé, puis le vrai chiffre), et le calcul : « 90 − 25 paré (Éponge) = 65 PV perdus ». Elle se jette en avant à chaque coup. Coups ennemis montrés plus lentement (1,4 s) ; nouveau réglage ⚙ → Combat → « Durée des effets » (× 1).
+- **Bouton « Historique »** (à gauche, sous le panier) : tout le combat en texte, tour par tour (main, cartes jouées, dégâts de chaque carte, PV restants, chaque coup avec sa force, la carte qui pare, ce qui est bloqué et perdu), bouton **Copier** pour le coller dans la conversation. Le combat attend tant que la fenêtre est ouverte. Fichiers `src/ui/combatLog.js` (texte, testé) et `src/ui/combatHistory.js` (fenêtre).
+- **Cartes remises en logique** (`docs/COMBAT_PROPOSITION.md`) : une nourriture se mange (Soin) ou se lance, un objet rigide frappe, seul ce derrière quoi on se cache (ou qui gêne) est une Armure. **Steak Haché Cru** : Soin 40 mais **mal au ventre** (10 PV perdus au début de chacun de tes 3 tours suivants ; cuit avec le Briquet en B4 : sans risque), d'après l'idée de l'auteur. Changées : Boîte de Céréales Fluo (Armure), Glace Vanille (Soin), Glace Fondue, Poignée de Glaçons, Bière Secouée (Lancers), Flaque (Armure : elle glisse), Aloe Vera (Soin), Tige Morte (Arme) ; nouvel outil **Couvercle de Casserole** (Armure 40). Panier d'essai : 8 Armes, 4 Lancers, 6 Soins, 7 Armures.
+- **Équilibrage** : avec ces cartes, la simulation tombait à 51 % de victoires → Cliente à **330 PV** : 82 % de victoires, 5,6 tours.
+
+**Ce qui a été vérifié, et comment** :
+- Tests de logique : résolution carte par carte (chiffres de chaque carte et PV restants), maux de ventre du steak cru sur 3 tours, historique (texte exact d'un tour du héros et d'un tour de la Cliente).
+- E2E `combat.spec.js` répété : le coup de la Cliente affiché avec « ? » puis le calcul « = … PV perdus » ; l'historique s'ouvre, contient le tour 1, les coups et la fin, et se referme avec Échap ; captures du téléphone regardées une à une (deux débordements corrigés : le cadre du coup sur les cartes, puis l'armure posée sous le coup).
+- Bug trouvé et corrigé par le test clavier : la sélection pouvait tomber sur « Historique » et bloquer le combat au clavier.
+- L'historique dit aussi **la carte piochée** à la place de chaque carte jouée (« Tu joues Briquet ; tu pioches Flaque ») et le coup plus fort que les PV restants (« force 80, il ne lui restait que 20 PV » ; « déjà K.O. ») : testé.
+- Tests : logique 410 ✔ ; E2E complète 160 ✔, 1 échec `a1.spec` A5a (instable connu, 3/3 ✔ relancé seul) ; puis combat, titre, autodiag ✔ après les dernières retouches.
+- **QA visuelle** (3 passages de l'inspecteur, lot final `20261211173808-style-css`) : corrigés : bandeau « Défaite… » coupé au bord (bandeau centré), texte qui mordait sur la Cliente, cadre bleu décalé de la carte choisie, fenêtre Historique qui laissait dépasser l'écran, case vide trop petite. **Verdict final KO** pour des points déjà là avant : bulle d'aide du rayon 2 sur le bouton de sortie, cartes de hauteurs inégales selon le nombre d'étiquettes, outils sans image, Bactérie Mortelle = image du steak (produit pourri, voulu), espacement des lettres de la police dans les pastilles.
+
+## Séance 120 suite (Claude) — 11/12/2026 — B1.1 : comprendre le combat
+
+**Retour de l'auteur après B1** (rythme des événements : bon, 1A) : « je comprends rien au système de combat ». Ce qui gêne : on ne sait pas à qui c'est de jouer ; la Pizza Tiède en Armure n'a pas de sens. Ce qui manque : la description des cartes, des bruitages pour savoir ce qui s'est passé.
+
+**Ce qui est jouable et changé maintenant** (choix 1A 2A 3A 4A) :
+- **Bannière de tour** en haut, au centre : « À toi ! » (jaune) ou « La Cliente attaque ! » (rouge), qui grossit puis se pose à chaque changement de tour ; « Victoire ! » / « Défaite… » à la fin. Le côté qui joue est encadré, l'autre pâlit.
+- **Description de la carte choisie**, sous la main : nom, type, stade, natures, puis l'effet en clair (« Attaque : 45 dégâts à l’adversaire », « Défense : au tour de l’adversaire, pare jusqu'à 30 dégâts d'un coup »…) et, si elle est grisée, **pourquoi** (« une Armure sert seulement au tour de l'adversaire », « tu as commencé par attaquer »…). **Au doigt : un 1er toucher décrit la carte, un 2e la joue** ; souris (survol), clavier et manette : la description suit la carte mise en avant. Une carte grisée se lit mais ne se joue pas. Les natures sont affichées mais ne comptent pas encore (B2).
+- **Bruitages** `[TEMP]`, fabriqués par le jeu (aucun fichier, `src/audio/combatSounds.js`) : carte posée, coup d'arme, lancer, soin, armure qui pare, coup encaissé, Passe, mélange, poison, « à toi », « elle attaque », victoire, défaite. Préparés une fois comme les pas ; nouveau réglage ⚙ → Son → « Sons du combat » (0,7).
+- **Pizza Tiède : Soin 30** au lieu d'Armure 30 (« on la mange quand même », 2A).
+- Logique : `whyNot()` dans `src/core/combat.js` dit pourquoi une carte ne se joue pas (2 tests).
+- Choix d'interface de l'agent : une carte grisée peut être mise en avant au clavier ou à la manette (pour la lire), mais la sélection part toujours d'une carte jouable et quitte d'elle-même une carte qui devient injouable.
+
+**Ce qui a été vérifié, et comment** :
+- `npm test` : **407 tests verts**, Knip sans alerte (garde-fou des 600 lignes : les recettes des bruitages sont dans leur propre fichier).
+- E2E `combat.spec.js` répété 3 fois (15 réussis) : combat entier au clavier ; doigt (1er toucher = description sans rien jouer, 2e = carte jouée, bannière « à toi » puis « elle attaque ») ; une carte grisée explique pourquoi sans rien jouer ; le toucher qui fait défiler ne joue rien ; manette simulée.
+- Série E2E complète en local (le changement touche les entrées) : 159 réussis, 75 sautés, 1 échec (`a1.spec.js` « A5a : panier plein… », sans lien avec le combat) ; relancé 2 fois seul avec `combat`, `titre` et `autodiag` : 38 réussis, 0 échec (échec passager sous la charge de la série complète).
+- Capture du téléphone regardée : la carte choisie, soulevée et doublement encadrée, mordait sur la phrase « Ton tour… » → marge au-dessus de la main et un seul cadre (jaune).
+- Bugs trouvés par ces tests et corrigés avant livraison : au doigt, le 1er toucher jouait la carte (la 1re carte était déjà décrite au départ) ; au clavier et à la manette, la sélection restait sur une carte grisée.
+- QA visuelle (`src/style.css` + 4 captures du combat, Cas B) : lot `20261211143134-style-css`, verdict **KO** de l'inspecteur pour le seul défaut déjà connu (bulle d'aide du rayon 2 sur « ↓ RAYON 1 », qui cache aussi les pieds du héros ; noté dans `docs/SUIVI.md`) ; rien dans les captures du combat. Remarque : les outils (Briquet, Ciseaux, Éponge, Pain de glace) n'ont pas d'image (aucun produit lié, voulu en B1).
+- **Pas vérifié** : écoute réelle des bruitages (les tests n'entendent rien), vrai téléphone, vraie manette.
+
 ## Séance 120 (Claude) — 10–11/12/2026 — Règles du combat d'après *Baten Kaitos*, puis B1 : le premier duel de cartes
 
 **Ce qui est jouable et changé maintenant** :

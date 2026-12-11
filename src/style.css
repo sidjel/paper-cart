@@ -1606,7 +1606,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   overflow: hidden;
 }
 .combat [hidden] { display: none !important; }
-.combat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.combat-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; }
+.combat-top > .combat-enemy { justify-self: start; }
+.combat-top > .combat-intent { justify-self: end; }
 .combat-who { position: relative; min-width: min(280px, 40vw); }
 .combat-name { font-weight: 700; font-size: calc(16px * var(--ts, 1)); }
 .combat-bar { position: relative; height: 20px; margin-top: 3px; border: 2px solid var(--ink); border-radius: 6px; background: var(--card); overflow: hidden; }
@@ -1619,23 +1621,27 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-pips i { width: 16px; height: 16px; border-radius: 50%; background: #c0503f; border: 2px solid var(--ink); }
 .combat-pips i.done { opacity: 0.25; }
 .combat-pips i.now { transform: scale(1.3); }
-.combat-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; text-align: center; }
+.combat-mid { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; text-align: center; }
 .combat-log { margin: 0; font-size: calc(15px * var(--ts, 1)); font-weight: 700; }
 .combat-prompt { margin: 0; font-size: calc(13px * var(--ts, 1)); font-style: italic; }
-.combat-played { display: flex; gap: 6px; min-height: 0; }
 .combat-bottom { display: flex; align-items: flex-end; gap: 10px; justify-content: center; }
 .combat-side { display: flex; flex-direction: column; gap: 4px; align-self: stretch; justify-content: flex-end; min-width: 0; }
 .combat-side .combat-who { min-width: min(200px, 22vw); }
-.combat-deck { font-size: calc(12px * var(--ts, 1)); }
 .combat-hand { display: flex; gap: 6px; }
 .combat-buttons { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
 .combat-buttons button { min-height: 44px; }
-.combat-slot { padding: 0; border: 0; background: none; min-height: 44px; border-radius: 10px; }
-.combat-slot.empty { width: clamp(76px, 13vw, 124px); height: 60px; border: 2px dashed rgb(61 53 42 / 0.35); }
+.combat-slot { position: relative; padding: 0; border: 0; background: none; min-height: 44px; border-radius: 10px; }
+/* Toutes les cartes de la main ont la même hauteur, quel que soit le nombre d'étiquettes. */
+.combat-slot { display: flex; }
+.combat-slot > .card-combat { display: flex; flex-direction: column; }
+.combat-slot > .card-combat > .card-top { align-self: stretch; }
+.combat-slot.empty { width: clamp(76px, 13vw, 124px); align-self: stretch; border: 2px dashed rgb(61 53 42 / 0.35); }
 .combat-slot:disabled { cursor: default; }
-.combat-slot:disabled .card { opacity: 0.4; }
+.combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
+.combat-slot.sel .card { transform: translateY(-6px); outline: 3px solid #e9c24a; outline-offset: 2px; }
 .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
-.combat-slot:focus-visible { outline: 3px solid #5f7a96; outline-offset: 2px; }
+.combat-slot:focus-visible { outline: none; }
+.combat-slot:focus-visible .card { outline: 3px solid #5f7a96; outline-offset: 2px; } /* le cadre suit la carte soulevée */
 .card.card-combat { width: clamp(76px, 13vw, 124px); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
 .card-combat .card-img { width: 100%; height: clamp(30px, 11vh, 80px); }
 .card-combat .card-name { font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
@@ -1665,9 +1671,98 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-who, .combat-foe, .combat-pop, .combat-fill, .card-combat { animation: none; transition: none; }
   .combat-pop { opacity: 1; }
 }
-.combat-foe { position: relative; height: clamp(56px, 24vh, 190px); aspect-ratio: 3 / 4; }
+.combat-foe { position: relative; flex: none; height: clamp(56px, 21vh, 190px); aspect-ratio: 3 / 4; }
 .combat-foe svg { width: 100%; height: 100%; display: block; }
 .combat-foe .combat-pop { right: auto; left: 100%; top: 10%; font-size: calc(28px * var(--ts, 1)); }
 .combat-foe.beaten { opacity: 0.35; transform: translateX(40px) rotate(8deg); transition: transform 0.6s ease-in, opacity 0.6s; }
 .combat.busy .combat-slot { cursor: default; }
 .combat:focus { outline: none; }
+/* B1.1 : bannière de tour (à qui de jouer), côté actif en lumière, description de la carte choisie. */
+.combat-turn { align-self: center; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 10px; background: var(--card); font-weight: 800; font-size: calc(18px * var(--ts, 1)); text-transform: uppercase; text-align: center; }
+.combat-turn.turn-hero { background: #e9c24a; }
+.combat-turn.turn-enemy { background: #c0503f; color: #fff8ec; }
+.combat-turn.turn-won { background: #6f8f6a; color: #fff8ec; }
+.combat-turn.turn-lost { background: #8a8f99; color: #fff8ec; }
+.combat-turn.run-0 { animation: combat-turn-0 0.45s ease-out; }
+.combat-turn.run-1 { animation: combat-turn-1 0.45s ease-out; }
+@keyframes combat-turn-0 { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes combat-turn-1 { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
+.combat .combat-who { padding: 2px 6px; border-radius: 8px; }
+.combat.turn-hero .combat-hero, .combat.turn-enemy .combat-enemy { box-shadow: 0 0 0 3px #e9c24a; }
+.combat.turn-hero .combat-enemy, .combat.turn-enemy .combat-hero { opacity: 0.55; }
+.combat-handcol { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.combat-handcol .combat-hand { padding-top: 12px; } /* la carte choisie se soulève sans mordre sur la phrase du dessus */
+.combat-slot.sel:focus-visible .card { outline-color: #e9c24a; } /* un seul cadre : le jaune de la carte décrite */
+.combat-info { min-height: 3.7em; max-width: calc(4 * clamp(76px, 13vw, 124px) + 18px); font-size: calc(12px * var(--ts, 1)); line-height: 1.22; text-align: left; }
+.combat-info-kind { font-style: italic; }
+.combat-info-why.no { color: #a0402f; font-weight: 700; }
+.combat.calm .combat-turn { animation: none; }
+@media (prefers-reduced-motion: reduce) { .combat-turn, .combat-foe { animation: none !important; } }
+/* Séance 120 (suite) : la Cliente qui se jette en avant, et la fenêtre « Historique » à copier. */
+.combat-arena { display: flex; flex: none; align-items: center; justify-content: center; gap: 16px; margin: 4px 0; }
+.card.card-combat.striking { transform: translateY(-12px) scale(1.08); outline: 3px solid #e9c24a; outline-offset: 2px; } /* ta carte en cours : jaune comme son bandeau */
+.combat-rail.foe-turn .card.card-combat.striking { outline-color: #5f7a96; } /* ton armure en cours : bleu des Armures (le rouge reste à la Cliente) */
+.combat-rail .card-combat .card-name { font-size: calc(12px * var(--ts, 1)); hyphens: auto; overflow-wrap: break-word; } /* un nom long se coupe au lieu de mordre le cadre */
+.combat-foe.lunge-0 { animation: combat-lunge-0 0.5s ease-out; }
+.combat-foe.lunge-1 { animation: combat-lunge-1 0.5s ease-out; }
+@keyframes combat-lunge-0 { 40% { transform: translateY(18px) scale(1.18); } }
+@keyframes combat-lunge-1 { 40% { transform: translateY(18px) scale(1.18); } }
+.combat.calm .combat-foe { animation: none; }
+.combat-histbtn { min-height: 44px; font-size: calc(13px * var(--ts, 1)); }
+.combat-history { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 4px 0 rgb(61 53 42 / 0.25); }
+.combat-history-title { margin: 0; font-weight: 700; font-size: calc(16px * var(--ts, 1)); }
+.combat-history-text { flex: 1; min-height: 0; resize: none; padding: 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(13px * var(--ts, 1)); line-height: 1.35; }
+.combat-history-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.combat-history-buttons button { min-height: 44px; min-width: 120px; }
+/* Séance 120 (suite 4) : comme Baten Kaitos 1 (src/ui/combatStage.js). En haut à gauche, les cartes du combo (celle qui
+   agit soulevée, la suivante déjà choisie en pointillés), le compteur et le bandeau du nom ; au tour de la Cliente, sa
+   carte d'attaque puis tes parades. Le bilan de fin de tour au centre, la pile du panier en bas à droite, la petite
+   main du clavier et de la manette. */
+.combat-rail { position: absolute; left: 0; top: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: calc(50% - 70px); text-align: left; pointer-events: none; }
+.combat-count { font-weight: 800; font-size: calc(14px * var(--ts, 1)); text-transform: uppercase; }
+.combat-cardname { padding: 1px 10px; border: 2px solid var(--ink); border-radius: 6px; background: #e9c24a; font-weight: 800; font-size: calc(14px * var(--ts, 1)); }
+.combat-rail.foe-turn .combat-cardname { background: #c0503f; color: #fff8ec; }
+.combat-rail-cards { display: flex; align-items: stretch; gap: 6px; padding-top: 18px; }
+.combat-rail-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.combat-rail-item > .card { flex: 1; } /* même hauteur, quel que soit le nombre de lignes du nom */
+.combat-rail-label { order: 1; font-weight: 700; font-size: calc(12px * var(--ts, 1)); }
+.card.card-combat.next { opacity: 0.75; outline: 3px dashed #5f7a96; outline-offset: 2px; }
+.combat-foecard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: clamp(60px, 9vw, 92px); align-self: stretch; min-height: 72px; padding: 4px; border: 3px solid var(--ink); border-radius: 10px; background: #f3dcd4; text-align: center; }
+.combat-foecard-hit { font-weight: 700; font-size: calc(12px * var(--ts, 1)); }
+.combat-foecard-power { display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 50%; background: #c0503f; color: #fff8ec; font-size: calc(22px * var(--ts, 1)); }
+.combat-foecard-sum { font-weight: 700; font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
+.combat-bilan { position: absolute; left: calc(50% + 90px); top: 50%; z-index: 2; min-width: min(260px, calc(50% - 100px)); max-width: calc(50% - 100px); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 rgb(61 53 42 / 0.25); transform: translateY(-50%); } /* à droite de la Cliente : ni sur elle, ni sur les cartes du haut */
+.combat-bilan.side-enemy { background: #f3dcd4; }
+.combat-bilan-title { margin: 0; font-weight: 800; font-size: calc(15px * var(--ts, 1)); text-transform: uppercase; }
+.combat-bilan-why { margin: 0 0 4px; font-style: italic; font-size: calc(12px * var(--ts, 1)); }
+.combat-bilan-why:empty { display: none; }
+.combat-bilan-row { display: flex; justify-content: space-between; gap: 16px; font-size: calc(13px * var(--ts, 1)); }
+.combat-bilan-total { margin: 4px 0 0; padding-top: 3px; border-top: 2px solid var(--ink); font-weight: 800; font-size: calc(20px * var(--ts, 1)); }
+.combat-pile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: flex-end; width: 58px; height: 74px; margin: 6px 8px 8px 0; border: 2px solid var(--ink); border-radius: 8px; background: #8a5a6b; color: #fff8ec; box-shadow: 4px 4px 0 #6b4554, 8px 8px 0 rgb(61 53 42 / 0.35); }
+.combat-pile-n { font-size: calc(24px * var(--ts, 1)); line-height: 1; }
+.combat-pile-t { font-size: calc(11px * var(--ts, 1)); font-weight: 700; }
+.combat-cursor { position: absolute; left: -18px; top: 46%; z-index: 2; width: 34px; height: 24px; opacity: 0; pointer-events: none; }
+.combat.keys .combat-slot:focus .combat-cursor { opacity: 1; animation: combat-cursor 0.8s ease-in-out infinite alternate; }
+@keyframes combat-cursor { to { transform: translateX(-4px); } }
+.combat.calm .combat-cursor { animation: none; }
+@media (prefers-reduced-motion: reduce) { .combat-cursor { animation: none !important; } }
+.combat-rail-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+/* Écran peu haut (téléphone couché) : le compteur et le bandeau à gauche des cartes, cartes plus petites. */
+@media (max-height: 520px) {
+  .combat-rail { flex-direction: row; gap: 8px; }
+  .combat-rail-cards { padding-top: 10px; gap: 4px; }
+  .combat-rail .card.card-combat.card-played, .combat-rail .combat-foecard { width: 64px; }
+  .combat-rail .card-played .card-img { height: 20px; }
+  .combat-rail .card-played .card-name { font-size: calc(10px * var(--ts, 1)); }
+  .combat-rail .card.card-combat.striking { transform: translateY(-6px) scale(1.05); }
+  .combat-foecard { min-height: 0; gap: 2px; }
+  .combat-foecard-power { min-width: 30px; height: 30px; font-size: calc(17px * var(--ts, 1)); }
+  .combat-foecard-hit, .combat-foecard-sum, .combat-rail-label { font-size: calc(10px * var(--ts, 1)); }
+  .combat-count, .combat-cardname { font-size: calc(12px * var(--ts, 1)); }
+}
+/* La phrase du milieu redit le bilan : cachée pendant qu'il s'affiche (elle dépassait dessous). */
+.combat-mid:has(> .combat-bilan:not([hidden])) .combat-log { visibility: hidden; }
+@media (max-height: 520px) {
+  /* Téléphone couché : la phrase et la consigne se centrent à droite des cartes du combo (elles passaient dessous). */
+  .combat-log, .combat-prompt { align-self: stretch; padding-left: min(280px, 32vw); }
+}

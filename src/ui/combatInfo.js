@@ -1,0 +1,50 @@
+// Textes de l'écran de combat : la fiche d'une carte (type, stade, natures, effet en clair) et pourquoi une
+// carte est grisée (choix 3A de l'auteur, séance 120). Aucune page web ici.
+
+export const KIND = { arme: 'Arme', lancer: 'Lancer', soin: 'Soin', armure: 'Armure' };
+const STAGE = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri', outil: 'Outil (ne vieillit pas)' };
+const NATURE = {
+  acide: 'Acide', amer: 'Amer', chaud: 'Chaud', contondant: 'Contondant', electrique: 'Électrique', glace: 'Glacé', gras: 'Gras',
+  liquide: 'Liquide', moisi: 'Moisi', propre: 'Propre', sale: 'Salé', sec: 'Sec', sucre: 'Sucré', tranchant: 'Tranchant',
+};
+// Pourquoi une carte est grisée (core/combat.js : whyNot).
+export const WHY = {
+  armure: 'Pas maintenant : une Armure sert seulement au tour de l’adversaire, pour parer ses coups.',
+  defense: 'Pas maintenant : contre ses coups, seules les Armures parent.',
+  attaque: 'Pas ce tour : tu as commencé par attaquer (pas de soin dans le même tour).',
+  soin: 'Pas ce tour : tu as commencé par te soigner (pas d’attaque dans le même tour).',
+  attente: '',
+};
+
+// La fiche d'une carte : { kind : « · Arme · Mûr · Gras », what : ce qu'elle fait }.
+export function cardFacts(k) {
+  const natures = k.natures.map((n) => NATURE[n] ?? n).join(', ');
+  let what = '';
+  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.`;
+  else if (k.kind === 'lancer') what = `Attaque (on la lance) : ${k.value} dégâts à l’adversaire${k.poison ? `, puis poison : ${k.poison} dégâts à chacun de ses 3 prochains tours` : ''}.`;
+  else if (k.kind === 'soin') what = `Soin : te rend ${k.value} PV${k.sick ? `, mais mal au ventre : tu perdras ${k.sick} PV au début de chacun de tes 3 prochains tours` : ''}.`;
+  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${k.value} dégâts d’un coup.`;
+  return { kind: `· ${KIND[k.kind]} · ${STAGE[k.stage] ?? k.stage}${natures ? ` · ${natures}` : ''}`, what };
+}
+
+// [TEMP] Silhouette provisoire de la Cliente pressée (papier découpé), en attendant le dessin de l'auteur.
+export const FOE_SVG = `<svg viewBox="0 0 120 160" aria-hidden="true">
+  <ellipse cx="60" cy="154" rx="40" ry="5" fill="rgb(61 53 42 / 0.2)"/>
+  <path d="M32 152 L40 70 Q60 60 80 70 L88 152 Z" fill="#8a5a6b" stroke="#3d352a" stroke-width="3"/>
+  <circle cx="60" cy="44" r="20" fill="#e8cfae" stroke="#3d352a" stroke-width="3"/>
+  <path d="M40 40 Q42 18 60 20 Q80 18 82 42 Q76 30 60 32 Q46 30 40 40 Z" fill="#6b5a4a" stroke="#3d352a" stroke-width="2"/>
+  <path d="M50 46 L56 48 M64 48 L70 46" stroke="#3d352a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M54 58 Q60 54 66 58" fill="none" stroke="#3d352a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M86 92 L106 100 L102 136 L80 132 Z" fill="#d9a441" stroke="#3d352a" stroke-width="3"/>
+  <path d="M88 96 Q94 78 102 98" fill="none" stroke="#3d352a" stroke-width="3"/>
+</svg>`;
+
+// [TEMP] Petite main en papier qui montre la carte choisie au clavier et à la manette (choix 3D de l'auteur).
+export const CURSOR_SVG = `<svg class="combat-cursor" viewBox="0 0 44 30" aria-hidden="true">
+  <rect x="1" y="8" width="7" height="15" rx="2" fill="#c0503f" stroke="#3d352a" stroke-width="2"/>
+  <rect x="7" y="6" width="19" height="19" rx="7" fill="#fff8ec" stroke="#3d352a" stroke-width="2"/>
+  <rect x="20" y="7" width="22" height="7" rx="3.5" fill="#fff8ec" stroke="#3d352a" stroke-width="2"/>
+  <rect x="18" y="14" width="9" height="5" rx="2.5" fill="#fff8ec" stroke="#3d352a" stroke-width="2"/>
+  <rect x="18" y="19" width="8" height="5" rx="2.5" fill="#fff8ec" stroke="#3d352a" stroke-width="2"/>
+  <path d="M12 7 Q14 1 20 3 Q22 5 19 8" fill="#fff8ec" stroke="#3d352a" stroke-width="2" stroke-linejoin="round"/>
+</svg>`;
