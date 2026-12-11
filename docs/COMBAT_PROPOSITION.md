@@ -1,7 +1,7 @@
 # Prototype B — Règles exactes du combat (proposition v3, à valider)
 
 > Séance 120. Construite sur les 13 choix de l'auteur (`REGLES_CARTES_COMBAT.md`, d'après `REFERENCE_BATEN_KAITOS.md`). Les **principes** sont ✅ ; les **chiffres** sont tous [TEMP], réglables dans ⚙, et une simulation de centaines de combats aidera à les régler. Une fois validé, ce fichier sera versé dans `REGLES_CARTES_COMBAT.md` puis supprimé.
-> ⚠️ **À reprendre** après les choix 1B, 3A, 4A (déjà notés dans ) : panier = classe 2 (25 cartes, main de 4, 3 cartes par tour), Pain de glace, Steak Carbonisé ; **les éléments sont en révision** (plusieurs natures par carte, selon le stade).
+> ⚠️ **À reprendre** après les choix 1B, 3A, 4A (déjà notés dans `REGLES_CARTES_COMBAT.md`) : panier = classe 2 (25 cartes, main de 4, 3 cartes par tour), Pain de glace, Steak Carbonisé ; **les éléments sont en révision** (plusieurs natures par carte, selon le stade).
 > Question du prototype : **est-ce fun de faire pourrir ses cartes et de les lancer ?**
 
 ## Le combat en une phrase
