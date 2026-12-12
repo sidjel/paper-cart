@@ -19,6 +19,17 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 8 (Claude) — 12/12/2026 — Essai de la mamie au doigt rendu fiable
+
+**Choix de l'auteur** : 1A (parade d'urgence gardée : un tiers de la force, au plus 15), 2A (pas encore d'arme rare qui pare comme une Armure : à voir avec le butin, B3), 3A (rendre fiable l'essai de la mamie au doigt). Remarque de l'auteur : parer avec un Briquet ou du fromage est bizarre (dans Baten Kaitos, ce sont des épées) → propositions faites, réponse attendue.
+
+**Ce qui a changé** (aucun changement du jeu, seulement l'essai automatique) :
+- L'essai « téléphone : bouton « Parler » et choix au doigt » échouait parfois (il a bloqué la publication de la suite 7 au 1er passage de la CI). Deux causes, prouvées : l'approche rendait la main au premier « Parler » (la mamie marche, un produit passe avant elle), et ses touchers rapprochés faisaient des doubles touchers qui parlaient à la mamie pendant l'approche. L'approche au doigt suit maintenant la même méthode stable que l'aide au clavier, et laisse passer le délai du double toucher. Leçon ajoutée (`docs/ARCHITECTURE.md` §15).
+
+**Ce qui a été vérifié, et comment** :
+- Avant : 1 échec / 30 puis 1 / 40 (relances répétées, 2 workers). Après : 0 / 100.
+- Tests : logique 416 ✔ (+ Knip) ; construction ✔ ; `mamie.spec.js` (PC et téléphone), titre et autodiag ✔. Rien de visible ne change : pas de QA visuelle.
+
 ## Séance 120, suite 7 (Claude) — 12/12/2026 — Les Armes parent en urgence, « Fin du tour »
 
 **Choix de l'auteur** : 1A (« Fin du tour » au lieu de « Fin du combo »), 2B (armes qui parent avant le combat dans le lieu, qui attend le nouveau héros).

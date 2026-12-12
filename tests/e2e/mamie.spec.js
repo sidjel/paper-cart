@@ -136,7 +136,10 @@ test('la mamie n’apparaît pas au même endroit lorsqu’on revient dans le ra
 const TALK_RANGE = 210; // config.mamie.talkRange (src/config.js)
 const TALK_DEPTH = Math.max(40, TALK_RANGE * 0.72); // portée en profondeur (src/core/mamieTalk.js)
 const TALK_MARGIN = 0.81; // (distance / portée)² ≤ 0,81 : au moins 10 % de marge (≥ 15 px), soit ≥ 0,24 s de marche de la mamie
-async function walkNearMamie(page) {
+// touch : au doigt (téléphone), le héros va au point touché ; même règle de main rendue dans une position stable
+// (séance 120 : l'ancienne approche au doigt rendait la main au 1er « Parler », 1 échec sur 30).
+async function walkNearMamie(page, touch = false) {
+  const vp = page.viewportSize();
   const held = new Set();
   const hold = async (keys) => {
     for (const k of held) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k); }
@@ -187,7 +190,19 @@ async function walkNearMamie(page) {
         if (tz - h.z > tolZ) keys.push('ArrowUp');
         else if (h.z - tz > tolZ) keys.push('ArrowDown');
       }
-      if (farX) {
+      if (touch) {
+        // Au doigt : toucher le sol à la place visée (à côté d'elle, pas sur elle), puis le laisser marcher.
+        if (keys.length) {
+          const side = h.x <= m.x ? -1 : 1;
+          const gx = waiting ? h.x : farX ? m.x : m.x + side * 60;
+          const pt = await page.evaluate(([x, z]) => window.paperCart.worldToClient(x, z), [gx, tz]);
+          await page.touchscreen.tap(Math.max(120, Math.min(vp.width - 150, pt.x)), Math.max(80, Math.min(vp.height - 90, pt.y)));
+          // Deux touchers proches à moins de 0,35 s (config.input.doubleTapTime) font un double toucher : parler à la mamie
+          // ou scanner un produit à la place de marcher. On laisse passer ce délai avant le toucher suivant (le temps du jeu
+          // n'avance jamais plus vite que l'horloge : 0,45 s de jeu, c'est au moins 0,45 s réelles).
+        }
+        await waitGameTime(page, farX ? 0.5 : 0.45);
+      } else if (farX) {
         await hold(keys);
         await waitGameTime(page, 0.25);
       } else {
@@ -285,28 +300,9 @@ test('avec le chariot poussé : on peut lui parler sans le lâcher et elle le re
 
 test('téléphone : bouton « Parler » (≥ 44 px) et choix au doigt fonctionnent', async ({ page }, info) => {
   test.skip(info.project.name !== 'telephone', 'téléphone simulé');
-  test.setTimeout(60_000);
-  // Guide le héros jusqu'à la mamie en touchant le sol (zone libre, loin des boutons HUD sur les bords).
-  const vp = page.viewportSize();
-  for (let i = 0; i < 35; i++) {
-    const ready = await page.evaluate(() => {
-      const b = document.querySelector('.scan-button');
-      return Boolean(b?.classList.contains('visible') && /Parler/i.test(b.textContent ?? ''));
-    });
-    if (ready) break;
-    const stepInfo = await page.evaluate(() => {
-      const h = window.paperCart.hero();
-      const m = window.paperCart.mamie();
-      const farX = Math.abs(m.x - h.x) > 220;
-      const targetZ = farX ? 40 : m.z > 160 ? 105 : m.z;
-      const targetX = farX ? m.x : m.x + (h.x <= m.x ? -75 : 75);
-      return { farX, pt: window.paperCart.worldToClient(targetX, targetZ) };
-    });
-    const tx = Math.max(120, Math.min(vp.width - 150, stepInfo.pt.x));
-    const ty = Math.max(80, Math.min(vp.height - 90, stepInfo.pt.y));
-    await page.touchscreen.tap(tx, ty);
-    await waitGameTime(page, stepInfo.farX ? 1.1 : 0.6);
-  }
+  test.setTimeout(90_000); // l'approche peut attendre la fin d'une pause de la mamie derrière un présentoir
+  // Approche au doigt jusqu'à une place stable où « Parler » est affiché (même règle que l'aide au clavier).
+  expect(await walkNearMamie(page, true)).toBe(true);
   const btn = page.locator('.scan-button');
   await expect(btn).toHaveClass(/visible/);
   await expect(btn).toContainText('Parler');
