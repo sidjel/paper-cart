@@ -94,7 +94,7 @@
       "price": 8,
       "product": "plante",
       "stages": {
-        "frais": { "name": "[TEMP] Plante Verte", "kind": "armure", "value": 25, "natures": ["amer"] },
+        "frais": { "name": "[TEMP] Plante Verte", "kind": "soin", "value": 25, "natures": ["amer"] },
         "mur": { "name": "[TEMP] Aloe Vera", "kind": "soin", "value": 50, "natures": ["amer"] },
         "pourri": { "name": "[TEMP] Tige Morte", "kind": "arme", "value": 15, "natures": ["sec"] }
       }
@@ -137,7 +137,7 @@
     "cliente": {
       "name": "[TEMP] Cliente pressée",
       "banner": "[TEMP] La Cliente attaque !",
-      "hp": 330,
+      "hp": 310,
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [

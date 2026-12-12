@@ -1766,6 +1766,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   /* Téléphone couché : la phrase et la consigne se centrent à droite des cartes du combo (elles passaient dessous). */
   .combat-log, .combat-prompt { align-self: stretch; padding-left: min(280px, 32vw); }
   .combat-foe { height: clamp(56px, 16vh, 190px); } /* le milieu tient dans sa place : la carte soulevée ne mord plus la consigne */
+  .combat-mid:has(> .combat-bilan:not([hidden])) .combat-prompt { visibility: hidden; } /* pas de place sous le bilan : le bouton « Continuer » suffit */
 }
 /* Séance 120 (suite 5) : poison visible (choix 1A de l'auteur : seulement des bulles vertes). Des bulles montent autour
    de la Cliente tant qu'elle est empoisonnée ; chaque dégât du poison affiche « −10 poison » qui grossit puis reste ~2,5 s.
@@ -1800,3 +1801,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-poisonpop.run-0 { animation: combat-poisonpop-calm-0 2.6s linear; }
   .combat-poisonpop.run-1 { animation: combat-poisonpop-calm-1 2.6s linear; }
 }
+/* Séance 120 (suite 6) : la petite main du clavier et de la manette montre aussi les boutons (« Continuer », « Fin du
+   combo », « Historique »…), à leur gauche. */
+.combat-buttons button, .combat-histbtn { position: relative; }
+.combat-buttons .combat-cursor, .combat-histbtn .combat-cursor { left: -22px; top: calc(50% - 12px); }
+.combat.keys .combat-buttons button:focus .combat-cursor, .combat.keys .combat-histbtn:focus .combat-cursor { opacity: 1; animation: combat-cursor 0.8s ease-in-out infinite alternate; }
+.combat.calm .combat-buttons .combat-cursor, .combat.calm .combat-histbtn .combat-cursor { animation: none; }

@@ -19,6 +19,23 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 6 (Claude) — 12/12/2026 — Le bilan attend, la Plante soigne
+
+**Choix de l'auteur pour le combat dans le lieu** : 1A 2A 3A 4A 5A 6B (détail : `docs/COMBAT_PROPOSITION.md`) ; 6B : il se fera avec le nouveau héros, donc après la publication de la version d'essai de l'accueil.
+
+**Ce qui est jouable et changé maintenant** (demandes de l'auteur) :
+- **Plante Verte : Soin 25** (et non plus Armure). Le panier d'essai a une Armure de moins : la simulation tombait à 73 % de victoires → **Cliente à 310 PV** [TEMP] (330 avant) : 81 % de victoires, 5,4 tours, comme avant.
+- **Le bilan de fin de tour reste affiché** jusqu'à ce que le joueur appuie : bouton **« Continuer »** (choisi d'office au clavier et à la manette), ou un toucher n'importe où. Cet appui ferme seulement le bilan : la suite (poison, attaque de la Cliente) défile ensuite à son rythme (avant, un toucher pendant le bilan faisait tout défiler d'un coup).
+- **La petite main montre aussi les boutons** (« Continuer », « Fin du combo », « Passe », « Encaisser », « Historique »…), à leur gauche.
+- Nom du bouton « Fin du combo » : question posée à l'auteur (rien de sûr trouvé sur Baten Kaitos 1).
+
+**Ce qui a été vérifié, et comment** :
+- E2E `combat.spec.js` répété 2 fois : le bilan est encore là 3 s plus tard, « Continuer » choisi, puis il se ferme ; la petite main sur « Fin du combo » et « Historique » ; les autres essais appuient sur « Continuer » (ou touchent l'écran, ou Entrée).
+- Tests : logique 413 ✔ (+ Knip) ; construction ✔ ; combat, titre et autodiag ✔.
+- Corrigé aussi (remarque de l'inspecteur) : pendant le bilan de ton combo, la description de la carte disait déjà « Pas maintenant : contre ses coups… » alors que l'attaque de la Cliente n'était pas encore montrée.
+- **QA visuelle** (2 passages) : 1er passage KO, sur téléphone couché, le bilan recouvrait la consigne « Touche l'écran pour continuer » → consigne cachée pendant le bilan sur écran peu haut (« Continuer » reste visible). **Lot final `20261212172852-style-css` : OK.** Restent, déjà là avant : outils sans image.
+- **Pas vérifié ici** : vrai téléphone, vraie manette.
+
 ## Séance 120, suite 5 (Claude) — 12/12/2026 — Voir le poison, barres de PV à leur place
 
 **Questions de l'auteur sur Baten Kaitos 1** (réponses d'après sa vidéo et des guides en ligne) : il y a bien des états (poison…) ; on ne voit pas d'avance le coup de l'ennemi ; attaquer puis se soigner dans le même tour est impossible là aussi (une seule cible par tour) ; on ne se soigne pas pendant le tour de l'ennemi ; PV des héros en haut, pas de barre pour l'ennemi ; les armes parent aussi (petite défense) ; le deck se compose hors combat.

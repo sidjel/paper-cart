@@ -10,7 +10,7 @@
 
 import { cardShell } from './cards.js';
 import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot } from '../core/combat.js';
-import { WHY, cardFacts, FOE_SVG, CURSOR_SVG } from './combatInfo.js';
+import { WHY, cardFacts, FOE_SVG, CURSOR_SVG, withCursor } from './combatInfo.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill } from './combatStage.js';
@@ -19,7 +19,7 @@ const MAX_HAND = 5; // main la plus grande permise par les réglages
 const BUBBLES = 7; // bulles du poison autour de la Cliente
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
 // Séance 120 : chaque carte et chaque coup de l'ennemi se montrent l'un après l'autre, plus lentement.
-const PACE = { degats: 0.9, bilan: 2.2, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
+const PACE = { degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
@@ -65,6 +65,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         </div>
       </div>
       <div class="combat-buttons">
+        <button class="primary" data-b="cont">Continuer</button>
         <button class="primary" data-b="end">Fin du combo</button>
         <button data-b="pass">Passe</button>
         <button class="primary" data-b="passOk"></button>
@@ -82,6 +83,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const logEl = $('.combat-log');
   const poisonPop = $('.combat-poisonpop');
   const btn = Object.fromEntries([...box.querySelectorAll('[data-b]')].map((b) => [b.dataset.b, b]));
+  const label = Object.fromEntries(Object.entries(btn).map(([k, b]) => [k, withCursor(b)])); // la petite main va aussi sur les boutons
   const log = createCombatLog();
   const history = createHistoryPanel(box, () => log.text());
 
@@ -165,7 +167,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const facts = cardFacts(k);
     info.kind.textContent = facts.kind;
     info.what.textContent = facts.what;
-    const why = whyNot(c, sel);
+    const why = turn === 'hero' && c.phase === 'defend' ? null : whyNot(c, sel); // son attaque pas encore montrée : rien à dire
     let hint = why ? WHY[why] : '';
     if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore la carte pour la jouer.';
     info.why.textContent = hint;
@@ -265,6 +267,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       line = 'Tu tombes dans les pommes au milieu du rayon…';
     }
     if (line) logEl.textContent = line;
+    // Le bilan reste affiché jusqu'à ce que le joueur appuie (demande de l'auteur, séance 120) : « Continuer ».
+    if (e.type === 'bilan') return Infinity;
     return (PACE[e.type] ?? 0) * pace();
   }
 
@@ -289,6 +293,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       const left = c.perTurn - c.played.length;
       return `Encore ${plural(left, 'carte')} possible${left > 1 ? 's' : ''} : choisis la suivante, ou « Fin du combo ».`;
     }
+    if (wait === Infinity) return pointer === 'touch' ? 'Touche l’écran pour continuer.' : 'Appuie sur « Continuer » pour la suite.';
     if (busy()) return '';
     if (c.phase === 'won') return 'Le rayon est à toi.';
     if (c.phase === 'lost') return 'On recommence ?';
@@ -355,14 +360,15 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     });
     renderInfo();
     const hero = c.phase === 'hero' && !b;
+    btn.cont.hidden = wait !== Infinity;
     btn.end.hidden = !heroLive() || !c.played.length;
     btn.pass.hidden = !hero || passMode || c.played.length > 0;
     btn.passOk.hidden = btn.cancel.hidden = !passMode || b;
-    btn.passOk.textContent = `Jeter ${passPick.size || ''}`.trim();
+    label.passOk.textContent = `Jeter ${passPick.size || ''}`.trim();
     btn.passOk.disabled = !passPick.size;
     btn.noDef.hidden = c.phase !== 'defend' || b;
     btn.again.hidden = btn.leave.hidden = !over || b;
-    btn.again.textContent = c.phase === 'won' ? 'Rejouer' : 'Recommencer';
+    label.again.textContent = c.phase === 'won' ? 'Rejouer' : 'Recommencer';
     // Une carte grisée mise en avant par le jeu (pas choisie par le joueur pour la lire) : on passe à une jouable.
     keepFocus(moveOn || (!userPicked && document.activeElement?.classList.contains('off')));
   }
@@ -376,6 +382,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Frapper, Encaisser…).
   function keepFocus(moveOn = false) {
     const list = focusables();
+    if (!btn.cont.hidden) return btn.cont.focus({ preventScroll: true }); // le bilan attend : « Continuer » d'abord
     if (!moveOn && list.includes(document.activeElement)) return;
     const cards = list.filter((b) => b.dataset.slot);
     if (!list.length) return box.focus({ preventScroll: true }); // pendant le défilement : rien à choisir
@@ -395,8 +402,15 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   });
 
   // Faire défiler d'un coup les événements en attente.
+  // Pendant le bilan : un appui le ferme seulement, la suite défile ensuite à son rythme (un geste = une action).
   function skip() {
     if (!busy()) return false;
+    if (wait === Infinity) {
+      wait = 0;
+      next();
+      render();
+      return true;
+    }
     while (busy()) {
       wait = 0;
       next();
@@ -568,6 +582,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         passMode,
         picked: passPick.size,
         busy: busy(),
+        waiting: wait === Infinity, // le bilan attend un appui (« Continuer »)
         warm: warm.length,
         history: log.text(),
         historyOpen: history.isOpen,

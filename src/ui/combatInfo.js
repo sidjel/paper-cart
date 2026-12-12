@@ -48,3 +48,13 @@ export const CURSOR_SVG = `<svg class="combat-cursor" viewBox="0 0 44 30" aria-h
   <rect x="18" y="19" width="8" height="5" rx="2.5" fill="#fff8ec" stroke="#3d352a" stroke-width="2"/>
   <path d="M12 7 Q14 1 20 3 Q22 5 19 8" fill="#fff8ec" stroke="#3d352a" stroke-width="2" stroke-linejoin="round"/>
 </svg>`;
+
+// Bouton qui reçoit aussi la petite main (« Fin du combo », « Historique »…) : son texte passe dans une étiquette,
+// qu'on peut changer sans retirer la main. Renvoie l'étiquette.
+export function withCursor(button) {
+  const label = document.createElement('span');
+  label.textContent = button.textContent;
+  button.replaceChildren(label);
+  button.insertAdjacentHTML('beforeend', CURSOR_SVG);
+  return label;
+}

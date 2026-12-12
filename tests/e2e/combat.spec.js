@@ -13,7 +13,18 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').toEqual([]));
 
 const info = (page) => page.evaluate(() => window.paperCart.combat());
-const ready = (page) => page.waitForFunction(() => window.paperCart.combat() && !window.paperCart.combat().busy, null, { timeout: 10_000 });
+// Attend la fin du défilement ; le bilan, lui, attend un appui : go() le ferme (par défaut, clic sur « Continuer »).
+async function ready(page, go = () => page.locator('.combat [data-b="cont"]').click()) {
+  for (let i = 0; i < 12; i++) {
+    await page.waitForFunction(() => {
+      const c = window.paperCart.combat();
+      return c && (!c.busy || c.waiting);
+    }, null, { timeout: 10_000 });
+    if (!(await info(page)).waiting) return;
+    await go();
+  }
+  throw new Error('le combat défile encore');
+}
 
 // graine : combat rejouable à l'identique (lien ?graine=), sinon un tirage différent à chaque fois.
 async function openCombat(page, graine = null) {
@@ -46,7 +57,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   const end = await info(page);
   expect(['won', 'lost']).toContain(end.phase);
   expect([...phases]).toEqual(expect.arrayContaining(['hero', 'defend']));
-  await ready(page);
+  await ready(page, () => page.keyboard.press('Enter'));
   await expect(page.locator('.combat [data-b="leave"]')).toBeVisible();
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-fin.png` });
   // Historique : tout le combat en texte, à copier ; Échap le referme.
@@ -95,8 +106,9 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     await page.locator('.combat-slot').first().tap();
     await page.locator('.combat [data-b="passOk"]').tap();
   }
-  // Les événements défilent seuls, puis l'ennemi attaque : on pare (ou on encaisse) chaque coup.
-  await ready(page);
+  // Les événements défilent seuls (le bilan attend un toucher), puis l'ennemi attaque : on pare (ou on encaisse) chaque coup.
+  const tapOn = () => page.locator('.combat-mid').tap();
+  await ready(page, tapOn);
   expect((await info(page)).phase).toBe('defend');
   expect((await info(page)).turn).toBe('enemy');
   expect((await info(page)).foe).toMatch(/Coup 1 sur \d \| \?/); // sa carte d'attaque en haut à gauche, force cachée jusqu'au coup
@@ -104,7 +116,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-defense.png` });
   const hits = (await info(page)).hits;
   for (let h = 0; h < hits; h++) {
-    await ready(page);
+    await ready(page, tapOn);
     const armor = page.locator(PLAYABLE);
     if (await armor.count()) {
       await armor.first().tap();
@@ -119,7 +131,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   // Après le dernier coup : le bilan de son attaque (coups, parades, PV perdus).
   await expect.poll(async () => (await info(page)).bilan).toMatch(/^Bilan : .*Tu perds \d+ PV/);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
-  await ready(page);
+  await ready(page, tapOn);
   expect(['hero', 'defend']).toContain((await info(page)).phase);
 });
 
@@ -218,7 +230,16 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png` });
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
   await expect.poll(async () => (await info(page)).bilan, { timeout: 10_000 }).toMatch(/Bilan de (ton combo|tes soins).*Total/);
+  // Le bilan reste affiché tant qu'on n'appuie pas (demande de l'auteur) : encore là 3 s plus tard, « Continuer » choisi.
+  const until = await page.evaluate(() => performance.now() + 3000);
+  await page.waitForFunction((t) => performance.now() > t, until);
+  expect((await info(page)).waiting).toBe(true);
+  await expect(page.locator('.combat-bilan')).toBeVisible();
+  await expect(page.locator('.combat [data-b="cont"]')).toBeFocused();
+  await expect(page.locator('.combat-prompt')).toContainText('Continuer');
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
+  await page.locator('.combat [data-b="cont"]').click();
+  await expect(page.locator('.combat-bilan')).toBeHidden();
 });
 
 test('clavier : la petite main montre la carte choisie, pas à la souris', async ({ page }, run) => {
@@ -232,6 +253,18 @@ test('clavier : la petite main montre la carte choisie, pas à la souris', async
   await page.mouse.move(40, 40);
   expect((await info(page)).keys).toBe(false);
   await expect(cursor).toHaveCSS('opacity', '0');
+  // Elle montre aussi les boutons : « Fin du combo » (après une carte jouée) et « Historique ».
+  await page.keyboard.press('Enter'); // joue la carte mise en avant
+  await page.keyboard.press('ArrowDown'); // des cartes vers les boutons
+  await expect(page.locator('.combat [data-b="end"]')).toBeFocused();
+  await expect(page.locator('.combat [data-b="end"] .combat-cursor')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.combat [data-b="end"]')).toHaveText('Fin du combo');
+  await page.locator('.combat [data-b="hist"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.combat [data-b="hist"]')).toBeFocused();
+  await expect(page.locator('.combat [data-b="hist"] .combat-cursor')).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-main-bouton.png` });
 });
 
 test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaque dégât du poison', async ({ page }, run) => {
@@ -246,6 +279,8 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
   await page.waitForFunction(() => window.paperCart.combat().bubbles); // les bulles viennent avec l'effet de la carte
   expect((await info(page)).poison).toBe('Empoisonnée : −10 par tour');
   await page.evaluate(() => document.querySelector('.combat [data-b="end"]').click());
+  await page.waitForFunction(() => window.paperCart.combat().waiting); // le bilan de ton tour attend un appui
+  await page.locator('.combat [data-b="cont"]').click();
   // Tour de la Cliente : le poison la touche d'abord.
   await page.waitForFunction(() => window.paperCart.combat().poisonPop === '−10 poison');
   await expect(page.locator('.combat-poisonpop')).toBeVisible();

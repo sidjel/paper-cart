@@ -18,7 +18,7 @@ Le héros contre la Cliente pressée au Rayon 2. On découvre son coup quand ell
    ✅ **Séance 120, suite 5** (choix de l'auteur) : poison visible, **seulement des bulles vertes** autour de l'ennemi, une icône sous sa barre et « −10 poison » à chaque dégât (1A) ; poison de **3 tours** gardé (2A) ; **barres de PV** : la tienne en bas à gauche, celle de l'ennemi en haut au milieu (4). Ordre des étapes (8A) : l'écran et les effets, puis les armes qui parent, puis les suites et paires, puis le deck.
    🧪 **Armes qui parent** (5A) : une Arme peut parer en **défense d'urgence**, toujours **moins qu'une Armure** ; seules quelques armes rares ou particulières parent vraiment bien (arme et armure à la fois). ❓ Chiffres à proposer.
    🧪 **Créer son deck** (6A) : écran « Préparer le panier » hors combat (depuis le Panier) : choisir ses cartes parmi celles qu'on possède, avec un maximum.
-   🧪 **Combat dans le lieu** (7, à tester) : le combat se passe là où sont le héros et l'ennemi ; au début du combat, les cartes et l'interface apparaissent par-dessus le lieu (au lieu d'un écran à part). ❓ Plan à valider.
+   🧪 **Combat dans le lieu** (7, à tester) : le combat se passe là où sont le héros et l'ennemi ; au début du combat, les cartes et l'interface apparaissent par-dessus le lieu (au lieu d'un écran à part). Choix de l'auteur (séance 120) : Cliente provisoire en papier découpé posée dans le rayon 2 (1A) ; au début, la caméra cadre les deux personnages, puis les cartes montent et sa barre descend (2A) ; face à face, héros à gauche (3A) ; bande de papier sous la main (4A) ; réglage ⚙ pour comparer avec l'écran à part (5A) ; **avec le nouveau héros, donc après la publication de la version d'essai de l'accueil (6B)**.
 3. **Tour de l'ennemi** : pour **chaque coup**, on joue **une Armure** ou « pas de défense ». Pas de chronomètre : le jeu attend notre choix à chaque coup.
 4. **Fin du tour de l'ennemi** : il prépare le suivant, sans rien montrer d'avance (✅ 3A) ; sa carte d'attaque apparaît en haut à gauche quand il frappe.
 5. **Deck vide** : le tour suivant du héros sert à remélanger la défausse (tour perdu). Toutes les cartes jouées, même lancées, reviennent ainsi.
@@ -46,14 +46,14 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 | Pizza (1, 6) | Pizza Ananas : Soin 45 · Chaud, Salé | Pizza Tiède : Soin 30 · Salé, Gras (on la mange quand même ; choix 2A de l'auteur) | Scandale Culinaire : Lancer 40 · Moisi, Gras |
 | Bière (1, 3) | Bière Fraîche : Soin 25 · Liquide, Glacé | Bière Secouée : Lancer 35 · Liquide | Vomi de Soirée : Lancer 30 + Poison 10 · Moisi, Acide |
 | Pile (2, 7 ; s'use) | Pile LR6 Neuve : Arme 40 · Électrique | Pile Faible : Arme 20 · Électrique | Acide de Pile : Lancer 25 + Poison 10 · Acide, Électrique |
-| Plante (1, 8) | Plante Verte : Armure 25 (on se cache derrière le pot) · Amer | Aloe Vera : Soin 50 · Amer | Tige Morte : Arme 15 (petit fouet) · Sec |
+| Plante (1, 8) | Plante Verte : Soin 25 (✅ demande de l'auteur, séance 120 : une plante soigne, ce n'est pas une armure) · Amer | Aloe Vera : Soin 50 · Amer | Tige Morte : Arme 15 (petit fouet) · Sec |
 | Briquet (2, 9 ; outil) | Arme 30 · Chaud — ne vieillit pas | | |
 | Ciseaux (1, 6 ; outil) | Arme 35 · Tranchant — ne vieillit pas | | |
 | Couvercle de Casserole (1, 5 ; outil) | Armure 40 (bouclier de cuisine) — ne vieillit pas | | |
 | Pain de glace (1, 4 ; outil) | Armure 35 · Glacé — ne vieillit pas | | |
 | Éponge (2, 8 ; outil) | Armure 25 · Propre, Sec — ne vieillit pas | | |
 
-- ✅ **Réécriture logique (séance 120, demande de l'auteur ; validée « pour le moment, à ajuster ensuite », choix 2A)** : chaque carte fait ce que ferait le vrai produit. Une nourriture se mange (Soin) ou se lance ; un objet rigide frappe (Arme) ; seul ce derrière quoi on peut se cacher, ou qui gêne l'adversaire, est une Armure (Boîte de Céréales, Plante, Flaque, Pain de glace, Éponge, Couvercle). Le panier d'essai : 8 Armes, 4 Lancers, 6 Soins, 7 Armures. Simulation : Cliente à **330 PV** → 82 % de victoires, 5,6 tours.
+- ✅ **Réécriture logique (séance 120, demande de l'auteur ; validée « pour le moment, à ajuster ensuite », choix 2A)** : chaque carte fait ce que ferait le vrai produit. Une nourriture se mange (Soin) ou se lance ; un objet rigide frappe (Arme) ; seul ce derrière quoi on peut se cacher, ou qui gêne l'adversaire, est une Armure (Boîte de Céréales, Flaque, Pain de glace, Éponge, Couvercle). Le panier d'essai : 8 Armes, 4 Lancers, 7 Soins, 6 Armures. Simulation : Cliente à **310 PV** [TEMP] (330 avant que la Plante Verte devienne un Soin : 73 % de victoires) → 81 % de victoires, 5,4 tours.
 - Exceptions voulues : la **Baguette** et la **Pile** sont meilleures fraîches (le pain sèche, la pile s'use) ; le **Lait** se bonifie (le pire au milieu, le meilleur à la fin).
 
 ## L'ennemi : la Cliente pressée (forme provisoire)
