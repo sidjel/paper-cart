@@ -17,6 +17,12 @@ export function startPlaceId(ids, fallback) {
   return ids.includes(asked) ? asked : fallback;
 }
 
+// Combat rejouable à l'identique (tests, débogage) : lien ?graine=<nombre> ; sinon null (un combat différent à chaque fois).
+export function combatSeed() {
+  const g = Number(params.get('graine'));
+  return params.has('graine') && Number.isFinite(g) ? g : null;
+}
+
 function goToDepart(id) {
   const url = new URL(location.href);
   if (id === 'debut') url.searchParams.delete('depart');

@@ -15,8 +15,9 @@ test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').t
 const info = (page) => page.evaluate(() => window.paperCart.combat());
 const ready = (page) => page.waitForFunction(() => window.paperCart.combat() && !window.paperCart.combat().busy, null, { timeout: 10_000 });
 
-async function openCombat(page) {
-  await page.goto('./?depart=combat');
+// graine : combat rejouable à l'identique (lien ?graine=), sinon un tirage différent à chaque fois.
+async function openCombat(page, graine = null) {
+  await page.goto(graine === null ? './?depart=combat' : `./?depart=combat&graine=${graine}`);
   await page.waitForFunction(() => window.paperCart?.state() === 'combat');
   await expect(page.locator('.combat')).toBeVisible();
 }
@@ -196,7 +197,9 @@ test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ pa
 // on choisit déjà la suivante (« Suivante » en haut à gauche) ; le bilan du combo suit.
 test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle agit, puis le bilan', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'PC');
-  await openCombat(page);
+  // Graine 3 : deux Armes en tête de main, et une 3e carte encore jouable après elles (sinon le combo s'arrête
+  // aussitôt, « plus de carte jouable », et la Cliente attaque : le test échouait selon le tirage).
+  await openCombat(page, 3);
   const enemy = (await info(page)).enemy;
   // Deux cartes de la même sorte (attaque ou soin), sinon le tirage ne permet pas l'essai.
   const kinds = (await info(page)).hand.map((k) => (k ? (k.kind === 'soin' ? 'soin' : k.kind === 'armure' ? '' : 'attaque') : ''));
@@ -229,4 +232,25 @@ test('clavier : la petite main montre la carte choisie, pas à la souris', async
   await page.mouse.move(40, 40);
   expect((await info(page)).keys).toBe(false);
   await expect(cursor).toHaveCSS('opacity', '0');
+});
+
+test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaque dégât du poison', async ({ page }, run) => {
+  // Lien ?graine=6 : combat rejouable à l'identique, la 4e carte de la 1re main est « Bactérie Mortelle » (poison 10).
+  await page.goto('./?depart=combat&graine=6');
+  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  const first = await info(page);
+  expect(first.hand[3].name).toBe('Bactérie Mortelle');
+  expect(first.bubbles).toBe(false);
+  expect(first.poison).toBe('');
+  await page.evaluate(() => document.querySelector('.combat-slot[data-slot="3"]').click());
+  await page.waitForFunction(() => window.paperCart.combat().bubbles); // les bulles viennent avec l'effet de la carte
+  expect((await info(page)).poison).toBe('Empoisonnée : −10 par tour');
+  await page.evaluate(() => document.querySelector('.combat [data-b="end"]').click());
+  // Tour de la Cliente : le poison la touche d'abord.
+  await page.waitForFunction(() => window.paperCart.combat().poisonPop === '−10 poison');
+  await expect(page.locator('.combat-poisonpop')).toBeVisible();
+  await expect(page.locator('.combat-foe.poisoned .combat-bubbles i').first()).toBeVisible();
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-poison.png` });
+  const c = await info(page);
+  expect(c.enemy).toBe(first.enemy - 20 - 10); // 20 de la carte, puis 10 de poison
 });

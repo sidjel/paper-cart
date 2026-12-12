@@ -16,10 +16,10 @@ import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill } from './combatStage.js';
 
 const MAX_HAND = 5; // main la plus grande permise par les réglages
-const MAX_HITS = 5;
+const BUBBLES = 7; // bulles du poison autour de la Cliente
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
 // Séance 120 : chaque carte et chaque coup de l'ennemi se montrent l'un après l'autre, plus lentement.
-const PACE = { degats: 0.9, bilan: 2.2, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 0.9, melange: 1.3, attaque: 1.4, coup: 1.4 };
+const PACE = { degats: 0.9, bilan: 2.2, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
@@ -39,11 +39,10 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         <div class="combat-poison"></div>
       </div>
       <div class="combat-turn" aria-live="polite"><span class="combat-turn-text"></span></div>
-      <div class="combat-intent"><span class="combat-intent-label"></span><span class="combat-pips">${'<i></i>'.repeat(MAX_HITS)}</span></div>
     </div>
     <div class="combat-mid">
       <div class="combat-arena">
-        <div class="combat-foe">${FOE_SVG}<span class="combat-pop"></span></div>
+        <div class="combat-foe">${FOE_SVG}<span class="combat-bubbles" aria-hidden="true">${'<i></i>'.repeat(BUBBLES)}</span><span class="combat-pop"></span><span class="combat-poisonpop"></span></div>
       </div>
       <p class="combat-log" aria-live="polite"></p>
       <p class="combat-prompt"></p>
@@ -81,7 +80,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const foeEl = $('.combat-foe');
   const heroEl = $('.combat-hero');
   const logEl = $('.combat-log');
-  const pips = [...box.querySelectorAll('.combat-pips i')];
+  const poisonPop = $('.combat-poisonpop');
   const btn = Object.fromEntries([...box.querySelectorAll('[data-b]')].map((b) => [b.dataset.b, b]));
   const log = createCombatLog();
   const history = createHistoryPanel(box, () => log.text());
@@ -123,7 +122,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let pop = 0; // alterne deux animations pour les relancer sans relire la page
   const queue = []; // événements pas encore montrés
   let wait = 0; // temps restant pour l'événement montré (s)
-  const view = { enemy: 0, hero: 0 }; // PV affichés pendant que les événements défilent
+  const view = { enemy: 0, hero: 0, poison: 0 }; // PV et poison affichés pendant que les événements défilent
   const busy = () => wait > 0 || queue.length > 0;
   let sel = -1; // carte dont on lit la description (-1 : aucune)
   let pointer = ''; // appareil du dernier appui sur l'écran ('touch', 'mouse', 'pen')
@@ -187,6 +186,14 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     el.classList.toggle('shake-1', kind === 'hurt' && pop === 1);
   }
 
+  // Dégât du poison (choix 1A de l'auteur, séance 120) : « −10 poison » en vert, qui grossit puis reste ~2,5 s.
+  let poisonRun = 0;
+  function poisonHit(amount) {
+    poisonPop.textContent = `−${amount} poison`;
+    poisonRun = 1 - poisonRun;
+    poisonPop.className = `combat-poisonpop run-${poisonRun}`;
+  }
+
   // La Cliente se jette en avant (chaque coup) : on voit qu'elle attaque.
   let lungeRun = 0;
   function lunge() {
@@ -210,6 +217,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'bilan') {
       line = e.side === 'hero' ? (e.mode === 'attaque' ? `Total : ${e.total} dégâts.` : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;
     } else if (e.type === 'empoisonne') {
+      view.poison += e.amount; // les bulles vertes apparaissent quand la carte l'empoisonne
       line = `Empoisonnée : ${e.amount} par tour, pendant 3 tours.`;
       sound('poison');
     } else if (e.type === 'soin') {
@@ -232,7 +240,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'poison') {
       setTurn('enemy');
       view.enemy = e.hp;
-      popOn(foeEl, `−${e.amount}`, 'hurt');
+      poisonHit(e.amount);
       line = `Le poison lui fait ${e.amount} dégâts.`;
       sound('poison');
     } else if (e.type === 'melange') {
@@ -242,7 +250,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'attaque') {
       setTurn('enemy');
       lunge();
-      line = `${c.enemy.name} prépare : ${e.name} (${plural(e.hits, 'coup')}) !`;
+      line = `${c.enemy.name} attaque : ${e.name} !`; // comme Baten Kaitos 1 : rien d'annoncé d'avance (choix 3A)
     } else if (e.type === 'coup') {
       view.hero = e.hp;
       lunge();
@@ -310,24 +318,22 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     if (!b) {
       view.enemy = c.enemy.hp;
       view.hero = c.hero.hp;
+      view.poison = c.enemy.poisons.reduce((sum, p) => sum + p.amount, 0);
     }
     box.classList.toggle('busy', b);
     enemyEl.querySelector('.combat-name').textContent = c.enemy.name;
     setBar(enemyEl, view.enemy, c.enemy.max);
     setBar(heroEl, view.hero, c.hero.max);
-    const poison = c.enemy.poisons.reduce((s, p) => s + p.amount, 0);
-    $('.combat-poison').textContent = poison ? `Poison : ${poison} par tour` : '';
-    // Coups préparés : on voit leur nombre (pas leur force) ; en défense, ceux déjà portés pâlissent.
-    const hits = c.intent.hits.length;
-    $('.combat-intent-label').textContent = c.phase === 'defend' ? 'Elle frappe :' : 'Elle prépare :';
-    pips.forEach((p, i) => {
-      p.hidden = i >= hits;
-      p.classList.toggle('done', c.phase === 'defend' && i < c.hit);
-      p.classList.toggle('now', c.phase === 'defend' && i === c.hit);
-    });
+    // Empoisonnée : une icône près de son nom et des bulles vertes autour d'elle (choix 1A).
+    const poisonText = view.poison ? `Empoisonnée : −${view.poison} par tour` : '';
+    if (enemyEl.dataset.poison !== poisonText) {
+      enemyEl.dataset.poison = poisonText;
+      $('.combat-poison').textContent = poisonText;
+      $('.combat-poison').classList.toggle('on', !!view.poison);
+    }
+    foeEl.classList.toggle('poisoned', view.poison > 0 && c.phase !== 'won');
     const over = c.phase === 'won' || c.phase === 'lost';
     stage.render(c, b, queue);
-    $('.combat-intent').hidden = over;
     foeEl.classList.toggle('beaten', c.phase === 'won' && !b);
     stage.pile(c.deck.length);
     $('.combat-prompt').textContent = prompt();
@@ -554,6 +560,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         played: c.played.length,
         perTurn: c.perTurn,
         hits: c.intent.hits.length,
+        poison: $('.combat-poison').textContent,
+        poisonPop: poisonPop.textContent,
+        bubbles: foeEl.classList.contains('poisoned'),
         hit: c.hit,
         deck: c.deck.length,
         passMode,

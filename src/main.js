@@ -52,7 +52,7 @@ import { createJournal } from './ui/journal.js';
 import { createSettingsPanel, loadSavedSettings } from './ui/settings.js';
 import { createMeasureTools } from './debug/measure.js';
 import { readAutodiagParams, cleanAutodiagUrl } from './debug/autodiag.js';
-import { createDepartTools, startPlaceId, departButtons } from './debug/departs.js';
+import { createDepartTools, startPlaceId, departButtons, combatSeed } from './debug/departs.js';
 import { createAudio } from './audio/audio.js';
 import rayonEssai from './data/places/rayon-essai.json';
 import accueilPlace from './data/places/accueil.json';
@@ -165,7 +165,7 @@ const combatUi = createCombatUi(uiEl, {
       enemyHp: enemy.hp * config.combat.enemyHp,
       handSize: config.combat.handSize,
       perTurn: config.combat.perTurn,
-      seed: Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine)
+      seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },
   imageUrl: (id) => BASE + catalog.products[id].image,

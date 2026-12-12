@@ -19,6 +19,25 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 5 (Claude) — 12/12/2026 — Voir le poison, barres de PV à leur place
+
+**Questions de l'auteur sur Baten Kaitos 1** (réponses d'après sa vidéo et des guides en ligne) : il y a bien des états (poison…) ; on ne voit pas d'avance le coup de l'ennemi ; attaquer puis se soigner dans le même tour est impossible là aussi (une seule cible par tour) ; on ne se soigne pas pendant le tour de l'ennemi ; PV des héros en haut, pas de barre pour l'ennemi ; les armes parent aussi (petite défense) ; le deck se compose hors combat.
+
+**Choix de l'auteur** : 1A (seulement des bulles vertes), 2A (poison de 3 tours), 3A (plus de « Elle prépare »), 4 (ta barre en bas à gauche, celle de la Cliente en haut au milieu), 5A (les armes parent, mais toujours moins qu'une armure : défense d'urgence ; seules des armes rares parent vraiment), 6A (écran « Préparer le panier » hors combat), 7 (combat dans le lieu, à tester), 8A (ordre : écran et effets, armes qui parent, suites et paires, deck).
+
+**Ce qui est jouable et changé maintenant** :
+- **Poison visible** : quand une carte empoisonne la Cliente, des **bulles vertes** montent autour d'elle tant qu'elle est empoisonnée, et « Empoisonnée : −10 par tour » s'affiche sous sa barre avec une petite icône de bulles. À chaque dégât du poison, **« −10 poison »** en vert apparaît à côté d'elle en grossissant, et reste ~2,5 s.
+- **« Réduire les animations »** (option du jeu, ou de Windows : c'est le cas sur le PC de l'auteur, le navigateur le signale) : les bulles restent immobiles (toujours visibles) et les chiffres apparaissent puis s'effacent sans bouger. **Corrigé au passage** : dans ce mode, le dernier chiffre de dégâts (« −20 ») restait affiché jusqu'au suivant, même quand le poison faisait −10.
+- **Barre de la Cliente en haut au milieu**, bandeau de tour en haut à droite (il grossit vers la gauche, sans sortir de l'écran) ; ta barre reste en bas à gauche. **« Elle prépare : ●●● » retiré** : on découvre son coup quand elle frappe (« Cliente pressée attaque : Lingette désinfectante ! »).
+- **Lien `?graine=<nombre>`** (outil de test) : le même combat à chaque fois (ex. `?depart=combat&graine=6` : la Bactérie Mortelle est dans la 1re main).
+
+**Ce qui a été vérifié, et comment** :
+- E2E `combat.spec.js` : nouvel essai « poison » (PC et téléphone : bulles, icône, « −10 poison », PV −20 puis −10). L'essai « souris » échouait selon le tirage (quand aucune 3e carte ne pouvait suivre, le tour passait à la Cliente) : il joue maintenant la graine 3, répété 6 fois ✔.
+- Tests : logique 413 ✔ (+ Knip) ; construction ✔ ; combat, titre et autodiag répétés 2 fois : 44 ✔.
+- Essai à l'œil dans le navigateur de l'application (mode « réduire les animations » de Windows) et captures Playwright (animations normales).
+- **QA visuelle** (captures du combat ajoutées à la main, 2 passages de l'inspecteur) : 1er passage KO, corrigés : sur téléphone couché, la carte soulevée mordait la consigne (Cliente un peu plus petite sur écran peu haut ; mesuré dans le navigateur : 8 px d'écart en défense avec une carte choisie) ; une bulle passait devant son visage (bulles sur les côtés). **Lot final `20261212162010-style-css` : OK.** Restent, déjà là avant : outils sans image.
+- **Pas vérifié ici** : vrai téléphone, vraie manette.
+
 ## Séance 120, suite 4 (Claude) — 11/12/2026 — Le combat de Baten Kaitos 1
 
 **Ce que montre la vidéo de l'auteur** (partie 1, Baten Kaitos 1, images extraites une par seconde) : chaque carte agit dès qu'on la choisit ; la suivante se choisit pendant l'animation (« NEXT ») ; « COMBO MAX 3/3 » descend ; pas de bouton de validation ; l'ennemi montre sa carte d'attaque en haut à gauche ; on pare coup par coup ; un écran « FINAL RESULTS » après chaque tour. L'ennemi pare aussi avec ses propres cartes (gardé pour plus tard).

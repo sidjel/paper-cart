@@ -4,7 +4,7 @@
 > Question du prototype : **est-ce fun de faire pourrir ses cartes et de les lancer ?**
 
 ## Le combat en une phrase
-Le héros contre la Cliente pressée au Rayon 2. On voit **combien de coups** elle prépare et **leur couleur** (leur nature). À son tour, on attaque **ou** on se soigne avec jusqu'à 3 cartes ; à son tour à elle, on pare **chaque coup** avec une armure. Maniaque de la propreté, elle craint le **Moisi** : ce qui a pourri devient la meilleure arme.
+Le héros contre la Cliente pressée au Rayon 2. On découvre son coup quand elle frappe (✅ choix 3A, séance 120, comme Baten Kaitos 1 : plus de « Elle prépare : ●●● »). À son tour, on attaque **ou** on se soigne avec jusqu'à 3 cartes ; à son tour à elle, on pare **chaque coup** avec une armure. Maniaque de la propreté, elle craint le **Moisi** : ce qui a pourri devient la meilleure arme.
 
 ## Déroulé
 1. **Début** : le deck (le panier : 25 cartes, classe 2) est mélangé (mélange à graine) ; main de **4**.
@@ -15,8 +15,12 @@ Le héros contre la Cliente pressée au Rayon 2. On voit **combien de coups** el
    La 1ʳᵉ carte fixe la cible : les cartes de l'autre sorte sont grisées. **Chaque carte jouée est aussitôt remplacée** par la suivante du deck.
    ✅ **Comme Baten Kaitos 1** (séance 120, choix 1A et 2A de l'auteur, d'après la vidéo) : **chaque carte agit dès qu'on la choisit** ; pendant qu'elle agit, on choisit déjà la suivante. Le combo s'arrête à 3 cartes, quand plus aucune carte ne peut suivre, ou avec « Fin du combo » (pas de temps compté pour l'instant, choix 2A précédent). Un **bilan** suit chaque tour, des deux côtés (4A). (Remplace « Frapper » obligatoire, choix 1B.)
    🧪 **Plus tard** : l'ennemi pare aussi avec ses propres cartes (3A) ; chiffres d'esprit, suites et paires (4A).
+   ✅ **Séance 120, suite 5** (choix de l'auteur) : poison visible, **seulement des bulles vertes** autour de l'ennemi, une icône sous sa barre et « −10 poison » à chaque dégât (1A) ; poison de **3 tours** gardé (2A) ; **barres de PV** : la tienne en bas à gauche, celle de l'ennemi en haut au milieu (4). Ordre des étapes (8A) : l'écran et les effets, puis les armes qui parent, puis les suites et paires, puis le deck.
+   🧪 **Armes qui parent** (5A) : une Arme peut parer en **défense d'urgence**, toujours **moins qu'une Armure** ; seules quelques armes rares ou particulières parent vraiment bien (arme et armure à la fois). ❓ Chiffres à proposer.
+   🧪 **Créer son deck** (6A) : écran « Préparer le panier » hors combat (depuis le Panier) : choisir ses cartes parmi celles qu'on possède, avec un maximum.
+   🧪 **Combat dans le lieu** (7, à tester) : le combat se passe là où sont le héros et l'ennemi ; au début du combat, les cartes et l'interface apparaissent par-dessus le lieu (au lieu d'un écran à part). ❓ Plan à valider.
 3. **Tour de l'ennemi** : pour **chaque coup**, on joue **une Armure** ou « pas de défense ». Pas de chronomètre : le jeu attend notre choix à chaque coup.
-4. **Fin du tour de l'ennemi** : il prépare le suivant ; on voit **le nombre de coups** et **la couleur** de chacun (sa nature), pas sa force.
+4. **Fin du tour de l'ennemi** : il prépare le suivant, sans rien montrer d'avance (✅ 3A) ; sa carte d'attaque apparaît en haut à gauche quand il frappe.
 5. **Deck vide** : le tour suivant du héros sert à remélanger la défausse (tour perdu). Toutes les cartes jouées, même lancées, reviennent ainsi.
 6. **Fin** : victoire à 0 PV de l'ennemi ; défaite à 0 PV du héros (on recommence le combat).
 
