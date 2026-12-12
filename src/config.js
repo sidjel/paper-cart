@@ -118,9 +118,10 @@ export const config = {
     pace: 1, // durée d'affichage des effets du combat (× ; plus haut : plus lent, plus lisible)
     handSize: 4, // cartes en main (panier : classe 2 de Baten Kaitos)
     perTurn: 3, // cartes jouées au plus par tour (panier : classe 2)
-    enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 330)
+    enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 300)
     weaponGuard: 0.33, // [TEMP] parade d'urgence d'une Arme au tour de l'ennemi (× sa force ; choix 5A, séance 120)
     weaponGuardMax: 15, // [TEMP] une Arme ne pare jamais plus que ça (la plus faible Armure du panier d'essai)
+    drunkMiss: 0.5, // [TEMP] ivre (Bière Secouée bue) : chance que chacune des 2 attaques suivantes rate (choix 2A, séance 120, suite 10)
   },
   chariot: {
     offset: 125, // distance entre le héros et le milieu du chariot qu'il pousse (px du monde)
@@ -398,6 +399,7 @@ export const TUNABLES = [
   { group: 'Combat', key: 'combat.enemyHp', label: 'PV des ennemis', min: 0.25, max: 3, step: 0.05, unit: '×' },
   { group: 'Combat', key: 'combat.weaponGuard', label: 'Parade d’urgence des Armes', min: 0, max: 1, step: 0.01, unit: '×' },
   { group: 'Combat', key: 'combat.weaponGuardMax', label: 'Parade d’une Arme (au plus)', min: 0, max: 60, step: 1 },
+  { group: 'Combat', key: 'combat.drunkMiss', label: 'Ivresse : chance de rater', min: 0, max: 1, step: 0.05, unit: '×' },
   { group: 'Combat', key: 'combat.pace', label: 'Durée des effets', min: 0.5, max: 2.5, step: 0.1, unit: '×' },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
   { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },

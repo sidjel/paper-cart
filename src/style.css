@@ -1633,6 +1633,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot > .card-combat > .card-top { align-self: stretch; }
 .combat-slot.empty { width: clamp(76px, 13vw, 124px); align-self: stretch; border: 2px dashed rgb(61 53 42 / 0.35); }
 .combat-slot:disabled { cursor: default; }
+.combat-buttons button:disabled { opacity: 0.4; cursor: default; } /* « Attaquer » sans carte d'attaque en main */
 .combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
 .combat-slot.sel .card { transform: translateY(-6px); outline: 3px solid #e9c24a; outline-offset: 2px; }
 .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
@@ -1653,6 +1654,16 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-pop { position: absolute; right: 0; top: -4px; font-weight: 700; font-size: calc(22px * var(--ts, 1)); opacity: 0; pointer-events: none; }
 .combat-pop.hurt { color: #c0503f; }
 .combat-pop.heal { color: #4f7a4a; }
+.combat-pop.miss { color: #8a5a2b; } /* « Raté ! » : l'attaque ivre manque sa cible */
+/* Ivre (Bière Secouée bue, choix 2A de l'auteur, séance 120, suite 10) : le héros tangue, et on dit pourquoi ses attaques ratent. */
+.combat-drunk { font-size: calc(12px * var(--ts, 1)); color: #8a5a2b; font-weight: 700; }
+.combat-hero.drunk { animation: combat-tipsy 2.6s ease-in-out infinite; }
+@keyframes combat-tipsy { 0%, 100% { transform: rotate(-2deg) translateX(-3px); } 50% { transform: rotate(2deg) translateX(3px); } }
+/* Carte à deux usages : l'usage possible maintenant est surligné et clignote doucement (choix de l'auteur, séance 120, suite 10). */
+.card-combat.glow-main .card-props span:first-child, .card-combat.glow-alt .card-props span:nth-child(2) { background: #f3df9a; }
+.card-combat.glow-main .card-power, .card-combat.glow-main .card-props span:first-child, .card-combat.glow-alt .card-props span:nth-child(2) { animation: combat-glow 1.4s ease-in-out infinite; }
+@keyframes combat-glow { 50% { opacity: 0.4; } }
+.combat.calm .card-combat .card-power, .combat.calm .card-combat .card-props span { animation: none; }
 .combat-pop.run-0 { animation: combat-pop-0 0.9s ease-out; }
 .combat-pop.run-1 { animation: combat-pop-1 0.9s ease-out; }
 @keyframes combat-pop-0 { 0% { opacity: 1; transform: translateY(6px); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
@@ -1668,6 +1679,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @keyframes combat-fade-1 { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .combat-who, .combat-foe, .combat-pop, .combat-fill, .card-combat { animation: none; transition: none; }
+  .combat .combat-hero.drunk, .combat .card-combat .card-power, .combat .card-combat .card-props span { animation: none; } /* surlignage gardé, sans clignoter */
   .combat-pop.run-0 { animation: combat-fade-0 1.4s linear; }
   .combat-pop.run-1 { animation: combat-fade-1 1.4s linear; }
 }

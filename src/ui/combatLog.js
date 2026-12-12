@@ -41,11 +41,13 @@ export function createCombatLog() {
           const cut = e.amount < e.card.value ? ` (force ${e.card.value}, il ne lui restait que ${e.amount} PV)` : '';
           lines.push(`  ${e.card.name} frappe : ${e.amount} dégâts${cut} → ${foe} ${e.hp}/${max.enemy} PV.`);
         } else if (e.type === 'soin') {
-          const cut = e.amount < e.card.value ? ` (Soin ${e.card.value}, tes PV sont au maximum)` : '';
+          const cut = e.amount < e.power ? ` (Soin ${e.power}, tes PV sont au maximum)` : '';
           lines.push(`  ${e.card.name} : +${e.amount} PV${cut} → toi ${e.hp}/${max.hero} PV.`);
         }
         else if (e.type === 'bilan' && e.side === 'hero') lines.push(`  Bilan : ${e.total} ${e.mode === 'attaque' ? 'dégâts' : 'PV rendus'} en ${e.count} carte${e.count > 1 ? 's' : ''} sur ${e.of} (${END[e.reason]}).`);
         else if (e.type === 'bilan') lines.push(`  Bilan : force ${e.strength}, paré ${e.parried} → tu perds ${e.total} PV.`);
+        else if (e.type === 'rate') lines.push(`  ${e.card.name} rate sa cible : tu es ivre (0 dégât).`);
+        else if (e.type === 'ivre') lines.push(`  Tu es ivre : chacune de tes ${e.attacks} prochaines attaques peut rater.`);
         else if (e.type === 'malade') lines.push(`  Viande crue : mal au ventre, ${e.amount} dégâts à chacun de tes 3 prochains tours.`);
         else if (e.type === 'empoisonne') lines.push(`  ${foe} est empoisonnée : ${e.amount} dégâts à chacun de ses 3 prochains tours.`);
         else if (e.type === 'passe') {

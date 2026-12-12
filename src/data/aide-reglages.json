@@ -202,6 +202,7 @@
     "combat.perTurn": "Nombre de cartes qu’on peut jouer au plus à son tour (le panier : 3). Plus haut : attaques et soins plus forts.",
     "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs.",
     "combat.weaponGuard": "Au tour de l’adversaire, une Arme pare en urgence cette part de sa force (0,33 : un tiers ; Briquet 30 → pare 10). À 0, les Armes ne parent plus.",
-    "combat.weaponGuardMax": "Une Arme ne pare jamais plus que ce nombre (15 : la plus faible Armure du panier), pour qu’une Armure protège toujours mieux."
+    "combat.weaponGuardMax": "Une Arme ne pare jamais plus que ce nombre (15 : la plus faible Armure du panier), pour qu’une Armure protège toujours mieux.",
+    "combat.drunkMiss": "Après avoir bu la Bière Secouée, chacune de tes 2 attaques suivantes rate avec cette chance (0,5 : une fois sur deux). 0 : l’alcool ne fait rien."
   }
 }

@@ -81,6 +81,8 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
 
 // Une carte jouable (pas grisée) ; au doigt, un 1er toucher la décrit, un 2e la joue (B1.1, choix 3A).
 const PLAYABLE = '.combat-slot:not([disabled]):not(.off)';
+// Début du tour (choix de l'auteur, séance 120, suite 10) : « Attaquer » ou « Se soigner » d'abord (le 1er possible).
+const SORT = '.combat [data-b="atk"]:not([disabled]):not([hidden]), .combat [data-b="heal"]:not([disabled]):not([hidden])';
 
 test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt remplacée) ; les coups se parent au toucher', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
@@ -88,9 +90,12 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   expect((await info(page)).turn).toBe('hero');
   await expect(page.locator('.combat-turn')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png` });
-  // Jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
+  await expect(page.locator('.combat-prompt')).toContainText('attaquer ou te soigner');
+  // Choisir la sorte puis jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
   const playable = page.locator(PLAYABLE);
-  if (await playable.count()) {
+  if (await page.locator(SORT).count()) {
+    await page.locator(SORT).first().tap();
+    expect((await info(page)).mode).toBeTruthy();
     const deck = (await info(page)).deck;
     await playable.first().tap();
     const read = await info(page);
@@ -139,7 +144,8 @@ test('doigt : le toucher qui fait défiler les événements ne joue pas aussi un
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
   const playable = page.locator(PLAYABLE);
-  test.skip((await playable.count()) === 0, 'main sans carte jouable (tirage)');
+  test.skip((await page.locator(SORT).count()) === 0, 'main sans carte jouable (tirage)');
+  await page.locator(SORT).first().tap();
   await playable.first().tap();
   await playable.first().tap();
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').tap();
@@ -187,6 +193,7 @@ test('manette : A joue la carte mise en avant, la croix déplace la sélection',
   await tap(0); // A
   const after = await info(page);
   if (start === 'pass') expect(after.passMode).toBe(true);
+  else if (start === 'atk' || start === 'heal') expect(after.mode).toBe(start === 'atk' ? 'attaque' : 'soin'); // début du tour : la sorte d'abord
   else expect(after.played + (after.phase !== 'hero' ? 1 : 0)).toBeGreaterThan(c.played);
 });
 
@@ -218,6 +225,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const sort = ['attaque', 'soin'].find((x) => kinds.filter((k) => k === x).length >= 2);
   test.skip(!sort, 'main sans deux cartes de la même sorte (tirage)');
   const [a, b] = kinds.map((k, i) => (k === sort ? i : -1)).filter((i) => i >= 0);
+  await page.locator(`.combat [data-b="${sort === 'soin' ? 'heal' : 'atk'}"]`).click();
   await page.locator(`.combat-slot[data-slot="${a}"]`).click();
   const one = await info(page);
   if (sort === 'attaque') expect(one.enemy, 'la carte frappe tout de suite').toBeLessThan(enemy);
@@ -245,6 +253,9 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
 test('clavier : la petite main montre la carte choisie, pas à la souris', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'PC');
   await openCombat(page, 3); // graine 3 : Balai, Rouleau à Pâtisserie, Fromage Vivant en tête de main (la 2e jouée, une autre peut suivre)
+  await expect(page.locator('.combat [data-b="atk"]')).toBeFocused(); // début du tour : « Attaquer » d'abord
+  await page.keyboard.press('Enter'); // la sélection va sur la 1re carte d'attaque
+  await expect(page.locator('.combat-slot[data-slot="0"]')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   const cursor = page.locator('.combat-slot:focus .combat-cursor');
   await expect(cursor).toHaveCSS('opacity', '1');
@@ -275,6 +286,7 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
   expect(first.hand[3].name).toBe('Bactérie Mortelle');
   expect(first.bubbles).toBe(false);
   expect(first.poison).toBe('');
+  await page.evaluate(() => document.querySelector('.combat [data-b="atk"]').click());
   await page.evaluate(() => document.querySelector('.combat-slot[data-slot="3"]').click());
   await page.waitForFunction(() => window.paperCart.combat().bubbles); // les bulles viennent avec l'effet de la carte
   expect((await info(page)).poison).toBe('Empoisonnée : −10 par tour');
@@ -299,6 +311,10 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await expect(slot(1)).toContainText('Pare 7');
   await expect(slot(3)).toContainText('Arme');
   await expect(slot(3)).not.toContainText('Pare');
+  await page.locator('.combat [data-b="atk"]').click();
+  // À ton tour d'attaquer : l'inscription « Arme » et la force de la Louche clignotent doucement (pas sa parade).
+  await expect.poll(async () => (await info(page)).glow.slice(0, 4)).toEqual(['main', 'main', '', '']); // Bière (Lancer), Louche ; pas la Pizza ni les Lames (un seul usage)
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-attaque-surligne.png`, animations: 'disabled' });
   await press(slot(0)); // Bière Secouée
   await expect.poll(async () => (await info(page)).played).toBe(1);
   await ready(page);
@@ -309,6 +325,9 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   expect(c.hand[1]).toMatchObject({ name: 'Louche', guard: 7 });
   expect(c.hand[3]).toMatchObject({ name: 'Lames de Rasoir', guard: 0 });
   await expect(slot(1)).toBeEnabled();
+  expect(c.glow[1], 'à son tour : la parade « Pare 7 » clignote').toBe('alt');
+  await expect(slot(1).locator('.card-props span').nth(1)).toHaveCSS('animation-name', 'combat-glow');
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-pare-surligne.png`, animations: 'disabled' });
   if (run.project.name !== 'telephone') {
     await slot(1).focus();
     await expect.poll(async () => (await info(page)).info).toMatch(/En urgence, à son tour : pare jusqu’à 7/);
@@ -317,4 +336,30 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
   await expect(page.locator('.combat-rail')).toContainText('Louche');
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-parade-arme.png` });
+});
+
+test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaques à risque »)', async ({ page }, run) => {
+  // Lien ?graine=25 : la Bière Secouée est la 1re carte de la 1re main (Lancer 35, ou Soin 15 bue).
+  await openCombat(page, 25);
+  const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
+  await page.locator('.combat [data-b="heal"]').click();
+  // Au tour des soins : c'est son inscription « Soin 15 » qui clignote, pas sa force de Lancer.
+  await expect.poll(async () => (await info(page)).glow[0]).toBe('alt');
+  await expect(page.locator('.combat-slot[data-slot="0"] .card-props span').nth(1)).toHaveText('Soin 15');
+  await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-soin-surligne.png`, animations: 'disabled' });
+  await press(page.locator('.combat-slot[data-slot="0"]'));
+  await expect.poll(async () => (await info(page)).drunk).toBe('Ivre : 2 attaques à risque');
+  await expect(page.locator('.combat-hero')).toHaveClass(/drunk/);
+  expect((await info(page)).history).toContain('Tu es ivre');
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-ivre.png` });
+});
+
+test('début du tour sans carte d’attaque : « Attaquer » grisé, la consigne dit pourquoi', async ({ page }, run) => {
+  await openCombat(page, 4); // graine 4 : Éponge, Céréales Fluo, Baguette Fraîche, Banane Parfaite (aucune attaque)
+  await expect(page.locator('.combat [data-b="atk"]')).toBeDisabled();
+  await expect(page.locator('.combat [data-b="heal"]')).toBeEnabled();
+  await expect(page.locator('.combat-prompt')).toHaveText('Ton tour : rien pour attaquer, soigne-toi (ou Passe).');
+  if (run.project.name !== 'telephone') await expect(page.locator('.combat [data-b="heal"]')).toBeFocused();
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-sans-attaque.png` });
 });

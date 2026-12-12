@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../src/data/combat.json';
 import catalog from '../../src/data/products.json';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf } from '../../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../../src/core/combat.js';
 
 // Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin (chaque carte agit dès qu'elle est jouée,
 // comme dans Baten Kaitos 1), défense coup par coup, bilans, deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
@@ -9,8 +9,8 @@ import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEven
 const card = (uid, kind, value, extra = {}) => ({ uid, family: 'x', stage: 'frais', name: `c${uid}`, kind, value, poison: 0, product: null, price: 1, natures: [], ...extra });
 const enemy = (hp = 100, hits = [10]) => ({ name: '[TEMP] Essai', hp, moves: [{ id: 'm', name: 'Coup', hits, weight: 1 }] });
 // Combat dont on fixe la main et le deck (la pioche prend la fin du deck).
-function fixed({ hand, deck = [], hp = 100, hits = [10], heroHp = 100, perTurn = 3, weaponGuard, weaponGuardMax }) {
-  const c = createCombat({ cards: [], enemy: enemy(hp, hits), heroHp, handSize: hand.length, perTurn, seed: 1, weaponGuard, weaponGuardMax });
+function fixed({ hand, deck = [], hp = 100, hits = [10], heroHp = 100, perTurn = 3, weaponGuard, weaponGuardMax, askMode, drunkMiss }) {
+  const c = createCombat({ cards: [], enemy: enemy(hp, hits), heroHp, handSize: hand.length, perTurn, seed: 1, weaponGuard, weaponGuardMax, askMode, drunkMiss });
   c.hand = hand.slice();
   c.deck = deck.slice();
   return c;
@@ -245,5 +245,109 @@ describe('steak haché cru : il nourrit, mais donne mal au ventre (choix de l’
     }
     expect(c.hero.hp).toBe(60);
     expect(c.hero.sick).toEqual([]);
+  });
+});
+
+describe('d’abord « Attaquer » ou « Se soigner », puis les cartes (choix de l’auteur, séance 120, suite 10)', () => {
+  const hand = () => [card(1, 'arme', 10), card(2, 'soin', 20), card(3, 'armure', 5), card(4, 'lancer', 7)];
+
+  it('avant le choix, aucune carte ne se joue ; après, seulement celles de la sorte choisie', () => {
+    const c = fixed({ hand: hand(), deck: [card(5, 'soin', 1)], askMode: true });
+    expect(anyPlayable(c)).toBe(false);
+    expect(whyNot(c, 0)).toBe('choix');
+    expect(whyNot(c, 2)).toBe('armure');
+    expect(canChoose(c, 'attaque') && canChoose(c, 'soin')).toBe(true);
+    expect(chooseMode(c, 'soin')).toBe(true);
+    expect(canPlay(c, 1)).toBe(true);
+    expect(canPlay(c, 0)).toBe(false);
+    expect(whyNot(c, 0)).toBe('soin');
+  });
+
+  it('« Annuler » revient au choix tant qu’aucune carte n’est jouée', () => {
+    const c = fixed({ hand: hand(), deck: [card(5, 'arme', 1), card(6, 'arme', 1)], askMode: true });
+    chooseMode(c, 'soin');
+    expect(unchoose(c)).toBe(true);
+    expect(c.mode).toBe(null);
+    chooseMode(c, 'attaque');
+    play(c, 0);
+    expect(unchoose(c)).toBe(false);
+    expect(c.mode).toBe('attaque');
+  });
+
+  it('une sorte sans carte dans la main ne se choisit pas', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'armure', 5)], askMode: true });
+    expect(canChoose(c, 'soin')).toBe(false);
+    expect(chooseMode(c, 'soin')).toBe(false);
+    expect(chooseMode(c, 'armure')).toBe(false);
+  });
+
+  it('après une Passe, le tour suivant redemande la sorte', () => {
+    const c = fixed({ hand: hand(), deck: Array.from({ length: 6 }, (_, i) => card(10 + i, 'armure', 50)), askMode: true, hits: [5] });
+    chooseMode(c, 'attaque');
+    pass(c, [1]);
+    defend(c, null);
+    expect(c.phase).toBe('hero');
+    expect(c.mode).toBe(null);
+  });
+});
+
+describe('Bière Secouée : à lancer, ou à boire (soin, mais ivre) (choix 2A de l’auteur, séance 120, suite 10)', () => {
+  const biere = (uid = 1) => card(uid, 'lancer', 35, { heal: 15, drunk: 2 });
+  const armures = (n) => Array.from({ length: n }, (_, i) => card(50 + i, 'armure', 50));
+
+  it('elle sert aux deux sortes : lancée, 35 dégâts ; bue, +15 PV et ivre pour 2 attaques', () => {
+    expect(sortsOf(biere())).toEqual(['attaque', 'soin']);
+    const a = fixed({ hand: [biere(), card(2, 'armure', 5)], deck: armures(3), askMode: true });
+    chooseMode(a, 'attaque');
+    play(a, 0);
+    expect(a.enemy.hp).toBe(65);
+    const b = fixed({ hand: [biere(), card(2, 'armure', 5)], deck: armures(3), askMode: true });
+    b.hero.hp = 50;
+    chooseMode(b, 'soin');
+    play(b, 0);
+    expect(b.hero.hp).toBe(65);
+    expect(b.hero.drunk).toBe(2);
+    expect(takeEvents(b).find((e) => e.type === 'ivre')?.attacks).toBe(2);
+  });
+
+  it('ivre : chacune des 2 attaques suivantes peut rater (chance réglable), la 3e frappe normalement', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'arme', 10), card(3, 'arme', 10)], deck: armures(3), drunkMiss: 1 });
+    c.hero.drunk = 2;
+    play(c, 0);
+    play(c, 1);
+    play(c, 2);
+    const ev = takeEvents(c);
+    expect(ev.filter((e) => e.type === 'rate')).toHaveLength(2);
+    expect(c.enemy.hp).toBe(90);
+    expect(c.hero.drunk).toBe(0);
+    expect(ev.find((e) => e.type === 'bilan' && e.side === 'hero').parts.map((p) => p.missed)).toEqual([true, true, false]);
+  });
+
+  it('réglée à 0, l’ivresse ne fait rater aucune attaque (elle passe quand même)', () => {
+    const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'arme', 10)], deck: armures(2), drunkMiss: 0 });
+    c.hero.drunk = 2;
+    play(c, 0);
+    play(c, 1);
+    expect(c.enemy.hp).toBe(80);
+    expect(c.hero.drunk).toBe(0);
+  });
+});
+
+describe('baguettes (choix de l’auteur, séance 120, suite 10)', () => {
+  it('fraîche : Soin 15 ; dure : Soin 5 ; rassise : inutilisable (elle encombre la main)', () => {
+    const b = data.families.baguette.stages;
+    expect([b.frais.kind, b.frais.value, b.mur.kind, b.mur.value, b.pourri.kind]).toEqual(['soin', 15, 'soin', 5, 'inutile']);
+    const rassise = card(1, 'inutile', 0);
+    expect(sortsOf(rassise)).toEqual([]);
+    const c = fixed({ hand: [rassise, card(2, 'arme', 10)], askMode: true });
+    expect(whyNot(c, 0)).toBe('inutile');
+    expect(canChoose(c, 'soin')).toBe(false);
+    chooseMode(c, 'attaque');
+    expect(canPlay(c, 0)).toBe(false);
+    expect(guardOf(c, rassise)).toBe(0);
+  });
+  it('la Bière Secouée des données se boit : Soin 15, ivre pour 2 attaques', () => {
+    const k = data.families.biere.stages.mur;
+    expect([k.kind, k.value, k.heal, k.drunk]).toEqual(['lancer', 35, 15, 2]);
   });
 });

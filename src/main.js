@@ -167,6 +167,8 @@ const combatUi = createCombatUi(uiEl, {
       perTurn: config.combat.perTurn,
       weaponGuard: config.combat.weaponGuard,
       weaponGuardMax: config.combat.weaponGuardMax,
+      drunkMiss: config.combat.drunkMiss,
+      askMode: true, // « Attaquer » ou « Se soigner » d'abord, puis les cartes (choix de l'auteur, séance 120, suite 10)
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },

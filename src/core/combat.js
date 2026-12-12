@@ -2,7 +2,10 @@
 // Règles : docs/COMBAT_PROPOSITION.md (v4), d'après Baten Kaitos (docs/REFERENCE_BATEN_KAITOS.md).
 // - Le deck (le panier) est mélangé ; on a une main de `handSize` cartes.
 // - Tour du héros (choix 1A et 2A de l'auteur, séance 120 : comme Baten Kaitos 1) : attaquer (Arme, Lancer) OU se
-//   soigner (Soin) ; la 1re carte fixe la sorte. Chaque carte agit dès qu'elle est jouée, puis elle est aussitôt
+//   soigner (Soin). Avec `askMode` (l'écran du jeu, choix de l'auteur séance 120, suite 10), le joueur choisit d'abord
+//   « Attaquer » ou « Se soigner » (chooseMode), puis seules les cartes de cette sorte se jouent ; sans (tests,
+//   simulateur), la 1re carte fixe la sorte. Une carte double (Bière Secouée : Lancer, ou Soin avec `heal`) sert
+//   dans les deux ; bue, elle rend ivre : chacune des `drunk` attaques suivantes rate avec la chance `drunkMiss`. Chaque carte agit dès qu'elle est jouée, puis elle est aussitôt
 //   remplacée par la suivante du deck (on peut la jouer dans le même combo). Le combo s'arrête à `perTurn` cartes,
 //   quand plus aucune carte ne peut suivre, ou quand le joueur l'arrête (« Fin du tour » : endTurn). Un bilan suit.
 //   Ou « Passe » : jeter des cartes de sa main et en piocher autant (le tour s'arrête).
@@ -18,6 +21,7 @@
 import { createRng } from './rng.js';
 
 const ATTACK_KINDS = ['arme', 'lancer'];
+const SORTS = ['attaque', 'soin'];
 const POISON_TURNS = 3; // tours de l'ennemi touchés par un poison
 
 const clean = (t) => (t ?? '').replace(/^\[TEMP\]\s*/, '');
@@ -43,6 +47,8 @@ export function buildDeck(data, deckId) {
       price: fam.price,
       natures: def.natures ?? [],
       parry: def.parry ?? null, // rare arme qui pare aussi bien qu'une armure (sinon : parade d'urgence calculée)
+      heal: def.heal ?? 0, // carte double : une attaque qui peut aussi se boire (PV rendus)
+      drunk: def.drunk ?? 0, // bue : nombre d'attaques suivantes qui peuvent rater (ivresse)
     };
   });
 }
@@ -64,9 +70,22 @@ export function guardOf(c, card) {
   return card.parry ?? Math.min(c.weaponGuardMax, Math.round(card.value * c.weaponGuard));
 }
 
+// Les sortes d'une carte à ton tour : 'attaque' (Arme, Lancer) et/ou 'soin' ; aucune pour une Armure ou une
+// carte inutilisable (Baguette Rassise).
+export function sortsOf(card) {
+  const s = [];
+  if (ATTACK_KINDS.includes(card.kind)) s.push('attaque');
+  if (card.kind === 'soin' || card.heal > 0) s.push('soin');
+  return s;
+}
+
+// Ce que fait une carte dans cette sorte : sa force d'attaque, ou les PV qu'elle rend.
+export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' ? card.heal : card.value);
+
 // opts : { cards, enemy (données), heroHp, enemyHp (sinon celui des données), handSize, perTurn, seed,
-//          weaponGuard, weaponGuardMax (parade d'urgence des Armes) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15 }) {
+//          weaponGuard, weaponGuardMax (parade d'urgence des Armes), askMode (choisir la sorte avant les cartes),
+//          drunkMiss (chance qu'une attaque rate quand on est ivre) }
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5 }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -75,13 +94,15 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     perTurn,
     weaponGuard,
     weaponGuardMax,
+    askMode,
+    drunkMiss,
     deck: shuffle(rng, cards),
     hand: [],
     discard: [],
-    hero: { hp: heroHp, max: heroHp, sick: [] }, // sick : maux de ventre en cours { amount, turns }
+    hero: { hp: heroHp, max: heroHp, sick: [], drunk: 0 }, // sick : maux de ventre { amount, turns } ; drunk : attaques ivres à venir
     enemy: { name: clean(enemy.name), banner: clean(enemy.banner ?? enemy.name), hp, max: hp, moves: enemy.moves, poisons: [] },
     phase: 'hero', // 'hero' | 'defend' | 'won' | 'lost'
-    mode: null, // tour du héros : 'attaque' | 'soin' (fixé par la 1re carte jouée)
+    mode: null, // tour du héros : 'attaque' | 'soin' (choisi, ou fixé par la 1re carte jouée)
     played: [], // cartes jouées ce tour, avec leur effet : { card, amount }
     blows: [], // coups de l'ennemi ce tour : { strength, parried, amount, card }
     intent: null, // coup préparé par l'ennemi : { id, name, hits }
@@ -112,58 +133,88 @@ function prepare(c) {
 const intentOf = (m) => ({ id: m.id, name: clean(m.name), hits: m.hits.slice(), natures: m.natures ?? [] });
 
 
-const sortOf = (kind) => (ATTACK_KINDS.includes(kind) ? 'attaque' : kind === 'soin' ? 'soin' : 'armure');
-
 // La carte de cette place de la main peut-elle être jouée maintenant ?
 export function canPlay(c, slot) {
   const card = c.hand[slot];
   if (!card) return false;
   if (c.phase === 'defend') return guardOf(c, card) > 0; // Armure, ou Arme en urgence
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
-  const sort = sortOf(card.kind);
-  if (sort === 'armure') return false;
-  return c.mode === null || c.mode === sort;
+  const sorts = sortsOf(card);
+  if (c.mode === null) return !c.askMode && sorts.length > 0;
+  return sorts.includes(c.mode);
+}
+
+// Début de ton tour : peut-on choisir cette sorte (au moins une carte de la main la sert) ?
+export function canChoose(c, sort) {
+  return SORTS.includes(sort) && c.phase === 'hero' && !c.played.length && c.hand.some((k) => k && sortsOf(k).includes(sort));
+}
+
+// « Attaquer » ou « Se soigner » : ensuite, seules les cartes de cette sorte se jouent.
+export function chooseMode(c, sort) {
+  if (!canChoose(c, sort)) return false;
+  c.mode = sort;
+  return true;
+}
+
+// Revenir au choix (« Annuler », retour) tant qu'aucune carte n'est jouée.
+export function unchoose(c) {
+  if (c.phase !== 'hero' || c.played.length || c.mode === null) return false;
+  c.mode = null;
+  return true;
 }
 
 // Pourquoi cette carte ne peut pas être jouée maintenant (null si elle le peut) : l'écran l'explique.
 // 'armure' : une Armure ne sert qu'au tour de l'ennemi ; 'defense' : à son tour, seules les Armures et les Armes parent ;
-// 'attaque' / 'soin' : le tour a commencé par l'autre sorte ; 'attente' : ce n'est pas le moment (combat fini).
+// 'attaque' / 'soin' : le tour a pris l'autre sorte ; 'choix' : la sorte n'est pas encore choisie ;
+// 'inutile' : la carte ne sert à rien (Baguette Rassise) ; 'attente' : ce n'est pas le moment (combat fini).
 export function whyNot(c, slot) {
   const card = c.hand[slot];
   if (!card || canPlay(c, slot)) return null;
   if (c.phase === 'defend') return 'defense';
   if (c.phase !== 'hero') return 'attente';
-  const sort = sortOf(card.kind);
-  if (sort === 'armure') return 'armure';
-  return c.mode;
+  if (!sortsOf(card).length) return card.kind === 'armure' ? 'armure' : 'inutile';
+  return c.mode ?? 'choix';
 }
 
 // Tour du héros : jouer une carte ; elle agit aussitôt (comme dans Baten Kaitos 1), puis elle est remplacée.
 export function play(c, slot) {
   if (c.phase !== 'hero' || !canPlay(c, slot)) return false;
   const card = c.hand[slot];
-  c.mode ??= sortOf(card.kind);
+  c.mode ??= sortsOf(card)[0];
   c.hand[slot] = draw(c);
-  c.events.push({ type: 'joue', card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
+  c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
   let amount;
-  if (c.mode === 'attaque') {
+  let missed = false;
+  if (c.mode === 'attaque' && c.hero.drunk > 0) {
+    c.hero.drunk--;
+    missed = c.rng.next() < c.drunkMiss; // ivre : l'attaque peut rater sa cible
+  }
+  if (missed) {
+    amount = 0;
+    c.events.push({ type: 'rate', card, left: c.hero.drunk });
+  } else if (c.mode === 'attaque') {
     amount = Math.min(card.value, c.enemy.hp);
     c.enemy.hp -= amount;
-    c.events.push({ type: 'degats', target: 'enemy', amount, card, hp: c.enemy.hp });
+    c.events.push({ type: 'degats', target: 'enemy', amount, card, hp: c.enemy.hp, drunk: c.hero.drunk });
     if (card.poison > 0 && c.enemy.hp > 0) {
       c.enemy.poisons.push({ amount: card.poison, turns: POISON_TURNS });
       c.events.push({ type: 'empoisonne', amount: card.poison, card });
     }
   } else {
-    amount = Math.min(card.value, c.hero.max - c.hero.hp);
+    const power = powerOf(card, 'soin');
+    amount = Math.min(power, c.hero.max - c.hero.hp);
     c.hero.hp += amount;
-    c.events.push({ type: 'soin', amount, card, hp: c.hero.hp });
+    c.events.push({ type: 'soin', amount, power, card, hp: c.hero.hp });
     if (card.sick) {
       c.hero.sick.push({ amount: card.sick, turns: POISON_TURNS });
       c.events.push({ type: 'malade', amount: card.sick, card });
     }
+    if (card.drunk) {
+      c.hero.drunk = Math.max(c.hero.drunk, card.drunk);
+      c.events.push({ type: 'ivre', attacks: c.hero.drunk, card });
+    }
   }
-  c.played.push({ card, amount });
+  c.played.push({ card, amount, missed });
   // Fin du combo : l'ennemi est K.O., la limite est atteinte, ou plus aucune carte ne peut suivre.
   if (c.enemy.hp <= 0) {
     closeCombo(c, 'ko');
@@ -210,6 +261,7 @@ export function pass(c, slots) {
     c.hand[i] = null;
   }
   for (const i of chosen) c.hand[i] = draw(c);
+  c.mode = null;
   c.events.push({ type: 'passe', count: chosen.length });
   enemyTurn(c);
   return true;

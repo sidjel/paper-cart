@@ -9,17 +9,16 @@
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
 import { cardShell } from './cards.js';
-import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot, guardOf } from '../core/combat.js';
-import { WHY, cardFacts, FOE_SVG, CURSOR_SVG, withCursor } from './combatInfo.js';
+import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
+import { WHY, cardFacts, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
-import { createCombatStage, makeFill } from './combatStage.js';
+import { createCombatStage, makeFill, faceOf } from './combatStage.js';
 
 const MAX_HAND = 5; // main la plus grande permise par les réglages
-const BUBBLES = 7; // bulles du poison autour de la Cliente
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
 // Séance 120 : chaque carte et chaque coup de l'ennemi se montrent l'un après l'autre, plus lentement.
-const PACE = { degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
+const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
@@ -31,50 +30,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   box.hidden = true;
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Combat');
-  box.innerHTML = `
-    <div class="combat-top">
-      <div class="combat-who combat-enemy">
-        <div class="combat-name"></div>
-        <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
-        <div class="combat-poison"></div>
-      </div>
-      <div class="combat-turn" aria-live="polite"><span class="combat-turn-text"></span></div>
-    </div>
-    <div class="combat-mid">
-      <div class="combat-arena">
-        <div class="combat-foe">${FOE_SVG}<span class="combat-bubbles" aria-hidden="true">${'<i></i>'.repeat(BUBBLES)}</span><span class="combat-pop"></span><span class="combat-poisonpop"></span></div>
-      </div>
-      <p class="combat-log" aria-live="polite"></p>
-      <p class="combat-prompt"></p>
-    </div>
-    <div class="combat-bottom">
-      <div class="combat-side">
-        <div class="combat-who combat-hero">
-          <div class="combat-name">Toi</div>
-          <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
-          <span class="combat-pop"></span>
-        </div>
-        <button class="combat-histbtn" data-b="hist">Historique</button>
-      </div>
-      <div class="combat-handcol">
-        <div class="combat-hand"></div>
-        <div class="combat-info">
-          <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
-          <div class="combat-info-what"></div>
-          <div class="combat-info-why"></div>
-        </div>
-      </div>
-      <div class="combat-buttons">
-        <button class="primary" data-b="cont">Continuer</button>
-        <button class="primary" data-b="end">Fin du tour</button>
-        <button data-b="pass">Passe</button>
-        <button class="primary" data-b="passOk"></button>
-        <button data-b="cancel">Annuler</button>
-        <button class="primary" data-b="noDef">Encaisser</button>
-        <button class="primary" data-b="again"></button>
-        <button data-b="leave">Retour au rayon</button>
-      </div>
-    </div>`;
+  box.innerHTML = COMBAT_HTML;
   root.appendChild(box);
   const $ = (s) => box.querySelector(s);
   const enemyEl = $('.combat-enemy');
@@ -124,7 +80,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let pop = 0; // alterne deux animations pour les relancer sans relire la page
   const queue = []; // événements pas encore montrés
   let wait = 0; // temps restant pour l'événement montré (s)
-  const view = { enemy: 0, hero: 0, poison: 0 }; // PV et poison affichés pendant que les événements défilent
+  const view = { enemy: 0, hero: 0, poison: 0, drunk: 0 }; // PV, poison et ivresse affichés pendant que les événements défilent
   const busy = () => wait > 0 || queue.length > 0;
   let sel = -1; // carte dont on lit la description (-1 : aucune)
   let pointer = ''; // appareil du dernier appui sur l'écran ('touch', 'mouse', 'pen')
@@ -167,7 +123,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const facts = cardFacts(k, guardOf(c, k));
     info.kind.textContent = facts.kind;
     info.what.textContent = facts.what;
-    const why = turn === 'hero' && c.phase === 'defend' ? null : whyNot(c, sel); // son attaque pas encore montrée : rien à dire
+    const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
+    const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
     if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore la carte pour la jouer.';
     info.why.textContent = hint;
@@ -213,6 +170,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'degats') {
       // La carte frappe dès qu'elle est choisie (comme dans Baten Kaitos 1) : elle se soulève, son chiffre saute.
       view.enemy = e.hp;
+      view.drunk = e.drunk;
       popOn(foeEl, `−${e.amount}`, 'hurt');
       line = `${e.card.name} : ${e.amount} dégâts !`;
       sound(e.card.kind === 'lancer' ? 'lance' : 'frappe');
@@ -227,6 +185,15 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       popOn(heroEl, `+${e.amount}`, 'heal');
       line = `${e.card.name} : +${e.amount} PV.`;
       sound('soigne');
+    } else if (e.type === 'rate') {
+      // Ivre (Bière Secouée bue) : l'attaque rate, et on dit que c'est l'alcool (choix 2A de l'auteur, séance 120, suite 10).
+      view.drunk = e.left;
+      popOn(foeEl, 'Raté !', 'miss');
+      line = `${e.card.name} : raté ! Tu vois double, c’est l’alcool.`;
+      sound('lance');
+    } else if (e.type === 'ivre') {
+      view.drunk = e.attacks;
+      line = `Tu es ivre ! Chacune de tes ${e.attacks} prochaines attaques peut rater sa cible.`;
     } else if (e.type === 'malade') {
       line = `Viande crue : tu auras mal au ventre (−${e.amount} PV à chacun de tes 3 prochains tours).`;
       sound('poison');
@@ -299,8 +266,16 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     if (c.phase === 'lost') return 'On recommence ?';
     if (c.phase === 'defend') return `Coup ${c.hit + 1} sur ${c.intent.hits.length} : pare avec une Armure (une Arme en urgence), ou encaisse.`;
     if (passMode) return 'Passe : choisis les cartes à jeter, puis valide.';
-    return anyPlayable(c) ? `Ton tour : choisis une carte, elle agit aussitôt (jusqu’à ${c.perTurn} à la suite).` : 'Aucune carte jouable : fais une Passe.';
+    if (choosing()) {
+      const [atk, heal] = [canChoose(c, 'attaque'), canChoose(c, 'soin')];
+      return atk && heal ? 'Ton tour : attaquer ou te soigner ?' : atk ? 'Ton tour : rien pour te soigner, attaque (ou Passe).' : heal ? 'Ton tour : rien pour attaquer, soigne-toi (ou Passe).' : 'Rien pour attaquer ni te soigner : fais une Passe.';
+    }
+    return anyPlayable(c) ? `${c.mode === 'soin' ? 'Soin' : 'Attaque'} : choisis une carte, elle agit aussitôt (jusqu’à ${c.perTurn} à la suite).` : 'Aucune carte jouable : fais une Passe.';
   }
+
+  // Début de ton tour (choix de l'auteur, séance 120, suite 10) : « Attaquer » ou « Se soigner » d'abord, puis les cartes.
+  const choosing = () => !!c && c.phase === 'hero' && c.mode === null && !c.played.length && !passMode;
+  let wasChoosing = false;
 
   // Ton combo est en cours et montré : on peut choisir la carte suivante pendant que la précédente agit.
   const heroLive = () => !!c && c.phase === 'hero' && turn === 'hero' && !passMode && !history.isOpen;
@@ -337,6 +312,10 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       $('.combat-poison').classList.toggle('on', !!view.poison);
     }
     foeEl.classList.toggle('poisoned', view.poison > 0 && c.phase !== 'won');
+    if (!b) view.drunk = c.hero.drunk;
+    const drunkText = view.drunk && c.phase !== 'won' ? `Ivre : ${plural(view.drunk, 'attaque')} à risque` : '';
+    if ($('.combat-drunk').textContent !== drunkText) $('.combat-drunk').textContent = drunkText;
+    heroEl.classList.toggle('drunk', !!drunkText);
     const over = c.phase === 'won' || c.phase === 'lost';
     stage.render(c, b, queue);
     foeEl.classList.toggle('beaten', c.phase === 'won' && !b);
@@ -347,11 +326,12 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       slot.hidden = i >= c.handSize;
       slot.classList.toggle('empty', !k);
       card.hidden = !k;
-      if (k) fill(card, k, passPick.has(i) ? ' picked' : '');
+      const glow = k && !passMode && (!b || heroLive()) && canPlay(c, i) ? faceOf(c, k, guardOf(c, k)) : '';
+      if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow);
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
       slot.disabled = over || !k;
-      const off = !!k && !passMode && !canPlay(c, i);
+      const off = !!k && !passMode && !canPlay(c, i) && !(choosing() && sortsOf(k).length); // au choix : seules l'Armure et l'inutile sont grisées
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
       slot.classList.toggle('off', off);
@@ -362,8 +342,14 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const hero = c.phase === 'hero' && !b;
     btn.cont.hidden = wait !== Infinity;
     btn.end.hidden = !heroLive() || !c.played.length;
-    btn.pass.hidden = !hero || passMode || c.played.length > 0;
-    btn.passOk.hidden = btn.cancel.hidden = !passMode || b;
+    const pick = hero && choosing();
+    if (pick && !wasChoosing) moveOn = true; // nouveau tour : la sélection va sur « Attaquer »
+    wasChoosing = pick;
+    btn.atk.hidden = btn.heal.hidden = btn.pass.hidden = !pick;
+    btn.atk.disabled = !canChoose(c, 'attaque');
+    btn.heal.disabled = !canChoose(c, 'soin');
+    btn.passOk.hidden = !passMode || b;
+    btn.cancel.hidden = !(passMode && !b) && !(hero && !passMode && c.mode !== null && !c.played.length); // annule la Passe ou le choix
     label.passOk.textContent = `Jeter ${passPick.size || ''}`.trim();
     btn.passOk.disabled = !passPick.size;
     btn.noDef.hidden = c.phase !== 'defend' || b;
@@ -387,7 +373,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const cards = list.filter((b) => b.dataset.slot);
     if (!list.length) return box.focus({ preventScroll: true }); // pendant le défilement : rien à choisir
     userPicked = false;
-    (playableFirst(cards) ?? list.find((b) => !b.dataset.slot && b !== btn.hist) ?? list[0]).focus({ preventScroll: true });
+    const first = choosing() ? [btn.atk, btn.heal, btn.pass].find((b) => list.includes(b)) : playableFirst(cards);
+    (first ?? list.find((b) => !b.dataset.slot && b !== btn.hist) ?? list[0]).focus({ preventScroll: true });
   }
   box.tabIndex = -1;
 
@@ -477,7 +464,11 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     passPick.clear();
     refresh();
   });
-  btn.cancel.addEventListener('click', () => cancelPass());
+  btn.cancel.addEventListener('click', () => (passMode ? cancelPass() : backToChoice()));
+  // « Attaquer » / « Se soigner » : la sélection va sur la 1re carte de cette sorte ; « Annuler » (retour) y revient.
+  const refocus = () => (render(), keepFocus(true));
+  for (const [b, sort] of [[btn.atk, 'attaque'], [btn.heal, 'soin']]) b.addEventListener('click', () => chooseMode(c, sort) && refocus());
+  const backToChoice = () => unchoose(c) && ((tapped = -1), refocus());
   btn.noDef.addEventListener('click', () => {
     defend(c, null);
     refresh();
@@ -560,17 +551,22 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (focusables().includes(el)) el.click();
       else keepFocus();
     },
-    // Retour (Échap, B) : annule la Passe en cours ; sinon rien (on ne fuit pas un combat).
+    // Retour (Échap, B) : annule la Passe en cours ou le choix de la sorte ; sinon rien (on ne fuit pas un combat).
     back() {
       if (history.isOpen) history.close();
       else if (passMode) cancelPass();
+      else if (c) backToChoice();
     },
     info: () =>
       c && {
         phase: c.phase,
         hero: c.hero.hp,
         enemy: c.enemy.hp,
-        hand: c.hand.map((k) => k && { name: k.name, kind: k.kind, value: k.value, guard: guardOf(c, k) }),
+        hand: c.hand.map((k) => k && { name: k.name, kind: k.kind, value: k.value, guard: guardOf(c, k), heal: k.heal }),
+        mode: c.mode,
+        choosing: choosing(),
+        drunk: $('.combat-drunk').textContent,
+        glow: handEls.map(({ card }) => (card.classList.contains('glow-alt') ? 'alt' : card.classList.contains('glow-main') ? 'main' : '')),
         played: c.played.length,
         perTurn: c.perTurn,
         hits: c.intent.hits.length,

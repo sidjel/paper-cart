@@ -1,5 +1,5 @@
 {
-  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme (une vraie arme : elle pare aussi en urgence, parry pour la fixer, 0 si elle ne pare pas) ou lancer (attaque), soin, armure (défense). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi ; sick : un soin qui rend malade (viande crue), dégâts au héros au début de ses 3 prochains tours. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
+  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme (une vraie arme : elle pare aussi en urgence, parry pour la fixer, 0 si elle ne pare pas) ou lancer (attaque), soin, armure (défense), inutile (ne se joue pas : elle encombre la main). heal : une attaque qui peut aussi se boire (PV rendus) ; drunk : bue, nombre d'attaques suivantes qui peuvent rater (ivresse). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi ; sick : un soin qui rend malade (viande crue), dégâts au héros au début de ses 3 prochains tours. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
   "families": {
     "banane": {
       "price": 2,
@@ -23,9 +23,9 @@
       "price": 1,
       "product": "baguette",
       "stages": {
-        "frais": { "name": "[TEMP] Pain Baguette", "kind": "soin", "value": 30, "natures": [] },
-        "mur": { "name": "[TEMP] Baguette Dure", "kind": "soin", "value": 15, "natures": ["sec"] },
-        "pourri": { "name": "[TEMP] Poussière de Pain", "kind": "lancer", "value": 10, "natures": ["sec"] }
+        "frais": { "name": "[TEMP] Baguette Fraîche", "kind": "soin", "value": 15, "natures": [] },
+        "mur": { "name": "[TEMP] Baguette Dure", "kind": "soin", "value": 5, "natures": ["sec"] },
+        "pourri": { "name": "[TEMP] Baguette Rassise", "kind": "inutile", "value": 0, "natures": ["sec"] }
       }
     },
     "cereales": {
@@ -77,7 +77,7 @@
       "product": "biere",
       "stages": {
         "frais": { "name": "[TEMP] Bière Fraîche", "kind": "soin", "value": 25, "natures": ["liquide", "glace"] },
-        "mur": { "name": "[TEMP] Bière Secouée", "kind": "lancer", "value": 35, "natures": ["liquide"] },
+        "mur": { "name": "[TEMP] Bière Secouée", "kind": "lancer", "value": 35, "heal": 15, "drunk": 2, "natures": ["liquide"] },
         "pourri": { "name": "[TEMP] Vomi de Soirée", "kind": "lancer", "value": 30, "poison": 10, "natures": ["moisi", "acide"] }
       }
     },
@@ -123,6 +123,14 @@
       "price": 3,
       "stages": { "outil": {"name": "[TEMP] Lames de Rasoir", "kind": "arme", "value": 40, "parry": 0, "natures": ["tranchant"]} }
     },
+    "couteau-suisse": {
+      "price": 8,
+      "stages": { "outil": {"name": "[TEMP] Couteau Suisse", "kind": "arme", "value": 30, "natures": ["tranchant"]} }
+    },
+    "couteau-boucher": {
+      "price": 9,
+      "stages": { "outil": {"name": "[TEMP] Couteau de Boucher", "kind": "arme", "value": 45, "natures": ["tranchant"]} }
+    },
     "ciseaux": {
       "price": 6,
       "stages": { "outil": {"name": "[TEMP] Ciseaux", "kind": "arme", "value": 35, "natures": ["tranchant"]} }
@@ -157,7 +165,7 @@
     "cliente": {
       "name": "[TEMP] Cliente pressée",
       "banner": "[TEMP] La Cliente attaque !",
-      "hp": 330,
+      "hp": 300,
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [

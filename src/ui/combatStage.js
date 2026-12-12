@@ -19,12 +19,21 @@ const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivr
 export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
     const props = [KIND[card.kind]];
+    // Le 2e usage d'une carte double vient juste après sa sorte (il clignote quand c'est lui qui sert) :
     if (card.kind === 'arme' && guard(card) > 0) props.push(`Pare ${guard(card)}`);
+    if (card.heal) props.push(`Soin ${card.heal}`);
     if (card.poison) props.push(`Poison ${card.poison}`);
     if (card.sick) props.push('Mal au ventre');
     fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind}${extra}`);
     el.querySelector('.card-img').style.visibility = card.product ? '' : 'hidden'; // même hauteur sans image
   };
+}
+
+// Carte à deux usages (une Arme qui pare, la Bière qui se boit) : l'usage possible maintenant clignote doucement
+// (choix de l'auteur, séance 120, suite 10). guard : ce qu'elle pare.
+export function faceOf(c, k, guard) {
+  if (!((k.kind === 'arme' && guard > 0) || k.heal > 0)) return '';
+  return c.phase === 'defend' || (c.mode === 'soin' && k.kind !== 'soin') ? ' glow-alt' : ' glow-main';
 }
 
 const setText = (el, v) => {
@@ -103,7 +112,7 @@ export function createCombatStage(mid, side, fill) {
       if (!open) {
         combo = [];
         open = true;
-        sort = e.card.kind === 'soin' ? 'soin' : 'attaque';
+        sort = e.mode;
       }
       mode = 'hero';
       combo.push(e.card);
@@ -137,6 +146,7 @@ export function createCombatStage(mid, side, fill) {
         list: guards.map((g, i) => ({ card: g.card, label: `Paré ${g.index + 1}`, state: i === last && b && foe.hit === g.index ? 'striking' : 'done' })),
       });
     }
+    if (!open && c.mode) sort = c.mode; // sorte choisie, aucune carte encore jouée : « 0 soin · limite 3 »
     const word = sort === 'soin' ? 'Soin' : 'Coup';
     const list = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
     for (const e of queue) if (e.type === 'joue' && list.length < c.perTurn) list.push({ card: e.card, label: 'Suivante', state: 'next' });
@@ -182,7 +192,7 @@ export function createCombatStage(mid, side, fill) {
       if (!p) return;
       if (hero) {
         setText(row.what, p.card.name);
-        setText(row.n, e.mode === 'soin' ? `+${p.amount}` : String(p.amount));
+        setText(row.n, e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
       } else {
         setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (sans défense)'}`);
         setText(row.n, p.amount ? `−${p.amount}` : '0');

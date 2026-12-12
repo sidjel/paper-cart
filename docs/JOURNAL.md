@@ -19,6 +19,31 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 10 (Claude) — 13/12/2026 — D'abord attaquer ou se soigner, la Bière qui se boit, l'usage possible qui clignote
+
+**Choix et demandes de l'auteur** : la Baguette Fraîche soigne 15, la Dure 5 (ou des recettes), la Rassise est inutilisable ; des couteaux (suisse, de boucher) ; des fusions d'armes et de pièges (notées pour B4) ; sur une carte à deux usages, l'inscription de l'usage possible maintenant clignote ; **1** : au début de son tour, le joueur choisit « Attaquer » ou « Se soigner », puis seulement les cartes de cette sorte ; **2A** : Bière bue, 50 % de chance que chacune des 2 attaques suivantes rate, en le disant (« à cause de l'alcool ») avec un effet d'ivresse ; **3A** : un Lancer ne sert qu'à son tour ; **4** : les cartes hors combat existent déjà (les objets, comme le rouleau de papier toilette).
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Début du tour** : boutons **« Attaquer »** et **« Se soigner »** (grisés si aucune carte de la main ne sert), et « Passe ». Ensuite, seules les cartes de cette sorte se jouent ; **« Annuler »** (ou Échap, B) revient au choix tant qu'aucune carte n'est jouée. Au clavier et à la manette, la sélection va d'abord sur « Attaquer », puis sur la 1re carte de la sorte choisie. Au doigt, une carte touchée avant le choix dit « Choisis d'abord : « Attaquer » ou « Se soigner » ».
+- **Bière Secouée** : Lancer 35 en attaque, ou bue en soin : **+15 PV, puis ivre** : chacune des 2 attaques suivantes rate une fois sur deux [TEMP] (réglage ⚙ « Ivresse : chance de rater »). On voit « Ivre : 2 attaques à risque » sous tes PV, ton cadre tangue, une attaque ratée affiche « Raté ! » et « Tu vois double, c'est l'alcool » ; le bilan écrit « raté ».
+- **Cartes à deux usages** (une Arme qui pare, la Bière) : l'inscription de l'usage possible maintenant est surlignée en jaune et clignote doucement (« Arme » ou « Lancer » et la force à ton tour d'attaquer, « Pare 7 » au tour de la Cliente, « Soin 15 » sur la Bière à ton tour de soin). « Réduire les animations » garde le surlignage, sans clignoter.
+- **Baguettes** : Fraîche Soin 15, Dure Soin 5, Rassise inutilisable (elle encombre la main ; pas dans le panier d'essai). **Couteau Suisse** (Arme 30, pare 10) et **Couteau de Boucher** (Arme 45, pare 15) ajoutés aux cartes, hors panier d'essai.
+- **Cliente à 300 PV** [TEMP] : 82 % de victoires au simulateur, qui choisit maintenant la sorte comme l'écran et peut boire la Bière (330 PV donnaient 73 %).
+- Technique : le gabarit de l'écran de combat passe dans `src/ui/combatInfo.js` (`src/ui/combat.js` touchait sa limite de 600 lignes).
+
+**Ce qui a été vérifié, et comment** :
+- Tests : logique 425 ✔ (+ Knip) ; construction ✔ ; `combat.spec.js` (PC et téléphone : choix de la sorte, clignotement « main » puis « Pare 7 », Bière bue et ivresse), titre et autodiag ✔.
+- QA visuelle : lot `20261212232817-style-css`. 1re passe : à corriger (sur téléphone, la consigne passait sous « Attaquer » ; « Choisis d’abord » s’affichait au tour de la Cliente ; captures prises au mauvais moment). Corrigé (consigne raccourcie, plus de conseil d’avance sur l’écran, « Attaquer » grisé quand aucune carte ne sert, captures ciblées, animations figées) → 2e passe : **OK**. Remarque : la consigne est centrée vers la droite et ne laisse qu’une marge mince avant les boutons sur téléphone (à surveiller).
+- Pas vérifié ici : un vrai téléphone, une vraie manette.
+
+## Séance 120, suite 9 (Claude) — 12/12/2026 — De vraies armes (rapport rattrapé à la suite 10)
+
+**Choix de l'auteur** : 1A (seules les vraies armes parent), il faut des armes avant le 1er combat, la baguette n'est pas une arme. Commit `8fac729`.
+
+**Ce qui a changé** : 6 vraies Armes (Ciseaux, Balai, Rouleau à Pâtisserie, Parapluie, Louche, Lames de Rasoir, qui ne parent pas) ; Banane Verte, Fromage Vivant, Piles, Tige Morte et Briquet deviennent des Lancers ; Baguette Dure en Soin 15 ; panier de 6 Armes, 6 Lancers, 7 Soins, 6 Armures ; Cliente 330 PV (81 % au simulateur).
+
+**Vérifié** : logique 416 ✔ ; construction ✔ ; `combat.spec.js` répété ✔ ; titre et autodiag ✔ ; QA visuelle OK ; CI ✔.
+
 ## Séance 120, suite 8 (Claude) — 12/12/2026 — Essai de la mamie au doigt rendu fiable
 
 **Choix de l'auteur** : 1A (parade d'urgence gardée : un tiers de la force, au plus 15), 2A (pas encore d'arme rare qui pare comme une Armure : à voir avec le butin, B3), 3A (rendre fiable l'essai de la mamie au doigt). Remarque de l'auteur : parer avec un Briquet ou du fromage est bizarre (dans Baten Kaitos, ce sont des épées) → propositions faites, réponse attendue.
