@@ -20,7 +20,7 @@ export const WHY = {
 export function cardFacts(k, guard) {
   const natures = k.natures.map((n) => NATURE[n] ?? n).join(', ');
   let what = '';
-  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.${guard ? ` En urgence, à son tour : pare jusqu’à ${guard} dégâts d’un coup (une Armure pare mieux).` : ''}`;
+  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.${guard ? ` En urgence, à son tour : pare jusqu’à ${guard} dégâts d’un coup (une Armure pare mieux).` : ' Trop petite pour parer.'}`;
   else if (k.kind === 'lancer') what = `Attaque (on la lance) : ${k.value} dégâts à l’adversaire${k.poison ? `, puis poison : ${k.poison} dégâts à chacun de ses 3 prochains tours` : ''}.`;
   else if (k.kind === 'soin') what = `Soin : te rend ${k.value} PV${k.sick ? `, mais mal au ventre : tu perdras ${k.sick} PV au début de chacun de tes 3 prochains tours` : ''}.`;
   else what = `Défense : au tour de l’adversaire, pare jusqu’à ${guard} dégâts d’un coup.`;

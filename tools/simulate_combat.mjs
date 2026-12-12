@@ -4,7 +4,7 @@
 // Le joueur automatique n'est pas un expert : il donne un ordre de grandeur, pas la vérité.
 
 import { readFileSync } from 'node:fs';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents } from '../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, guardOf } from '../src/core/combat.js';
 
 const data = JSON.parse(readFileSync(new URL('../src/data/combat.json', import.meta.url), 'utf8'));
 const [n = 1000, heroHp = 150, enemyHp, hitScale = 1] = process.argv.slice(2).map(Number);
@@ -41,7 +41,7 @@ function heroDefends(c) {
   const strength = c.intent.hits[c.hit];
   const armors = slotsOf(c, (k) => k.kind === 'armure');
   if (!armors.length) {
-    const weapons = slotsOf(c, (k) => k.kind === 'arme').sort((x, y) => c.hand[x].value - c.hand[y].value);
+    const weapons = slotsOf(c, (k) => k.kind === 'arme' && guardOf(c, k) > 0).sort((x, y) => c.hand[x].value - c.hand[y].value);
     return defend(c, strength >= 30 && weapons.length ? weapons[0] : null);
   }
   const enough = armors.filter((i) => c.hand[i].value >= strength).sort((a, b) => c.hand[a].value - c.hand[b].value);

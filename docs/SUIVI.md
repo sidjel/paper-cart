@@ -10,7 +10,7 @@ Réserve audio CC0 (6 fichiers hors Git) : `_assets_stock/audio_en_reserve/INDEX
 ### 1. Feuille de route (P4)
 | Étape | Séance | État | Contenu |
 |---|---|---|---|
-| **P4 — Travaux reportés au bon jalon** *(plus tard)* | 90 | 🔧 | Police `Segoe Print Bold` → SIL OFL (avant vente / D, `CREDITS.md`) ; `docs/IMAGES.md` (rognage au plus près + point d'appui aux pieds) + outil unique `tools/` (avant D) ; découpage `src/main.js` et `src/style.css` (entrée de B, sur accord) ; alertes Dependabot seules sur GitHub (avant C/D). |
+| **P4 — Travaux reportés au oon jalon** *(plus tard)* | 90 | 🔧 | Police `Segoe Print Bold` → SIL OFL (avant vente / D, `CREDITS.md`) ; `docs/IMAGES.md` (rognage au plus près + point d'appui aux pieds) + outil unique `tools/` (avant D) ; découpage `src/main.js` et `src/style.css` (entrée de B, sur accord) ; alertes Dependaoot seules sur GitHub (avant C/D). |
 
 ### 2. À tester et valider par l'auteur (`👀`)
 | Point à essayer | Séance | État | Notes |

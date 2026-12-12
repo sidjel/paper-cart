@@ -1,11 +1,11 @@
 {
-  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme ou lancer (attaque), soin, armure (défense). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi ; sick : un soin qui rend malade (viande crue), dégâts au héros au début de ses 3 prochains tours. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
+  "comment": "Combat de cartes, prototype B (règles : docs/COMBAT_PROPOSITION.md v4, d'après docs/REFERENCE_BATEN_KAITOS.md). families : les cartes, une fiche par stade (frais, mur, pourri ; outil pour ce qui ne vieillit pas). kind : arme (une vraie arme : elle pare aussi en urgence, parry pour la fixer, 0 si elle ne pare pas) ou lancer (attaque), soin, armure (défense). value : force ; poison : dégâts au début de chacun des 3 prochains tours de l'ennemi ; sick : un soin qui rend malade (viande crue), dégâts au héros au début de ses 3 prochains tours. natures et price : servent à l'étape B2 (pas encore en jeu). product : image du produit (data/products.json). decks : le panier d'essai de B1 (25 cartes, stades mélangés, sans vieillissement). enemies : ennemis, leurs coups (hits : la force de chaque coup) ; on voit le nombre de coups préparés, pas leur force.",
   "families": {
     "banane": {
       "price": 2,
       "product": "banane",
       "stages": {
-        "frais": { "name": "[TEMP] Banane Verte", "kind": "arme", "value": 15, "natures": ["contondant"] },
+        "frais": { "name": "[TEMP] Banane Verte", "kind": "lancer", "value": 15, "natures": ["contondant"] },
         "mur": { "name": "[TEMP] Banane Parfaite", "kind": "soin", "value": 60, "natures": ["sucre"] },
         "pourri": { "name": "[TEMP] Bouillie Brune", "kind": "lancer", "value": 25, "natures": ["moisi", "acide"] }
       }
@@ -24,7 +24,7 @@
       "product": "baguette",
       "stages": {
         "frais": { "name": "[TEMP] Pain Baguette", "kind": "soin", "value": 30, "natures": [] },
-        "mur": { "name": "[TEMP] Baguette Dure", "kind": "arme", "value": 20, "natures": ["sec", "contondant"] },
+        "mur": { "name": "[TEMP] Baguette Dure", "kind": "soin", "value": 15, "natures": ["sec"] },
         "pourri": { "name": "[TEMP] Poussière de Pain", "kind": "lancer", "value": 10, "natures": ["sec"] }
       }
     },
@@ -43,7 +43,7 @@
       "stages": {
         "frais": { "name": "[TEMP] Lait Entier", "kind": "soin", "value": 35, "natures": ["liquide", "glace"] },
         "mur": { "name": "[TEMP] Lait Tourné", "kind": "lancer", "value": 15, "natures": ["liquide", "acide"] },
-        "pourri": { "name": "[TEMP] Fromage Vivant", "kind": "arme", "value": 80, "natures": ["moisi"], "product": "fromage" }
+        "pourri": { "name": "[TEMP] Fromage Vivant", "kind": "lancer", "value": 80, "natures": ["moisi"], "product": "fromage" }
       }
     },
     "glace": {
@@ -85,8 +85,8 @@
       "price": 7,
       "product": "pile",
       "stages": {
-        "frais": { "name": "[TEMP] Pile LR6 Neuve", "kind": "arme", "value": 40, "natures": ["electrique"] },
-        "mur": { "name": "[TEMP] Pile Faible", "kind": "arme", "value": 20, "natures": ["electrique"] },
+        "frais": { "name": "[TEMP] Pile LR6 Neuve", "kind": "lancer", "value": 40, "natures": ["electrique"] },
+        "mur": { "name": "[TEMP] Pile Faible", "kind": "lancer", "value": 20, "natures": ["electrique"] },
         "pourri": { "name": "[TEMP] Acide de Pile", "kind": "lancer", "value": 25, "poison": 10, "natures": ["acide", "electrique"] }
       }
     },
@@ -96,12 +96,32 @@
       "stages": {
         "frais": { "name": "[TEMP] Plante Verte", "kind": "soin", "value": 25, "natures": ["amer"] },
         "mur": { "name": "[TEMP] Aloe Vera", "kind": "soin", "value": 50, "natures": ["amer"] },
-        "pourri": { "name": "[TEMP] Tige Morte", "kind": "arme", "value": 15, "natures": ["sec"] }
+        "pourri": { "name": "[TEMP] Tige Morte", "kind": "lancer", "value": 15, "natures": ["sec"] }
       }
     },
     "briquet": {
       "price": 9,
-      "stages": { "outil": {"name": "[TEMP] Briquet", "kind": "arme", "value": 30, "natures": ["chaud"]} }
+      "stages": { "outil": {"name": "[TEMP] Briquet", "kind": "lancer", "value": 30, "natures": ["chaud"]} }
+    },
+    "balai": {
+      "price": 6,
+      "stages": { "outil": {"name": "[TEMP] Balai", "kind": "arme", "value": 25, "natures": ["contondant"]} }
+    },
+    "rouleau-patisserie": {
+      "price": 5,
+      "stages": { "outil": {"name": "[TEMP] Rouleau à Pâtisserie", "kind": "arme", "value": 30, "natures": ["contondant"]} }
+    },
+    "parapluie": {
+      "price": 7,
+      "stages": { "outil": {"name": "[TEMP] Parapluie", "kind": "arme", "value": 20, "natures": ["contondant"]} }
+    },
+    "louche": {
+      "price": 4,
+      "stages": { "outil": {"name": "[TEMP] Louche", "kind": "arme", "value": 20, "natures": ["contondant"]} }
+    },
+    "lames-rasoir": {
+      "price": 3,
+      "stages": { "outil": {"name": "[TEMP] Lames de Rasoir", "kind": "arme", "value": 40, "parry": 0, "natures": ["tranchant"]} }
     },
     "ciseaux": {
       "price": 6,
@@ -122,13 +142,13 @@
   },
   "decks": {
     "panier-b1": [
-      ["banane", "frais"], ["banane", "mur"], ["banane", "pourri"],
+      ["rouleau-patisserie", "outil"], ["banane", "mur"], ["banane", "pourri"],
       ["steak", "frais"], ["steak", "pourri"], ["baguette", "frais"],
-      ["baguette", "mur"], ["cereales", "frais"], ["cereales", "pourri"],
+      ["parapluie", "outil"], ["cereales", "frais"], ["cereales", "pourri"],
       ["lait", "frais"], ["lait", "pourri"], ["glace", "frais"],
       ["glacons", "pourri"], ["pizza", "mur"], ["biere", "mur"],
-      ["pile", "frais"], ["pile", "mur"], ["plante", "frais"],
-      ["briquet", "outil"], ["briquet", "outil"], ["ciseaux", "outil"],
+      ["pile", "frais"], ["lames-rasoir", "outil"], ["plante", "frais"],
+      ["balai", "outil"], ["louche", "outil"], ["ciseaux", "outil"],
       ["couvercle", "outil"], ["pain-de-glace", "outil"], ["eponge", "outil"],
       ["eponge", "outil"]
     ]
@@ -137,7 +157,7 @@
     "cliente": {
       "name": "[TEMP] Cliente pressée",
       "banner": "[TEMP] La Cliente attaque !",
-      "hp": 310,
+      "hp": 330,
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [
