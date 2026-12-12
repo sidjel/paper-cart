@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../src/data/combat.json';
 import catalog from '../../src/data/products.json';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot } from '../../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf } from '../../src/core/combat.js';
 
 // Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin (chaque carte agit dès qu'elle est jouée,
 // comme dans Baten Kaitos 1), défense coup par coup, bilans, deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
@@ -9,8 +9,8 @@ import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEven
 const card = (uid, kind, value, extra = {}) => ({ uid, family: 'x', stage: 'frais', name: `c${uid}`, kind, value, poison: 0, product: null, price: 1, natures: [], ...extra });
 const enemy = (hp = 100, hits = [10]) => ({ name: '[TEMP] Essai', hp, moves: [{ id: 'm', name: 'Coup', hits, weight: 1 }] });
 // Combat dont on fixe la main et le deck (la pioche prend la fin du deck).
-function fixed({ hand, deck = [], hp = 100, hits = [10], heroHp = 100, perTurn = 3 }) {
-  const c = createCombat({ cards: [], enemy: enemy(hp, hits), heroHp, handSize: hand.length, perTurn, seed: 1 });
+function fixed({ hand, deck = [], hp = 100, hits = [10], heroHp = 100, perTurn = 3, weaponGuard, weaponGuardMax }) {
+  const c = createCombat({ cards: [], enemy: enemy(hp, hits), heroHp, handSize: hand.length, perTurn, seed: 1, weaponGuard, weaponGuardMax });
   c.hand = hand.slice();
   c.deck = deck.slice();
   return c;
@@ -77,7 +77,7 @@ describe('combat B1', () => {
     expect(bilan.parts.map((p) => p.amount)).toEqual([10, 20, 30]);
   });
 
-  it('« Fin du combo » : le joueur arrête après 1 carte ; sans carte jouée, rien ne se passe', () => {
+  it('« Fin du tour » : le joueur arrête après 1 carte ; sans carte jouée, rien ne se passe', () => {
     const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'arme', 20)], deck: [card(3, 'arme', 5)], hp: 100 });
     expect(endTurn(c)).toBe(false);
     play(c, 0);
@@ -112,11 +112,11 @@ describe('combat B1', () => {
   });
 
   it('défense : chaque coup se pare avec une armure, ou sans défense', () => {
-    const c = fixed({ hand: [card(1, 'arme', 1), card(2, 'armure', 15)], deck: [card(3, 'arme', 1), card(4, 'arme', 1), card(5, 'arme', 1)], hits: [20, 20], heroHp: 100 });
+    const c = fixed({ hand: [card(1, 'arme', 1), card(2, 'armure', 15)], deck: [card(3, 'lancer', 1), card(4, 'arme', 1), card(5, 'arme', 1)], hits: [20, 20], heroHp: 100 });
     play(c, 0);
     endTurn(c);
     takeEvents(c);
-    expect(canPlay(c, 0)).toBe(false); // une arme ne pare pas
+    expect(canPlay(c, 0)).toBe(false); // un Lancer ne pare pas
     defend(c, 1);
     expect(c.hero.hp).toBe(95);
     defend(c, null);
@@ -177,7 +177,7 @@ describe('combat B1', () => {
 });
 
 describe('pourquoi une carte est grisée (B1.1 : la description l’explique)', () => {
-  it('à son tour : armure, autre sorte ; en défense : seules les armures', () => {
+  it('à son tour : armure, autre sorte ; en défense : armures et armes, pas les soins', () => {
     const c = fixed({ hand: [card(1, 'arme', 10), card(2, 'soin', 10), card(3, 'armure', 10), card(4, 'arme', 10)], deck: [card(5, 'arme', 1), card(6, 'arme', 1), card(7, 'arme', 1)], perTurn: 2, hits: [5] });
     expect(whyNot(c, 0)).toBe(null);
     expect(whyNot(c, 2)).toBe('armure');
@@ -187,10 +187,44 @@ describe('pourquoi une carte est grisée (B1.1 : la description l’explique)', 
     expect(c.phase).toBe('defend');
     expect(whyNot(c, 1)).toBe('defense');
     expect(whyNot(c, 2)).toBe(null);
+    expect(whyNot(c, 3)).toBe(null); // une Arme pare en urgence
   });
   it('une place vide n’a pas de raison', () => {
     const c = fixed({ hand: [null, card(1, 'arme', 10)] });
     expect(whyNot(c, 0)).toBe(null);
+  });
+});
+
+describe('armes qui parent en urgence (choix 5A de l’auteur, séance 120)', () => {
+  it('une Arme pare un tiers de sa force, jamais plus que le plafond ; une Armure pare toute sa force', () => {
+    const c = fixed({ hand: [card(1, 'arme', 30)] });
+    expect(guardOf(c, card(2, 'arme', 30))).toBe(10);
+    expect(guardOf(c, card(3, 'arme', 80))).toBe(15); // plafond : la plus faible Armure
+    expect(guardOf(c, card(4, 'armure', 40))).toBe(40);
+    expect(guardOf(c, card(5, 'lancer', 30))).toBe(0);
+    expect(guardOf(c, card(6, 'soin', 30))).toBe(0);
+    expect(guardOf(c, card(7, 'arme', 30, { parry: 35 }))).toBe(35); // rare arme qui pare comme une armure
+  });
+  it('au tour de l’ennemi, l’Arme pare une partie du coup puis part à la défausse', () => {
+    const c = fixed({ hand: [card(1, 'lancer', 1), card(2, 'arme', 30)], deck: [card(3, 'soin', 1), card(4, 'soin', 1), card(8, 'soin', 1)], hits: [25], heroHp: 100 });
+    play(c, 0);
+    endTurn(c);
+    takeEvents(c);
+    expect(c.phase).toBe('defend');
+    expect(canPlay(c, 1)).toBe(true);
+    defend(c, 1);
+    expect(c.hero.hp).toBe(85); // 25 − 10
+    const coup = takeEvents(c).find((e) => e.type === 'coup');
+    expect(coup).toMatchObject({ parried: 10, guard: 10, amount: 15 });
+    expect(coup.card.uid).toBe(2);
+    expect(c.hand.some((k) => k?.uid === 2)).toBe(false); // elle a quitté la main
+  });
+  it('réglée à 0, une Arme ne pare plus', () => {
+    const c = fixed({ hand: [card(1, 'lancer', 1), card(2, 'arme', 30)], deck: [card(3, 'soin', 1), card(4, 'soin', 1)], weaponGuard: 0 });
+    play(c, 0);
+    endTurn(c);
+    expect(c.phase).toBe('defend');
+    expect(canPlay(c, 1)).toBe(false);
   });
 });
 

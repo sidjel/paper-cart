@@ -165,6 +165,8 @@ const combatUi = createCombatUi(uiEl, {
       enemyHp: enemy.hp * config.combat.enemyHp,
       handSize: config.combat.handSize,
       perTurn: config.combat.perTurn,
+      weaponGuard: config.combat.weaponGuard,
+      weaponGuardMax: config.combat.weaponGuardMax,
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },

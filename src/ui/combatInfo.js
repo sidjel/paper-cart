@@ -10,20 +10,20 @@ const NATURE = {
 // Pourquoi une carte est grisée (core/combat.js : whyNot).
 export const WHY = {
   armure: 'Pas maintenant : une Armure sert seulement au tour de l’adversaire, pour parer ses coups.',
-  defense: 'Pas maintenant : contre ses coups, seules les Armures parent.',
+  defense: 'Pas maintenant : contre ses coups, seules les Armures et les Armes parent.',
   attaque: 'Pas ce tour : tu as commencé par attaquer (pas de soin dans le même tour).',
   soin: 'Pas ce tour : tu as commencé par te soigner (pas d’attaque dans le même tour).',
   attente: '',
 };
 
-// La fiche d'une carte : { kind : « · Arme · Mûr · Gras », what : ce qu'elle fait }.
-export function cardFacts(k) {
+// La fiche d'une carte : { kind : « · Arme · Mûr · Gras », what : ce qu'elle fait } ; guard : ce qu'elle pare.
+export function cardFacts(k, guard) {
   const natures = k.natures.map((n) => NATURE[n] ?? n).join(', ');
   let what = '';
-  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.`;
+  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.${guard ? ` En urgence, à son tour : pare jusqu’à ${guard} dégâts d’un coup (une Armure pare mieux).` : ''}`;
   else if (k.kind === 'lancer') what = `Attaque (on la lance) : ${k.value} dégâts à l’adversaire${k.poison ? `, puis poison : ${k.poison} dégâts à chacun de ses 3 prochains tours` : ''}.`;
   else if (k.kind === 'soin') what = `Soin : te rend ${k.value} PV${k.sick ? `, mais mal au ventre : tu perdras ${k.sick} PV au début de chacun de tes 3 prochains tours` : ''}.`;
-  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${k.value} dégâts d’un coup.`;
+  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${guard} dégâts d’un coup.`;
   return { kind: `· ${KIND[k.kind]} · ${STAGE[k.stage] ?? k.stage}${natures ? ` · ${natures}` : ''}`, what };
 }
 
@@ -49,7 +49,7 @@ export const CURSOR_SVG = `<svg class="combat-cursor" viewBox="0 0 44 30" aria-h
   <path d="M12 7 Q14 1 20 3 Q22 5 19 8" fill="#fff8ec" stroke="#3d352a" stroke-width="2" stroke-linejoin="round"/>
 </svg>`;
 
-// Bouton qui reçoit aussi la petite main (« Fin du combo », « Historique »…) : son texte passe dans une étiquette,
+// Bouton qui reçoit aussi la petite main (« Fin du tour », « Historique »…) : son texte passe dans une étiquette,
 // qu'on peut changer sans retirer la main. Renvoie l'étiquette.
 export function withCursor(button) {
   const label = document.createElement('span');

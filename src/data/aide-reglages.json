@@ -200,6 +200,8 @@
     "combat.handSize": "Nombre de cartes en main pendant le combat (le panier : 4). Plus haut : plus de choix à chaque tour.",
     "combat.pace": "Durée d’affichage de chaque effet du combat (chaque carte, chaque coup de l’ennemi). Plus haut : plus lent, plus facile à suivre ; un toucher fait toujours défiler.",
     "combat.perTurn": "Nombre de cartes qu’on peut jouer au plus à son tour (le panier : 3). Plus haut : attaques et soins plus forts.",
-    "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs."
+    "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs.",
+    "combat.weaponGuard": "Au tour de l’adversaire, une Arme pare en urgence cette part de sa force (0,33 : un tiers ; Briquet 30 → pare 10). À 0, les Armes ne parent plus.",
+    "combat.weaponGuardMax": "Une Arme ne pare jamais plus que ce nombre (15 : la plus faible Armure du panier), pour qu’une Armure protège toujours mieux."
   }
 }

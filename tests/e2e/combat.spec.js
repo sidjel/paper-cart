@@ -244,7 +244,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
 
 test('clavier : la petite main montre la carte choisie, pas à la souris', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'PC');
-  await openCombat(page);
+  await openCombat(page, 3); // graine 3 : trois Armes en tête de main (la 2e jouée, une autre peut suivre)
   await page.keyboard.press('ArrowRight');
   const cursor = page.locator('.combat-slot:focus .combat-cursor');
   await expect(cursor).toHaveCSS('opacity', '1');
@@ -253,12 +253,12 @@ test('clavier : la petite main montre la carte choisie, pas à la souris', async
   await page.mouse.move(40, 40);
   expect((await info(page)).keys).toBe(false);
   await expect(cursor).toHaveCSS('opacity', '0');
-  // Elle montre aussi les boutons : « Fin du combo » (après une carte jouée) et « Historique ».
+  // Elle montre aussi les boutons : « Fin du tour » (après une carte jouée) et « Historique ».
   await page.keyboard.press('Enter'); // joue la carte mise en avant
   await page.keyboard.press('ArrowDown'); // des cartes vers les boutons
   await expect(page.locator('.combat [data-b="end"]')).toBeFocused();
   await expect(page.locator('.combat [data-b="end"] .combat-cursor')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.combat [data-b="end"]')).toHaveText('Fin du combo');
+  await expect(page.locator('.combat [data-b="end"]')).toHaveText('Fin du tour');
   await page.locator('.combat [data-b="hist"]').focus();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowRight');
@@ -288,4 +288,30 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-poison.png` });
   const c = await info(page);
   expect(c.enemy).toBe(first.enemy - 20 - 10); // 20 de la carte, puis 10 de poison
+});
+
+test('armes qui parent : en urgence, une Arme pare une partie du coup (« Pare 10 » sur la carte)', async ({ page }, run) => {
+  // Lien ?graine=25 : 1re main Bière Secouée, Briquet (Arme 30 → pare 10), Pizza Tiède, Pile Faible ; la Cliente
+  // prépare « Coup de cabas » (1 coup de 60).
+  await openCombat(page, 25);
+  const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
+  const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
+  await expect(slot(1)).toContainText('Pare 10');
+  await press(slot(0)); // Bière Secouée
+  await expect.poll(async () => (await info(page)).played).toBe(1);
+  await ready(page);
+  await page.locator('.combat [data-b="end"]').click();
+  await ready(page);
+  const c = await info(page);
+  expect(c.phase).toBe('defend');
+  expect(c.hand[1]).toMatchObject({ name: 'Briquet', guard: 10 });
+  await expect(slot(1)).toBeEnabled();
+  if (run.project.name !== 'telephone') {
+    await slot(1).focus();
+    await expect.poll(async () => (await info(page)).info).toMatch(/En urgence, à son tour : pare jusqu’à 10/);
+  }
+  await press(slot(1));
+  await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 50); // 60 − 10
+  await expect(page.locator('.combat-rail')).toContainText('Briquet');
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-parade-arme.png` });
 });

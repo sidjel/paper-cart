@@ -27,7 +27,7 @@ describe('historique du combat', () => {
     expect(t).toContain('Bilan : 65 dégâts en 2 cartes sur 3 (tu arrêtes le combo).');
     expect(t).toContain('— Tour 1 : Cliente —');
     expect(t).toContain('Cliente : Coup de cabas (2 coups).');
-    expect(t).toContain('Coup 1/2 : force 60, paré par Carte3 (Armure 40) : 40 bloqués → tu perds 20 PV (toi 130/150).');
+    expect(t).toContain('Coup 1/2 : force 60, paré par Carte3 (Armure, pare 40) : 40 bloqués → tu perds 20 PV (toi 130/150).');
     expect(t).toContain('Coup 2/2 : force 20, pas de défense (encaissé) → tu perds 20 PV (toi 110/150).');
     expect(t).toContain('Bilan : force 80, paré 40 → tu perds 40 PV.');
     expect(t).toContain('— Tour 2 : toi —');

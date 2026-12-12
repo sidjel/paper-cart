@@ -4,10 +4,11 @@
 // - Tour du héros (choix 1A et 2A de l'auteur, séance 120 : comme Baten Kaitos 1) : attaquer (Arme, Lancer) OU se
 //   soigner (Soin) ; la 1re carte fixe la sorte. Chaque carte agit dès qu'elle est jouée, puis elle est aussitôt
 //   remplacée par la suivante du deck (on peut la jouer dans le même combo). Le combo s'arrête à `perTurn` cartes,
-//   quand plus aucune carte ne peut suivre, ou quand le joueur l'arrête (« Fin du combo » : endTurn). Un bilan suit.
+//   quand plus aucune carte ne peut suivre, ou quand le joueur l'arrête (« Fin du tour » : endTurn). Un bilan suit.
 //   Ou « Passe » : jeter des cartes de sa main et en piocher autant (le tour s'arrête).
-// - Tour de l'ennemi : chaque coup se pare avec une Armure (ou sans défense), puis un bilan. On voit d'avance le
-//   nombre de coups qu'il prépare, pas leur force.
+// - Tour de l'ennemi : chaque coup se pare avec une Armure (ou sans défense), puis un bilan. En urgence, une Arme
+//   pare aussi, mais moins bien (choix 5A de l'auteur, séance 120) : une part de sa force (`weaponGuard`), jamais
+//   plus que `weaponGuardMax` (la plus faible Armure) ; seules de rares armes ont leur propre `parry` (données).
 // - Deck vide : le tour suivant du héros sert à remélanger la défausse (tour perdu).
 // Pas encore ici (étapes suivantes) : prix sur l'étiquette et natures (B2), vieillissement et butin (B3),
 // recettes (B4).
@@ -41,6 +42,7 @@ export function buildDeck(data, deckId) {
       product: def.product ?? fam.product ?? null,
       price: fam.price,
       natures: def.natures ?? [],
+      parry: def.parry ?? null, // rare arme qui pare aussi bien qu'une armure (sinon : parade d'urgence calculée)
     };
   });
 }
@@ -55,14 +57,24 @@ function shuffle(rng, list) {
   return a;
 }
 
-// opts : { cards, enemy (données), heroHp, enemyHp (sinon celui des données), handSize, perTurn, seed }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1 }) {
+// Ce qu'une carte pare au tour de l'ennemi : une Armure, sa force ; une Arme, sa parade d'urgence ; sinon 0.
+export function guardOf(c, card) {
+  if (card.kind === 'armure') return card.value;
+  if (card.kind !== 'arme') return 0;
+  return card.parry ?? Math.min(c.weaponGuardMax, Math.round(card.value * c.weaponGuard));
+}
+
+// opts : { cards, enemy (données), heroHp, enemyHp (sinon celui des données), handSize, perTurn, seed,
+//          weaponGuard, weaponGuardMax (parade d'urgence des Armes) }
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15 }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
     rng,
     handSize,
     perTurn,
+    weaponGuard,
+    weaponGuardMax,
     deck: shuffle(rng, cards),
     hand: [],
     discard: [],
@@ -106,7 +118,7 @@ const sortOf = (kind) => (ATTACK_KINDS.includes(kind) ? 'attaque' : kind === 'so
 export function canPlay(c, slot) {
   const card = c.hand[slot];
   if (!card) return false;
-  if (c.phase === 'defend') return card.kind === 'armure';
+  if (c.phase === 'defend') return guardOf(c, card) > 0; // Armure, ou Arme en urgence
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
   const sort = sortOf(card.kind);
   if (sort === 'armure') return false;
@@ -114,7 +126,7 @@ export function canPlay(c, slot) {
 }
 
 // Pourquoi cette carte ne peut pas être jouée maintenant (null si elle le peut) : l'écran l'explique.
-// 'armure' : une Armure ne sert qu'au tour de l'ennemi ; 'defense' : à son tour, seules les Armures parent ;
+// 'armure' : une Armure ne sert qu'au tour de l'ennemi ; 'defense' : à son tour, seules les Armures et les Armes parent ;
 // 'attaque' / 'soin' : le tour a commencé par l'autre sorte ; 'attente' : ce n'est pas le moment (combat fini).
 export function whyNot(c, slot) {
   const card = c.hand[slot];
@@ -167,7 +179,7 @@ export function anyPlayable(c) {
   return c.hand.some((_, i) => canPlay(c, i));
 }
 
-// « Fin du combo » : le joueur arrête son combo (au moins une carte jouée) ; l'ennemi agit.
+// « Fin du tour » : le joueur arrête son combo (au moins une carte jouée) ; l'ennemi agit.
 export function endTurn(c) {
   if (c.phase !== 'hero' || !c.played.length) return false;
   endCombo(c, 'fin');
@@ -222,20 +234,21 @@ function enemyTurn(c) {
   c.events.push({ type: 'attaque', name: c.intent.name, hits: c.intent.hits.length, natures: c.intent.natures });
 }
 
-// Parer le coup en cours avec une Armure de la main (slot), ou sans défense (slot = null).
+// Parer le coup en cours avec une Armure ou une Arme de la main (slot), ou sans défense (slot = null).
 export function defend(c, slot = null) {
   if (c.phase !== 'defend') return false;
   if (slot !== null && !canPlay(c, slot)) return false;
   const strength = c.intent.hits[c.hit];
   const card = slot === null ? null : c.hand[slot];
-  const parried = card ? Math.min(strength, card.value) : 0;
+  const guard = card ? guardOf(c, card) : 0;
+  const parried = Math.min(strength, guard);
   const amount = strength - parried;
   c.hero.hp = Math.max(0, c.hero.hp - amount);
   if (card) {
     c.discard.push(card);
     c.hand[slot] = draw(c);
   }
-  c.events.push({ type: 'coup', amount, parried, strength, card, slot, index: c.hit, of: c.intent.hits.length, hp: c.hero.hp });
+  c.events.push({ type: 'coup', amount, parried, guard, strength, card, slot, index: c.hit, of: c.intent.hits.length, hp: c.hero.hp });
   c.blows.push({ strength, parried, amount, card });
   c.hit++;
   const ko = c.hero.hp <= 0;

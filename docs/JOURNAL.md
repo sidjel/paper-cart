@@ -19,6 +19,25 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 7 (Claude) — 12/12/2026 — Les Armes parent en urgence, « Fin du tour »
+
+**Choix de l'auteur** : 1A (« Fin du tour » au lieu de « Fin du combo »), 2B (armes qui parent avant le combat dans le lieu, qui attend le nouveau héros).
+
+**Ce qui est jouable et changé maintenant** :
+- **Une Arme pare en urgence** au tour de la Cliente (choix 5A) : un tiers de sa force, **jamais plus de 15** (la plus faible Armure) [TEMP]. Chaque carte Arme montre sa parade : pastille **« Pare 10 »** à côté de « Arme » ; sa description dit « En urgence, à son tour : pare jusqu'à 10 dégâts d'un coup (une Armure pare mieux) ». Parer avec une Arme la défausse : on la perd pour attaquer. Lancers et Soins ne parent pas. Consigne : « pare avec une Armure (une Arme en urgence), ou encaisse ». Deux réglages ⚙ (part de la force, plafond). Les rares armes qui parent comme une Armure sont prévues dans les données (`parry`), aucune pour l'instant (question à l'auteur).
+- Le bouton s'appelle **« Fin du tour »**.
+- Baten Kaitos 1 : d'après les sources trouvées, aucun bouton pour finir ; le combo s'arrête quand le temps pour choisir la carte suivante est écoulé (perdu si on n'agit pas à temps), avec une carte interdite ou un coup final. Chez nous, pas de temps compté (choix 2A) : d'où le bouton.
+- Simulation (le joueur automatique pare avec sa plus faible Arme les coups de 30 ou plus quand il n'a pas d'Armure) : 83 % de victoires (81 % avant), Cliente laissée à 310 PV.
+- Essai clavier « petite main » rendu sûr (graine 3) : il dépendait d'un tirage au hasard (il a échoué 2 fois sur 3 lors d'une série répétée).
+
+**Ce qui a été vérifié, et comment** :
+- Tests de logique : parade = un tiers, plafond 15, Armure entière, Lancer et Soin 0, `parry` des données, réglage à 0 = plus de parade ; défense réelle (25 − 10 = 15 perdus).
+- E2E nouveau (PC et téléphone, `?graine=25`) : « Pare 10 » sur le Briquet, il est jouable en défense, le coup de 60 coûte 50 PV ; description « En urgence » au clavier.
+- Tests : logique 416 ✔ (+ Knip) ; construction ✔ ; `combat.spec.js` répété 3 fois ✔ ; titre et autodiag ✔.
+- **QA visuelle** : lot `20261212185700-style-css` : **OK** (« Pare N » lisible et dans la carte, PC et téléphone ; calcul « 60 − 10 = 50 PV perdus » juste). Remarques non bloquantes, déjà là avant : la carte parée touche la carte du coup en haut à gauche ; sur téléphone, « Coup 1 sur 1 » passe sur 2 lignes ; texte des barres de PV grisées peu lisible ; outils sans image.
+- **CI de la suite 6 (`2c6cedf`) en échec** : l’essai « petite main » dépendait du tirage → la suite 6 n’avait pas été publiée ; corrigé ici (graine 3).
+- **Pas vérifié ici** : vrai téléphone, vraie manette.
+
 ## Séance 120, suite 6 (Claude) — 12/12/2026 — Le bilan attend, la Plante soigne
 
 **Choix de l'auteur pour le combat dans le lieu** : 1A 2A 3A 4A 5A 6B (détail : `docs/COMBAT_PROPOSITION.md`) ; 6B : il se fera avec le nouveau héros, donc après la publication de la version d'essai de l'accueil.

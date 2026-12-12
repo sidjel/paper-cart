@@ -9,7 +9,7 @@
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
 import { cardShell } from './cards.js';
-import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot } from '../core/combat.js';
+import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot, guardOf } from '../core/combat.js';
 import { WHY, cardFacts, FOE_SVG, CURSOR_SVG, withCursor } from './combatInfo.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
@@ -66,7 +66,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       </div>
       <div class="combat-buttons">
         <button class="primary" data-b="cont">Continuer</button>
-        <button class="primary" data-b="end">Fin du combo</button>
+        <button class="primary" data-b="end">Fin du tour</button>
         <button data-b="pass">Passe</button>
         <button class="primary" data-b="passOk"></button>
         <button data-b="cancel">Annuler</button>
@@ -108,7 +108,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     });
     handEls.push({ b, card });
   }
-  const fill = makeFill(imageUrl);
+  const fill = makeFill(imageUrl, (k) => guardOf(c, k)); // une Arme montre aussi sa parade d'urgence
   const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill);
   // Images des cartes décodées d'avance (rien n'apparaît « à froid »).
   const warm = imageIds.map((id) => {
@@ -164,7 +164,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       return;
     }
     info.name.textContent = k.name;
-    const facts = cardFacts(k);
+    const facts = cardFacts(k, guardOf(c, k));
     info.kind.textContent = facts.kind;
     info.what.textContent = facts.what;
     const why = turn === 'hero' && c.phase === 'defend' ? null : whyNot(c, sel); // son attaque pas encore montrée : rien à dire
@@ -291,20 +291,20 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   function prompt() {
     if (heroLive() && c.played.length) {
       const left = c.perTurn - c.played.length;
-      return `Encore ${plural(left, 'carte')} possible${left > 1 ? 's' : ''} : choisis la suivante, ou « Fin du combo ».`;
+      return `Encore ${plural(left, 'carte')} possible${left > 1 ? 's' : ''} : choisis la suivante, ou « Fin du tour ».`;
     }
     if (wait === Infinity) return pointer === 'touch' ? 'Touche l’écran pour continuer.' : 'Appuie sur « Continuer » pour la suite.';
     if (busy()) return '';
     if (c.phase === 'won') return 'Le rayon est à toi.';
     if (c.phase === 'lost') return 'On recommence ?';
-    if (c.phase === 'defend') return `Coup ${c.hit + 1} sur ${c.intent.hits.length} : pare avec une Armure, ou encaisse.`;
+    if (c.phase === 'defend') return `Coup ${c.hit + 1} sur ${c.intent.hits.length} : pare avec une Armure (une Arme en urgence), ou encaisse.`;
     if (passMode) return 'Passe : choisis les cartes à jeter, puis valide.';
     return anyPlayable(c) ? `Ton tour : choisis une carte, elle agit aussitôt (jusqu’à ${c.perTurn} à la suite).` : 'Aucune carte jouable : fais une Passe.';
   }
 
   // Ton combo est en cours et montré : on peut choisir la carte suivante pendant que la précédente agit.
   const heroLive = () => !!c && c.phase === 'hero' && turn === 'hero' && !passMode && !history.isOpen;
-  // Ce geste vise une carte ou « Fin du combo » pendant ton combo : il agit au lieu de faire défiler.
+  // Ce geste vise une carte ou « Fin du tour » pendant ton combo : il agit au lieu de faire défiler.
   const early = (el) => heroLive() && !!el?.closest?.('.combat-slot, [data-b="end"]');
 
   // Après une action du joueur : les nouveaux événements entrent dans la file, puis on redessine.
@@ -570,7 +570,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         phase: c.phase,
         hero: c.hero.hp,
         enemy: c.enemy.hp,
-        hand: c.hand.map((k) => k && { name: k.name, kind: k.kind, value: k.value }),
+        hand: c.hand.map((k) => k && { name: k.name, kind: k.kind, value: k.value, guard: guardOf(c, k) }),
         played: c.played.length,
         perTurn: c.perTurn,
         hits: c.intent.hits.length,

@@ -62,7 +62,7 @@ export function createCombatLog() {
           heroOpen = false;
           lines.push(`${foe} : ${e.name} (${e.hits} coup${e.hits > 1 ? 's' : ''}).`);
         } else if (e.type === 'coup') {
-          const how = e.card ? `paré par ${e.card.name} (Armure ${e.card.value}) : ${e.parried} bloqués` : 'pas de défense (encaissé)';
+          const how = e.card ? `paré par ${e.card.name} (${KIND[e.card.kind]}, pare ${e.guard}) : ${e.parried} bloqués` : 'pas de défense (encaissé)';
           lines.push(`  Coup ${e.index + 1}/${e.of} : force ${e.strength}, ${how} → tu perds ${e.amount} PV (toi ${e.hp}/${max.hero}).`);
         } else if (e.type === 'malaise') {
           heroHeader();

@@ -35,11 +35,15 @@ function heroPlays(c) {
   }
 }
 
-// Défense : la plus petite armure qui pare tout le coup, sinon la plus forte.
+// Défense : la plus petite armure qui pare tout le coup, sinon la plus forte ; sans armure, contre un gros coup
+// (30 ou plus), la plus faible arme pare en urgence (choix 5A de l'auteur) ; sinon on encaisse.
 function heroDefends(c) {
   const strength = c.intent.hits[c.hit];
   const armors = slotsOf(c, (k) => k.kind === 'armure');
-  if (!armors.length) return defend(c, null);
+  if (!armors.length) {
+    const weapons = slotsOf(c, (k) => k.kind === 'arme').sort((x, y) => c.hand[x].value - c.hand[y].value);
+    return defend(c, strength >= 30 && weapons.length ? weapons[0] : null);
+  }
   const enough = armors.filter((i) => c.hand[i].value >= strength).sort((a, b) => c.hand[a].value - c.hand[b].value);
   defend(c, enough[0] ?? best(c, armors));
 }

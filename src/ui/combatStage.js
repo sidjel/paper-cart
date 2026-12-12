@@ -15,9 +15,11 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !' };
 
 // Remplit une carte du combat (main, combo, parade).
-export function makeFill(imageUrl) {
+// guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
+export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
     const props = [KIND[card.kind]];
+    if (card.kind === 'arme' && guard(card) > 0) props.push(`Pare ${guard(card)}`);
     if (card.poison) props.push(`Poison ${card.poison}`);
     if (card.sick) props.push('Mal au ventre');
     fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind}${extra}`);
@@ -182,7 +184,7 @@ export function createCombatStage(mid, side, fill) {
         setText(row.what, p.card.name);
         setText(row.n, e.mode === 'soin' ? `+${p.amount}` : String(p.amount));
       } else {
-        setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (pas d’armure)'}`);
+        setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (sans défense)'}`);
         setText(row.n, p.amount ? `−${p.amount}` : '0');
       }
     });
