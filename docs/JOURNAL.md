@@ -31,7 +31,11 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 **Vérifications** : tests de la logique ✔ (428, Knip compris, dont 2 nouveaux sur le chiffre), construction ✔, combat + titre + autodiag E2E ✔ (30, 10 sautés selon le tirage), nouveau test « ses cartes d'attaque arrivent une par une » ✔ (PC et téléphone). QA visuelle `.qa-visuelle/20261213090344-style-css/combat18` : inspecteur indépendant : KO, puis corrigé et revu par moi seulement : une attaque à 1 coup montrait encore 3 encoches (les 2 vides sont cachées, la place reste) ; icône de stade collée au chiffre sur PC. Non corrigés (mineurs) : chiffre pâle sur une carte grisée ; ordre « Suivante » à gauche (voulu à la suite 14). Pas vérifié : vrai téléphone, vraie manette.
 
-**Questions posées** : placement dans le rayon (diagonale proposée par l'auteur), taille des cartes, quand commencer le combat dans le rayon, à quoi servira le chiffre.
+**Réponses de l'auteur (fin de séance)** : **1A** combat dans le rayon **en diagonale** (héros devant, en bas à gauche, de dos tourné vers le haut à droite ; la Cliente plus loin, en haut à droite, tournée vers lui ; remplace le face-à-face 3A) ; **2A** commencer **maintenant avec le héros actuel** (remplace 6B : le nouveau héros prendra sa place ensuite) ; **3A** cartes **à la taille de la maquette** (environ 1,7 fois plus grandes ; remplace « 1/4 plus petites » de la suite 14). Nouvelle demande : **refonte graphique de l'interface du combat façon JRPG** (cadres dorés, médaillons, relief, matières), d'abord une analyse et un plan **sans modifier de fichier**. L'auteur ouvre une nouvelle session pour ces deux chantiers.
+
+**Proposition pour la séance suivante** : d'abord le plan de la refonte graphique (demandé sans modification), puis le combat dans le rayon 2 en diagonale avec les cartes agrandies, pour que la refonte se juge sur le vrai décor.
+
+**Serveur local** : non relancé en fin de séance (la conversation se ferme) ; `npm run dev` dans `C:\Paper Cart - krita-codex-mcp`.
 
 ## Séance 120, suite 15 (Claude) — 13/12/2026 — L'interface du combat façon maquette : « À toi ! » au milieu, bulle courte, cadre en haut à gauche
 
