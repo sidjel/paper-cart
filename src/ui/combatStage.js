@@ -2,7 +2,7 @@
 // - en haut à gauche, des encoches (une par carte permise dans le combo, demande de l'auteur à la suite 11) où se
 //   posent les cartes jouées : à ton tour, tes cartes (celle qui agit soulevée, son nom dans un bandeau, celle déjà
 //   choisie pour la suite marquée « Suivante ») ; au tour de l'adversaire, ses cartes d'attaque (une par coup, au
-//   même format que les tiennes ; force « ? » jusqu'au coup), et ta parade posée sur la carte qu'elle pare ;
+//   même format que les tiennes ; force « ? » jusqu’au coup ; elles arrivent une par une), et ta parade posée dessus ;
 // - le bilan de fin de tour, des deux côtés ; la pile du panier avec son nombre de cartes (en bas à droite).
 // Préparé une fois au chargement, rempli ensuite (rien n'est créé en jeu, un contenu inchangé n'est pas réécrit).
 
@@ -25,7 +25,7 @@ export function makeFill(imageUrl, guard) {
     if (card.heal) props.push(`Soin ${card.heal}`);
     if (card.poison) props.push(`Poison ${card.poison}`);
     if (card.sick) props.push('Mal au ventre');
-    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
+    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props, num: card.num }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${card.num ? ' has-num' : ''}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
     el.querySelector('.card-img').style.visibility = card.product ? '' : 'hidden'; // même hauteur sans image
   };
 }
@@ -81,10 +81,12 @@ export function createCombatStage(mid, side, fill, motion) {
   side.appendChild(pile);
 
   // n encoches ; list : [{ card, label, state : 'done' | 'striking' | 'next', guard, foe }] (au-delà : encoches vides).
-  function showSlots(n, list) {
+  // used : encoches utiles (au-delà, la place reste gardée mais vide : son attaque à 1 coup n'en montre pas 3).
+  function showSlots(n, list, used = n) {
     const before = items.map((it) => it.uid); // une carte qui vient de l'encoche de gauche y glisse
     items.forEach((it, i) => {
       it.wrap.hidden = i >= n;
+      it.wrap.classList.toggle('unused', i >= used);
       if (i >= n) return;
       const x = list[i];
       it.wrap.classList.toggle('empty', !x);
@@ -170,6 +172,12 @@ export function createCombatStage(mid, side, fill, motion) {
     const cur = waiting ? c.hit : foe.hit;
     const list = [];
     for (let i = 0; i < foe.of; i++) {
+      // Ses cartes arrivent une par une, comme dans Baten Kaitos (choix 2A de l'auteur, suite 16) : la suivante se
+      // pose quand la précédente est parée ; d'ici là, son encoche reste vide (le nombre de coups se lit au compteur).
+      if (i > cur) {
+        list.push(null);
+        continue;
+      }
       const x = blows[i];
       const card = { uid: `foe${i}`, name: foe.move, kind: 'ennemi', value: x ? String(x.strength) : '?', stage: 'outil', product: null };
       const label = x ? (x.amount ? `−${x.amount} PV` : 'Paré !') : i === cur && waiting ? 'À parer' : `Coup ${i + 1}`;
@@ -180,7 +188,7 @@ export function createCombatStage(mid, side, fill, motion) {
     setText(name, foe.move);
     name.hidden = !foe.move;
     if (rail.style.getPropertyValue('--s') !== '0') rail.style.setProperty('--s', '0');
-    showSlots(Math.max(c.perTurn, foe.of), list);
+    showSlots(Math.max(c.perTurn, foe.of), list, foe.of);
     const x = blows[cur];
     foeText = `${foe.move} | Coup ${cur + 1} sur ${foe.of} | ${waiting || !x ? '?' : x.strength} | ${waiting || !x ? 'Force cachée jusqu’au coup.' : `${x.strength} − ${x.parried} = ${x.amount} PV perdus`}`;
   }

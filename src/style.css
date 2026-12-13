@@ -2191,3 +2191,16 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-buttons { gap: 14px; }
 @media (max-height: 520px) { .combat-buttons { gap: 6px; } }
 .combat-hero > .combat-drunk { left: auto; right: 100%; margin: 0 10px 0 0; } /* à gauche de « Toi » : la pile du panier est à droite */
+/* Suite 16 : le chiffre de 1 à 9 tiré au hasard, en haut à droite de la carte, en grand (comme Baten Kaitos).
+   Un outil ne vieillit pas : son icône de stade laisse la place au chiffre ; un aliment garde la sienne, à côté. */
+.card-num { font-size: calc(19px * var(--ts, 1)); font-weight: 800; line-height: 1; color: var(--ink); text-shadow: 0 0 2px #fffaf0, 0 0 2px #fffaf0; }
+.card-combat.has-num.stage-outil .card-stage svg { display: none; }
+.card-combat.card-played .card-num { font-size: calc(16px * var(--ts, 1)); }
+@media (max-height: 520px) {
+  .card-num { font-size: calc(14px * var(--ts, 1)); }
+  .card-combat.card-played .card-num { font-size: calc(12px * var(--ts, 1)); }
+}
+/* Après QA (suite 16) : une attaque à 1 coup ne montre plus 3 encoches (la place reste, le cadre ne bouge pas) ;
+   un peu d'air entre l'icône de stade et le chiffre. */
+.combat-rail-item.unused { visibility: hidden; }
+.card-combat .card-stage .card-num { margin-left: 3px; }

@@ -11,7 +11,7 @@
 - (3A) **Jamais de chronomètre**, ni pour jouer ni pour se défendre.
 - (4B) Une carte jouée est **aussitôt remplacée** par la suivante du deck ; deck vide = **un tour perdu** pour remélanger ; option **« Passe »** : changer des cartes de sa main au prix de son tour.
 - (5A) **Le stade décide du type** de la carte (armure, soin, arme, arme lancée), donc du moment où l'on peut la jouer. Une carte pourrie mangée ferait mal : on la lance.
-- (6A) **Nombres de 1 à 9** = le **chiffre du prix** sur l'étiquette ; paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages.
+- (6A, revu) **Nombres de 1 à 9** ✅ **tirés au hasard à chaque pioche**, comme dans *Baten Kaitos* (choix de l'auteur, séance 120, suite 16 : avec le prix, deux cartes identiques auraient toujours le même chiffre) ; affichés en haut à droite de la carte. Paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages (pas encore en jeu).
 - (7A, revu : choix 1A 2A 3A 4A suivants) **Natures** (remplacent l'élément unique de *Baten Kaitos*) : chaque carte a **1 ou 2 natures**, en petites icônes, qui **changent avec le stade**. Le stade (âge) et la nature (goût, matière) sont deux choses différentes : un aliment pourri devient en général **Moisi**.
   - **4 paires qui s'annulent** dans un même tour : **Chaud ↔ Glacé, Sucré ↔ Salé, Propre ↔ Moisi, Liquide ↔ Sec**.
   - **7 natures sans contraire**, qui se cumulent : **Tranchant, Contondant, Électrique, Gras, Acide, Amer, Piquant**.

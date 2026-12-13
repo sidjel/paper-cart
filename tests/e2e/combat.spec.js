@@ -392,3 +392,32 @@ test('« À toi ! » au milieu de l’écran : le reste assombri, un appui le pa
   await expect(page.locator('.combat-intro')).toBeHidden();
   await expect(page.locator('.combat-veil')).toBeHidden();
 });
+
+// Choix 2A de l'auteur (suite 16) : comme dans Baten Kaitos, les cartes d'attaque de la Cliente arrivent une par
+// une ; la suivante se pose quand la précédente est parée (ou encaissée). Le nombre de coups reste au compteur.
+test('ses cartes d’attaque arrivent une par une (la suivante après la parade)', async ({ page }, run) => {
+  test.setTimeout(90_000);
+  let seed = 0;
+  for (let g = 1; g <= 40 && !seed; g++) {
+    await openCombat(page, g);
+    if ((await info(page)).hits >= 2) seed = g;
+  }
+  expect(seed, 'une graine où son 1er coup en a plusieurs').toBeGreaterThan(0);
+  await page.locator('.combat [data-b="pass"]').click();
+  await page.locator('.combat-slot').first().click();
+  await page.locator('.combat [data-b="passOk"]').click();
+  const tapOn = () => page.locator('.combat-veil').click({ position: { x: 20, y: 20 } });
+  await ready(page, tapOn);
+  const first = await info(page);
+  expect(first.phase).toBe('defend');
+  const shown = (r) => r.split(' | ').slice(2).join(' | ').split(', ').filter(Boolean);
+  expect(shown(first.rail), 'une seule carte d’attaque posée').toHaveLength(1);
+  expect(first.rail).toMatch(new RegExp(`· ${first.hits} coups`));
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup-1.png`, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Encaisser' }).click();
+  await ready(page, tapOn);
+  const second = await info(page);
+  expect(second.phase).toBe('defend');
+  expect(shown(second.rail), 'la 2e carte arrive après la 1re parade').toHaveLength(2);
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup-2.png`, animations: 'disabled' });
+});

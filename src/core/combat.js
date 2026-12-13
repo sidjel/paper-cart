@@ -13,6 +13,9 @@
 //   pare aussi, mais moins bien (choix 5A de l'auteur, séance 120) : une part de sa force (`weaponGuard`), jamais
 //   plus que `weaponGuardMax` (la plus faible Armure) ; seules de rares armes ont leur propre `parry` (données).
 // - Deck vide : le tour suivant du héros sert à remélanger la défausse (tour perdu).
+// - Chaque carte piochée reçoit un chiffre de 1 à 9 tiré au hasard (`num`, comme dans Baten Kaitos ; choix de l'auteur,
+//   séance 120, suite 16 : deux cartes identiques n'ont pas forcément le même). Tirage à part (`numRng`), pour ne pas
+//   changer les autres tirages d'une même graine. Il ne sert encore à rien (paires et suites : plus tard).
 // Pas encore ici (étapes suivantes) : prix sur l'étiquette et natures (B2), vieillissement et butin (B3),
 // recettes (B4).
 //
@@ -90,6 +93,7 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
     rng,
+    numRng: createRng((Math.imul(seed >>> 0, 2654435761) + 12345) >>> 0),
     handSize,
     perTurn,
     weaponGuard,
@@ -116,7 +120,9 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
 }
 
 function draw(c) {
-  return c.deck.length ? c.deck.pop() : null;
+  const card = c.deck.length ? c.deck.pop() : null;
+  if (card) card.num = 1 + Math.floor(c.numRng.next() * 9); // un nouveau chiffre à chaque pioche
+  return card;
 }
 
 // L'ennemi choisit son prochain coup (tirage pondéré, à graine).

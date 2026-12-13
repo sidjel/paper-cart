@@ -368,3 +368,26 @@ describe('Boîte de Céréales et Lait (demande de l’auteur, séance 120, suit
     expect(c.hero.hp).toBe(55);
   });
 });
+
+describe('chiffre de 1 à 9 tiré au hasard à chaque pioche (choix de l’auteur, séance 120, suite 16)', () => {
+  const deck = () => Array.from({ length: 40 }, (_, i) => card(i, 'arme', 10));
+  it('chaque carte piochée a un chiffre de 1 à 9, et les cartes identiques n’ont pas toutes le même', () => {
+    const c = createCombat({ cards: deck(), enemy: enemy(), heroHp: 100, handSize: 4, seed: 7 });
+    const nums = [];
+    for (let t = 0; t < 8; t++) {
+      for (const k of c.hand) nums.push(k.num);
+      play(c, 0); // la carte jouée est remplacée par une nouvelle, avec son propre chiffre
+      while (c.phase === 'defend') defend(c, null);
+    }
+    expect(nums.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)).toBe(true);
+    expect(new Set(nums).size).toBeGreaterThan(4);
+  });
+  it('même graine, mêmes chiffres (et même ordre du deck) ; autre graine, autres chiffres', () => {
+    const run = (seed) => {
+      const c = createCombat({ cards: deck(), enemy: enemy(), heroHp: 100, seed });
+      return { nums: c.hand.map((k) => k.num), uids: c.hand.map((k) => k.uid), r: c.rng.next() };
+    };
+    expect(run(3)).toEqual(run(3));
+    expect(run(3).nums).not.toEqual(run(4).nums);
+  });
+});

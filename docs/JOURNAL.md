@@ -19,6 +19,20 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 16 (Claude) — 13/12/2026 — Chiffre de 1 à 9 au hasard, cartes de la Cliente une par une
+
+**Réponses de l'auteur** : point 5 vide par erreur (2B) ; chiffre de 1 à 9 **tiré au hasard** comme dans Baten Kaitos (avec le prix, deux cartes identiques auraient toujours le même) ; ses coups **un par un** (2A) ; nom caché gardé sur les cartes à image (3A). Il propose de faire le combat dans le rayon même, héros en bas à gauche regardant en haut à droite, Cliente en haut à droite (pour garder l'interface) ; il demande de comparer la taille des cartes avec la maquette.
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Chiffre de 1 à 9** en gros en haut à droite de chaque carte (main et cadre), tiré à chaque pioche (`core/combat.js`, tirage à graine séparé : les autres tirages d'une même graine ne changent pas). Sur un outil, il remplace l'icône hexagonale ; sur un aliment, l'icône de stade reste à côté. Il ne sert encore à rien (paires et suites : plus tard).
+- **Ses cartes d'attaque arrivent une par une** dans le cadre : la suivante se pose quand la précédente est parée ou encaissée ; le compteur garde le nombre de coups (« 0 parade · 3 coups »).
+
+**Taille des cartes comparée à la maquette** (mesurée sur les images, ramenée à 1600 × 900) : main ≈ 80 × 110 px chez nous contre ≈ 132 × 200 px sur la maquette (1,7 fois plus large, 1,8 fois plus haute) ; cadre du haut ≈ 72 × 103 contre ≈ 117 × 172. Même proportion (0,7). Question posée (la suite 14 les avait voulues 1/4 plus petites).
+
+**Vérifications** : tests de la logique ✔ (428, Knip compris, dont 2 nouveaux sur le chiffre), construction ✔, combat + titre + autodiag E2E ✔ (30, 10 sautés selon le tirage), nouveau test « ses cartes d'attaque arrivent une par une » ✔ (PC et téléphone). QA visuelle `.qa-visuelle/20261213090344-style-css/combat18` : inspecteur indépendant : KO, puis corrigé et revu par moi seulement : une attaque à 1 coup montrait encore 3 encoches (les 2 vides sont cachées, la place reste) ; icône de stade collée au chiffre sur PC. Non corrigés (mineurs) : chiffre pâle sur une carte grisée ; ordre « Suivante » à gauche (voulu à la suite 14). Pas vérifié : vrai téléphone, vraie manette.
+
+**Questions posées** : placement dans le rayon (diagonale proposée par l'auteur), taille des cartes, quand commencer le combat dans le rayon, à quoi servira le chiffre.
+
 ## Séance 120, suite 15 (Claude) — 13/12/2026 — L'interface du combat façon maquette : « À toi ! » au milieu, bulle courte, cadre en haut à gauche
 
 **Demandes de l'auteur après essai** (avec sa maquette façon Baten Kaitos) : bulle de carte courte (une icône et « ATK / DEF / SOIN », un Lancer est une attaque) ; plus de phrase du tour ni de consigne au-dessus de la main ; « À toi ! » en grand au milieu (zoom d'une seconde, 3 s, le reste assombri) ; l'interface prend moins de place et ressemble à la maquette (bandeau du bas jusqu'à mi-hauteur des cartes, cadre seulement en haut à gauche, liseré fin à gauche), plus graphique. (Son point 5 était vide : demandé à l'auteur.)

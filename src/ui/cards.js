@@ -10,7 +10,7 @@ const STAGE_INFO = {
 
 const MAX_PROPS = 4; // propriétés affichées au plus (éléments préparés à l'avance)
 
-// card : { name, power, stage, properties } ; imageUrl : illustration du produit.
+// card : { name, power, stage, properties, num (chiffre de 1 à 9 du combat, sinon absent) } ; imageUrl : illustration du produit.
 function buildCard(card, imageUrl) {
   const el = cardShell();
   fillCard(el, card, imageUrl);
@@ -31,7 +31,7 @@ export function cardShell() {
   el.innerHTML = `
     <div class="card-top">
       <span class="card-power" title="Puissance"></span>
-      <span class="card-stage"><svg viewBox="0 0 20 20" width="16" height="16"></svg><span class="card-stage-label"></span></span>
+      <span class="card-stage"><svg viewBox="0 0 20 20" width="16" height="16"></svg><span class="card-stage-label"></span><b class="card-num" hidden></b></span>
     </div>
     <img class="card-img" alt="" draggable="false">
     <div class="card-name"></div>
@@ -52,6 +52,9 @@ export function fillCard(el, card, imageUrl, extra = '') {
   const stage = STAGE_INFO[card.stage] ? card.stage : 'frais';
   for (const g of el.querySelectorAll('.card-stage g')) g.style.display = g.dataset.stage === stage ? '' : 'none';
   setText(el.querySelector('.card-stage-label'), info.label);
+  const num = el.querySelector('.card-num');
+  setText(num, card.num ? String(card.num) : '');
+  num.hidden = !card.num;
   const img = el.querySelector('.card-img');
   if (imageUrl) img.src = imageUrl;
   setText(el.querySelector('.card-name'), card.name);
