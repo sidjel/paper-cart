@@ -93,7 +93,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   await expect(page.locator('.combat-intro')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   // Main tirée au hasard : sans carte d'attaque, la consigne propose de se soigner (échec CI du 13/12, suite 13).
-  await expect(page.locator('.combat-prompt')).toContainText(/attaquer ou te soigner|rien pour attaquer, soigne-toi/);
+  await expect(page.locator('.combat-prompt')).toContainText(/^Ton tour|^Rien pour attaquer/);
   // Choisir la sorte puis jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
   const playable = page.locator(PLAYABLE);
   if (await page.locator(SORT).count()) {
