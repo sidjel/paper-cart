@@ -27,7 +27,8 @@ Le héros contre la Cliente pressée au Rayon 2. On découvre son coup quand ell
 ## Calculs
 - **Attaque** : somme des cartes du tour × bonus de prix × natures (faiblesse ×1,5, résistance ×0,5).
 - **Défense** : chaque coup moins l'armure jouée (minimum 0) ; une armure de **nature opposée** au coup pare le **double**.
-- **Prix sur l'étiquette** (1 à 9, un par carte) ; avec 3 cartes : paire +10 %, brelan +21 %, suite de 2 +13 %, suite de 3 +28 % (plus fort avec des 9) ; en défense −9 à −29 % de dégâts (tableau de `REFERENCE_BATEN_KAITOS.md`).
+- **Prix sur l'étiquette** (1 à 9, un par carte) ; avec 3 cartes : paire +10 %, brelan +21 %, suite de 2 +13 %, suite de 3 +28 % (plus fort avec des 9) ; en défense −9 à −29 % de dégâts (tableau de `REFERENCE_BATEN_KAITOS.md`). ❓ Suite 13 : l'auteur relève qu'un **prix n'est jamais rond et dépasse souvent 9** : d'où vient ce chiffre de 1 à 9 ? (question ouverte, à trancher avant B2).
+- ❓ **Temps limité** (suite 13, 2A) : aucun pour l'instant. Idée de l'auteur : pas de temps limité dans un combat d'entraînement avant le jeu, un temps limité dans les vrais combats, jamais trop punitif.
 - **Natures opposées** dans le même tour : elles s'annulent (les deux cartes perdent cette nature).
 - **Poison X** : X dégâts au début de chacun des 3 prochains tours de l'ennemi (les poisons s'additionnent).
 
@@ -65,7 +66,7 @@ Format : effet · natures. Panier d'essai de B1 (sans vieillissement) : stades m
 ## Recettes (B4) : dans l'ordre, seules dans le tour
 - ✅ **Règle (suite 11)** : une fusion vaut **toujours plus** que ses deux cartes jouées séparément. ✅ Les fusions se font **hors combat**, dans « Préparer le panier » (1A) ; le Scotch et la Colle sont **consommés** (2A).
 - Lait + Céréales (aucun pourri) → **Bol de Céréales** (Soin 35 ; ✅ suite 11 : 10 + 5 séparément).
-- Contrôle de la règle (suite 11) : Milkshake 90 > 70 ✓ · Burger 90 > 55 ✓ · Petit-Dèj 130 > 110 ✓ · ❓ Plante Mutante 70 < Aloe 50 + Acide 55 · ❓ Banane Givrée Armure 50 < 60 + 35 · ❓ Steak Grillé 60 < 40 + Briquet 30 si le Briquet est consommé · ❓ les recettes « ratées » (Carbonisé, Bouillie Gelée) sont-elles une exception ?
+- Contrôle de la règle (suite 11) : Milkshake 90 > 70 ✓ · Burger 90 > 55 ✓ · Petit-Dèj 130 > 110 ✓ · ❓ Plante Mutante 70 < Aloe 50 + Acide 55 · ❓ Banane Givrée Armure 50 < 60 + 35 · ❓ Steak Grillé 60 < 40 + Briquet 30 si le Briquet est consommé · ✅ 3B (suite 13) : on renforce Plante Mutante, Banane Givrée et Steak Grillé ; les recettes « ratées » (Carbonisé, Bouillie Gelée) restent une exception voulue (❓ ce qu'on perd en ratant : à préciser avec l'auteur).
 - Banane + Lait (aucun pourri) → **Milkshake Protéiné** (Soin 90 · Sucré, Liquide).
 - Steak + Baguette (aucun pourri) → **Burger Gras** (Arme 90 · Gras, Salé).
 - Lait + Céréales + Banane (aucun pourri) → **Petit-Dèj Épique** (Soin 100 + Armure 30).

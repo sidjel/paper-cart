@@ -101,7 +101,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     turnText.textContent = who === 'hero' ? 'À toi !' : who === 'enemy' ? c.enemy.banner : who === 'won' ? 'Victoire !' : 'Défaite…';
     turnRun = 1 - turnRun;
     turnEl.className = `combat-turn turn-${who} run-${turnRun}`;
-    (who === 'hero' ? heroEl : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue (demande de l'auteur, suite 12)
+    (who === 'hero' ? $('.combat-choice') : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue : ta main, ou la Cliente (demande de l'auteur, suites 12 et 13)
     box.classList.toggle('turn-hero', who === 'hero');
     box.classList.toggle('turn-enemy', who === 'enemy');
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);

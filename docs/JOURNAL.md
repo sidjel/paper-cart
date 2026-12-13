@@ -19,6 +19,22 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 13 (Claude) — 13/12/2026 — Ta barre de vie tout en bas, plus de cadres jaunes, Cliente au milieu
+
+**Choix et demandes de l'auteur** : **2A** pas de temps limité pour l'instant (idée : aucun dans un combat d'entraînement, un temps limité doux dans les vrais combats) ; **3B** renforcer les recettes, les « ratées » restent une exception voulue ; **1A mis en doute** (un prix n'est jamais rond et dépasse 9 : question rouverte). Après essai : barre de vie en bas avec « Toi » petit à gauche, « Historique » petit en bas à gauche, « À toi ! » au-dessus des cartes, plus de cadre jaune autour de la barre de vie ni de la carte choisie, « Attaquer / Se soigner / Passe » plus petits sur téléphone, Cliente centrée.
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Ta barre de vie tout en bas**, sous la main et la description, de la largeur de la main ; « Toi » en petit à sa gauche, « Ivre : … » à sa droite ; les « −53 » / « +15 » apparaissent au bout de la barre.
+- **« Historique »** petit, en bas à gauche de l'écran (zone à toucher gardée à 44 px).
+- **« À toi ! »** à gauche de « Attaquer / Se soigner / Passe », juste au-dessus de ta main (seul au-dessus de la main quand ces boutons sont partis).
+- **Plus de cadre jaune** autour des barres de vie (le côté qui ne joue pas reste effacé) ni autour de la carte choisie (elle est seulement soulevée ; au clavier et à la manette aussi).
+- **Téléphone** : « Attaquer / Se soigner / Passe » plus petits (26 px, zone à toucher 44 px) ; la Cliente au milieu de l'écran, ses phrases à sa droite. La main est au milieu sur PC, un peu à droite du milieu sur téléphone pour ne pas toucher les encoches écartées du tour de la Cliente.
+
+**Ce qui a été vérifié, et comment** :
+- Tests : logique ✔ (426, + Knip) ; construction ✔ ; `combat.spec.js` PC et téléphone ✔ ; titre et autodiag ✔.
+- QA visuelle : lot `20261213090344-style-css/combat11` puis `combat12` (inspecteur indépendant) : les 5 points conformes ; 3 défauts mineurs trouvés puis corrigés et vérifiés à l’œil par moi (2e étiquette au ras du bas de la carte sur téléphone, petite main du clavier coupée et posée sur « Historique », cadre jaune restant sur la carte en cours d’action, retiré par cohérence avec le point 4). « Toi » grossi un peu (trop petit sur PC).
+- Pas vérifié ici : un vrai téléphone, une vraie manette.
+
 ## Séance 120, suite 12 (Claude) — 13/12/2026 — Cartes au format Baten Kaitos, main dans des encoches, bandeau du tour au-dessus de celui qui joue
 
 **Choix et demandes de l'auteur** (d'après une capture de Baten Kaitos) : **1AC** le côté qui joue en avant, l'autre atténué, et la Cliente qui s'avance quand elle frappe ; **2A** la Flaque inutilisable ; cartes aux mêmes proportions que dans Baten Kaitos (les nôtres étaient trop hautes) ; main posée dans des encoches ; carte choisie soulevée ; cartes qui glissent ; « À toi » au-dessus du joueur, « La Cliente attaque » au-dessus d'elle ; boutons plus petits ; la parade qui recouvre en partie la carte d'attaque (déjà fait à la suite 11). Questions ouvertes : le chiffre des cartes de Baten Kaitos (ce n'est pas la force), le temps limité, les 4 recettes (question 3, réexpliquée).

@@ -1635,7 +1635,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot:disabled { cursor: default; }
 .combat-buttons button:disabled { opacity: 0.4; cursor: default; } /* « Attaquer » sans carte d'attaque en main */
 .combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
-.combat-slot.sel .card { transform: translateY(-6px); outline: 3px solid #e9c24a; outline-offset: 2px; }
+.combat-slot.sel .card { transform: translateY(-6px); } /* soulevée, sans cadre (demande de l'auteur, suite 13) */
 .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
 .combat-slot:focus-visible { outline: none; }
 .combat-slot:focus-visible .card { outline: 3px solid #5f7a96; outline-offset: 2px; } /* le cadre suit la carte soulevée */
@@ -1702,11 +1702,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @keyframes combat-turn-0 { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
 @keyframes combat-turn-1 { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
 .combat .combat-who { padding: 2px 6px; border-radius: 8px; }
-.combat.turn-hero .combat-hero, .combat.turn-enemy .combat-enemy { box-shadow: 0 0 0 3px #e9c24a; }
 .combat.turn-hero .combat-enemy, .combat.turn-enemy .combat-hero { opacity: 0.55; }
 .combat-handcol { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .combat-handcol .combat-hand { padding-top: 12px; } /* la carte choisie se soulève sans mordre sur la phrase du dessus */
-.combat-slot.sel:focus-visible .card { outline-color: #e9c24a; } /* un seul cadre : le jaune de la carte décrite */
+.combat-slot.sel:focus-visible .card { outline: none; } /* la carte choisie est soulevée : pas de cadre (suite 13) */
 .combat-info { min-height: 3.7em; max-width: calc(5 * var(--cc) + 24px); font-size: calc(12px * var(--ts, 1)); line-height: 1.22; text-align: left; }
 .combat-info-kind { font-style: italic; }
 .combat-info-why.no { color: #a0402f; font-weight: 700; }
@@ -1952,3 +1951,44 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-poisonpop { right: 100%; top: auto; bottom: 62%; margin: 0 8px 0 0; } /* à hauteur de sa tête, à gauche */
   .combat-handcol .combat-info { height: calc(4 * 1.22em + 2px); min-height: 0; overflow: hidden; }
 }
+/* Séance 120, suite 13 (demandes de l'auteur après essai) : ta barre de vie tout en bas, sous la main et la description,
+   « Toi » en petit à sa gauche ; « Historique » petit, en bas à gauche de l'écran ; « À toi ! » au-dessus de ta main ;
+   plus de cadre jaune autour des barres de vie (le côté qui ne joue pas reste effacé). */
+.combat-bottom::after { content: ''; flex: 1 1 0; pointer-events: none; } /* fait pendant à la colonne de gauche : la main reste au milieu */
+.combat-side { flex: 1 1 0; align-items: flex-start; }
+.combat-histbtn { min-height: 28px; padding: 2px 10px; font-size: calc(12px * var(--ts, 1)); }
+.combat-histbtn::after { inset: -8px 0; } /* zone à toucher gardée à 44 px */
+.combat-handcol > .combat-hero { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 0; margin-top: 2px; }
+.combat-hero > .combat-name { flex: none; font-size: calc(12px * var(--ts, 1)); }
+.combat-hero > .combat-bar { flex: 1 1 0; min-width: 0; margin: 0; }
+.combat-hero > .combat-drunk { flex: none; font-size: calc(11px * var(--ts, 1)); }
+.combat-hero > .combat-pop { left: 100%; right: auto; top: -18px; margin-left: 8px; white-space: nowrap; }
+.combat-choice > .combat-turn { position: static; align-self: center; margin: 0 6px 0 0; transform-origin: right center; }
+@media (max-height: 520px) {
+  /* Téléphone : la Cliente au milieu de l'écran, ses phrases à sa droite ; « Attaquer / Se soigner / Passe » plus petits. */
+  .combat-mid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding-left: 0; }
+  .combat-arena { grid-column: 2; }
+  .combat-log, .combat-prompt { grid-column: 3; }
+  .combat-choice { min-height: 26px; gap: 6px; margin-top: 4px; }
+  .combat-choice button { min-height: 26px; padding: 1px 10px; font-size: calc(11px * var(--ts, 1)); }
+  .combat-choice button::after { inset: -9px 0; } /* zone à toucher gardée à 44 px */
+  .combat-choice > .combat-turn { font-size: calc(11px * var(--ts, 1)); padding: 1px 8px; }
+  .combat-histbtn { min-height: 26px; font-size: calc(11px * var(--ts, 1)); }
+  .combat-histbtn::after { inset: -9px 0; }
+  .combat-hero > .combat-name { font-size: calc(11px * var(--ts, 1)); }
+}
+.combat-handcol { margin-left: 124px; } /* même largeur que la colonne des boutons à droite : la main est au milieu de l'écran */
+@media (max-height: 520px) { .combat-handcol { margin-left: 184px; } } /* un peu à droite du milieu : les encoches écartées du tour de la Cliente ne touchent pas la main */
+/* Suite 13, après QA : la carte en cours d'action n'a plus de cadre non plus (soulevée, nom doré au-dessus) ;
+   « Historique » laisse la place à la petite main du clavier ; « Toi » lisible ; téléphone : les 2 étiquettes restent dans la carte. */
+.card.card-combat.striking, .combat-rail.foe-turn .card.card-combat.striking { outline: none; }
+.combat-side { padding-left: 24px; }
+.combat-hero > .combat-name { font-size: calc(14px * var(--ts, 1)); font-weight: 700; }
+@media (max-height: 520px) {
+  .card-combat .card-img { min-height: calc(var(--cc) * 0.3); }
+  .card-combat .card-name { line-height: 1.05; }
+  .card-combat .card-props { gap: 1px; }
+  .combat-hero > .combat-name { font-size: calc(12px * var(--ts, 1)); }
+}
+.combat-side { padding-left: 46px; }
+.combat-histbtn .combat-cursor { left: -44px; } /* la petite main à côté du bouton, sans cacher le « H » */

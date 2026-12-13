@@ -82,12 +82,6 @@ export const COMBAT_HTML = `
   </div>
   <div class="combat-bottom">
     <div class="combat-side">
-      <div class="combat-who combat-hero">
-        <div class="combat-name">Toi</div>
-        <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
-        <div class="combat-drunk"></div>
-        <span class="combat-pop"></span>
-      </div>
       <button class="combat-histbtn" data-b="hist">Historique</button>
     </div>
     <div class="combat-handcol">
@@ -101,6 +95,12 @@ export const COMBAT_HTML = `
         <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
         <div class="combat-info-what"></div>
         <div class="combat-info-why"></div>
+      </div>
+      <div class="combat-who combat-hero">
+        <div class="combat-name">Toi</div>
+        <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
+        <div class="combat-drunk"></div>
+        <span class="combat-pop"></span>
       </div>
     </div>
     <div class="combat-buttons">
