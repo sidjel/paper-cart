@@ -77,24 +77,24 @@ export const COMBAT_HTML = `
     <div class="combat-arena">
       <div class="combat-foe">${FOE_SVG}<span class="combat-bubbles" aria-hidden="true">${'<i></i>'.repeat(BUBBLES)}</span><span class="combat-pop"></span><span class="combat-poisonpop"></span></div>
     </div>
-    <p class="combat-log" aria-live="polite"></p>
-    <p class="combat-prompt"></p>
   </div>
   <div class="combat-bottom">
     <div class="combat-side">
       <button class="combat-histbtn" data-b="hist">Historique</button>
     </div>
     <div class="combat-handcol">
+      <div class="combat-say"><p class="combat-log" aria-live="polite"></p><p class="combat-prompt"></p></div>
       <div class="combat-choice">
         <button class="primary" data-b="atk">Attaquer</button>
         <button class="primary" data-b="heal">Se soigner</button>
         <button data-b="pass">Passe</button>
       </div>
-      <div class="combat-hand"></div>
-      <div class="combat-info">
-        <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
-        <div class="combat-info-what"></div>
-        <div class="combat-info-why"></div>
+      <div class="combat-hand">
+        <div class="combat-info">
+          <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
+          <div class="combat-info-what"></div>
+          <div class="combat-info-why"></div>
+        </div>
       </div>
       <div class="combat-who combat-hero">
         <div class="combat-name">Toi</div>
@@ -112,4 +112,5 @@ export const COMBAT_HTML = `
       <button class="primary" data-b="again"></button>
       <button data-b="leave">Retour au rayon</button>
     </div>
-  </div>`;
+  </div>
+  <div class="combat-veil" hidden></div>`;

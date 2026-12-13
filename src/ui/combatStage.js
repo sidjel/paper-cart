@@ -25,7 +25,7 @@ export function makeFill(imageUrl, guard) {
     if (card.heal) props.push(`Soin ${card.heal}`);
     if (card.poison) props.push(`Poison ${card.poison}`);
     if (card.sick) props.push('Mal au ventre');
-    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind}${extra}`);
+    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
     el.querySelector('.card-img').style.visibility = card.product ? '' : 'hidden'; // même hauteur sans image
   };
 }
@@ -82,6 +82,7 @@ export function createCombatStage(mid, side, fill, motion) {
 
   // n encoches ; list : [{ card, label, state : 'done' | 'striking' | 'next', guard, foe }] (au-delà : encoches vides).
   function showSlots(n, list) {
+    const before = items.map((it) => it.uid); // une carte qui vient de l'encoche de gauche y glisse
     items.forEach((it, i) => {
       it.wrap.hidden = i >= n;
       if (i >= n) return;
@@ -93,7 +94,7 @@ export function createCombatStage(mid, side, fill, motion) {
       if (key !== it.key) {
         it.key = key;
         const uid = x ? String(card.uid) : '';
-        if (uid !== it.uid) it.land = uid ? motion.land(it.card, x.foe) : ''; // elle arrive : de ta main, ou de son côté
+        if (uid !== it.uid) it.land = !uid ? '' : i > 0 && before[i - 1] === uid ? motion.shift() : motion.land(it.card, x.foe); // elle arrive : de ta main, de son côté, ou de l'encoche voisine
         it.uid = uid;
         fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}${it.land}`);
       }
@@ -152,11 +153,14 @@ export function createCombatStage(mid, side, fill, motion) {
     const word = sort === 'soin' ? 'Soin' : 'Coup';
     const list = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
     for (const e of queue) if (e.type === 'joue' && list.length < c.perTurn) list.push({ card: e.card, label: 'Suivante', state: 'next' });
+    list.reverse(); // la dernière carte jouée à gauche, les précédentes poussées à droite (comme dans Baten Kaitos, suite 14)
     const now = strike >= 0 && b ? combo[strike] : null;
     rail.classList.remove('foe-turn');
     setText(count, `${plural(combo.length, sort === 'soin' ? 'soin' : 'coup')} · limite ${c.perTurn}`);
     setText(name, now ? now.name : '');
     name.hidden = !now;
+    const at = String(Math.max(0, list.findIndex((x) => x.state === 'striking')));
+    if (rail.style.getPropertyValue('--s') !== at) rail.style.setProperty('--s', at); // son nom doré au-dessus d'elle
     showSlots(c.perTurn, list);
   }
 
@@ -175,6 +179,7 @@ export function createCombatStage(mid, side, fill, motion) {
     setText(count, `${plural(blows.filter((x) => x?.card).length, 'parade')} · ${plural(foe.of, 'coup')}`);
     setText(name, foe.move);
     name.hidden = !foe.move;
+    if (rail.style.getPropertyValue('--s') !== '0') rail.style.setProperty('--s', '0');
     showSlots(Math.max(c.perTurn, foe.of), list);
     const x = blows[cur];
     foeText = `${foe.move} | Coup ${cur + 1} sur ${foe.of} | ${waiting || !x ? '?' : x.strength} | ${waiting || !x ? 'Force cachée jusqu’au coup.' : `${x.strength} − ${x.parried} = ${x.amount} PV perdus`}`;
@@ -245,6 +250,7 @@ export function createCombatStage(mid, side, fill, motion) {
     },
     // L'encoche i (pour y faire glisser la carte jouée).
     slotEl: (i) => items[i]?.card,
+    bilanEl: bilan,
     get slots() {
       return items.filter((it) => !it.wrap.hidden).length;
     },

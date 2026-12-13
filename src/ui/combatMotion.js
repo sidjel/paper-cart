@@ -27,6 +27,12 @@ export function createMotion(reduce) {
       jump = null;
       return ` land-${run}`;
     },
+    // Une carte poussée d'une encoche vers la droite (la nouvelle prend sa place à gauche).
+    shift() {
+      if (reduce()) return '';
+      run = 1 - run;
+      return ` shift-${run}`;
+    },
     // Carte de la main : une nouvelle carte dans cette place y glisse (la classe change seulement avec la carte).
     arrive(slot, card) {
       const uid = String(card.uid);

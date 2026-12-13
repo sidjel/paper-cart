@@ -113,7 +113,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     await page.locator('.combat [data-b="passOk"]').tap();
   }
   // Les événements défilent seuls (le bilan attend un toucher), puis l'ennemi attaque : on pare (ou on encaisse) chaque coup.
-  const tapOn = () => page.locator('.combat-mid').tap();
+  const tapOn = () => page.locator('.combat-veil').tap({ position: { x: 20, y: 20 } }); // le bilan au milieu, l'écran grisé derrière : on le touche (suite 14)
   await ready(page, tapOn);
   expect((await info(page)).phase).toBe('defend');
   expect((await info(page)).turn).toBe('enemy');
@@ -201,6 +201,9 @@ test('manette : A joue la carte mise en avant, la croix déplace la sélection',
 test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
+  // Pendant le choix « Attaquer / Se soigner », les cartes ne se choisissent pas (suite 14) : on choisit d'abord.
+  test.skip((await page.locator(SORT).count()) === 0, 'main sans carte d’attaque ni de soin (tirage)');
+  await page.locator(SORT).first().tap();
   const off = page.locator('.combat-slot.off');
   test.skip((await off.count()) === 0, 'main sans carte grisée (tirage)');
   const before = await info(page);

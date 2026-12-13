@@ -156,6 +156,7 @@ const confirm = createConfirm(uiEl);
 // Combat de cartes (prototype B, étape B1) : la Cliente pressée contre le panier d'essai de 25 cartes.
 const COMBAT_IMAGES = [...new Set(buildDeck(combatData, 'panier-b1').map((k) => k.product).filter(Boolean))];
 const combatUi = createCombatUi(uiEl, {
+  dev: config.debug.devMode, // bouton « Rejouer » des développeurs (demande de l'auteur, suite 14)
   create() {
     const enemy = combatData.enemies.cliente;
     return createCombat({

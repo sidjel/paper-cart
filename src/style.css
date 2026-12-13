@@ -1992,3 +1992,119 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 }
 .combat-side { padding-left: 46px; }
 .combat-histbtn .combat-cursor { left: -44px; } /* la petite main à côté du bouton, sans cacher le « H » */
+/* Séance 120, suite 14 (retours de l'auteur après essai) : cartes un quart plus petites ; une carte grisée ne se lève
+   pas (on lit quand même sa description) ; pendant le choix de la sorte, les cartes ne se choisissent pas mais gardent
+   leur aspect ; encoches du haut plus serrées. */
+.combat { --cc: clamp(47px, 6.3vw, 75px); }
+.card-combat .card-name, .combat-rail .card-combat .card-name { font-size: calc(10.5px * var(--ts, 1)); }
+.card-combat .card-props span { font-size: calc(9px * var(--ts, 1)); }
+.card.card-combat { padding: 3px 4px 5px; }
+.combat-slot.off.sel .card, .combat-slot.off:hover .card, .combat-slot.off:focus-visible .card { transform: none; }
+.combat.choosing .combat-slot:disabled:not(.off) .card { opacity: 0.6; }
+.combat-rail-cards { gap: 4px; }
+.combat-rail.foe-turn .combat-rail-cards { gap: calc(var(--cc) * 0.44 + 2px); }
+@media (max-height: 520px) {
+  .combat { --cc: clamp(42px, 6vw, 60px); }
+  .card-combat .card-power { width: 15px; height: 15px; font-size: calc(9px * var(--ts, 1)); }
+  .card-combat .card-name, .combat-rail .card-combat .card-name { font-size: calc(8.5px * var(--ts, 1)); }
+  .card-combat .card-props span { padding: 0 2px; font-size: calc(7.5px * var(--ts, 1)); }
+  .combat-rail-cards { gap: 3px; }
+  .combat-rail.foe-turn .combat-rail-cards { gap: calc(var(--cc) * 0.34 + 3px); }
+}
+/* Suite 14 (suite) — la description dans une bulle au-dessus de la carte, la consigne au-dessus de ta main ;
+   un panneau de papier kraft au premier plan (ta main, ta barre de vie et, en haut à gauche, les cartes jouées),
+   la Cliente au second plan ; le bilan au milieu de l'écran, le reste grisé derrière ; bandeau de la Cliente au-dessus
+   d'elle, plus petit ; bouton « Rejouer » des développeurs en bas à droite. */
+.combat { --kraft: #dcc79f; }
+.combat-say { align-self: stretch; margin: 0 -220px 2px; min-height: 2.7em; text-align: center; }
+.combat-say .combat-log { font-size: calc(14px * var(--ts, 1)); }
+.combat-say .combat-prompt { font-size: calc(12px * var(--ts, 1)); }
+.combat-choice { min-height: 70px; align-items: flex-end; } /* la place de la bulle (quand on lit une carte, ces boutons sont partis) */
+.combat-hand { position: relative; }
+.combat-handcol .combat-info { position: absolute; left: -70px; right: -70px; bottom: calc(100% + 4px); z-index: 4; width: auto; min-width: 0; max-width: none; height: auto; min-height: 0; overflow: visible; padding: 5px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); box-shadow: 0 3px 0 rgb(61 53 42 / 0.2); visibility: hidden; pointer-events: none; }
+.combat-handcol .combat-info.on { visibility: visible; }
+.combat-handcol .combat-info::after { content: ''; position: absolute; top: 100%; left: calc(70px + var(--i, 0) * (var(--cc) + 14px) + var(--cc) / 2 - 4px); border: 8px solid transparent; border-top-color: var(--ink); } /* la pointe vers la carte décrite */
+/* Panneau du premier plan : le bas de l'écran, et une colonne qui remonte en haut à gauche sous les cartes jouées. */
+.combat-bottom { margin: 0 -12px -8px; padding: 6px 12px 8px; background: var(--kraft); border-top: 3px solid var(--ink); }
+.combat-rail { left: -12px; top: 0; bottom: -10px; padding: 6px 12px 0; background: var(--kraft); border: 3px solid var(--ink); border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
+.combat-slot { background: #cbb184; }
+/* Le bilan au milieu, le reste grisé (sans fondu : il apparaît d'un coup). */
+.combat-veil { position: absolute; inset: 0; z-index: 7; background: rgb(40 33 25 / 0.5); }
+.combat-bilan { position: fixed; left: 50%; top: 50%; right: auto; z-index: 8; min-width: 260px; max-width: min(420px, 90vw); transform: translate(-50%, -50%); }
+.combat-bilan > button { position: relative; display: block; width: 100%; min-height: 34px; margin-top: 8px; }
+.combat-bilan > button::after { content: ''; position: absolute; inset: -5px 0; }
+.combat-bilan .combat-cursor { left: -22px; top: calc(50% - 12px); }
+.combat.keys .combat-bilan button:focus .combat-cursor { opacity: 1; }
+/* Bandeau de la Cliente : au-dessus d'elle, centré sur son corps (son sac dépasse à droite), plus petit. */
+.combat-arena > .combat-turn { top: auto; bottom: 100%; left: 0; right: 16%; margin: 0 auto 4px; font-size: calc(12px * var(--ts, 1)); padding: 1px 10px; transform-origin: center bottom; }
+.combat-dev { position: absolute; right: 8px; bottom: 6px; z-index: 9; min-height: 28px; padding: 2px 10px; font-size: calc(11px * var(--ts, 1)); }
+.combat-dev::after { content: ''; position: absolute; inset: -8px 0; }
+@media (max-height: 520px) {
+  .combat-mid { display: flex; padding-left: 0; }
+  .combat-say { margin: 0 -170px 1px; min-height: 2.5em; }
+  .combat-say .combat-log { font-size: calc(12px * var(--ts, 1)); }
+  .combat-say .combat-prompt { font-size: calc(11px * var(--ts, 1)); }
+  .combat-choice { min-height: 58px; margin-top: 0; }
+  .combat-handcol .combat-info { left: -60px; right: -60px; height: auto; padding: 3px 8px; font-size: calc(11px * var(--ts, 1)); }
+  .combat-handcol .combat-info::after { left: calc(60px + var(--i, 0) * (var(--cc) + 14px) + var(--cc) / 2 - 4px); }
+  .combat-bilan { top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; }
+  .combat-arena > .combat-turn { top: auto; bottom: 100%; margin: 0 auto 2px; font-size: calc(10px * var(--ts, 1)); }
+  .card-combat .card-img { min-height: 8px; }
+}
+@media (max-height: 520px) {
+  /* La bulle s'étend surtout à gauche (à droite : « Annuler », « Encaisser ») ; le compteur ne touche plus le bord du panneau. */
+  .combat-handcol .combat-info { left: -110px; right: -8px; }
+  .combat-handcol .combat-info::after { left: calc(110px + var(--i, 0) * (var(--cc) + 14px) + var(--cc) / 2 - 4px); }
+  .combat-rail { padding-top: 9px; }
+}
+/* Le bandeau est plus large qu'elle : centré sur son corps (42 % de sa largeur, son sac dépasse à droite). */
+.combat-arena > .combat-turn { left: 42%; right: auto; margin-left: 0; margin-right: 0; translate: -50% 0; }
+@media (max-height: 520px) {
+  .combat-say { margin: 0 -230px 1px -40px; } /* à gauche : la colonne des cartes jouées */
+  .combat-rail.foe-turn .combat-rail-cards { padding-top: 16px; }
+}
+/* Suite 14, après QA : les cartes plus petites n'avaient plus la place du nom et des 2 étiquettes. Comme dans Baten Kaitos,
+   une carte avec image ne montre plus son nom (il est dans la bulle et dans le bandeau doré) ; sans image, le nom prend
+   la place de l'image. Inscriptions un peu plus grandes. */
+.card-combat.has-img .card-name { display: none; }
+.card-combat.no-img .card-img { display: none; }
+.card-combat.no-img .card-name { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; overflow-wrap: normal; hyphens: manual; letter-spacing: 0; }
+.card-combat .card-img { min-height: 0; }
+.card-combat .card-props span { font-size: calc(10px * var(--ts, 1)); }
+.card-combat .card-name, .combat-rail .card-combat .card-name { font-size: calc(11px * var(--ts, 1)); letter-spacing: 0; }
+/* « À toi ! » à gauche de la consigne (la bulle de description ne le cache plus, il est aligné quel que soit le moment). */
+.combat-say { display: grid; grid-template-columns: auto minmax(0, max-content); justify-content: center; align-items: center; column-gap: 10px; }
+.combat-say > .combat-log { grid-column: 2; grid-row: 1; }
+.combat-say > .combat-prompt { grid-column: 2; grid-row: 2; }
+.combat-say > .combat-turn { position: static; grid-column: 1; grid-row: 1 / 3; margin: 0; translate: none; }
+.combat-choice { width: 0; min-width: 100%; justify-content: center; }
+/* La colonne des cartes jouées garde sa largeur (celle du tour de la Cliente), son nom doré au-dessus de la carte qui agit. */
+.combat-rail { width: calc(3 * var(--cc) + 2 * (var(--cc) * 0.44 + 2px) + var(--cc) * 0.5 + 24px); max-width: none; }
+.combat-rail-head { min-height: 48px; }
+.combat-cardname { margin-left: calc(var(--s, 0) * (var(--cc) + 4px)); max-width: calc(100% - var(--s, 0) * (var(--cc) + 4px)); }
+.combat-rail.foe-turn .combat-cardname { margin-left: 0; max-width: 100%; }
+.combat-arena > .combat-turn { left: 46%; }
+.combat-history { z-index: 10; } /* au-dessus du bouton « Rejouer » des développeurs */
+@media (max-height: 520px) {
+  .card-combat .card-props span { font-size: calc(8px * var(--ts, 1)); }
+  .card-combat .card-name, .combat-rail .card-combat .card-name { font-size: calc(9px * var(--ts, 1)); }
+  .combat-mid { justify-content: flex-end; } /* la Cliente plus bas : son bandeau ne cache plus « Empoisonnée » */
+  .combat-rail { width: calc(3 * var(--cc) + 2 * (var(--cc) * 0.34 + 3px) + var(--cc) * 0.3 + 24px); }
+  .combat-rail-head { flex-direction: column; align-items: flex-start; gap: 2px; min-height: 40px; }
+  .combat-rail.foe-turn .combat-rail-cards { padding-top: 14px; }
+  .combat-cardname { margin-left: calc(var(--s, 0) * (var(--cc) + 3px)); max-width: calc(100% - var(--s, 0) * (var(--cc) + 3px)); }
+  .combat-choice { min-height: 50px; }
+}
+@media (max-height: 520px) {
+  .combat-say { margin: 0 -120px 1px; } /* centrée sur la main, sans toucher la colonne des cartes jouées */
+  .card-combat.no-img .card-name { font-size: calc(8px * var(--ts, 1)); line-height: 1.05; }
+}
+.card-combat.no-img .card-name { hyphens: auto; overflow-wrap: anywhere; } /* un mot trop long se coupe proprement (« désinfec-tante ») */
+/* Suite 14, 2e passe : la ligne « Empoisonnée » a sa place réservée (la colonne ne descend plus quand elle apparaît) ;
+   étiquettes plus lisibles sur PC ; téléphone : la bulle ne mord plus sur la consigne. */
+.combat-poison { height: 1.5em; line-height: 1.5em; min-height: 0; }
+.card-combat .card-props span { font-size: calc(11px * var(--ts, 1)); padding: 0 3px; }
+@media (max-height: 520px) {
+  .card-combat .card-props span { font-size: calc(8px * var(--ts, 1)); padding: 0 2px; }
+  .combat-choice { min-height: 64px; }
+}

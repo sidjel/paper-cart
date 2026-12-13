@@ -19,6 +19,26 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 14 (Claude) — 13/12/2026 — Panneau de papier au premier plan, bulle de description, bilan au milieu de l'écran
+
+**Demandes de l'auteur après essai** (d'après Baten Kaitos) : carte grisée qui ne se lève pas (sa description reste lisible) ; dernière carte jouée à gauche, les autres poussées à droite ; description dans une bulle au-dessus de la carte ; l'interface (cartes, PV) au premier plan sur un papier d'une autre couleur, la Cliente au second plan ; bilan au milieu de l'écran, le reste grisé ; cartes bloquées pendant « Continuer » et pendant « Attaquer / Se soigner / Passe » ; bouton « Rejouer » des développeurs ; consignes au-dessus des cartes ; bandeau de la Cliente plus petit et centré ; cartes 1/4 plus petites ; encoches plus serrées. Réponses : **2A** une recette ratée fait perdre les 2 cartes contre une carte faible ; « dernier chiffre du prix » jugé illogique (question rouverte) ; ❓ ses 2 coups montrés d'un coup (Lingette).
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Panneau kraft au premier plan** : tout le bas (consignes, choix, main, bulle, ta barre de vie, Historique, Panier) et une colonne qui remonte en haut à gauche sous les cartes jouées ; la Cliente reste sur le fond clair, au second plan.
+- **Bulle de description** au-dessus de la carte décrite, pointe vers elle ; elle prend la place des boutons de choix (partis à ce moment-là).
+- **Consignes au-dessus de la main** : ce qui vient de se passer (« Coup de 60 : … ») et ce qu'il faut faire (« Coup 1 sur 1 : pare… »).
+- **Cartes jouées** : la dernière à gauche, les précédentes glissent d'une encoche vers la droite (« Coup 2 | Coup 1 »). Encoches plus serrées. Au tour de la Cliente, ses coups restent dans l'ordre (1, 2, 3).
+- **Bilan au milieu de l'écran**, avec « Continuer » dedans ; tout le reste est grisé derrière (sans fondu). Toucher n'importe où continue aussi.
+- **Cartes bloquées** pendant le bilan et pendant « Attaquer / Se soigner / Passe » : ni le doigt ni la petite main du clavier ne vont dessus. Une carte grisée ne se soulève plus, sa description reste lisible.
+- **Cartes 1/4 plus petites** (75 px de large au plus sur PC, 60 sur téléphone).
+- **Bandeau « La Cliente attaque ! »** plus petit, centré au-dessus d'elle (au-dessus aussi sur téléphone).
+- **Bouton « Rejouer »** en bas à droite, seulement en mode développeur (réglage « Mode dev ») : recommence le combat.
+
+**Ce qui a été vérifié, et comment** :
+- Tests : logique ✔ (426, + Knip) ; construction ✔ ; `combat.spec.js` PC et téléphone ✔ (2 tests adaptés aux nouvelles règles : on touche le voile gris pour continuer ; on choisit la sorte avant de toucher une carte grisée) ; titre et autodiag ✔.
+- QA visuelle : lot `20261213090344-style-css/combat13` à `combat16` (inspecteur indépendant, 3 passes). Défauts trouvés puis corrigés : avec les cartes plus petites, la 2e étiquette ne tenait plus et les noms se coupaient → **une carte avec image ne montre plus son nom** (il est dans la bulle et le bandeau doré, comme dans Baten Kaitos), une carte sans image montre son nom à la place de l'image ; la bulle cachait « À toi ! » → « À toi ! » passe à gauche de la consigne ; bandeau de la Cliente sur « Empoisonnée » (téléphone) ; nom doré au-dessus de la mauvaise carte ; colonne kraft dont la largeur changeait ; « Rejouer » sur l'Historique ; colonne qui descendait quand « Empoisonnée » apparaît ; étiquettes trop petites sur PC ; bulle sur la consigne (téléphone). Les 3 derniers sont corrigés et vérifiés à l'œil par moi seulement (combat16). Remarque non corrigée : « À toi ! » n'a pas de place fixe, il suit la longueur de la consigne.
+- Pas vérifié ici : un vrai téléphone (lisibilité des petites cartes), une vraie manette.
+
 ## Séance 120, suite 13 (Claude) — 13/12/2026 — Ta barre de vie tout en bas, plus de cadres jaunes, Cliente au milieu
 
 **Choix et demandes de l'auteur** : **2A** pas de temps limité pour l'instant (idée : aucun dans un combat d'entraînement, un temps limité doux dans les vrais combats) ; **3B** renforcer les recettes, les « ratées » restent une exception voulue ; **1A mis en doute** (un prix n'est jamais rond et dépasse 9 : question rouverte). Après essai : barre de vie en bas avec « Toi » petit à gauche, « Historique » petit en bas à gauche, « À toi ! » au-dessus des cartes, plus de cadre jaune autour de la barre de vie ni de la carte choisie, « Attaquer / Se soigner / Passe » plus petits sur téléphone, Cliente centrée.

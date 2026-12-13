@@ -9,7 +9,8 @@
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
 import { cardShell } from './cards.js';
-import { canPlay, play, endTurn, pass, defend, anyPlayable, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
+import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
+import { promptText } from './combatText.js';
 import { WHY, cardFacts, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
@@ -25,7 +26,7 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
 // reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
 // sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut).
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1 }) {
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -68,6 +69,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const fill = makeFill(imageUrl, (k) => guardOf(c, k)); // une Arme montre aussi sa parade d'urgence
   const motion = createMotion(reduceMotion); // les cartes glissent (main → encoche, pioche → main)
   const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill, motion);
+  stage.bilanEl.appendChild(btn.cont); // « Continuer » dans la fenêtre du bilan, au milieu de l'écran (suite 14)
   // Images des cartes décodées d'avance (rien n'apparaît « à froid »).
   const warm = imageIds.map((id) => {
     const im = new Image();
@@ -92,6 +94,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let turnRun = 0; // alterne deux animations de la bannière
   const turnEl = $('.combat-turn');
   const turnText = $('.combat-turn-text');
+  const infoBox = $('.combat-info');
   const info = { name: $('.combat-info-name'), kind: $('.combat-info-kind'), what: $('.combat-info-what'), why: $('.combat-info-why') };
 
   // Bannière de tour (choix 1A de l'auteur) : « À TOI ! » ou « LA CLIENTE ATTAQUE ! », le côté qui joue en lumière.
@@ -101,7 +104,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     turnText.textContent = who === 'hero' ? 'À toi !' : who === 'enemy' ? c.enemy.banner : who === 'won' ? 'Victoire !' : 'Défaite…';
     turnRun = 1 - turnRun;
     turnEl.className = `combat-turn turn-${who} run-${turnRun}`;
-    (who === 'hero' ? $('.combat-choice') : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue : ta main, ou la Cliente (demande de l'auteur, suites 12 et 13)
+    (who === 'hero' ? $('.combat-say') : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue : ta main (à côté de la consigne : la bulle ne le cache plus), ou la Cliente (suites 12 à 14)
     box.classList.toggle('turn-hero', who === 'hero');
     box.classList.toggle('turn-enemy', who === 'enemy');
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);
@@ -112,6 +115,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Description de la carte choisie (choix 3A) : type, effet en clair, stade, natures, et pourquoi elle est grisée.
   function renderInfo() {
     const k = sel >= 0 ? c?.hand[sel] : null;
+    // Bulle au-dessus de la carte décrite (comme dans Baten Kaitos, suite 14), seulement si on peut la choisir.
+    infoBox.classList.toggle('on', !!k && !handEls[sel].b.disabled);
+    if (k && infoBox.style.getPropertyValue('--i') !== String(sel)) infoBox.style.setProperty('--i', String(sel));
     if (!k) {
       info.name.textContent = '';
       info.kind.textContent = '';
@@ -254,23 +260,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     else if (c.phase === 'defend') setTurn('enemy');
   }
 
-  function prompt() {
-    if (heroLive() && c.played.length) {
-      const left = c.perTurn - c.played.length;
-      return `Encore ${plural(left, 'carte')} possible${left > 1 ? 's' : ''} : choisis la suivante, ou « Fin du tour ».`;
-    }
-    if (wait === Infinity) return pointer === 'touch' ? 'Touche l’écran pour continuer.' : 'Appuie sur « Continuer » pour la suite.';
-    if (busy()) return '';
-    if (c.phase === 'won') return 'Le rayon est à toi.';
-    if (c.phase === 'lost') return 'On recommence ?';
-    if (c.phase === 'defend') return `Coup ${c.hit + 1} sur ${c.intent.hits.length} : pare avec une Armure (une Arme en urgence), ou encaisse.`;
-    if (passMode) return 'Passe : choisis les cartes à jeter, puis valide.';
-    if (choosing()) {
-      const [atk, heal] = [canChoose(c, 'attaque'), canChoose(c, 'soin')];
-      return atk && heal ? 'Ton tour : attaquer ou te soigner ?' : atk ? 'Ton tour : rien pour te soigner, attaque (ou Passe).' : heal ? 'Ton tour : rien pour attaquer, soigne-toi (ou Passe).' : 'Rien pour attaquer ni te soigner : fais une Passe.';
-    }
-    return anyPlayable(c) ? `${c.mode === 'soin' ? 'Soin' : 'Attaque'} : choisis une carte, elle agit aussitôt (jusqu’à ${c.perTurn} à la suite).` : 'Aucune carte jouable : fais une Passe.';
-  }
+  const prompt = () => promptText({ c, live: heroLive(), waiting: wait === Infinity, busy: busy(), touch: pointer === 'touch', passMode, choosing: choosing() });
 
   // Début de ton tour (choix de l'auteur, séance 120, suite 10) : « Attaquer » ou « Se soigner » d'abord, puis les cartes.
   const choosing = () => !!c && c.phase === 'hero' && c.mode === null && !c.played.length && !passMode;
@@ -320,6 +310,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     foeEl.classList.toggle('beaten', c.phase === 'won' && !b);
     stage.pile(c.deck.length);
     $('.combat-prompt').textContent = prompt();
+    // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
+    const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity;
     handEls.forEach(({ b: slot, card }, i) => {
       const k = c.hand[i];
       slot.hidden = i >= c.handSize;
@@ -329,7 +321,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k));
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
-      slot.disabled = over || !k;
+      slot.disabled = over || !k || lock;
       const off = !!k && !passMode && !canPlay(c, i) && !(choosing() && sortsOf(k).length); // au choix : seules l'Armure et l'inutile sont grisées
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
@@ -339,7 +331,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     });
     renderInfo();
     const hero = c.phase === 'hero' && !b;
-    btn.cont.hidden = wait !== Infinity;
+    btn.cont.hidden = $('.combat-veil').hidden = wait !== Infinity; // le bilan au milieu, le reste grisé derrière
     btn.end.hidden = !heroLive() || !c.played.length;
     const pick = hero && choosing();
     if (pick && !wasChoosing) moveOn = true; // nouveau tour : la sélection va sur « Attaquer »
@@ -441,7 +433,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       render();
       return;
     } else {
-      motion.aim(handEls[i].card, stage.slotEl(c.phase === 'defend' ? c.hit : c.played.length)); // lu avant d'écrire
+      motion.aim(handEls[i].card, stage.slotEl(c.phase === 'defend' ? c.hit : 0)); // lu avant d'écrire
       if (c.phase === 'defend') defend(c, i);
       else play(c, i);
       tapped = -1; // au doigt, la nouvelle carte de cette place se lit d'abord
@@ -475,6 +467,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     refresh();
   });
   btn.again.addEventListener('click', () => start());
+  if (dev) box.insertAdjacentHTML('beforeend', '<button class="combat-dev" tabindex="-1">Rejouer</button>'); // développeurs : recommencer le combat
+  box.querySelector('.combat-dev')?.addEventListener('click', () => start());
   // Historique : le combat attend (rien ne défile) tant qu'il est ouvert.
   btn.hist.addEventListener('click', () => history.open(() => btn.hist.focus({ preventScroll: true })));
   btn.leave.addEventListener('click', () => onExit());
