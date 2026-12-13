@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { createCombat, play, endTurn, defend, takeEvents } from '../../src/core/combat.js';
 import { createCombatLog } from '../../src/ui/combatLog.js';
 
-// Historique du combat à copier-coller (séance 120) : chaque carte, chaque coup, ce qui est paré, les PV.
+// Historique du combat à copier-coller (séance 120 ; plus clair à la suite 11) : un titre par tour, une ligne par
+// carte ou par coup (ce qui est paré, les PV), le total ; ni la main ni les cartes piochées.
 const card = (uid, kind, value, extra = {}) => ({ uid, family: 'x', stage: 'frais', name: `Carte${uid}`, kind, value, poison: 0, sick: 0, product: null, price: 1, natures: [], ...extra });
 
 describe('historique du combat', () => {
@@ -15,26 +16,27 @@ describe('historique du combat', () => {
     play(c, 0);
     play(c, 1);
     endTurn(c);
-    log.add(takeEvents(c), c);
+    log.add(takeEvents(c));
     defend(c, 2);
-    log.add(takeEvents(c), c);
+    log.add(takeEvents(c));
     defend(c, null);
-    log.add(takeEvents(c), c);
+    log.add(takeEvents(c));
+    play(c, 0);
+    log.add(takeEvents(c));
     const t = log.text();
-    expect(t).toContain('— Tour 1 : toi —');
-    expect(t).toContain('Carte1 frappe : 30 dégâts → Cliente 70/100 PV.');
-    expect(t).toContain('Carte2 frappe : 35 dégâts → Cliente 35/100 PV.');
-    expect(t).toContain('Bilan : 65 dégâts en 2 cartes sur 3 (tu arrêtes le combo).');
-    expect(t).toContain('— Tour 1 : Cliente —');
-    expect(t).toContain('Cliente : Coup de cabas (2 coups).');
-    expect(t).toContain('Coup 1/2 : force 60, paré par Carte3 (Armure, pare 40) : 40 bloqués → tu perds 20 PV (toi 130/150).');
-    expect(t).toContain('Coup 2/2 : force 20, pas de défense (encaissé) → tu perds 20 PV (toi 110/150).');
-    expect(t).toContain('Bilan : force 80, paré 40 → tu perds 40 PV.');
-    expect(t).toContain('— Tour 2 : toi —');
-    expect(t.indexOf('— Tour 2 : toi —')).toBeLessThan(t.lastIndexOf('Ta main'));
+    expect(t.split('\n').slice(0, 3)).toEqual(['Combat contre Cliente : toi 150 PV, elle 100 PV.', '', 'TOUR 1 · TOI']);
+    expect(t).toContain('  Carte1 : 30 dégâts → Cliente 70 PV');
+    expect(t).toContain('  Carte2 : 35 dégâts → Cliente 35 PV');
+    expect(t).toContain('  Total : 65 dégâts');
+    expect(t).toContain('TOUR 1 · CLIENTE\n  Coup de cabas : 2 coups');
+    expect(t).toContain('  Coup 1 : 60, paré 40 par Carte3 → −20 PV, toi 130 PV');
+    expect(t).toContain('  Coup 2 : 20, encaissé → −20 PV, toi 110 PV');
+    expect(t).toContain('  Total : tu perds 40 PV');
+    expect(t).toContain('TOUR 2 · TOI');
+    expect(t).not.toMatch(/main|pioche/i);
   });
 
-  it('dit la carte piochée à la place de celle jouée, et le coup plus fort que les PV restants', () => {
+  it('dit quand le coup est plus fort que les PV restants', () => {
     const c = createCombat({ cards: [], enemy: { name: 'Cliente', hp: 50, moves: [{ id: 'm', name: 'Coup', hits: [10], weight: 1 }] }, heroHp: 150, handSize: 3, perTurn: 3, seed: 1 });
     c.hand = [card(1, 'arme', 30), card(2, 'arme', 80), card(3, 'armure', 40)];
     c.deck = [card(9, 'soin', 20), card(8, 'arme', 15)];
@@ -42,10 +44,10 @@ describe('historique du combat', () => {
     log.start(c);
     play(c, 0);
     play(c, 1);
-    log.add(takeEvents(c), c);
+    log.add(takeEvents(c));
     const t = log.text();
-    expect(t).toContain('Bilan : 50 dégâts en 2 cartes sur 3 (elle est K.O.).');
-    expect(t).toContain('Tu joues Carte1 (Arme 30) ; tu pioches Carte8 (Arme 15).');
-    expect(t).toContain('Carte2 frappe : 20 dégâts (force 80, il ne lui restait que 20 PV) → Cliente 0/50 PV.');
+    expect(t).toContain('  Carte2 : 20 dégâts (il ne lui restait que 20 PV) → Cliente 0 PV');
+    expect(t).toContain('  Total : 50 dégâts');
+    expect(t).toContain('Victoire !');
   });
 });

@@ -118,7 +118,7 @@ export const config = {
     pace: 1, // durée d'affichage des effets du combat (× ; plus haut : plus lent, plus lisible)
     handSize: 4, // cartes en main (panier : classe 2 de Baten Kaitos)
     perTurn: 3, // cartes jouées au plus par tour (panier : classe 2)
-    enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 300)
+    enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 270)
     weaponGuard: 0.33, // [TEMP] parade d'urgence d'une Arme au tour de l'ennemi (× sa force ; choix 5A, séance 120)
     weaponGuardMax: 15, // [TEMP] une Arme ne pare jamais plus que ça (la plus faible Armure du panier d'essai)
     drunkMiss: 0.5, // [TEMP] ivre (Bière Secouée bue) : chance que chacune des 2 attaques suivantes rate (choix 2A, séance 120, suite 10)

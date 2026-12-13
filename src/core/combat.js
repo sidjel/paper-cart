@@ -47,7 +47,7 @@ export function buildDeck(data, deckId) {
       price: fam.price,
       natures: def.natures ?? [],
       parry: def.parry ?? null, // rare arme qui pare aussi bien qu'une armure (sinon : parade d'urgence calculée)
-      heal: def.heal ?? 0, // carte double : une attaque qui peut aussi se boire (PV rendus)
+      heal: def.heal ?? 0, // carte double : une attaque ou une armure qui peut aussi se boire ou se manger (PV rendus)
       drunk: def.drunk ?? 0, // bue : nombre d'attaques suivantes qui peuvent rater (ivresse)
     };
   });

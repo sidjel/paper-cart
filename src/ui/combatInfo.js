@@ -1,7 +1,7 @@
 // Textes de l'écran de combat : la fiche d'une carte (type, stade, natures, effet en clair) et pourquoi une
 // carte est grisée (choix 3A de l'auteur, séance 120). Aucune page web ici.
 
-export const KIND = { arme: 'Arme', lancer: 'Lancer', soin: 'Soin', armure: 'Armure', inutile: 'Inutilisable' };
+export const KIND = { arme: 'Arme', lancer: 'Lancer', soin: 'Soin', armure: 'Armure', inutile: 'Inutilisable', ennemi: 'Attaque' };
 const STAGE = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri', outil: 'Outil (ne vieillit pas)' };
 const NATURE = {
   acide: 'Acide', amer: 'Amer', chaud: 'Chaud', contondant: 'Contondant', electrique: 'Électrique', glace: 'Glacé', gras: 'Gras',
@@ -26,7 +26,7 @@ export function cardFacts(k, guard) {
   else if (k.kind === 'lancer') what = `Attaque (on la lance) : ${k.value} dégâts à l’adversaire${k.poison ? `, puis poison : ${k.poison} dégâts à chacun de ses 3 prochains tours` : ''}.${k.heal ? ` Ou bois-la (« Se soigner ») : +${k.heal} PV, mais tu seras ivre : chacune de tes ${k.drunk} attaques suivantes peut rater sa cible.` : ''}`;
   else if (k.kind === 'inutile') what = 'Trop abîmée : elle ne se mange pas et ne se lance pas. Elle encombre ta main.';
   else if (k.kind === 'soin') what = `Soin : te rend ${k.value} PV${k.sick ? `, mais mal au ventre : tu perdras ${k.sick} PV au début de chacun de tes 3 prochains tours` : ''}.`;
-  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${guard} dégâts d’un coup.`;
+  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${guard} dégâts d’un coup.${k.heal ? ` Ou mange-la (« Se soigner ») : +${k.heal} PV.` : ''}`;
   return { kind: `· ${KIND[k.kind]} · ${STAGE[k.stage] ?? k.stage}${natures ? ` · ${natures}` : ''}`, what };
 }
 
@@ -62,7 +62,7 @@ export function withCursor(button) {
   return label;
 }
 
-const BUBBLES = 7; // bulles du poison autour de la Cliente
+const BUBBLES = 3; // bulles du poison autour de la Cliente (3, de tailles différentes : demande de l'auteur, suite 11)
 // L'écran de combat (construit une fois, ui/combat.js) : la Cliente en haut, le héros, sa main et les boutons en bas.
 export const COMBAT_HTML = `
   <div class="combat-top">
@@ -91,6 +91,11 @@ export const COMBAT_HTML = `
       <button class="combat-histbtn" data-b="hist">Historique</button>
     </div>
     <div class="combat-handcol">
+      <div class="combat-choice">
+        <button class="primary" data-b="atk">Attaquer</button>
+        <button class="primary" data-b="heal">Se soigner</button>
+        <button data-b="pass">Passe</button>
+      </div>
       <div class="combat-hand"></div>
       <div class="combat-info">
         <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
@@ -100,10 +105,7 @@ export const COMBAT_HTML = `
     </div>
     <div class="combat-buttons">
       <button class="primary" data-b="cont">Continuer</button>
-      <button class="primary" data-b="atk">Attaquer</button>
-      <button class="primary" data-b="heal">Se soigner</button>
       <button class="primary" data-b="end">Fin du tour</button>
-      <button data-b="pass">Passe</button>
       <button class="primary" data-b="passOk"></button>
       <button data-b="cancel">Annuler</button>
       <button class="primary" data-b="noDef">Encaisser</button>

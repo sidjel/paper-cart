@@ -1631,7 +1631,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot { display: flex; }
 .combat-slot > .card-combat { display: flex; flex-direction: column; }
 .combat-slot > .card-combat > .card-top { align-self: stretch; }
-.combat-slot.empty { width: clamp(76px, 13vw, 124px); align-self: stretch; border: 2px dashed rgb(61 53 42 / 0.35); }
+.combat-slot.empty { width: var(--cc); align-self: stretch; border: 2px dashed rgb(61 53 42 / 0.35); }
 .combat-slot:disabled { cursor: default; }
 .combat-buttons button:disabled { opacity: 0.4; cursor: default; } /* « Attaquer » sans carte d'attaque en main */
 .combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
@@ -1639,8 +1639,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
 .combat-slot:focus-visible { outline: none; }
 .combat-slot:focus-visible .card { outline: 3px solid #5f7a96; outline-offset: 2px; } /* le cadre suit la carte soulevée */
-.card.card-combat { width: clamp(76px, 13vw, 124px); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
-.card-combat .card-img { width: 100%; height: clamp(30px, 11vh, 80px); }
+/* Suite 11 (demande de l'auteur) : toutes les cartes du combat ont la même taille et le même style (ta main, tes cartes
+   jouées, ses cartes d'attaque, tes parades), plus petites qu'avant : rien ne se cache sur téléphone. */
+.combat { --cc: clamp(62px, 8.4vw, 100px); --ci: clamp(22px, 7.5vh, 54px); }
+.card.card-combat { width: var(--cc); min-height: calc(var(--ci) + 124px * var(--ts, 1)); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
+.card-combat .card-img { width: 100%; height: var(--ci); }
 .card-combat .card-name { font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
 .card-combat .card-stage-label { display: none; }
 .card.stage-outil { --stage: #8a8f99; }
@@ -1648,9 +1651,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .card-combat.kind-armure .card-power { background: #5f7a96; }
 .card-combat.kind-lancer .card-power { background: #8a5a2b; }
 .card-combat.picked { outline: 3px solid #c0503f; outline-offset: 2px; transform: translateY(-6px); }
-.card.card-combat.card-played { width: clamp(60px, 9vw, 92px); }
-.card-played .card-img { height: clamp(22px, 7vh, 54px); }
-.card-played .card-props { display: none; }
+.card-combat.kind-ennemi { background: #f3dcd4; } /* ses cartes d'attaque : même format, en rose */
+.card-combat.kind-ennemi .card-power { background: #c0503f; }
 .combat-pop { position: absolute; right: 0; top: -4px; font-weight: 700; font-size: calc(22px * var(--ts, 1)); opacity: 0; pointer-events: none; }
 .combat-pop.hurt { color: #c0503f; }
 .combat-pop.heal { color: #4f7a4a; }
@@ -1705,7 +1707,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-handcol { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .combat-handcol .combat-hand { padding-top: 12px; } /* la carte choisie se soulève sans mordre sur la phrase du dessus */
 .combat-slot.sel:focus-visible .card { outline-color: #e9c24a; } /* un seul cadre : le jaune de la carte décrite */
-.combat-info { min-height: 3.7em; max-width: calc(4 * clamp(76px, 13vw, 124px) + 18px); font-size: calc(12px * var(--ts, 1)); line-height: 1.22; text-align: left; }
+.combat-info { min-height: 3.7em; max-width: calc(5 * var(--cc) + 24px); font-size: calc(12px * var(--ts, 1)); line-height: 1.22; text-align: left; }
 .combat-info-kind { font-style: italic; }
 .combat-info-why.no { color: #a0402f; font-weight: 700; }
 .combat.calm .combat-turn { animation: none; }
@@ -1739,10 +1741,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-rail-item > .card { flex: 1; } /* même hauteur, quel que soit le nombre de lignes du nom */
 .combat-rail-label { order: 1; font-weight: 700; font-size: calc(12px * var(--ts, 1)); }
 .card.card-combat.next { opacity: 0.75; outline: 3px dashed #5f7a96; outline-offset: 2px; }
-.combat-foecard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: clamp(60px, 9vw, 92px); align-self: stretch; min-height: 72px; padding: 4px; border: 3px solid var(--ink); border-radius: 10px; background: #f3dcd4; text-align: center; }
-.combat-foecard-hit { font-weight: 700; font-size: calc(12px * var(--ts, 1)); }
-.combat-foecard-power { display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 50%; background: #c0503f; color: #fff8ec; font-size: calc(22px * var(--ts, 1)); }
-.combat-foecard-sum { font-weight: 700; font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
 .combat-bilan { position: absolute; left: calc(50% + 90px); top: 50%; z-index: 2; min-width: min(260px, calc(50% - 100px)); max-width: calc(50% - 100px); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 rgb(61 53 42 / 0.25); transform: translateY(-50%); } /* à droite de la Cliente : ni sur elle, ni sur les cartes du haut */
 .combat-bilan.side-enemy { background: #f3dcd4; }
 .combat-bilan-title { margin: 0; font-weight: 800; font-size: calc(15px * var(--ts, 1)); text-transform: uppercase; }
@@ -1763,13 +1761,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-height: 520px) {
   .combat-rail { flex-direction: row; gap: 8px; }
   .combat-rail-cards { padding-top: 10px; gap: 4px; }
-  .combat-rail .card.card-combat.card-played, .combat-rail .combat-foecard { width: 64px; }
-  .combat-rail .card-played .card-img { height: 20px; }
-  .combat-rail .card-played .card-name { font-size: calc(10px * var(--ts, 1)); }
   .combat-rail .card.card-combat.striking { transform: translateY(-6px) scale(1.05); }
-  .combat-foecard { min-height: 0; gap: 2px; }
-  .combat-foecard-power { min-width: 30px; height: 30px; font-size: calc(17px * var(--ts, 1)); }
-  .combat-foecard-hit, .combat-foecard-sum, .combat-rail-label { font-size: calc(10px * var(--ts, 1)); }
+  .combat-rail-label { font-size: calc(10px * var(--ts, 1)); }
   .combat-count, .combat-cardname { font-size: calc(12px * var(--ts, 1)); }
 }
 /* La phrase du milieu redit le bilan : cachée pendant qu'il s'affiche (elle dépassait dessous). */
@@ -1785,15 +1778,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
    « Réduire les animations » (le jeu ou Windows) : les bulles restent immobiles, le chiffre apparaît et s'efface sans bouger. */
 .combat-bubbles { position: absolute; inset: 0; pointer-events: none; } /* sur les côtés : jamais devant son visage */
 .combat-foe:not(.poisoned) .combat-bubbles { display: none; }
-.combat-bubbles i { position: absolute; bottom: 18%; width: 16px; height: 16px; border: 2px solid #3f6a2a; border-radius: 50%; background: rgb(143 191 90 / 0.75); opacity: 0; animation: combat-bubble 2.4s ease-in infinite; }
-.combat-bubbles i:nth-child(1) { left: 2%; animation-delay: 0s; }
-.combat-bubbles i:nth-child(2) { left: 80%; animation-delay: 0.35s; width: 12px; height: 12px; }
-.combat-bubbles i:nth-child(3) { left: 12%; animation-delay: 0.7s; width: 21px; height: 21px; }
-.combat-bubbles i:nth-child(4) { left: 92%; animation-delay: 1.05s; }
-.combat-bubbles i:nth-child(5) { left: 22%; animation-delay: 1.4s; width: 11px; height: 11px; }
-.combat-bubbles i:nth-child(6) { left: -6%; animation-delay: 1.75s; width: 14px; height: 14px; }
-.combat-bubbles i:nth-child(7) { left: 74%; animation-delay: 2.1s; width: 18px; height: 18px; }
-@keyframes combat-bubble { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; } 80% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-70px) scale(1.1); } }
+.combat-bubbles i { position: absolute; bottom: 18%; width: 16px; height: 16px; border: 2px solid #3f6a2a; border-radius: 50%; background: rgb(143 191 90 / 0.75); opacity: 0; animation: combat-bubble 3.6s ease-in-out infinite; }
+.combat-bubbles i:nth-child(1) { left: 4%; animation-delay: 0s; width: 12px; height: 12px; }
+.combat-bubbles i:nth-child(2) { left: 82%; animation-delay: 1.2s; width: 20px; height: 20px; }
+.combat-bubbles i:nth-child(3) { left: 14%; animation-delay: 2.4s; width: 15px; height: 15px; }
+@keyframes combat-bubble { 0% { opacity: 0; transform: translateY(0) scale(0.8); } 20% { opacity: 0.85; } 80% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(-34px) scale(1); } } /* légèrement animées (suite 11) */
 .combat-poisonpop { position: absolute; left: 100%; top: 42%; margin-left: 6px; white-space: nowrap; font-weight: 800; font-size: calc(26px * var(--ts, 1)); color: #3f6a2a; opacity: 0; pointer-events: none; transform-origin: left center; }
 .combat-poisonpop.run-0 { animation: combat-poisonpop-0 2.6s ease-out; }
 .combat-poisonpop.run-1 { animation: combat-poisonpop-1 2.6s ease-out; }
@@ -1819,3 +1808,51 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-buttons .combat-cursor, .combat-histbtn .combat-cursor { left: -22px; top: calc(50% - 12px); }
 .combat.keys .combat-buttons button:focus .combat-cursor, .combat.keys .combat-histbtn:focus .combat-cursor { opacity: 1; animation: combat-cursor 0.8s ease-in-out infinite alternate; }
 .combat.calm .combat-buttons .combat-cursor, .combat.calm .combat-histbtn .combat-cursor { animation: none; }
+
+/* Suite 11 (demandes de l'auteur) : des encoches en haut à gauche, une par carte permise dans le combo, où se posent les
+   cartes jouées (les tiennes, ses cartes d'attaque, ta parade posée sur la carte qu'elle pare) ; le choix « Attaquer /
+   Se soigner / Passe » juste au-dessus de ta main, les cartes un peu grisées tant qu'il n'est pas fait. */
+.combat-rail-item { position: relative; }
+.combat-rail-item.empty > .card { border-style: dashed; background: transparent; box-shadow: none; opacity: 0.45; }
+.combat-rail-item.empty > .card > * { visibility: hidden; }
+.combat-rail-item.empty > .combat-rail-label { opacity: 0.5; }
+.combat-rail-item > .card-guard { position: absolute; left: 44%; top: 34%; z-index: 1; min-height: 0; transform: rotate(5deg); }
+/* Au tour de la Cliente : encoches écartées d'avance (une parade posée ne les fait plus glisser) et légende au-dessus
+   de la carte (la parade posée dessus ne la cache plus). */
+.combat-rail.foe-turn .combat-rail-cards { gap: calc(var(--cc) * 0.44 + 6px); }
+.combat-rail.foe-turn .combat-rail-label { order: -1; margin-bottom: 8px; } /* la carte qui frappe se soulève : la légende reste au-dessus */
+.card.card-combat.aim { outline: 3px dashed #5f7a96; outline-offset: 2px; } /* le coup qui attend ta parade : net, entouré */
+.card-combat .card-props span { white-space: nowrap; }
+.combat-choice { display: flex; justify-content: center; gap: 6px; min-height: 44px; }
+.combat-choice button { min-height: 44px; min-width: 110px; position: relative; }
+.combat-choice button:disabled { opacity: 0.4; cursor: default; }
+.combat-choice .combat-cursor { left: -22px; top: calc(50% - 12px); }
+.combat.keys .combat-choice button:focus .combat-cursor { opacity: 1; animation: combat-cursor 0.8s ease-in-out infinite alternate; }
+.combat.calm .combat-choice .combat-cursor { animation: none; }
+.combat.choosing .combat-slot:not(.off) .card { opacity: 0.6; }
+@media (max-height: 520px) {
+  .combat { --cc: clamp(58px, 8vw, 86px); --ci: clamp(16px, 6vh, 34px); }
+}
+@media (max-height: 520px) {
+  /* Téléphone couché (suite 11) : la Cliente et ses phrases côte à côte, à droite des encoches, pour laisser la place
+     à la rangée « Attaquer / Se soigner / Passe » au-dessus de la main (la consigne passait dessous). */
+  .combat-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 14px; row-gap: 2px; padding-left: calc(3.5 * var(--cc) + 24px); }
+  .combat-arena { grid-row: 1 / span 2; margin: 0; }
+  .combat-log, .combat-prompt { padding-left: 0; text-align: left; align-self: end; }
+  .combat-prompt { align-self: start; }
+  .combat-rail { flex-direction: column; gap: 2px; }
+  .combat-rail-head { flex-direction: row; align-items: center; gap: 6px; }
+  .combat-rail-cards { padding-top: 4px; }
+  .combat-mid { padding-left: calc(4 * var(--cc) + 24px); }
+  .combat-poisonpop { left: 0; top: 100%; margin: 2px 0 0; font-size: calc(20px * var(--ts, 1)); } /* sous la Cliente : la phrase est à sa droite */
+  .card-combat .card-props span { padding: 1px 4px; font-size: calc(10px * var(--ts, 1)); }
+  /* Encoches moins écartées (elles touchaient la main quand « Encaisser » la pousse à gauche), parade plus serrée. */
+  .combat-rail.foe-turn .combat-rail-cards { gap: calc(var(--cc) * 0.34 + 8px); }
+  .combat-rail-item > .card-guard { left: 30%; }
+  .combat-rail.foe-turn .combat-rail-label { margin-bottom: 12px; }
+  .combat-bilan { top: 0; transform: none; padding: 3px 10px; } /* sous le cadre des PV de la Cliente, plus dessus ; serré : il ne descend plus sur la main */
+  .combat-bilan-title { font-size: calc(12px * var(--ts, 1)); }
+  .combat-bilan-row { font-size: calc(11px * var(--ts, 1)); line-height: 1.2; }
+  .combat-bilan-total { margin-top: 2px; padding-top: 1px; font-size: calc(14px * var(--ts, 1)); }
+  .combat-choice { margin-top: 6px; } /* le pied de la Cliente ne touche plus le cadre de « Attaquer » */
+}

@@ -1,24 +1,25 @@
 // Le centre de l'écran de combat, comme dans Baten Kaitos 1 (choix 3ABCD, 4A et 5A de l'auteur, séance 120) :
-// - en haut à gauche, les cartes du combo en cours (celle qui agit soulevée, son nom dans un bandeau, celle déjà
-//   choisie pour la suite marquée « Suivante ») et le compteur « 2 coups · limite 3 » ;
-// - au tour de l'adversaire, à cette place : sa carte d'attaque (coup en cours, force) et tes Armures posées à
-//   côté (« Paré 1 », « Paré 2 ») ;
+// - en haut à gauche, des encoches (une par carte permise dans le combo, demande de l'auteur à la suite 11) où se
+//   posent les cartes jouées : à ton tour, tes cartes (celle qui agit soulevée, son nom dans un bandeau, celle déjà
+//   choisie pour la suite marquée « Suivante ») ; au tour de l'adversaire, ses cartes d'attaque (une par coup, au
+//   même format que les tiennes ; force « ? » jusqu'au coup), et ta parade posée sur la carte qu'elle pare ;
 // - le bilan de fin de tour, des deux côtés ; la pile du panier avec son nombre de cartes (en bas à droite).
 // Préparé une fois au chargement, rempli ensuite (rien n'est créé en jeu, un contenu inchangé n'est pas réécrit).
 
 import { cardShell, fillCard } from './cards.js';
 import { KIND } from './combatInfo.js';
 
-const MAX_RAIL = 5; // cartes en haut à gauche au plus (combo de 4 cartes, ou 5 coups parés)
+const MAX_RAIL = 4; // encoches au plus (réglage « cartes jouées par tour » : 4 au plus ; ses coups : 3 au plus)
 const MAX_ROWS = 5; // lignes du bilan au plus
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !' };
+const BLANK = { uid: 'vide', name: '', kind: 'vide', value: '', stage: 'frais', product: null }; // encoche vide
 
 // Remplit une carte du combat (main, combo, parade).
 // guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
 export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
-    const props = [KIND[card.kind]];
+    const props = [KIND[card.kind] ?? ''];
     // Le 2e usage d'une carte double vient juste après sa sorte (il clignote quand c'est lui qui sert) :
     if (card.kind === 'arme' && guard(card) > 0) props.push(`Pare ${guard(card)}`);
     if (card.heal) props.push(`Soin ${card.heal}`);
@@ -29,11 +30,12 @@ export function makeFill(imageUrl, guard) {
   };
 }
 
-// Carte à deux usages (une Arme qui pare, la Bière qui se boit) : l'usage possible maintenant clignote doucement
-// (choix de l'auteur, séance 120, suite 10). guard : ce qu'elle pare.
+// Carte à deux usages (une Arme qui pare, la Bière qui se boit, la Boîte de Céréales qui se mange) : l'usage possible
+// maintenant clignote doucement (choix de l'auteur, séance 120, suite 10). guard : ce qu'elle pare.
 export function faceOf(c, k, guard) {
   if (!((k.kind === 'arme' && guard > 0) || k.heal > 0)) return '';
-  return c.phase === 'defend' || (c.mode === 'soin' && k.kind !== 'soin') ? ' glow-alt' : ' glow-main';
+  const alt = c.phase === 'defend' ? k.kind === 'arme' : c.mode === 'soin' && k.kind !== 'soin'; // l'Armure pare avec sa 1re inscription
+  return alt ? ' glow-alt' : ' glow-main';
 }
 
 const setText = (el, v) => {
@@ -44,11 +46,7 @@ const setText = (el, v) => {
 export function createCombatStage(mid, side, fill) {
   const rail = document.createElement('div');
   rail.className = 'combat-rail';
-  rail.innerHTML = `
-    <div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div>
-    <div class="combat-rail-cards">
-      <div class="combat-foecard"><span class="combat-foecard-hit"></span><b class="combat-foecard-power"></b><span class="combat-foecard-sum"></span></div>
-    </div>`;
+  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-rail-cards"></div>';
   const cardsEl = rail.querySelector('.combat-rail-cards');
   const items = [];
   for (let i = 0; i < MAX_RAIL; i++) {
@@ -57,11 +55,11 @@ export function createCombatStage(mid, side, fill) {
     const label = document.createElement('span');
     label.className = 'combat-rail-label';
     const card = cardShell();
-    wrap.append(label, card);
+    const guard = cardShell(); // ta parade, posée sur sa carte d'attaque
+    wrap.append(label, card, guard);
     cardsEl.appendChild(wrap);
-    items.push({ wrap, label, card, key: '' });
+    items.push({ wrap, label, card, guard, key: '', gkey: '' });
   }
-  const foeEl = { el: rail.querySelector('.combat-foecard'), hit: rail.querySelector('.combat-foecard-hit'), power: rail.querySelector('.combat-foecard-power'), sum: rail.querySelector('.combat-foecard-sum') };
   const count = rail.querySelector('.combat-count');
   const name = rail.querySelector('.combat-cardname');
 
@@ -81,17 +79,26 @@ export function createCombatStage(mid, side, fill) {
   mid.appendChild(bilan);
   side.appendChild(pile);
 
-  // list : [{ card, label, state : 'done' | 'striking' | 'next' }]
-  function showCards(list) {
+  // n encoches ; list : [{ card, label, state : 'done' | 'striking' | 'next', guard, foe }] (au-delà : encoches vides).
+  function showSlots(n, list) {
     items.forEach((it, i) => {
+      it.wrap.hidden = i >= n;
+      if (i >= n) return;
       const x = list[i];
-      it.wrap.hidden = !x;
-      if (!x) return;
-      setText(it.label, x.label);
-      const key = `${x.card.uid}|${x.card.name}|${x.state}`;
-      if (key === it.key) return;
-      it.key = key;
-      fill(it.card, x.card, ` card-played${x.state === 'striking' ? ' striking' : x.state === 'next' ? ' next' : ''}`);
+      it.wrap.classList.toggle('empty', !x);
+      setText(it.label, x ? x.label : String(i + 1));
+      const card = x ? x.card : BLANK;
+      const key = x ? `${card.uid}|${card.name}|${card.value}|${x.state}` : 'vide';
+      if (key !== it.key) {
+        it.key = key;
+        fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}`);
+      }
+      it.guard.hidden = !x?.guard;
+      if (x?.guard && it.gkey !== x.guard.uid) {
+        it.gkey = x.guard.uid;
+        fill(it.guard, x.guard, ' card-played card-guard');
+      }
+      if (!x?.guard) it.gkey = '';
     });
   }
 
@@ -101,8 +108,9 @@ export function createCombatStage(mid, side, fill) {
   let open = false; // le combo montré est celui en cours (sinon la prochaine carte en commence un autre)
   let sort = 'attaque';
   let strike = -1; // carte du combo en train d'agir (soulevée), -1 : aucune
-  const foe = { move: '', hit: 0, of: 0, power: '?', sum: '' }; // sa carte d'attaque
-  let guards = []; // tes Armures posées ce tour : { card, index }
+  const foe = { move: '', hit: 0, of: 0 }; // son attaque : nom, dernier coup montré, nombre de coups
+  let blows = []; // ses coups déjà montrés : { strength, parried, amount, card }
+  let foeText = '';
   let shownBilan = null;
 
   function event(e) {
@@ -117,63 +125,55 @@ export function createCombatStage(mid, side, fill) {
       mode = 'hero';
       combo.push(e.card);
       strike = combo.length - 1;
-    } else if (e.type === 'degats' || e.type === 'soin') strike = combo.indexOf(e.card);
+    } else if (e.type === 'degats' || e.type === 'soin' || e.type === 'rate') strike = combo.indexOf(e.card);
     else if (e.type === 'bilan') {
       if (e.side === 'hero') open = false;
       shownBilan = e;
     } else if (e.type === 'attaque') {
       mode = 'enemy';
-      guards = [];
-      Object.assign(foe, { move: e.name, hit: 0, of: e.hits, power: '?', sum: '' });
+      blows = [];
+      Object.assign(foe, { move: e.name, hit: 0, of: e.hits });
     } else if (e.type === 'coup') {
-      if (e.card) guards.push({ card: e.card, index: e.index });
-      Object.assign(foe, { hit: e.index, power: String(e.strength), sum: `${e.strength} − ${e.parried} = ${e.amount}\u00a0PV perdus` });
+      blows[e.index] = { strength: e.strength, parried: e.parried, amount: e.amount, card: e.card };
+      foe.hit = e.index;
     }
   }
 
   // b : des événements défilent encore ; queue : ceux pas encore montrés (les cartes déjà choisies : « Suivante »).
   function render(c, b, queue) {
     showBilan(shownBilan);
-    if (mode === 'enemy') {
-      const waiting = c.phase === 'defend' && !b; // le coup suivant attend ta parade : force cachée
-      const last = guards.length - 1;
-      return showEnemy({
-        move: foe.move,
-        hit: (waiting ? c.hit : foe.hit) + 1,
-        of: foe.of,
-        power: waiting ? '?' : foe.power,
-        sum: waiting ? 'Force cachée jusqu’au coup.' : foe.sum,
-        list: guards.map((g, i) => ({ card: g.card, label: `Paré ${g.index + 1}`, state: i === last && b && foe.hit === g.index ? 'striking' : 'done' })),
-      });
-    }
+    if (mode === 'enemy') return showEnemy(c, b);
+    foeText = '';
     if (!open && c.mode) sort = c.mode; // sorte choisie, aucune carte encore jouée : « 0 soin · limite 3 »
     const word = sort === 'soin' ? 'Soin' : 'Coup';
     const list = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
     for (const e of queue) if (e.type === 'joue' && list.length < c.perTurn) list.push({ card: e.card, label: 'Suivante', state: 'next' });
     const now = strike >= 0 && b ? combo[strike] : null;
-    showHero({ list, n: combo.length, limit: c.perTurn, title: now ? now.name : '' });
+    rail.classList.remove('foe-turn');
+    setText(count, `${plural(combo.length, sort === 'soin' ? 'soin' : 'coup')} · limite ${c.perTurn}`);
+    setText(name, now ? now.name : '');
+    name.hidden = !now;
+    showSlots(c.perTurn, list);
   }
 
-  // Ton combo : les cartes, le compteur (« 2 coups · limite 3 ») et le nom de la carte qui agit.
-  function showHero({ list, n, limit, title }) {
-    rail.classList.remove('foe-turn');
-    foeEl.el.hidden = true;
-    setText(count, `${plural(n, sort === 'soin' ? 'soin' : 'coup')} · limite ${limit}`);
-    setText(name, title);
-    name.hidden = !title;
-    showCards(list);
-  }
-  // Son attaque : sa carte (coup en cours, force, calcul) puis tes Armures (« Paré 1 »…).
-  function showEnemy({ move, hit, of, power, sum, list }) {
+  // Son attaque : une carte par coup (force cachée jusqu'au coup), ta parade posée dessus, ce que tu perds dessous.
+  function showEnemy(c, b) {
+    const waiting = c.phase === 'defend' && !b; // le coup suivant attend ta parade
+    const cur = waiting ? c.hit : foe.hit;
+    const list = [];
+    for (let i = 0; i < foe.of; i++) {
+      const x = blows[i];
+      const card = { uid: `foe${i}`, name: foe.move, kind: 'ennemi', value: x ? String(x.strength) : '?', stage: 'outil', product: null };
+      const label = x ? (x.amount ? `−${x.amount} PV` : 'Paré !') : i === cur && waiting ? 'À parer' : `Coup ${i + 1}`;
+      list.push({ card, label, foe: true, guard: x?.card ?? null, state: x && i === foe.hit && b ? 'striking' : !x && i === cur && waiting ? 'aim' : 'done' });
+    }
     rail.classList.add('foe-turn');
-    foeEl.el.hidden = false;
-    setText(count, `${plural(list.length, 'parade')} · ${plural(of, 'coup')}`);
-    setText(name, move);
-    name.hidden = !move;
-    setText(foeEl.hit, `Coup ${hit} sur ${of}`);
-    setText(foeEl.power, power);
-    setText(foeEl.sum, sum);
-    showCards(list);
+    setText(count, `${plural(blows.filter((x) => x?.card).length, 'parade')} · ${plural(foe.of, 'coup')}`);
+    setText(name, foe.move);
+    name.hidden = !foe.move;
+    showSlots(Math.max(c.perTurn, foe.of), list);
+    const x = blows[cur];
+    foeText = `${foe.move} | Coup ${cur + 1} sur ${foe.of} | ${waiting || !x ? '?' : x.strength} | ${waiting || !x ? 'Force cachée jusqu’au coup.' : `${x.strength} − ${x.parried} = ${x.amount} PV perdus`}`;
   }
 
   let lastBilan = null;
@@ -217,7 +217,7 @@ export function createCombatStage(mid, side, fill) {
       mode = 'hero';
       combo = [];
       open = false;
-      guards = [];
+      blows = [];
       strike = -1;
       shownBilan = null;
     },
@@ -230,11 +230,17 @@ export function createCombatStage(mid, side, fill) {
       setText(pileN, String(n));
       pile.setAttribute('aria-label', `Panier : ${plural(n, 'carte')}`);
     },
+    // Sa carte d'attaque en cours : « nom | Coup 1 sur 2 | force | calcul » (vide à ton tour).
     get foeText() {
-      return foeEl.el.hidden ? '' : `${name.textContent} | ${foeEl.hit.textContent} | ${foeEl.power.textContent} | ${foeEl.sum.textContent}`;
+      return foeText;
     },
     get railText() {
-      return `${count.textContent} | ${name.textContent} | ${items.filter((it) => !it.wrap.hidden).map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}`).join(', ')}`;
+      const shown = items.filter((it) => !it.wrap.hidden && !it.wrap.classList.contains('empty'));
+      const guard = (it) => (it.guard.hidden ? '' : ` + ${it.guard.querySelector('.card-name').textContent}`);
+      return `${count.textContent} | ${name.textContent} | ${shown.map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}${guard(it)}`).join(', ')}`;
+    },
+    get slots() {
+      return items.filter((it) => !it.wrap.hidden).length;
     },
   };
 }

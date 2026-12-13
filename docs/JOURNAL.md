@@ -19,6 +19,26 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 11 (Claude) — 13/12/2026 — Encoches en haut à gauche, une seule taille de carte, le choix au-dessus de la main
+
+**Choix et demandes de l'auteur** : **1A** fusions hors combat, dans « Préparer le panier » ; **2A** Scotch et Colle consommés ; **3B** les couteaux attendent « Préparer le panier » ; **4A** la bombe au shampoing fait rater les coups suivants de la Cliente ; **5** cartes du joueur et de l'adversaire de même taille et même style, plus petites ; **6** sur téléphone, les cartes cachaient la consigne ; **8** « Attaquer / Se soigner / Passe » juste au-dessus des cartes, cartes un peu grisées pendant ce choix ; **9** 3 bulles de poison de tailles différentes, légèrement animées ; **10** historique plus clair ; **11** Boîte de Céréales Armure 5 ou Soin 5, Lait seul Soin 10, Lait + Céréales = Bol de Céréales Soin 35 ; **12** règle : une fusion vaut toujours plus que ses deux cartes séparées ; **14** cartes jouées dans 3 encoches en haut à gauche, comme Baten Kaitos. Questions ouvertes : **7** (comment voir de qui c'est le tour) et **13** (la Flaque en Armure).
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Encoches** : en haut à gauche, autant d'encoches en pointillé que de cartes permises (3). Tes cartes s'y posent ; au tour de la Cliente, chacun de ses coups devient une **carte au même format** (rose, rond rouge, « ? » jusqu'au coup, « À parer » sous celle qui attend), et ta parade se pose **de biais sur la carte qu'elle pare** ; sous chaque carte : « −53 PV » ou « Paré ! ». L'ancienne case rose à part est retirée.
+- **Une seule taille de carte** (main et encoches), plus petite qu'avant.
+- **« Attaquer / Se soigner / Passe »** juste au-dessus de ta main ; pendant ce choix, tes cartes sont un peu grisées, mais on peut toujours les toucher pour lire leur description.
+- **Téléphone** : la Cliente et ses phrases sont côte à côte, à droite des encoches ; plus rien ne passe sous les cartes ni sous les boutons (vérifié par un test qui mesure les cadres).
+- **Poison** : 3 bulles de tailles différentes, qui montent doucement.
+- **Historique** : « TOUR 2 · CLIENTE PRESSÉE », puis une ligne par carte ou par coup (« Coup 1 : 60, paré 7 par Louche → −53 PV, toi 97 PV »), et un total ; plus la main ni les pioches.
+- **Cartes** : Boîte de Céréales Fluo Armure 5, ou mangée (« Se soigner ») +5 PV ; Lait Entier Soin 10. **Cliente à 270 PV** [TEMP] pour garder 80 % de victoires au simulateur (300 donnait 70 %).
+- Règles notées dans `docs/COMBAT_PROPOSITION.md` : fusions ✅, Bol de Céréales, règle « une fusion vaut toujours plus », et son contrôle sur les recettes déjà écrites (4 à trancher : Plante Mutante, Banane Givrée, Steak Grillé, recettes ratées).
+
+**Ce qui a été vérifié, et comment** :
+- Tests : logique 426 ✔ (+ Knip ; nouveau test Céréales et Lait ; historique : « rien perdu » au lieu de « −0 PV ») ; construction ✔ ; `combat.spec.js` PC et téléphone ✔ (3 encoches ; la consigne, les encoches, la rangée de choix et la main ne se recouvrent pas ; la Louche posée sur la carte « Coup de cabas ») ; titre et autodiag ✔.
+- Preuve avant/après (téléphone 914×411) : avant, la consigne commençait 4 px sous le haut de la rangée « Attaquer » (mesure des cadres) ; après, plus aucun recouvrement (test ci-dessus).
+- QA visuelle : lot `20261213090344-style-css` (inspecteur indépendant). 1re passe KO : sur téléphone « −10 poison » écrit sur la phrase, « Poison 10 » sur deux lignes ; la parade cachait la légende du coup ; cartes de hauteurs différentes ; encoches qui glissaient quand une parade se posait ; coup « À parer » délavé. 2e passe : tout corrigé ; restaient sur téléphone des contacts (encoche 3 contre la main, bilan sur le cadre des PV, pied de la Cliente contre « Attaquer »). 3e passe : corrigés ; restaient le bilan à 3 lignes qui mordait la main et deux parades qui frôlaient le coup suivant → bilan resserré, encoches un peu plus écartées, vérifié à l’œil par moi sur les captures téléphone (pas de 4e passe de l’inspecteur). Remarque : une fois sur cinq séries, un test du combat a échoué sur une attente de texte (non reproduit en 3 × 15 essais).
+- Pas vérifié ici : un vrai téléphone, une vraie manette.
+
 ## Séance 120, suite 10 (Claude) — 13/12/2026 — D'abord attaquer ou se soigner, la Bière qui se boit, l'usage possible qui clignote
 
 **Choix et demandes de l'auteur** : la Baguette Fraîche soigne 15, la Dure 5 (ou des recettes), la Rassise est inutilisable ; des couteaux (suisse, de boucher) ; des fusions d'armes et de pièges (notées pour B4) ; sur une carte à deux usages, l'inscription de l'usage possible maintenant clignote ; **1** : au début de son tour, le joueur choisit « Attaquer » ou « Se soigner », puis seulement les cartes de cette sorte ; **2A** : Bière bue, 50 % de chance que chacune des 2 attaques suivantes rate, en le disant (« à cause de l'alcool ») avec un effet d'ivresse ; **3A** : un Lancer ne sert qu'à son tour ; **4** : les cartes hors combat existent déjà (les objets, comme le rouleau de papier toilette).

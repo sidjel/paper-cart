@@ -285,7 +285,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Après une action du joueur : les nouveaux événements entrent dans la file, puis on redessine.
   function refresh() {
     const events = takeEvents(c);
-    log.add(events, c);
+    log.add(events);
     queue.push(...events);
     if (!wait) next();
     render();
@@ -345,6 +345,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const pick = hero && choosing();
     if (pick && !wasChoosing) moveOn = true; // nouveau tour : la sélection va sur « Attaquer »
     wasChoosing = pick;
+    box.classList.toggle('choosing', pick); // les cartes un peu grisées tant que la sorte n'est pas choisie
     btn.atk.hidden = btn.heal.hidden = btn.pass.hidden = !pick;
     btn.atk.disabled = !canChoose(c, 'attaque');
     btn.heal.disabled = !canChoose(c, 'soin');
@@ -584,6 +585,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         historyOpen: history.isOpen,
         foe: stage.foeText, // sa carte d'attaque : « nom | Coup 1 sur 2 | force | calcul »
         rail: stage.railText, // en haut à gauche : compteur, bandeau, cartes
+        slots: stage.slots, // encoches en haut à gauche
         bilan: stage.bilanText,
         keys,
         turn, // ce que montre la bannière : 'hero', 'enemy', 'won', 'lost'

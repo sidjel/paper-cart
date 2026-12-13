@@ -64,8 +64,8 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   await page.locator('.combat [data-b="hist"]').click();
   const h = await info(page);
   expect(h.historyOpen).toBe(true);
-  expect(h.history).toContain('— Tour 1 : toi —');
-  expect(h.history).toMatch(/Coup 1\/\d : force \d+/);
+  expect(h.history).toContain('TOUR 1 · TOI');
+  expect(h.history).toMatch(/Coup 1 : \d+, (paré|encaissé)/);
   expect(h.history).toMatch(/Victoire|Défaite/);
   await expect(page.locator('.combat-history [data-h="copy"]')).toBeFocused();
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-historique.png` });
@@ -225,6 +225,12 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const sort = ['attaque', 'soin'].find((x) => kinds.filter((k) => k === x).length >= 2);
   test.skip(!sort, 'main sans deux cartes de la même sorte (tirage)');
   const [a, b] = kinds.map((k, i) => (k === sort ? i : -1)).filter((i) => i >= 0);
+  // Suite 11 : la rangée « Attaquer / Se soigner / Passe » au-dessus de la main ne recouvre ni la consigne ni les encoches
+  // (sur téléphone, les cartes cachaient la consigne).
+  const boxes = await page.evaluate(() => ['.combat-prompt', '.combat-rail', '.combat-choice', '.combat-hand'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  const apart = (p, q) => p.right <= q.left || q.right <= p.left || p.bottom <= q.top || q.bottom <= p.top;
+  for (const [i, j] of [[0, 2], [0, 3], [1, 2], [1, 3]]) expect(apart(boxes[i], boxes[j]), `${i} et ${j} se recouvrent`).toBe(true);
+  expect((await info(page)).slots, '3 encoches en haut à gauche').toBe(3);
   await page.locator(`.combat [data-b="${sort === 'soin' ? 'heal' : 'atk'}"]`).click();
   await page.locator(`.combat-slot[data-slot="${a}"]`).click();
   const one = await info(page);
@@ -334,7 +340,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   }
   await press(slot(1));
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
-  await expect(page.locator('.combat-rail')).toContainText('Louche');
+  expect((await info(page)).rail, 'la Louche posée sur sa carte d’attaque').toMatch(/Coup de cabas \+ Louche/);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-parade-arme.png` });
 });
 

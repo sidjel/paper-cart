@@ -351,3 +351,19 @@ describe('baguettes (choix de l’auteur, séance 120, suite 10)', () => {
     expect([k.kind, k.value, k.heal, k.drunk]).toEqual(['lancer', 35, 15, 2]);
   });
 });
+
+describe('Boîte de Céréales et Lait (demande de l’auteur, séance 120, suite 11)', () => {
+  it('la Boîte de Céréales protège de 5 ou se mange (+5 PV) ; le Lait seul soigne 10', () => {
+    const f = data.families;
+    expect([f.cereales.stages.frais.kind, f.cereales.stages.frais.value, f.cereales.stages.frais.heal]).toEqual(['armure', 5, 5]);
+    expect([f.lait.stages.frais.kind, f.lait.stages.frais.value]).toEqual(['soin', 10]);
+    const boite = card(1, 'armure', 5, { heal: 5 });
+    expect(sortsOf(boite)).toEqual(['soin']);
+    const c = fixed({ hand: [boite, card(2, 'arme', 10)], askMode: true });
+    c.hero.hp = 50;
+    chooseMode(c, 'soin');
+    expect(canPlay(c, 0)).toBe(true);
+    play(c, 0);
+    expect(c.hero.hp).toBe(55);
+  });
+});
