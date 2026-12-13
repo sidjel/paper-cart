@@ -178,6 +178,7 @@ const combatUi = createCombatUi(uiEl, {
   onExit: () => sm.go('play'),
   sound: (name) => audio.play(name),
   pace: () => config.combat.pace,
+  turnIntro: () => config.combat.turnIntro,
   reduceMotion: () => config.display.reduceMotion,
 });
 function startCombat() {

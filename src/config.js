@@ -116,6 +116,7 @@ export const config = {
   combat: {
     heroHp: 150, // [TEMP] PV du héros au début d'un combat (prototype B)
     pace: 1, // durée d'affichage des effets du combat (× ; plus haut : plus lent, plus lisible)
+    turnIntro: 3, // « À toi ! » en grand au milieu de l'écran, le reste assombri (s ; un appui le passe ; 0 : jamais) — suite 15
     handSize: 4, // cartes en main (panier : classe 2 de Baten Kaitos)
     perTurn: 3, // cartes jouées au plus par tour (panier : classe 2)
     enemyHp: 1, // [TEMP] PV des ennemis (× ceux des données ; Cliente pressée : 250)
@@ -401,6 +402,7 @@ export const TUNABLES = [
   { group: 'Combat', key: 'combat.weaponGuardMax', label: 'Parade d’une Arme (au plus)', min: 0, max: 60, step: 1 },
   { group: 'Combat', key: 'combat.drunkMiss', label: 'Ivresse : chance de rater', min: 0, max: 1, step: 0.05, unit: '×' },
   { group: 'Combat', key: 'combat.pace', label: 'Durée des effets', min: 0.5, max: 2.5, step: 0.1, unit: '×' },
+  { group: 'Combat', key: 'combat.turnIntro', label: '« À toi ! » au milieu (durée)', min: 0, max: 5, step: 0.5, unit: 's' },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
   { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },
   { group: 'Chariot', key: 'chariot.front', label: 'Longueur avant (butée largeur)', min: 0, max: 160, step: 5, unit: 'px' },

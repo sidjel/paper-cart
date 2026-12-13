@@ -19,6 +19,21 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 15 (Claude) — 13/12/2026 — L'interface du combat façon maquette : « À toi ! » au milieu, bulle courte, cadre en haut à gauche
+
+**Demandes de l'auteur après essai** (avec sa maquette façon Baten Kaitos) : bulle de carte courte (une icône et « ATK / DEF / SOIN », un Lancer est une attaque) ; plus de phrase du tour ni de consigne au-dessus de la main ; « À toi ! » en grand au milieu (zoom d'une seconde, 3 s, le reste assombri) ; l'interface prend moins de place et ressemble à la maquette (bandeau du bas jusqu'à mi-hauteur des cartes, cadre seulement en haut à gauche, liseré fin à gauche), plus graphique. (Son point 5 était vide : demandé à l'auteur.)
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **« À toi ! » au milieu** : étiquette jaune inclinée sur un ruban rouge, zoom d'une seconde, 3 s à l'écran, le reste assombri ; un appui (doigt, clic, Entrée, A) le passe sans rien jouer. Réglage ⚙ « « À toi ! » au milieu (durée) » (`combat.turnIntro`, 0 : jamais). « La Cliente attaque ! » reste au-dessus d'elle.
+- **Bulle courte** au-dessus de la carte : icônes [TEMP] (épée, bouclier, cœur, bulles) et « ATK 40 », « DEF 7 », « SOIN 15 », « POISON 10 », un effet en plus (« Bue : ivre », « Mal au ventre », « Inutilisable »), le nom en petit, et pourquoi elle est grisée en une ligne courte.
+- **Phrase du tour et consigne** retirées de l'écran (gardées pour les lecteurs d'écran ; l'Historique garde tout).
+- **Bandeau kraft du bas** jusqu'à mi-hauteur des cartes : bord cranté d'une 2e feuille derrière, ligne crème, ligne piquée. **Cadre des cartes jouées** en haut à gauche, à la taille de son contenu, ligne piquée intérieure et pastille rouge « promo » (chariot) au coin ; **liseré** le long du bord gauche jusqu'au bandeau. **Barres de vie** arrondies avec un reflet ; nom de la Cliente sur un onglet. Main centrée à l'écran.
+- Bug trouvé par les tests avant l'envoi et corrigé : passer les événements au clavier pouvait figer le jeu (une boucle attendait la fin de « À toi ! », qui attend un appui).
+
+**Vérifications** : tests de la logique ✔ (426, Knip compris), construction ✔, combat E2E ✔ (17, dont le nouveau « À toi ! » ; 7 sautés selon le tirage), titre + autodiag ✔ (13). QA visuelle `.qa-visuelle/20261213090344-style-css/combat17` (inspecteur indépendant) : KO, puis corrigé et revu par moi seulement. PV du camp qui ne joue pas presque illisibles (seule sa barre pâlit maintenant) ; « Ivre » raccourcissait ta barre (il passe à gauche de « Toi ») ; boutons collés au bandeau sur PC. Pas corrigés : le cadre du haut s’agrandit pendant la défense (étiquettes au-dessus des encoches), la tête de la Cliente dépasse derrière « À toi ! », petits blancs dans certains mots des cartes (police), Cliente plus petite sur téléphone. Pas vérifié : vrai téléphone, vraie manette.
+
+**Questions posées** : fond du combat (le rayon derrière la Cliente, comme la maquette ?), point 5 du message, chiffre de 1 à 9, coups de la Cliente un par un.
+
 ## Séance 120, suite 14 (Claude) — 13/12/2026 — Panneau de papier au premier plan, bulle de description, bilan au milieu de l'écran
 
 **Demandes de l'auteur après essai** (d'après Baten Kaitos) : carte grisée qui ne se lève pas (sa description reste lisible) ; dernière carte jouée à gauche, les autres poussées à droite ; description dans une bulle au-dessus de la carte ; l'interface (cartes, PV) au premier plan sur un papier d'une autre couleur, la Cliente au second plan ; bilan au milieu de l'écran, le reste grisé ; cartes bloquées pendant « Continuer » et pendant « Attaquer / Se soigner / Passe » ; bouton « Rejouer » des développeurs ; consignes au-dessus des cartes ; bandeau de la Cliente plus petit et centré ; cartes 1/4 plus petites ; encoches plus serrées. Réponses : **2A** une recette ratée fait perdre les 2 cartes contre une carte faible ; « dernier chiffre du prix » jugé illogique (question rouverte) ; ❓ ses 2 coups montrés d'un coup (Lingette).

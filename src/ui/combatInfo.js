@@ -1,34 +1,42 @@
-// Textes de l'écran de combat : la fiche d'une carte (type, stade, natures, effet en clair) et pourquoi une
-// carte est grisée (choix 3A de l'auteur, séance 120). Aucune page web ici.
+// Écran de combat : ce que dit la bulle d'une carte, pourquoi une carte est grisée, et le gabarit de l'écran.
 
 export const KIND = { arme: 'Arme', lancer: 'Lancer', soin: 'Soin', armure: 'Armure', inutile: 'Inutilisable', ennemi: 'Attaque' };
-const STAGE = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri', outil: 'Outil (ne vieillit pas)' };
-const NATURE = {
-  acide: 'Acide', amer: 'Amer', chaud: 'Chaud', contondant: 'Contondant', electrique: 'Électrique', glace: 'Glacé', gras: 'Gras',
-  liquide: 'Liquide', moisi: 'Moisi', propre: 'Propre', sale: 'Salé', sec: 'Sec', sucre: 'Sucré', tranchant: 'Tranchant',
-};
-// Pourquoi une carte est grisée (core/combat.js : whyNot).
+// Pourquoi une carte est grisée (core/combat.js : whyNot) : une ligne courte dans la bulle (suite 15).
 export const WHY = {
-  armure: 'Pas maintenant : une Armure sert seulement au tour de l’adversaire, pour parer ses coups.',
-  defense: 'Pas maintenant : contre ses coups, seules les Armures et les Armes parent.',
-  attaque: 'Pas ce tour : tu as choisi d’attaquer (pas de soin dans le même tour).',
-  soin: 'Pas ce tour : tu as choisi de te soigner (pas d’attaque dans le même tour).',
-  choix: 'Choisis d’abord : « Attaquer » ou « Se soigner ».',
-  inutile: 'Inutilisable : elle ne sert à rien en combat. Fais-la partir avec une Passe.',
+  armure: 'Sert à son tour, pour parer.',
+  defense: 'Pour parer : une Armure ou une Arme.',
+  attaque: 'Pas de soin ce tour-ci.',
+  soin: 'Pas d’attaque ce tour-ci.',
+  choix: 'Choisis d’abord « Attaquer » ou « Se soigner ».',
+  inutile: 'Inutilisable : jette-la avec une Passe.',
   attente: '',
 };
 
-// La fiche d'une carte : { kind : « · Arme · Mûr · Gras », what : ce qu'elle fait } ; guard : ce qu'elle pare.
-export function cardFacts(k, guard) {
-  const natures = k.natures.map((n) => NATURE[n] ?? n).join(', ');
-  let what = '';
-  if (k.kind === 'arme') what = `Attaque : ${k.value} dégâts à l’adversaire.${guard ? ` En urgence, à son tour : pare jusqu’à ${guard} dégâts d’un coup (une Armure pare mieux).` : ' Trop petite pour parer.'}`;
-  else if (k.kind === 'lancer') what = `Attaque (on la lance) : ${k.value} dégâts à l’adversaire${k.poison ? `, puis poison : ${k.poison} dégâts à chacun de ses 3 prochains tours` : ''}.${k.heal ? ` Ou bois-la (« Se soigner ») : +${k.heal} PV, mais tu seras ivre : chacune de tes ${k.drunk} attaques suivantes peut rater sa cible.` : ''}`;
-  else if (k.kind === 'inutile') what = 'Trop abîmée : elle ne se mange pas et ne se lance pas. Elle encombre ta main.';
-  else if (k.kind === 'soin') what = `Soin : te rend ${k.value} PV${k.sick ? `, mais mal au ventre : tu perdras ${k.sick} PV au début de chacun de tes 3 prochains tours` : ''}.`;
-  else what = `Défense : au tour de l’adversaire, pare jusqu’à ${guard} dégâts d’un coup.${k.heal ? ` Ou mange-la (« Se soigner ») : +${k.heal} PV.` : ''}`;
-  return { kind: `· ${KIND[k.kind]} · ${STAGE[k.stage] ?? k.stage}${natures ? ` · ${natures}` : ''}`, what };
+// Ce que montre la bulle d'une carte (comme Baten Kaitos, demande de l'auteur, suite 15) : ses valeurs, sans phrase.
+// atk : attaque (un Lancer est une attaque) ; def : ce qu'elle pare (guard) ; soin ; poison ; note : un effet en plus.
+export function cardStats(k, guard) {
+  const s = { atk: 0, def: 0, soin: 0, poison: 0, note: '' };
+  if (k.kind === 'arme') Object.assign(s, { atk: k.value, def: guard });
+  else if (k.kind === 'lancer') Object.assign(s, { atk: k.value, poison: k.poison ?? 0, soin: k.heal ?? 0, note: k.heal && k.drunk ? 'Bue : ivre' : '' });
+  else if (k.kind === 'soin') Object.assign(s, { soin: k.value, note: k.sick ? 'Mal au ventre' : '' });
+  else if (k.kind === 'armure') Object.assign(s, { def: guard, soin: k.heal ?? 0 });
+  else if (k.kind === 'inutile') s.note = 'Inutilisable';
+  return s;
 }
+
+// Petites icônes de la bulle ([TEMP] papier découpé, en attendant les dessins de l'auteur).
+const ICON = {
+  atk: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 1.4 6.2 9.8 4.4 8 12.8-.4z" transform="translate(0 1.4)" fill="#fff8ec" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.8 8.6l4.6 4.6M1.4 14.6l3-3" stroke="#3d352a" stroke-width="2" stroke-linecap="round"/></svg>',
+  def: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2.2v4.6c0 3.6-2.6 5.8-6 7.2-3.4-1.4-6-3.6-6-7.2V3.2z" fill="#5f7a96" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  soin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5S1.2 10.2 1.2 5.6A3.4 3.4 0 0 1 8 4.2a3.4 3.4 0 0 1 6.8 1.4c0 4.6-6.8 8.9-6.8 8.9z" fill="#6f9a5e" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  poison: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="9.5" r="4.5" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/><circle cx="12" cy="4.5" r="2.8" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/></svg>',
+};
+const STAT = { atk: 'ATK', def: 'DEF', soin: 'SOIN', poison: 'POISON' };
+const BUBBLE_HTML = `<div class="combat-info">
+          <div class="combat-info-stats">${Object.keys(STAT).map((k) => `<span class="combat-stat stat-${k}">${ICON[k]}<b>${STAT[k]}</b><i></i></span>`).join('')}<span class="combat-info-note"></span></div>
+          <div class="combat-info-name"></div>
+          <div class="combat-info-why"></div>
+        </div>`;
 
 // [TEMP] Silhouette provisoire de la Cliente pressée (papier découpé), en attendant le dessin de l'auteur.
 const FOE_SVG = `<svg viewBox="0 0 120 160" aria-hidden="true">
@@ -90,11 +98,7 @@ export const COMBAT_HTML = `
         <button data-b="pass">Passe</button>
       </div>
       <div class="combat-hand">
-        <div class="combat-info">
-          <div class="combat-info-head"><b class="combat-info-name"></b> <span class="combat-info-kind"></span></div>
-          <div class="combat-info-what"></div>
-          <div class="combat-info-why"></div>
-        </div>
+        ${BUBBLE_HTML}
       </div>
       <div class="combat-who combat-hero">
         <div class="combat-name">Toi</div>
@@ -113,4 +117,5 @@ export const COMBAT_HTML = `
       <button data-b="leave">Retour au rayon</button>
     </div>
   </div>
-  <div class="combat-veil" hidden></div>`;
+  <div class="combat-veil" hidden></div>
+  <div class="combat-intro" hidden><span class="combat-intro-text">À toi !</span></div>`;

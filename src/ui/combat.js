@@ -11,7 +11,8 @@
 import { cardShell } from './cards.js';
 import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
 import { promptText } from './combatText.js';
-import { WHY, cardFacts, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
+import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
+import { createBubble } from './combatBubble.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill, faceOf } from './combatStage.js';
@@ -26,7 +27,7 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
 // reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
 // sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut).
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, dev = false }) {
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -85,7 +86,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const queue = []; // événements pas encore montrés
   let wait = 0; // temps restant pour l'événement montré (s)
   const view = { enemy: 0, hero: 0, poison: 0, drunk: 0 }; // PV, poison et ivresse affichés pendant que les événements défilent
-  const busy = () => wait > 0 || queue.length > 0;
+  let intro = 0; // « À toi ! » au milieu de l'écran : temps restant (s), le reste assombri (demande de l'auteur, suite 15)
+  const busy = () => wait > 0 || queue.length > 0 || intro > 0;
   let sel = -1; // carte dont on lit la description (-1 : aucune)
   let pointer = ''; // appareil du dernier appui sur l'écran ('touch', 'mouse', 'pen')
   let tapped = -1; // au doigt : carte touchée une 1re fois (un 2e toucher la joue)
@@ -94,8 +96,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let turnRun = 0; // alterne deux animations de la bannière
   const turnEl = $('.combat-turn');
   const turnText = $('.combat-turn-text');
-  const infoBox = $('.combat-info');
-  const info = { name: $('.combat-info-name'), kind: $('.combat-info-kind'), what: $('.combat-info-what'), why: $('.combat-info-why') };
+  const bubble = createBubble($('.combat-info'));
+  const introEl = $('.combat-intro');
 
   // Bannière de tour (choix 1A de l'auteur) : « À TOI ! » ou « LA CLIENTE ATTAQUE ! », le côté qui joue en lumière.
   function setTurn(who) {
@@ -104,7 +106,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     turnText.textContent = who === 'hero' ? 'À toi !' : who === 'enemy' ? c.enemy.banner : who === 'won' ? 'Victoire !' : 'Défaite…';
     turnRun = 1 - turnRun;
     turnEl.className = `combat-turn turn-${who} run-${turnRun}`;
-    (who === 'hero' ? $('.combat-say') : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue : ta main (à côté de la consigne : la bulle ne le cache plus), ou la Cliente (suites 12 à 14)
+    turnEl.hidden = who === 'hero'; // ton tour : « À toi ! » en grand au milieu de l'écran (suite 15) ; le sien : au-dessus d'elle
+    if (who !== 'hero') $('.combat-arena').prepend(turnEl);
+    if (who === 'hero') {
+      intro = turnIntro();
+      introEl.className = `combat-intro run-${turnRun}`;
+      introEl.hidden = !intro;
+    }
     box.classList.toggle('turn-hero', who === 'hero');
     box.classList.toggle('turn-enemy', who === 'enemy');
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);
@@ -112,29 +120,15 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
 
   const select = (i) => renderInfo((sel = i));
 
-  // Description de la carte choisie (choix 3A) : type, effet en clair, stade, natures, et pourquoi elle est grisée.
+  // Bulle au-dessus de la carte choisie (suite 15) : ses valeurs, et pourquoi elle est grisée.
   function renderInfo() {
     const k = sel >= 0 ? c?.hand[sel] : null;
-    // Bulle au-dessus de la carte décrite (comme dans Baten Kaitos, suite 14), seulement si on peut la choisir.
-    infoBox.classList.toggle('on', !!k && !handEls[sel].b.disabled);
-    if (k && infoBox.style.getPropertyValue('--i') !== String(sel)) infoBox.style.setProperty('--i', String(sel));
-    if (!k) {
-      info.name.textContent = '';
-      info.kind.textContent = '';
-      info.what.textContent = pointer === 'touch' ? 'Touche une carte pour lire ce qu’elle fait.' : 'Choisis une carte pour lire ce qu’elle fait.';
-      info.why.textContent = '';
-      return;
-    }
-    info.name.textContent = k.name;
-    const facts = cardFacts(k, guardOf(c, k));
-    info.kind.textContent = facts.kind;
-    info.what.textContent = facts.what;
+    if (!k) return bubble.render({ k: null, on: false });
     const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
     const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
-    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore la carte pour la jouer.';
-    info.why.textContent = hint;
-    info.why.classList.toggle('no', !!why);
+    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
+    bubble.render({ k, guard: guardOf(c, k), at: sel, on: !handEls[sel].b.disabled, hint, no: !!why });
   }
 
   function setBar(el, hp, max) {
@@ -269,7 +263,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Ton combo est en cours et montré : on peut choisir la carte suivante pendant que la précédente agit.
   const heroLive = () => !!c && c.phase === 'hero' && turn === 'hero' && !passMode && !history.isOpen;
   // Ce geste vise une carte ou « Fin du tour » pendant ton combo : il agit au lieu de faire défiler.
-  const early = (el) => heroLive() && !!el?.closest?.('.combat-slot, [data-b="end"]');
+  const early = (el) => !intro && heroLive() && !!el?.closest?.('.combat-slot, [data-b="end"]');
 
   // Après une action du joueur : les nouveaux événements entrent dans la file, puis on redessine.
   function refresh() {
@@ -311,7 +305,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     stage.pile(c.deck.length);
     $('.combat-prompt').textContent = prompt();
     // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
-    const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity;
+    const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0;
     handEls.forEach(({ b: slot, card }, i) => {
       const k = c.hand[i];
       slot.hidden = i >= c.handSize;
@@ -331,7 +325,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     });
     renderInfo();
     const hero = c.phase === 'hero' && !b;
-    btn.cont.hidden = $('.combat-veil').hidden = wait !== Infinity; // le bilan au milieu, le reste grisé derrière
+    btn.cont.hidden = wait !== Infinity;
+    $('.combat-veil').hidden = wait !== Infinity && !intro; // le bilan ou « À toi ! » au milieu, le reste grisé derrière
     btn.end.hidden = !heroLive() || !c.played.length;
     const pick = hero && choosing();
     if (pick && !wasChoosing) moveOn = true; // nouveau tour : la sélection va sur « Attaquer »
@@ -372,6 +367,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
 
   // Petite main qui montre la carte choisie (clavier et manette, choix 3D de l'auteur) ; cachée au doigt et à la souris.
   let keys = false;
+  // Fin de « À toi ! » (au bout de son temps, ou un appui) : les cartes se choisissent de nouveau.
+  function endIntro() {
+    intro = 0;
+    introEl.hidden = true;
+    render();
+    keepFocus(true);
+  }
   function setKeys(on) {
     keys = on;
     box.classList.toggle('keys', on);
@@ -384,13 +386,14 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Pendant le bilan : un appui le ferme seulement, la suite défile ensuite à son rythme (un geste = une action).
   function skip() {
     if (!busy()) return false;
+    if (intro > 0) return (endIntro(), true);
     if (wait === Infinity) {
       wait = 0;
       next();
       render();
       return true;
     }
-    while (busy()) {
+    while (wait > 0 || queue.length) { // pas busy() : « À toi ! » peut commencer en chemin (il attend son temps ou un appui)
       wait = 0;
       next();
     }
@@ -488,6 +491,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     stage.reset();
     queue.length = 0;
     wait = 0;
+    intro = 0;
+    Object.assign(view, { enemy: c.enemy.hp, hero: c.hero.hp, poison: 0, drunk: 0 }); // vrais PV derrière « À toi ! »
     sel = -1;
     tapped = -1;
     userPicked = false;
@@ -511,7 +516,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     },
     // Chaque image du jeu : fait avancer le défilement des événements.
     update(sec) {
-      if (!c || wait <= 0 || history.isOpen) return;
+      if (!c || history.isOpen) return;
+      if (intro > 0) return void ((intro -= sec) <= 0 && endIntro()); // « À toi ! » d'abord, la suite ensuite
+      if (wait <= 0) return;
       wait -= sec;
       if (wait > 0) return;
       wait = 0;
@@ -585,7 +592,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         turn, // ce que montre la bannière : 'hero', 'enemy', 'won', 'lost'
         banner: turnText.textContent,
         sel,
-        info: `${info.name.textContent} ${info.kind.textContent} | ${info.what.textContent} | ${info.why.textContent}`.trim(),
+        info: bubble.text(),
+        intro: intro > 0, // « À toi ! » au milieu de l'écran
       },
   };
 }

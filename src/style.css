@@ -2108,3 +2108,86 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .card-combat .card-props span { font-size: calc(8px * var(--ts, 1)); padding: 0 2px; }
   .combat-choice { min-height: 64px; }
 }
+/* ---------- Suite 15 (demande de l'auteur, d'après sa maquette façon Baten Kaitos) ----------
+   L'interface prend moins de place : un bandeau de papier en bas, qui monte jusqu'à la moitié des cartes ; un cadre en
+   haut à gauche pour les cartes jouées, relié au bandeau par un fin liseré le long du bord gauche. Ornements de papier
+   découpé (ligne piquée, bord cranté, pastille « promo »), barres de vie arrondies ; « À toi ! » en grand au milieu de
+   l'écran ; bulle courte au-dessus de la carte (icône + valeur). Rien d'animé ici sauf le zoom de « À toi ! ». */
+.combat { --kraft: #dcc79f; --kraft-dark: #b99a63; --band: calc(var(--cc) * 0.7 + 46px); }
+/* La phrase du tour et la consigne ne s'affichent plus (demande de l'auteur) : gardées pour les lecteurs d'écran. */
+.combat-handcol > .combat-say { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Bandeau du bas : il commence à mi-hauteur des cartes. */
+.combat-bottom { position: relative; isolation: isolate; background: none; border-top: 0; }
+.combat-bottom::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--band); border-top: 3px solid var(--ink);
+  background: linear-gradient(#f3e6c6, #f3e6c6) 0 4px / 100% 2px no-repeat, repeating-linear-gradient(90deg, rgb(61 53 42 / 0.4) 0 7px, transparent 7px 13px) 0 11px / 100% 2px no-repeat, var(--kraft); }
+.combat-bottom::after { content: ''; position: absolute; z-index: -2; left: 0; right: 0; bottom: calc(var(--band) - 1px); height: 9px;
+  background: linear-gradient(45deg, var(--kraft-dark) 6px, transparent 0) 0 100% / 12px 12px repeat-x, linear-gradient(-45deg, var(--kraft-dark) 6px, transparent 0) 0 100% / 12px 12px repeat-x; } /* bord cranté d'une 2e feuille, derrière */
+/* Cadre des cartes jouées, en haut à gauche, à la taille de son contenu ; le liseré descend jusqu'au bandeau. */
+.combat-rail { position: fixed; left: 0; top: 0; bottom: auto; z-index: 1; padding: 10px 18px 14px 14px; border: 3px solid var(--ink); border-width: 0 3px 3px 0; border-radius: 0 0 20px 0; background: var(--kraft); outline: 2px dashed rgb(61 53 42 / 0.35); outline-offset: -8px; }
+.combat-rail::before { content: ''; position: absolute; left: 0; top: calc(100% + 3px); width: 9px; height: 100vh; background: var(--kraft); border-right: 3px solid var(--ink); }
+.combat-rail::after { content: ''; position: absolute; right: -17px; bottom: -17px; width: 34px; height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 36%22%3E%3Cpath d=%22M34.0 18.0L30.9 20.9L32.4 24.9L28.3 26.2L28.0 30.5L23.7 29.9L21.6 33.6L18.0 31.2L14.4 33.6L12.3 29.9L8.0 30.5L7.7 26.2L3.6 24.9L5.1 20.9L2.0 18.0L5.1 15.1L3.6 11.1L7.7 9.8L8.0 5.5L12.3 6.1L14.4 2.4L18.0 4.8L21.6 2.4L23.7 6.1L28.0 5.5L28.3 9.8L32.4 11.1L30.9 15.1Z%22 fill=%22%23c0503f%22 stroke=%22%233d352a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2218%22 cy=%2218%22 r=%229%22 fill=%22%23fff8ec%22 stroke=%22%233d352a%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M12.5 14h2l1.6 6.2h6.4l1.4-4.6h-8.6%22 fill=%22none%22 stroke=%22%233d352a%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2216.8%22 cy=%2222.6%22 r=%221.1%22 fill=%22%233d352a%22/%3E%3Ccircle cx=%2221.6%22 cy=%2222.6%22 r=%221.1%22 fill=%22%233d352a%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.combat-side { padding-left: 52px; }
+/* Barres de vie : bord épais arrondi et un reflet de papier glacé ; le nom de la Cliente sur un onglet. */
+.combat-bar { height: 22px; border-width: 3px; border-radius: 11px; }
+.combat-bar::after { content: ''; position: absolute; left: 7px; right: 7px; top: 2px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.35); pointer-events: none; }
+.combat-enemy > .combat-name { display: inline-block; padding: 1px 16px 0; border: 3px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--kraft); }
+.combat-enemy > .combat-bar { margin-top: 0; }
+/* Bulle courte au-dessus de la carte : une icône et sa valeur, le nom en petit. */
+.combat-handcol .combat-info { left: calc(var(--i, 0) * (var(--cc) + 14px) + var(--cc) / 2 + 4px); right: auto; width: max-content; max-width: 250px; padding: 4px 10px 5px; text-align: center; transform: translateX(-50%); }
+.combat-handcol .combat-info::after { left: calc(50% - 8px); }
+.combat-info-stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; }
+.combat-stat { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: calc(16px * var(--ts, 1)); line-height: 1.15; }
+.combat-stat svg { width: 18px; height: 18px; flex: none; }
+.combat-stat b { font-size: 0.72em; letter-spacing: 0.04em; }
+.combat-stat i { font-style: normal; }
+.stat-atk { color: #8a3a2a; }
+.stat-def { color: #3f5a76; }
+.stat-soin, .stat-poison { color: #3f6a2a; }
+.combat-info-note { font-size: calc(11px * var(--ts, 1)); font-style: italic; font-weight: 700; color: #8a5a2b; }
+.combat-info-name { font-size: calc(11px * var(--ts, 1)); color: rgb(61 53 42 / 0.75); }
+.combat-info-why { max-width: 230px; font-size: calc(11px * var(--ts, 1)); white-space: normal; }
+/* « À toi ! » en grand au milieu (zoom d'une seconde), le reste assombri ; un appui le passe. */
+.combat-intro { position: fixed; left: 50%; top: 46%; z-index: 8; translate: -50% -50%; pointer-events: none; }
+.combat-intro::before { content: ''; position: absolute; z-index: -1; left: -70px; right: -70px; top: 24%; bottom: 24%; border: 4px solid var(--ink); background: #c0503f; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); } /* ruban rouge derrière, bouts entaillés */
+.combat-intro-text { display: block; padding: 10px 48px 14px; border: 5px solid var(--ink); border-radius: 18px; background: #e9c24a; color: var(--ink); font-weight: 900; font-size: clamp(44px, 9vw, 112px); line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; outline: 3px dashed rgb(61 53 42 / 0.45); outline-offset: -12px; rotate: -3deg; }
+.combat-intro.run-0 { animation: combat-intro-0 1s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.combat-intro.run-1 { animation: combat-intro-1 1s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes combat-intro-0 { from { transform: scale(0.15); } to { transform: scale(1); } }
+@keyframes combat-intro-1 { from { transform: scale(0.15); } to { transform: scale(1); } }
+.combat.calm .combat-intro { animation: none; }
+@media (prefers-reduced-motion: reduce) { .combat-intro { animation: none !important; } }
+.combat:has(> .combat-intro:not([hidden])) > .combat-veil { background: rgb(30 25 18 / 0.6); }
+@media (max-height: 520px) {
+  .combat { --band: calc(var(--cc) * 0.7 + 38px); }
+  .combat-rail { padding: 7px 14px 10px 10px; }
+  .combat-rail::before { width: 6px; }
+  .combat-rail::after { right: -13px; bottom: -13px; width: 26px; height: 26px; }
+  .combat-side { padding-left: 40px; }
+  .combat-bar { height: 18px; }
+  .combat-stat { font-size: calc(13px * var(--ts, 1)); }
+  .combat-stat svg { width: 15px; height: 15px; }
+  .combat-info-name, .combat-info-note, .combat-info-why { font-size: calc(10px * var(--ts, 1)); }
+  .combat-intro-text { font-size: clamp(40px, 13vh, 80px); padding: 8px 36px 10px; border-width: 4px; }
+}
+/* La main au milieu de l'écran : 3 colonnes (Historique | main | boutons et panier). */
+.combat-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; }
+.combat-handcol { margin-left: 0; }
+.combat-buttons { justify-self: start; }
+@media (max-height: 520px) { .combat-handcol { margin-left: 0; } }
+/* Les PV restent lisibles : le reflet passe derrière le chiffre ; le compteur du cadre ne touche plus la ligne piquée. */
+.combat-bar > .combat-hp { z-index: 1; line-height: 16px; }
+.combat-bar::after { top: 2px; height: 3px; }
+.combat-rail { padding: 14px 20px 14px 16px; }
+@media (max-height: 520px) {
+  .combat-bar { height: 20px; }
+  .combat-bar > .combat-hp { line-height: 14px; }
+  .combat-rail { padding: 11px 16px 11px 12px; }
+}
+/* Après QA (suite 15) : le camp qui ne joue pas garde ses PV lisibles (seule sa barre pâlit) ; « Ivre » ne raccourcit
+   plus ta barre (il passe à sa droite) ; sur PC, les boutons ne touchent plus le haut du bandeau. */
+.combat.turn-hero .combat-enemy, .combat.turn-enemy .combat-hero { opacity: 1; }
+.combat.turn-hero .combat-enemy .combat-fill, .combat.turn-enemy .combat-hero .combat-fill { opacity: 0.55; }
+.combat-hero > .combat-drunk { position: absolute; left: 100%; bottom: 2px; margin-left: 10px; white-space: nowrap; }
+.combat-buttons { gap: 14px; }
+@media (max-height: 520px) { .combat-buttons { gap: 6px; } }
+.combat-hero > .combat-drunk { left: auto; right: 100%; margin: 0 10px 0 0; } /* à gauche de « Toi » : la pile du panier est à droite */

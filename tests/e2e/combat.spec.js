@@ -31,6 +31,8 @@ async function openCombat(page, graine = null) {
   await page.goto(graine === null ? './?depart=combat' : `./?depart=combat&graine=${graine}`);
   await page.waitForFunction(() => window.paperCart?.state() === 'combat');
   await expect(page.locator('.combat')).toBeVisible();
+  // « À toi ! » en grand au milieu de l'écran (suite 15) : il s'en va seul au bout de 3 s.
+  await page.waitForFunction(() => !window.paperCart.combat().intro, null, { timeout: 8_000 });
 }
 
 test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’au retour au rayon', async ({ page }, run) => {
@@ -88,7 +90,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
   expect((await info(page)).turn).toBe('hero');
-  await expect(page.locator('.combat-turn')).toHaveText(/à toi/i);
+  await expect(page.locator('.combat-intro')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   // Main tirée au hasard : sans carte d'attaque, la consigne propose de se soigner (échec CI du 13/12, suite 13).
   await expect(page.locator('.combat-prompt')).toContainText(/attaquer ou te soigner|rien pour attaquer, soigne-toi/);
@@ -213,7 +215,7 @@ test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ pa
   const after = await info(page);
   expect(after.played).toBe(before.played);
   expect(after.deck).toBe(before.deck);
-  expect(after.info).toMatch(/Pas maintenant|Pas ce tour/);
+  expect(after.info).toMatch(/Sert à son tour|Pas de soin|Pas d’attaque|Inutilisable/);
 });
 
 // Comme Baten Kaitos 1 (choix de l'auteur, séance 120) : la carte agit dès qu'on la choisit ; pendant qu'elle agit,
@@ -231,9 +233,9 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const [a, b] = kinds.map((k, i) => (k === sort ? i : -1)).filter((i) => i >= 0);
   // Suite 11 : la rangée « Attaquer / Se soigner / Passe » au-dessus de la main ne recouvre ni la consigne ni les encoches
   // (sur téléphone, les cartes cachaient la consigne).
-  const boxes = await page.evaluate(() => ['.combat-prompt', '.combat-rail', '.combat-choice', '.combat-hand'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  const boxes = await page.evaluate(() => ['.combat-rail', '.combat-choice', '.combat-hand'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
   const apart = (p, q) => p.right <= q.left || q.right <= p.left || p.bottom <= q.top || q.bottom <= p.top;
-  for (const [i, j] of [[0, 2], [0, 3], [1, 2], [1, 3]]) expect(apart(boxes[i], boxes[j]), `${i} et ${j} se recouvrent`).toBe(true);
+  for (const [i, j] of [[0, 1], [0, 2]]) expect(apart(boxes[i], boxes[j]), `${i} et ${j} se recouvrent`).toBe(true);
   expect((await info(page)).slots, '3 encoches en haut à gauche').toBe(3);
   await page.locator(`.combat [data-b="${sort === 'soin' ? 'heal' : 'atk'}"]`).click();
   await page.locator(`.combat-slot[data-slot="${a}"]`).click();
@@ -290,8 +292,7 @@ test('clavier : la petite main montre la carte choisie, pas à la souris', async
 
 test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaque dégât du poison', async ({ page }, run) => {
   // Lien ?graine=6 : combat rejouable à l'identique, la 4e carte de la 1re main est « Bactérie Mortelle » (poison 10).
-  await page.goto('./?depart=combat&graine=6');
-  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  await openCombat(page, 6);
   const first = await info(page);
   expect(first.hand[3].name).toBe('Bactérie Mortelle');
   expect(first.bubbles).toBe(false);
@@ -340,7 +341,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-pare-surligne.png`, animations: 'disabled' });
   if (run.project.name !== 'telephone') {
     await slot(1).focus();
-    await expect.poll(async () => (await info(page)).info).toMatch(/En urgence, à son tour : pare jusqu’à 7/);
+    await expect.poll(async () => (await info(page)).info).toMatch(/Louche \| ATK 20 DEF 7/);
   }
   await press(slot(1));
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
@@ -372,4 +373,22 @@ test('début du tour sans carte d’attaque : « Attaquer » grisé, la consigne
   await expect(page.locator('.combat-prompt')).toHaveText('Ton tour : rien pour attaquer, soigne-toi (ou Passe).');
   if (run.project.name !== 'telephone') await expect(page.locator('.combat [data-b="heal"]')).toBeFocused();
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-sans-attaque.png`, animations: 'disabled' });
+});
+
+// Suite 15 (demande de l'auteur) : au début de ton tour, « À toi ! » en grand au milieu, le reste assombri ; il reste
+// 3 s, et un appui le passe sans rien jouer.
+test('« À toi ! » au milieu de l’écran : le reste assombri, un appui le passe', async ({ page }, run) => {
+  await page.goto('./?depart=combat&graine=3');
+  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  await expect(page.locator('.combat-intro')).toBeVisible();
+  await expect(page.locator('.combat-veil')).toBeVisible();
+  expect((await info(page)).intro).toBe(true);
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-atoi.png`, animations: 'disabled' });
+  const before = await info(page);
+  await page.mouse.click(20, 20);
+  const after = await info(page);
+  expect(after.intro).toBe(false);
+  expect(after.played).toBe(before.played);
+  await expect(page.locator('.combat-intro')).toBeHidden();
+  await expect(page.locator('.combat-veil')).toBeHidden();
 });

@@ -198,6 +198,7 @@
     "debug.showPerspective": "Affiche la ligne d'horizon, le point de fuite, les rayons de perspective et les lignes de profondeur (z et taille du héros). Touche F6.",
     "combat.heroHp": "Points de vie du héros au début d’un combat. Plus haut : on encaisse plus de coups.",
     "combat.handSize": "Nombre de cartes en main pendant le combat (le panier : 4). Plus haut : plus de choix à chaque tour.",
+    "combat.turnIntro": "Au début de ton tour, « À toi ! » s’affiche en grand au milieu de l’écran pendant ce temps (en secondes), le reste assombri. Un appui le passe. 0 : il ne s’affiche pas.",
     "combat.pace": "Durée d’affichage de chaque effet du combat (chaque carte, chaque coup de l’ennemi). Plus haut : plus lent, plus facile à suivre ; un toucher fait toujours défiler.",
     "combat.perTurn": "Nombre de cartes qu’on peut jouer au plus à son tour (le panier : 3). Plus haut : attaques et soins plus forts.",
     "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs.",
