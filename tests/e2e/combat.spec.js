@@ -40,7 +40,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   const first = await info(page);
   expect(first.hand.filter(Boolean)).toHaveLength(4);
   expect(first.phase).toBe('hero');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   let phases = new Set();
   for (let i = 0; i < 400; i++) {
     const c = await info(page);
@@ -59,7 +59,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   expect([...phases]).toEqual(expect.arrayContaining(['hero', 'defend']));
   await ready(page, () => page.keyboard.press('Enter'));
   await expect(page.locator('.combat [data-b="leave"]')).toBeVisible();
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-fin.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-fin.png`, animations: 'disabled' });
   // Historique : tout le combat en texte, à copier ; Échap le referme.
   await page.locator('.combat [data-b="hist"]').click();
   const h = await info(page);
@@ -68,7 +68,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
   expect(h.history).toMatch(/Coup 1 : \d+, (paré|encaissé)/);
   expect(h.history).toMatch(/Victoire|Défaite/);
   await expect(page.locator('.combat-history [data-h="copy"]')).toBeFocused();
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-historique.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-historique.png`, animations: 'disabled' });
   await page.keyboard.press('Escape');
   expect((await info(page)).historyOpen).toBe(false);
   await page.locator('.combat [data-b="again"]').focus();
@@ -89,7 +89,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   await openCombat(page);
   expect((await info(page)).turn).toBe('hero');
   await expect(page.locator('.combat-turn')).toHaveText(/à toi/i);
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   await expect(page.locator('.combat-prompt')).toContainText('attaquer ou te soigner');
   // Choisir la sorte puis jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
   const playable = page.locator(PLAYABLE);
@@ -101,7 +101,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     const read = await info(page);
     expect(read.deck, '1er toucher : rien n’est joué').toBe(deck);
     expect(read.info).toMatch(/Touche encore/);
-    await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-description.png` });
+    await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-description.png`, animations: 'disabled' });
     await playable.first().tap();
     await expect.poll(async () => (await info(page)).deck).toBe(deck - 1); // remplacée par la suivante du deck
     const c = await info(page);
@@ -118,7 +118,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   expect((await info(page)).turn).toBe('enemy');
   expect((await info(page)).foe).toMatch(/Coup 1 sur \d \| \?/); // sa carte d'attaque en haut à gauche, force cachée jusqu'au coup
   await expect(page.locator('.combat-prompt')).toContainText('pare avec une Armure');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-defense.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-defense.png`, animations: 'disabled' });
   const hits = (await info(page)).hits;
   for (let h = 0; h < hits; h++) {
     await ready(page, tapOn);
@@ -130,12 +130,12 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     if (h === 0) {
       expect((await info(page)).foe).toMatch(/= \d+\sPV perdus/); // le calcul du coup : force − paré = perdus
       expect((await info(page)).rail).toMatch(/parade/);
-      await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup.png` });
+      await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup.png`, animations: 'disabled' });
     }
   }
   // Après le dernier coup : le bilan de son attaque (coups, parades, PV perdus).
   await expect.poll(async () => (await info(page)).bilan).toMatch(/^Bilan : .*Tu perds \d+ PV/);
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png`, animations: 'disabled' });
   await ready(page, tapOn);
   expect(['hero', 'defend']).toContain((await info(page)).phase);
 });
@@ -241,7 +241,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const two = await info(page);
   expect(two.played).toBe(2);
   expect(two.rail).toContain('Suivante');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png`, animations: 'disabled' });
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
   await expect.poll(async () => (await info(page)).bilan, { timeout: 10_000 }).toMatch(/Bilan de (ton combo|tes soins).*Total/);
   // Le bilan reste affiché tant qu'on n'appuie pas (demande de l'auteur) : encore là 3 s plus tard, « Continuer » choisi.
@@ -251,7 +251,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   await expect(page.locator('.combat-bilan')).toBeVisible();
   await expect(page.locator('.combat [data-b="cont"]')).toBeFocused();
   await expect(page.locator('.combat-prompt')).toContainText('Continuer');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-bilan.png`, animations: 'disabled' });
   await page.locator('.combat [data-b="cont"]').click();
   await expect(page.locator('.combat-bilan')).toBeHidden();
 });
@@ -281,7 +281,7 @@ test('clavier : la petite main montre la carte choisie, pas à la souris', async
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.combat [data-b="hist"]')).toBeFocused();
   await expect(page.locator('.combat [data-b="hist"] .combat-cursor')).toHaveCSS('opacity', '1');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-main-bouton.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-main-bouton.png`, animations: 'disabled' });
 });
 
 test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaque dégât du poison', async ({ page }, run) => {
@@ -303,7 +303,7 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
   await page.waitForFunction(() => window.paperCart.combat().poisonPop === '−10 poison');
   await expect(page.locator('.combat-poisonpop')).toBeVisible();
   await expect(page.locator('.combat-foe.poisoned .combat-bubbles i').first()).toBeVisible();
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-poison.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-poison.png` }); // animations en cours : « −10 poison » visible
   const c = await info(page);
   expect(c.enemy).toBe(first.enemy - 20 - 10); // 20 de la carte, puis 10 de poison
 });
@@ -341,7 +341,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await press(slot(1));
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
   expect((await info(page)).rail, 'la Louche posée sur sa carte d’attaque').toMatch(/Coup de cabas \+ Louche/);
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-parade-arme.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-parade-arme.png`, animations: 'disabled' });
 });
 
 test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaques à risque »)', async ({ page }, run) => {
@@ -358,7 +358,7 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   await expect.poll(async () => (await info(page)).drunk).toBe('Ivre : 2 attaques à risque');
   await expect(page.locator('.combat-hero')).toHaveClass(/drunk/);
   expect((await info(page)).history).toContain('Tu es ivre');
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-ivre.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-ivre.png`, animations: 'disabled' });
 });
 
 test('début du tour sans carte d’attaque : « Attaquer » grisé, la consigne dit pourquoi', async ({ page }, run) => {
@@ -367,5 +367,5 @@ test('début du tour sans carte d’attaque : « Attaquer » grisé, la consigne
   await expect(page.locator('.combat [data-b="heal"]')).toBeEnabled();
   await expect(page.locator('.combat-prompt')).toHaveText('Ton tour : rien pour attaquer, soigne-toi (ou Passe).');
   if (run.project.name !== 'telephone') await expect(page.locator('.combat [data-b="heal"]')).toBeFocused();
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-sans-attaque.png` });
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-sans-attaque.png`, animations: 'disabled' });
 });

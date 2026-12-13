@@ -21,8 +21,9 @@ describe('données du combat', () => {
     const cards = buildDeck(data, 'panier-b1');
     expect(cards).toHaveLength(25);
     for (const k of cards) {
-      expect(['arme', 'lancer', 'soin', 'armure']).toContain(k.kind);
-      expect(k.value).toBeGreaterThan(0);
+      expect(['arme', 'lancer', 'soin', 'armure', 'inutile']).toContain(k.kind);
+      if (k.kind === 'inutile') expect(k.value).toBe(0); // la Flaque (choix 2A de l’auteur, suite 12) : elle encombre la main
+      else expect(k.value).toBeGreaterThan(0);
       expect(k.price).toBeGreaterThanOrEqual(1);
       expect(k.price).toBeLessThanOrEqual(9);
       if (k.product) expect(catalog.products[k.product], k.product).toBeTruthy();

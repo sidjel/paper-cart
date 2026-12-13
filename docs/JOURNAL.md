@@ -19,6 +19,24 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 120, suite 12 (Claude) — 13/12/2026 — Cartes au format Baten Kaitos, main dans des encoches, bandeau du tour au-dessus de celui qui joue
+
+**Choix et demandes de l'auteur** (d'après une capture de Baten Kaitos) : **1AC** le côté qui joue en avant, l'autre atténué, et la Cliente qui s'avance quand elle frappe ; **2A** la Flaque inutilisable ; cartes aux mêmes proportions que dans Baten Kaitos (les nôtres étaient trop hautes) ; main posée dans des encoches ; carte choisie soulevée ; cartes qui glissent ; « À toi » au-dessus du joueur, « La Cliente attaque » au-dessus d'elle ; boutons plus petits ; la parade qui recouvre en partie la carte d'attaque (déjà fait à la suite 11). Questions ouvertes : le chiffre des cartes de Baten Kaitos (ce n'est pas la force), le temps limité, les 4 recettes (question 3, réexpliquée).
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Cartes au format d'une carte à jouer** (5 × 7, 100 × 140 px sur PC, environ 70 × 100 sur téléphone) : rond de force, image, nom et petites inscriptions. Même format partout : main, encoches du haut, coups de la Cliente, parades.
+- **Ta main dans 4 encoches** creusées dans le papier ; la carte choisie se soulève de 10 px.
+- **Glissements** : la carte jouée glisse de ta main jusqu'à son encoche (ou jusqu'au coup qu'elle pare) ; une carte piochée arrive dans sa place ; ses cartes d'attaque arrivent de son côté. « Réduire les animations » les coupe.
+- **Bandeau du tour** : « À toi ! » au-dessus de ta case « Toi » ; « La Cliente attaque ! » au-dessus d'elle (sous ses pieds sur téléphone, faute de place). À ton tour, la Cliente s'efface un peu ; au sien, elle grossit un peu ; elle s'avance vers toi à chaque coup.
+- **Boutons plus petits** (34 px de haut ; la zone à toucher garde 44 px grâce à un bord invisible).
+- **Flaque inutilisable** (2A) : elle encombre la main. La Cliente passe à **250 PV** [TEMP] pour garder 80 % de victoires au simulateur (74 % à 270 sans l'Armure de la Flaque).
+- Son : le code du son n'a pas changé depuis plusieurs séances ; sur PC, les bruitages du combat jouent (vérifié : « pose » et « lance » joués après un clic). Sur le téléphone de l'auteur : à vérifier (volume des médias, mode silencieux, diagnostic).
+
+**Ce qui a été vérifié, et comment** :
+- Tests : logique ✔ (+ Knip ; le panier d'essai accepte une carte inutilisable) ; construction ✔ ; `combat.spec.js` PC et téléphone ✔ (captures prises animations figées) ; titre et autodiag ✔.
+- QA visuelle : lot `20261213090344-style-css`, dossiers combat6 à combat10 (inspecteur indépendant, 4 passes). Défauts trouvés puis corrigés : image écrasée et étiquettes coupées sur téléphone, inscriptions trop petites sur PC, main et « Toi » qui se décalaient selon le bouton et la longueur de la description, encoches qui descendaient quand le nom doré apparaissait, légende cachée par la carte qui frappe, « −10 poison » sur la phrase puis sur les encoches. Dernière passe : 2 défauts mineurs sur téléphone, corrigés et vérifiés à l’œil par moi (« −10 poison » à gauche de la tête de la Cliente ; pendant son grossissement, il frôle un instant le coin de la 3e encoche). Les captures sont prises animations figées, sauf celle du poison.
+- Pas vérifié ici : un vrai téléphone (son compris), une vraie manette, la fluidité des glissements sur l'appareil.
+
 ## Séance 120, suite 11 (Claude) — 13/12/2026 — Encoches en haut à gauche, une seule taille de carte, le choix au-dessus de la main
 
 **Choix et demandes de l'auteur** : **1A** fusions hors combat, dans « Préparer le panier » ; **2A** Scotch et Colle consommés ; **3B** les couteaux attendent « Préparer le panier » ; **4A** la bombe au shampoing fait rater les coups suivants de la Cliente ; **5** cartes du joueur et de l'adversaire de même taille et même style, plus petites ; **6** sur téléphone, les cartes cachaient la consigne ; **8** « Attaquer / Se soigner / Passe » juste au-dessus des cartes, cartes un peu grisées pendant ce choix ; **9** 3 bulles de poison de tailles différentes, légèrement animées ; **10** historique plus clair ; **11** Boîte de Céréales Armure 5 ou Soin 5, Lait seul Soin 10, Lait + Céréales = Bol de Céréales Soin 35 ; **12** règle : une fusion vaut toujours plus que ses deux cartes séparées ; **14** cartes jouées dans 3 encoches en haut à gauche, comme Baten Kaitos. Questions ouvertes : **7** (comment voir de qui c'est le tour) et **13** (la Flaque en Armure).

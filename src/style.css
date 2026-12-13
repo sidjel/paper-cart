@@ -1642,7 +1642,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Suite 11 (demande de l'auteur) : toutes les cartes du combat ont la même taille et le même style (ta main, tes cartes
    jouées, ses cartes d'attaque, tes parades), plus petites qu'avant : rien ne se cache sur téléphone. */
 .combat { --cc: clamp(62px, 8.4vw, 100px); --ci: clamp(22px, 7.5vh, 54px); }
-.card.card-combat { width: var(--cc); min-height: calc(var(--ci) + 124px * var(--ts, 1)); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
+.card.card-combat { width: var(--cc); padding: 4px 5px 6px; transition: transform 0.12s ease-out; }
 .card-combat .card-img { width: 100%; height: var(--ci); }
 .card-combat .card-name { font-size: calc(12px * var(--ts, 1)); line-height: 1.15; }
 .card-combat .card-stage-label { display: none; }
@@ -1820,7 +1820,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Au tour de la Cliente : encoches écartées d'avance (une parade posée ne les fait plus glisser) et légende au-dessus
    de la carte (la parade posée dessus ne la cache plus). */
 .combat-rail.foe-turn .combat-rail-cards { gap: calc(var(--cc) * 0.44 + 6px); }
-.combat-rail.foe-turn .combat-rail-label { order: -1; margin-bottom: 8px; } /* la carte qui frappe se soulève : la légende reste au-dessus */
+.combat-rail.foe-turn .combat-rail-label { order: -1; margin-bottom: 20px; } /* la carte qui frappe se soulève : la légende reste au-dessus */
 .card.card-combat.aim { outline: 3px dashed #5f7a96; outline-offset: 2px; } /* le coup qui attend ta parade : net, entouré */
 .card-combat .card-props span { white-space: nowrap; }
 .combat-choice { display: flex; justify-content: center; gap: 6px; min-height: 44px; }
@@ -1855,4 +1855,100 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-bilan-row { font-size: calc(11px * var(--ts, 1)); line-height: 1.2; }
   .combat-bilan-total { margin-top: 2px; padding-top: 1px; font-size: calc(14px * var(--ts, 1)); }
   .combat-choice { margin-top: 6px; } /* le pied de la Cliente ne touche plus le cadre de « Attaquer » */
+}
+
+/* Séance 120, suite 12 (demandes de l'auteur, d'après une capture de Baten Kaitos, sans le copier) :
+   - des cartes plus courtes, au format d'une carte à jouer (5 × 7) : l'image d'abord, le nom et les inscriptions en petit ;
+   - ta main posée dans des encoches (une par place), la carte choisie un peu soulevée ;
+   - les cartes glissent : de ta main à leur encoche, de la pioche à ta main, ses cartes d'attaque de son côté ;
+   - le bandeau du tour au-dessus de celui qui joue ; la Cliente s'avance quand elle frappe ;
+   - des boutons plus petits (la zone à toucher garde 44 px). */
+.card.card-combat { height: calc(var(--cc) * 1.4); min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 3px 4px 4px; }
+.card-combat > .card-top { align-self: stretch; }
+.card-combat .card-power { width: 22px; height: 22px; font-size: calc(12px * var(--ts, 1)); }
+.card-combat .card-stage svg { width: 13px; height: 13px; }
+.card-combat .card-img { flex: 1 1 0; min-height: 0; height: auto; margin: 2px auto 1px; }
+.card-combat .card-name { flex: none; font-size: calc(11px * var(--ts, 1)); line-height: 1.1; overflow-wrap: anywhere; }
+.card-combat .card-props { flex: none; gap: 2px; margin-top: 2px; }
+.card-combat .card-props span { padding: 0 4px; font-size: calc(9px * var(--ts, 1)); line-height: 1.35; }
+.combat-rail .card-combat .card-name { font-size: calc(11px * var(--ts, 1)); }
+/* Ta main : une encoche par place, creusée dans le papier. */
+.combat-hand { gap: 6px; }
+.combat-slot { padding: 4px; border-radius: 10px; background: #e3d7bd; box-shadow: inset 0 2px 3px rgb(61 53 42 / 0.3); }
+.combat-slot.empty { width: calc(var(--cc) + 8px); height: calc(var(--cc) * 1.4 + 8px); border: 0; align-self: auto; }
+.combat-slot .card { transition: transform 0.15s ease-out; }
+.combat-slot.sel .card, .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-10px); }
+.combat-handcol .combat-hand { padding-top: 10px; }
+/* Glissements (combatMotion.js). */
+.card-combat.in-0 { animation: combat-in-0 0.3s ease-out; }
+.card-combat.in-1 { animation: combat-in-1 0.3s ease-out; }
+@keyframes combat-in-0 { from { transform: translateX(calc(var(--cc) * 1.2)); opacity: 0; } }
+@keyframes combat-in-1 { from { transform: translateX(calc(var(--cc) * 1.2)); opacity: 0; } }
+.card-combat.land-0 { animation: combat-land-0 0.32s ease-out; }
+.card-combat.land-1 { animation: combat-land-1 0.32s ease-out; }
+@keyframes combat-land-0 { from { transform: translate(var(--fx, 0), var(--fy, 0)); } }
+@keyframes combat-land-1 { from { transform: translate(var(--fx, 0), var(--fy, 0)); } }
+.card-combat.foe-in-0 { animation: combat-foe-in-0 0.3s ease-out; }
+.card-combat.foe-in-1 { animation: combat-foe-in-1 0.3s ease-out; }
+@keyframes combat-foe-in-0 { from { transform: translateX(calc(var(--cc) * 2)); opacity: 0; } }
+@keyframes combat-foe-in-1 { from { transform: translateX(calc(var(--cc) * 2)); opacity: 0; } }
+.combat.calm .card-combat { animation: none; }
+@media (prefers-reduced-motion: reduce) { .card-combat { animation: none !important; } }
+/* Bandeau du tour : au-dessus de la Cliente à son tour, au-dessus de tes PV au tien (setTurn le déplace). */
+.combat-arena { position: relative; transition: transform 0.3s ease-out, opacity 0.3s ease-out; }
+.combat.turn-hero .combat-arena { transform: scale(0.94); opacity: 0.7; } /* le côté qui ne joue pas s'efface un peu */
+.combat.turn-enemy .combat-arena { transform: scale(1.06); }
+.combat-arena > .combat-turn { position: absolute; bottom: 100%; left: 0; right: 0; z-index: 3; width: max-content; margin: 0 auto 6px; transform-origin: center bottom; }
+.combat-hero > .combat-turn { position: absolute; bottom: 100%; left: 0; z-index: 3; margin-bottom: 6px; transform-origin: left bottom; }
+.combat-turn { font-size: calc(15px * var(--ts, 1)); padding: 2px 12px; }
+/* Elle s'avance vers toi quand elle frappe. */
+@keyframes combat-lunge-0 { 40% { transform: translate(-28px, 22px) scale(1.22); } }
+@keyframes combat-lunge-1 { 40% { transform: translate(-28px, 22px) scale(1.22); } }
+.combat-foe.lunge-0 { animation-duration: 0.6s; }
+.combat-foe.lunge-1 { animation-duration: 0.6s; }
+/* Boutons plus petits ; la zone à toucher garde 44 px (bord invisible autour). */
+.combat-choice { min-height: 34px; gap: 8px; }
+.combat-choice button, .combat-buttons button, .combat-histbtn { min-height: 34px; min-width: 0; padding: 3px 14px; font-size: calc(13px * var(--ts, 1)); }
+.combat-choice button::after, .combat-buttons button::after, .combat-histbtn::after { content: ''; position: absolute; inset: -5px 0; }
+.combat-buttons { min-width: 100px; }
+@media (max-height: 520px) {
+  .combat { --cc: clamp(56px, 7.6vw, 80px); }
+  .card-combat .card-power { width: 18px; height: 18px; font-size: calc(10px * var(--ts, 1)); }
+  .card-combat .card-name, .combat-rail .card-combat .card-name { font-size: calc(9.5px * var(--ts, 1)); }
+  .card-combat .card-props span { padding: 0 3px; font-size: calc(8px * var(--ts, 1)); }
+  .combat-arena > .combat-turn { top: 100%; bottom: auto; margin: 4px auto 0; transform-origin: center top; }
+  .combat-turn { font-size: calc(12px * var(--ts, 1)); }
+  .combat-poisonpop { left: -40%; right: -40%; top: 30%; margin: 0; text-align: center; transform-origin: center; } /* sur elle : le bandeau est sous ses pieds */
+}
+.combat-rail-item > .card { flex: none; } /* suite 12 : la hauteur vient du format 5 × 7, pas de la rangée */
+/* Suite 12, après QA : l'image garde sa place (le nom tient sur 2 lignes au plus, le nom entier est dans la description),
+   inscriptions un peu plus grandes sur PC, colonne des boutons de largeur fixe (la main ne bouge plus selon le bouton). */
+.card-combat .card-img { min-height: calc(var(--cc) * 0.42); }
+.card-combat .card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.card-combat .card-props span { font-size: calc(10px * var(--ts, 1)); }
+.combat-buttons { width: 124px; min-width: 0; flex: none; }
+@media (max-height: 520px) {
+  .card-combat .card-img { min-height: calc(var(--cc) * 0.4); }
+  .card-combat .card-props span { font-size: calc(8px * var(--ts, 1)); }
+  .combat-buttons { width: 104px; }
+}
+/* Suite 12, 2e passe de QA : la description ne fait plus varier la largeur de la colonne de la main (tout se décalait
+   selon le texte et le bouton) ; le nom de la carte qui agit a sa place réservée (les encoches ne descendent plus) ;
+   encoches un peu plus écartées (le cadre de la carte soulevée ne touche plus la voisine). */
+.combat-handcol .combat-info { width: 0; min-width: 100%; max-width: none; }
+.combat-rail-head { min-height: 48px; justify-content: flex-start; }
+.combat-rail-cards { gap: 10px; }
+@media (max-height: 520px) {
+  .combat { --cc: clamp(56px, 8vw, 80px); }
+  .card-combat .card-img { min-height: 24px; }
+  .combat-rail-head { min-height: 0; }
+  .combat-rail-cards { gap: 6px; }
+  /* « −10 poison » à gauche de la Cliente (sur elle, il mordait la phrase à sa droite). */
+  .combat-poisonpop { left: auto; right: 100%; top: 40%; margin: 0 4px 0 0; text-align: right; font-size: calc(13px * var(--ts, 1)); transform-origin: right center; }
+}
+@media (max-height: 520px) {
+  /* 3e passe : « −10 poison » à gauche de la tête de la Cliente (place libre : ni la phrase, ni les encoches, ni le bandeau)
+     et description de hauteur fixe (4 lignes) : la main ne saute plus selon sa longueur. */
+  .combat-poisonpop { right: 100%; top: auto; bottom: 62%; margin: 0 8px 0 0; } /* à hauteur de sa tête, à gauche */
+  .combat-handcol .combat-info { height: calc(4 * 1.22em + 2px); min-height: 0; overflow: hidden; }
 }

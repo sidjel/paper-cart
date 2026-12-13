@@ -60,7 +60,7 @@
       "stages": {
         "frais": { "name": "[TEMP] Poignée de Glaçons", "kind": "lancer", "value": 25, "natures": ["glace"] },
         "mur": { "name": "[TEMP] Eau Froide", "kind": "soin", "value": 15, "natures": ["liquide"] },
-        "pourri": { "name": "[TEMP] Flaque", "kind": "armure", "value": 15, "natures": ["liquide"] }
+        "pourri": { "name": "[TEMP] Flaque", "kind": "inutile", "value": 0, "natures": ["liquide"] }
       }
     },
     "pizza": {
@@ -165,7 +165,7 @@
     "cliente": {
       "name": "[TEMP] Cliente pressée",
       "banner": "[TEMP] La Cliente attaque !",
-      "hp": 270,
+      "hp": 250,
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [

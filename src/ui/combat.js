@@ -14,6 +14,7 @@ import { WHY, cardFacts, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInf
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill, faceOf } from './combatStage.js';
+import { createMotion } from './combatMotion.js';
 
 const MAX_HAND = 5; // main la plus grande permise par les réglages
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
@@ -65,7 +66,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     handEls.push({ b, card });
   }
   const fill = makeFill(imageUrl, (k) => guardOf(c, k)); // une Arme montre aussi sa parade d'urgence
-  const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill);
+  const motion = createMotion(reduceMotion); // les cartes glissent (main → encoche, pioche → main)
+  const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill, motion);
   // Images des cartes décodées d'avance (rien n'apparaît « à froid »).
   const warm = imageIds.map((id) => {
     const im = new Image();
@@ -99,15 +101,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     turnText.textContent = who === 'hero' ? 'À toi !' : who === 'enemy' ? c.enemy.banner : who === 'won' ? 'Victoire !' : 'Défaite…';
     turnRun = 1 - turnRun;
     turnEl.className = `combat-turn turn-${who} run-${turnRun}`;
+    (who === 'hero' ? heroEl : $('.combat-arena')).prepend(turnEl); // au-dessus de celui qui joue (demande de l'auteur, suite 12)
     box.classList.toggle('turn-hero', who === 'hero');
     box.classList.toggle('turn-enemy', who === 'enemy');
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);
   }
 
-  function select(i) {
-    sel = i;
-    renderInfo();
-  }
+  const select = (i) => renderInfo((sel = i));
 
   // Description de la carte choisie (choix 3A) : type, effet en clair, stade, natures, et pourquoi elle est grisée.
   function renderInfo() {
@@ -157,8 +157,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let lungeRun = 0;
   function lunge() {
     lungeRun = 1 - lungeRun;
-    foeEl.classList.toggle('lunge-0', lungeRun === 0);
-    foeEl.classList.toggle('lunge-1', lungeRun === 1);
+    for (const r of [0, 1]) foeEl.classList.toggle(`lunge-${r}`, lungeRun === r);
   }
 
   // Un événement de la logique devient une phrase et un chiffre qui saute ; renvoie sa durée.
@@ -327,7 +326,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       slot.classList.toggle('empty', !k);
       card.hidden = !k;
       const glow = k && !passMode && (!b || heroLive()) && canPlay(c, i) ? faceOf(c, k, guardOf(c, k)) : '';
-      if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow);
+      if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k));
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
       slot.disabled = over || !k;
@@ -442,6 +441,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       render();
       return;
     } else {
+      motion.aim(handEls[i].card, stage.slotEl(c.phase === 'defend' ? c.hit : c.played.length)); // lu avant d'écrire
       if (c.phase === 'defend') defend(c, i);
       else play(c, i);
       tapped = -1; // au doigt, la nouvelle carte de cette place se lit d'abord

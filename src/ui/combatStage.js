@@ -43,7 +43,8 @@ const setText = (el, v) => {
 };
 
 // mid : le centre de l'écran ; side : la colonne des boutons (la pile s'y pose, en bas à droite).
-export function createCombatStage(mid, side, fill) {
+// motion : les glissements des cartes (combatMotion.js).
+export function createCombatStage(mid, side, fill, motion) {
   const rail = document.createElement('div');
   rail.className = 'combat-rail';
   rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-rail-cards"></div>';
@@ -58,7 +59,7 @@ export function createCombatStage(mid, side, fill) {
     const guard = cardShell(); // ta parade, posée sur sa carte d'attaque
     wrap.append(label, card, guard);
     cardsEl.appendChild(wrap);
-    items.push({ wrap, label, card, guard, key: '', gkey: '' });
+    items.push({ wrap, label, card, guard, key: '', gkey: '', uid: '', land: '', gland: '' });
   }
   const count = rail.querySelector('.combat-count');
   const name = rail.querySelector('.combat-cardname');
@@ -91,12 +92,15 @@ export function createCombatStage(mid, side, fill) {
       const key = x ? `${card.uid}|${card.name}|${card.value}|${x.state}` : 'vide';
       if (key !== it.key) {
         it.key = key;
-        fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}`);
+        const uid = x ? String(card.uid) : '';
+        if (uid !== it.uid) it.land = uid ? motion.land(it.card, x.foe) : ''; // elle arrive : de ta main, ou de son côté
+        it.uid = uid;
+        fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}${it.land}`);
       }
       it.guard.hidden = !x?.guard;
       if (x?.guard && it.gkey !== x.guard.uid) {
         it.gkey = x.guard.uid;
-        fill(it.guard, x.guard, ' card-played card-guard');
+        fill(it.guard, x.guard, ` card-played card-guard${motion.land(it.guard)}`);
       }
       if (!x?.guard) it.gkey = '';
     });
@@ -239,6 +243,8 @@ export function createCombatStage(mid, side, fill) {
       const guard = (it) => (it.guard.hidden ? '' : ` + ${it.guard.querySelector('.card-name').textContent}`);
       return `${count.textContent} | ${name.textContent} | ${shown.map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}${guard(it)}`).join(', ')}`;
     },
+    // L'encoche i (pour y faire glisser la carte jouée).
+    slotEl: (i) => items[i]?.card,
     get slots() {
       return items.filter((it) => !it.wrap.hidden).length;
     },
