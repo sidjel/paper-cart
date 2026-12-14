@@ -5,6 +5,7 @@
 function button(label, title, action, onAction) {
   const b = document.createElement('button');
   b.className = 'hud-button';
+  b.dataset.action = action;
   b.textContent = label;
   b.title = title;
   b.setAttribute('aria-label', title);

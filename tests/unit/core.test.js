@@ -83,6 +83,14 @@ describe('machine à états', () => {
     expect(sm.get()).toBe('pause');
     expect(sm.go('loading')).toBe(false);
   });
+  it('combat : le menu des développeurs s’ouvre par-dessus et y revient ; pas de pause (séance 122)', () => {
+    const sm = createStateMachine('play');
+    expect(sm.go('combat')).toBe(true);
+    expect(sm.go('pause')).toBe(false);
+    expect(sm.go('menu')).toBe(true);
+    expect(sm.back()).toBe(true);
+    expect(sm.get()).toBe('combat');
+  });
   it('prévient les auditeurs', () => {
     const sm = createStateMachine();
     const seen = [];

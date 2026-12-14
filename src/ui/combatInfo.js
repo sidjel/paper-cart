@@ -31,10 +31,12 @@ export const ICON = {
   soin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5S1.2 10.2 1.2 5.6A3.4 3.4 0 0 1 8 4.2a3.4 3.4 0 0 1 6.8 1.4c0 4.6-6.8 8.9-6.8 8.9z" fill="#6f9a5e" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   poison: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="9.5" r="4.5" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/><circle cx="12" cy="4.5" r="2.8" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/></svg>',
 };
-const STAT = { atk: 'ATK', def: 'DEF', soin: 'SOIN', poison: 'POISON' };
+// La bulle (séance 122, proposition de l'auteur) : le nom de la carte, ses effets en plus (poison…) et son stade ;
+// l'attaque, la défense et le soin sont écrits sur la carte.
+export const STAGE_LABEL = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri' }; // un outil ne vieillit pas : pas de stade
 const BUBBLE_HTML = `<div class="combat-info">
-          <div class="combat-info-stats">${Object.keys(STAT).map((k) => `<span class="combat-stat stat-${k}">${ICON[k]}<b>${STAT[k]}</b><i></i></span>`).join('')}<span class="combat-info-note"></span></div>
           <div class="combat-info-name"></div>
+          <div class="combat-info-stats"><span class="combat-stat stat-poison">${ICON.poison}<b>POISON</b><i></i></span><span class="combat-info-note"></span><span class="combat-info-stage"></span></div>
           <div class="combat-info-why"></div>
         </div>`;
 
@@ -71,7 +73,8 @@ export function withCursor(button) {
 }
 
 const BUBBLES = 3; // bulles du poison autour de la Cliente (3, de tailles différentes : demande de l'auteur, suite 11)
-// L'écran de combat (construit une fois, ui/combat.js) : la Cliente en haut, le héros, sa main et les boutons en bas.
+// L'écran de combat (construit une fois, ui/combat.js) : les PV de la Cliente en haut à droite, les tiens en bas à gauche
+// (même taille, séance 122), ta main et les boutons en bas.
 export const COMBAT_HTML = `
   <div class="combat-top">
     <div class="combat-who combat-enemy">
@@ -89,6 +92,12 @@ export const COMBAT_HTML = `
   <div class="combat-bottom">
     <div class="combat-side">
       <button class="combat-histbtn" data-b="hist">Historique</button>
+      <div class="combat-who combat-hero">
+        <div class="combat-name">Toi</div>
+        <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
+        <div class="combat-drunk"></div>
+        <span class="combat-pop"></span>
+      </div>
     </div>
     <div class="combat-handcol">
       <div class="combat-say"><p class="combat-log" aria-live="polite"></p><p class="combat-prompt"></p></div>
@@ -99,12 +108,6 @@ export const COMBAT_HTML = `
       </div>
       <div class="combat-hand">
         ${BUBBLE_HTML}
-      </div>
-      <div class="combat-who combat-hero">
-        <div class="combat-name">Toi</div>
-        <div class="combat-bar"><span class="combat-fill"></span><span class="combat-hp"></span></div>
-        <div class="combat-drunk"></div>
-        <span class="combat-pop"></span>
       </div>
     </div>
     <div class="combat-buttons">

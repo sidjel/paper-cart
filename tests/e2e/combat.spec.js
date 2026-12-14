@@ -321,11 +321,11 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
   const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
-  // Valeurs en haut à gauche (séance 122, version A) : la parade d'urgence est la défense (bouclier bleu).
-  const val = (i, v) => slot(i).locator(`.vals-top [data-v="${v}"]`);
+  // Valeurs en bas de la carte (séance 122, version C choisie) : la parade d'urgence est la défense (bouclier bleu).
+  const val = (i, v) => slot(i).locator(`.vals-bot [data-v="${v}"]`);
   await expect(val(1, 'def').locator('i')).toHaveText('7');
   await expect(val(1, 'def')).toBeVisible();
-  await expect(slot(3)).toContainText('Arme');
+  await expect(slot(3).locator('.card')).toHaveClass(/kind-arme/); // plus d'étiquette « Arme » : son épée suffit
   await expect(val(3, 'def')).toBeHidden();
   await page.locator('.combat [data-b="atk"]').click();
   // À ton tour d'attaquer : l'inscription « Arme » et la force de la Louche clignotent doucement (pas sa parade).
@@ -346,7 +346,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-pare-surligne.png`, animations: 'disabled' });
   if (run.project.name !== 'telephone') {
     await slot(1).focus();
-    await expect.poll(async () => (await info(page)).info).toMatch(/Louche \| ATK 20 DEF 7/);
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Louche/); // la bulle : le nom (ses valeurs sont sur la carte)
   }
   await press(slot(1));
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
@@ -361,7 +361,7 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   await page.locator('.combat [data-b="heal"]').click();
   // Au tour des soins : c'est son inscription « Soin 15 » qui clignote, pas sa force de Lancer.
   await expect.poll(async () => (await info(page)).glow[0]).toBe('alt');
-  await expect(page.locator('.combat-slot[data-slot="0"] .vals-top [data-v="soin"] i')).toHaveText('15'); // valeurs en haut à gauche (séance 122)
+  await expect(page.locator('.combat-slot[data-slot="0"] .vals-bot [data-v="soin"] i')).toHaveText('15'); // valeurs en bas (séance 122, version C)
   await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-soin-surligne.png`, animations: 'disabled' });
   await press(page.locator('.combat-slot[data-slot="0"]'));
@@ -558,20 +558,51 @@ test('carte grisée touchée : elle est décrite, aucune autre carte ne se soul�
   test.skip(true, 'aucun tirage avec une carte grisée');
 });
 
-// Valeurs des cartes, deux versions à tester (séance 122, choix A et C de l'auteur) : A en haut à gauche (défaut),
-// C en lignes en bas, façon Pokémon (réglage ⚙ « Valeurs des cartes »).
-test('valeurs des cartes : A en haut à gauche, C en bas (réglage)', async ({ page }, run) => {
+// Valeurs des cartes (séance 122) : C, en bas façon Pokémon, le dessin et le chiffre seulement (choix de l'auteur, par
+// défaut) ; A en haut à gauche reste dans le réglage ⚙ « Valeurs des cartes ». Plus d'étiquette de sorte (Arme, Soin…).
+test('valeurs des cartes : C en bas, le dessin et le chiffre ; A en haut à gauche (réglage)', async ({ page }, run) => {
   test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
   await openCombat(page, 25); // 1re main : Bière Secouée (Lancer 35, Soin 15), Louche (Arme 20, pare 7)…
   const beer = page.locator('.combat-slot[data-slot="0"]');
-  await expect(beer.locator('.vals-top [data-v="atk"]')).toBeVisible();
-  await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
-  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
-  await openCombat(page, 25);
   await expect(page.locator('.combat')).toHaveClass(/vals-bas/);
   await expect(beer.locator('.vals-bot [data-v="atk"] i')).toHaveText('35');
   await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeVisible();
+  await expect(beer.locator('.vals-bot [data-v="atk"] em')).toBeHidden(); // pas de « ATK » : l'épée suffit
   await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
+  await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme/);
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'haut' })));
+  await openCombat(page, 25);
+  await expect(page.locator('.combat')).not.toHaveClass(/vals-bas/);
+  await expect(beer.locator('.vals-top [data-v="atk"]')).toBeVisible();
+  await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
+});
+
+// Retours de l'auteur (séance 122) : tes PV en bas à gauche, les siens en haut à droite, de la même taille ; le menu des
+// développeurs (⚙, DBG) reste en haut à droite pendant le combat, et s'ouvre par-dessus sans le fermer.
+test('combat : PV aux coins, même taille ; menu des développeurs par-dessus le combat', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
+  await openCombat(page, 25);
+  const vp = page.viewportSize();
+  const hero = await page.locator('.combat-hero .combat-bar').boundingBox();
+  const foe = await page.locator('.combat-enemy .combat-bar').boundingBox();
+  expect(Math.abs(hero.width - foe.width), 'même taille').toBeLessThan(1);
+  expect(hero.x, 'la tienne à gauche').toBeLessThan(vp.width / 3);
+  expect(hero.y, 'la tienne en bas').toBeGreaterThan(vp.height * 0.8);
+  expect(foe.x + foe.width, 'la sienne à droite').toBeGreaterThan(vp.width * 0.9);
+  expect(foe.y, 'la sienne en haut').toBeLessThan(vp.height * 0.35);
+  const gear = page.locator('.hud-bar [data-action="settings"]');
+  await expect(gear).toBeVisible();
+  await expect(page.locator('.hud-bar [data-action="pause"]')).toBeHidden(); // pas de pause pendant un combat
+  const g = await gear.boundingBox();
+  expect(g.y + g.height, 'les boutons ne cachent pas son nom').toBeLessThanOrEqual((await page.locator('.combat-enemy .combat-name').boundingBox()).y + 1);
+  await gear.click();
+  await expect.poll(() => page.evaluate(() => window.paperCart.state())).toBe('menu');
+  await expect(page.locator('.settings')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.paperCart.state())).toBe('combat');
+  await expect(page.locator('.combat')).toBeVisible();
+  await page.locator('.combat [data-b="atk"]').click(); // le combat reprend où il était
+  await expect.poll(async () => (await info(page)).mode).toBe('attaque');
 });
 
 // Décision de l'auteur (séance 122) : le réglage « réduire les animations » de Windows ou d'Android ne change rien au jeu

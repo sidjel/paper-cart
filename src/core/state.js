@@ -11,9 +11,9 @@ export const TRANSITIONS = {
   transition: ['play', 'erreur'], // changement de lieu : fondu au noir, rien ne bouge
   erreur: ['play'], // un lieu n'a pas pu être chargé, même le lieu de départ : écran « Réessayer »
   panier: ['play'], // écran du Panier (les cartes obtenues)
-  combat: ['play'], // combat de cartes (prototype B) : on n'en sort qu'à la fin (victoire ou défaite)
+  combat: ['play', 'menu'], // combat de cartes (prototype B) : on n'en sort qu'à la fin (victoire ou défaite) ; le menu des développeurs s'ouvre par-dessus
   pause: ['play', 'menu', 'options'],
-  menu: ['play', 'pause', 'bench', 'title'],
+  menu: ['play', 'pause', 'bench', 'title', 'combat'], // retour au combat laissé ouvert dessous
   bench: ['play'], // banc d'essai : le personnage se déplace tout seul, on mesure
 };
 

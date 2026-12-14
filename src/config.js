@@ -124,7 +124,7 @@ export const config = {
     weaponGuardMax: 15, // [TEMP] une Arme ne pare jamais plus que ça (la plus faible Armure du panier d'essai)
     drunkMiss: 0.5, // [TEMP] ivre (Bière Secouée bue) : chance que chacune des 2 attaques suivantes rate (choix 2A, séance 120, suite 10)
     inPlace: true, cameraGlide: 0.8, // combat dans le lieu, sinon écran à part (choix 1A, suite 16) ; glissade de la caméra au début (s)
-    cardScale: 1.7, cardScalePhone: 1.3, cardValues: 'haut', // taille des cartes (× suite 14) : maquette (3A), téléphone couché : ce qui tient (8A) ; [TEMP] valeurs à tester (séance 122) : 'haut' (A) ou 'bas' (C, façon Pokémon)
+    cardScale: 1.7, cardScalePhone: 1.3, cardValues: 'bas', // taille des cartes (× suite 14) : maquette (3A), téléphone couché : ce qui tient (8A) ; valeurs : 'bas' (C, façon Pokémon, choix de l'auteur, séance 122) ou 'haut' (A)
   },
   chariot: {
     offset: 125, // distance entre le héros et le milieu du chariot qu'il pousse (px du monde)

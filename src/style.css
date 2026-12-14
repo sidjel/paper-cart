@@ -2235,7 +2235,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.in-place .combat-foe svg { transform-origin: 50% 100%; }
 .combat.calm .combat-top, .combat.calm .combat-bottom, .combat.calm .combat-rail, .combat.calm .combat-foe svg { transition: none; }
 .combat.in-place.turn-hero .combat-arena { transform: translateX(-50%); opacity: 1; } /* dans le décor, elle ne pâlit pas */
-#ui:has(> .combat.in-place:not([hidden])) .hud-bar { visibility: hidden; } /* comme sous l'écran à part : pas de pause pendant un combat */
+#ui:has(> .combat:not([hidden])) > .hud-bar { z-index: 65; } /* au-dessus du combat : le menu des développeurs (⚙, DBG) reste en haut à droite (séance 122) */
+#ui:has(> .combat:not([hidden])) > .hud-bar > [data-action="pause"] { display: none; } /* pas de pause pendant un combat */
 /* ---------- Séance 122 : refonte graphique du combat, étape 2 — le kit des cartes [TEMP] ----------
    « Dorure sur papier » (choix 1A de l'auteur) : cadre de carton doré à plusieurs couches (bord bronze, dorure en dégradé,
    filet clair intérieur), losanges bleus en haut et en bas, coins ornés, chiffre de 1 à 9 dans un losange bleu nuit,
@@ -2360,11 +2361,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat .vals-top b[data-r="main"] { font-size: max(calc(13px * var(--ts, 1)), calc(var(--cc) * 0.14 * var(--ts, 1))); }
 .combat .card-combat .card-stage svg { position: static; align-self: flex-start; margin-top: 2px; }
 .combat .vals-bot { display: none; }
-/* C : en lignes en bas, chacune avec son nom (ATK, DEF, Soin), sur toute la largeur. */
+/* C (choix de l'auteur) : en bas, façon Pokémon, le dessin et le chiffre seulement, côte à côte. */
 .combat.vals-bas .vals-top { display: none; }
-.combat.vals-bas .vals-bot { display: flex; align-self: stretch; align-items: stretch; margin: 2px 2px 1px; }
-.combat.vals-bas .vals-bot b { justify-content: flex-start; gap: 3px; border-radius: 5px; padding: 1px 5px 1px 3px; }
-.combat.vals-bas .vals-bot i { margin-left: auto; font-style: normal; }
+.combat.vals-bas .vals-bot { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin: 3px 2px 1px; }
+.combat.vals-bas .vals-bot em { display: none; }
+.combat.vals-bas .vals-bot b { gap: 3px; padding: 1px 7px 1px 4px; font-size: max(calc(12px * var(--ts, 1)), calc(var(--cc) * 0.14 * var(--ts, 1))); } /* chiffres lisibles, comme les dégâts d'une carte Pokémon */
 /* L'usage possible maintenant clignote doucement (suite 10) : la valeur, plus l'étiquette de la sorte. */
 .combat .card-combat.glow-main .card-props span:first-child, .combat .card-combat.glow-alt .card-props span:nth-child(2) { animation: none; background: rgb(255 246 220 / 0.94); }
 .card-combat.glow-main .card-vals b[data-r="main"], .card-combat.glow-alt .card-vals b[data-r="alt"] { animation: combat-glow 1.4s ease-in-out infinite; }
@@ -2373,7 +2374,30 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-height: 520px) {
   .combat .card-vals b, .combat .vals-top b[data-r="main"] { font-size: calc(10px * var(--ts, 1)); padding: 0 4px 0 2px; border-width: 1px; }
   .combat .combat-rail .card-vals b { font-size: calc(9px * var(--ts, 1)); padding: 0 3px 0 2px; }
-  .combat.vals-bas .vals-bot em { display: none; } /* téléphone : la place manque, le dessin suffit */
   .combat:not(.vals-bas) .card-combat .card-stage svg { display: none; } /* A : la pierre d'âge passait sous le losange ; l'âge reste dans la bulle */
-  .combat.vals-bas .vals-bot b { padding: 0 3px 0 2px; }
+  .combat.vals-bas .vals-bot b { padding: 0 3px 0 1px; gap: 1px; font-size: calc(11px * var(--ts, 1)); }
+  /* Téléphone : deux valeurs côte à côte, à cheval sur le cadre doré (empilées, elles écrasaient le dessin : QA). */
+  .combat.vals-bas .vals-bot { flex-wrap: nowrap; gap: 1px; margin: 2px -6px 0; }
+  .combat.vals-bas .vals-bot svg { width: 0.95em; height: 0.95em; }
 }
+/* ---------- Séance 122, retours de l'auteur : les PV aux coins, de la même taille ----------
+   Les tiens en bas à gauche (sous « Historique »), les siens en haut à droite (sous le menu des développeurs) ; chacun
+   son nom sur un onglet. La main n'a plus ta barre dessous : elle descend. */
+.combat { --barw: clamp(170px, 19vw, 320px); }
+.combat-top > .combat-enemy { grid-column: 3; justify-self: end; width: var(--barw); min-width: 0; margin-top: 52px; padding: 0; text-align: right; }
+.combat-side > .combat-hero { display: block; width: var(--barw); min-width: 0; margin-top: 8px; padding: 0; text-align: left; }
+.combat-side > .combat-hero > .combat-name { display: inline-block; padding: 1px 16px 0; border: 3px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--kraft); font-size: calc(16px * var(--ts, 1)); }
+.combat-side > .combat-hero > .combat-bar { margin-top: 0; }
+.combat-side > .combat-hero > .combat-drunk { left: 100%; right: auto; bottom: 2px; margin: 0 0 0 10px; }
+@media (max-height: 520px) {
+  .combat-top > .combat-enemy { margin-top: 50px; }
+  .combat-side > .combat-hero { margin-top: 4px; }
+  .combat-enemy > .combat-name, .combat-side > .combat-hero > .combat-name { padding: 0 10px; border-width: 2px; font-size: calc(12px * var(--ts, 1)); }
+}
+/* La bulle : le nom en premier, puis les effets en plus et le stade. */
+.combat-info-name { font-weight: 800; font-size: calc(13px * var(--ts, 1)); color: var(--ink); }
+.combat-info-stage { font-size: calc(11px * var(--ts, 1)); font-weight: 700; color: rgb(61 53 42 / 0.7); }
+@media (max-height: 520px) { .combat-info-name { font-size: calc(11px * var(--ts, 1)); } .combat-info-stage { font-size: calc(10px * var(--ts, 1)); } }
+/* Les PV posés sur le décor s'en détachent : une petite ombre fixe sous l'onglet et la barre (QA : sur téléphone, son
+   nom se lisait avec l'enseigne du rayon). */
+.combat-enemy > :is(.combat-name, .combat-bar), .combat-side > .combat-hero > :is(.combat-name, .combat-bar) { box-shadow: 0 3px 0 rgb(61 53 42 / 0.35); }

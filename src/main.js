@@ -996,6 +996,7 @@ function toggleFullscreen() {
     ?.catch?.(() => {});
 }
 
+let combatUnder = false; // combat laissé ouvert sous le menu des développeurs
 sm.onChange((now, before) => {
   // Hors du jeu (Panier, menus), le héros ne prend pas la parole : un moment important attend le retour.
   if (now !== 'play') voices.leftGame();
@@ -1019,7 +1020,10 @@ sm.onChange((now, before) => {
   if (now === 'play' && before === 'panier') say('aparte_panier');
   if (now === 'bench') voices.reset(); // les mesures se font sans voix ni mise en scène
   if (before === 'panier') basketUi.close();
-  if (before === 'combat') {
+  // Le menu des développeurs s'ouvre par-dessus le combat (séance 122) : le combat reste dessous, sauf si on part ailleurs.
+  if (before === 'combat' && now === 'menu') combatUnder = true;
+  else if ((before === 'combat' || (before === 'menu' && combatUnder)) && now !== 'combat') {
+    combatUnder = false;
     combatUi.close();
     combatCam = null;
   }

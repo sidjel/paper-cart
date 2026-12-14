@@ -15,10 +15,10 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !' };
 const BLANK = { uid: 'vide', name: '', kind: 'vide', value: '', stage: 'frais', product: null }; // encoche vide
 
-// Valeurs écrites sur la carte (séance 122, choix de l'auteur à tester : A ou C, réglage ⚙ « Valeurs des cartes ») :
-// attaque en rouge (un Lancer est une attaque), défense en bleu, soin en vert, chacune avec son dessin (épée, bouclier,
-// cœur : on les distingue sans les couleurs). A : en haut à gauche, la valeur principale en premier ; C : en lignes en
-// bas de la carte, façon Pokémon. Préparées dans la carte au chargement (rien n'est créé en jeu).
+// Valeurs écrites sur la carte (séance 122, réglage ⚙ « Valeurs des cartes ») : attaque en rouge (un Lancer est une
+// attaque), défense en bleu, soin en vert, chacune avec son dessin (épée, bouclier, cœur : on les distingue sans les
+// couleurs). C (choix de l'auteur) : en bas de la carte, façon Pokémon, le dessin et le chiffre seulement ; A : en haut
+// à gauche, la valeur principale en premier. Préparées dans la carte au chargement (rien n'est créé en jeu).
 const VALS = ['atk', 'def', 'soin'];
 const VAL_LABEL = { atk: 'ATK', def: 'DEF', soin: 'Soin' };
 const MAIN_VAL = { armure: 'def', soin: 'soin' }; // sinon l'attaque
@@ -34,7 +34,7 @@ export function combatShell() {
 // guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
 export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
-    const props = [KIND[card.kind] ?? ''];
+    const props = card.kind === 'inutile' ? [KIND.inutile] : []; // la sorte se lit à ses dessins (épée, bouclier, cœur) : plus d'étiquette (séance 122)
     const s = card.kind === 'ennemi' ? { atk: card.value } : cardStats(card, guard(card));
     const main = MAIN_VAL[card.kind] ?? 'atk';
     for (const b of el.querySelectorAll('.card-vals b')) {
