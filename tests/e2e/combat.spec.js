@@ -603,6 +603,20 @@ test('la carte piochée en vol ne prend pas le clic destiné à sa voisine', asy
   expect(hits.filter((h) => h === '0'), `au milieu de la 2e carte : ${hits.join(' ')}`).toEqual([]);
 });
 
+// Les pastilles des valeurs tiennent dans la carte, sans mordre sur le cadre doré (demande de l'auteur, séance 122),
+// aux tailles d'écran de l'auteur (PC 1717 × 807, téléphone couché 800 × 360).
+test('valeurs des cartes : les pastilles tiennent dans la carte (écrans de l’auteur)', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
+  await page.setViewportSize(run.project.name === 'telephone' ? { width: 800, height: 360 } : { width: 1717, height: 807 });
+  await openCombat(page, 6); // 1re main avec deux valeurs sur une carte (attaque et défense, attaque et poison)
+  const out = await page.evaluate(() => [...document.querySelectorAll('.combat-hand .combat-slot .card')].flatMap((c) => {
+    const r = c.getBoundingClientRect();
+    const bw = parseFloat(getComputedStyle(c).borderLeftWidth);
+    return [...c.querySelectorAll('.vals-bot b:not([hidden])')].map((b) => b.getBoundingClientRect()).filter((b) => b.left < r.left + bw - 0.5 || b.right > r.right - bw + 0.5).map(() => c.textContent.trim().slice(0, 20));
+  }));
+  expect(out, 'pastilles qui dépassent de la carte').toEqual([]);
+});
+
 // Retours de l'auteur (séance 122) : tes PV en bas à gauche, les siens en haut à droite, de la même taille ; le menu des
 // développeurs (⚙, DBG) reste en haut à droite pendant le combat, et s'ouvre par-dessus sans le fermer.
 test('combat : PV aux coins, même taille ; menu des développeurs par-dessus le combat', async ({ page }, run) => {

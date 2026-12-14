@@ -2365,7 +2365,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.vals-bas .vals-top { display: none; }
 .combat.vals-bas .vals-bot { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin: 3px 2px 1px; }
 .combat.vals-bas .vals-bot em { display: none; }
-.combat.vals-bas .vals-bot b { gap: 2px; padding: 1px 5px 1px 3px; font-size: max(calc(8px * var(--ts, 1)), calc(var(--cc) * 0.093 * var(--ts, 1))); } /* un tiers plus petit que d'abord (demande de l'auteur) */
+.combat.vals-bas .vals-bot b { gap: 2px; padding: 0 4px 0 2px; border-width: 1px; font-size: max(calc(8px * var(--ts, 1)), calc(var(--cc) * 0.075 * var(--ts, 1))); } /* encore plus petit, bien dans la carte (demandes de l'auteur, séance 122) */
+.combat.vals-bas .vals-bot svg { width: 0.9em; height: 0.9em; }
 /* L'usage possible maintenant clignote doucement (suite 10) : la valeur, plus l'étiquette de la sorte. */
 .combat .card-combat.glow-main .card-props span:first-child, .combat .card-combat.glow-alt .card-props span:nth-child(2) { animation: none; background: rgb(255 246 220 / 0.94); }
 .card-combat.glow-main .card-vals b[data-r="main"], .card-combat.glow-alt .card-vals b[data-r="alt"] { animation: combat-glow 1.4s ease-in-out infinite; }
@@ -2375,10 +2376,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .card-vals b, .combat .vals-top b[data-r="main"] { font-size: calc(10px * var(--ts, 1)); padding: 0 4px 0 2px; border-width: 1px; }
   .combat .combat-rail .card-vals b { font-size: calc(9px * var(--ts, 1)); padding: 0 3px 0 2px; }
   .combat:not(.vals-bas) .card-combat .card-stage svg { display: none; } /* A : la pierre d'âge passait sous le losange ; l'âge reste dans la bulle */
-  .combat.vals-bas .vals-bot b { padding: 0 3px 0 1px; gap: 1px; font-size: calc(11px * var(--ts, 1)); } /* téléphone : taille d'avant, lisible (choix de l'auteur : un tiers plus petit sur PC seulement) */
+  .combat.vals-bas .vals-bot b { padding: 0 2px 0 1px; gap: 0; border-width: 1px; font-size: calc(8px * var(--ts, 1)); } /* téléphone : assez petit pour tenir dans la carte, deux valeurs côte à côte (demande de l'auteur) */
   /* Téléphone : les valeurs côte à côte, à cheval sur le cadre doré (empilées, elles écrasaient le dessin : QA). */
-  .combat.vals-bas .vals-bot { gap: 2px 1px; margin: 2px -6px 0; }
-  .combat.vals-bas .vals-bot svg { width: 0.95em; height: 0.95em; }
+  .combat.vals-bas .vals-bot { gap: 2px 1px; margin: 2px 0 0; } /* dans la carte, plus à cheval sur le cadre */
+  .combat.vals-bas .vals-bot svg { width: 0.9em; height: 0.9em; }
 }
 /* ---------- Séance 122, retours de l'auteur : les PV aux coins, de la même taille ----------
    Les tiens en bas à gauche (sous « Historique »), les siens en haut à droite (sous le menu des développeurs) ; chacun
