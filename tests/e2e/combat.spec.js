@@ -132,7 +132,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     } else await page.locator('.combat [data-b="noDef"]').tap();
     if (h === 0) {
       expect((await info(page)).foe).toMatch(/= \d+\sPV perdus/); // le calcul du coup : force − paré = perdus
-      expect((await info(page)).rail).toMatch(/parade/);
+      expect((await info(page)).rail).toMatch(/^Parades \d+\/\d+/);
       await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup.png`, animations: 'disabled' });
     }
   }
@@ -248,7 +248,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const one = await info(page);
   if (sort === 'attaque') expect(one.enemy, 'la carte frappe tout de suite').toBeLessThan(enemy);
   expect(one.busy).toBe(true);
-  expect(one.rail).toMatch(/^1 (coup|soin) · limite 3/);
+  expect(one.rail).toMatch(/^(Combo|Soins) 1\/3/);
   await page.locator(`.combat-slot[data-slot="${b}"]`).click();
   const two = await info(page);
   expect(two.played).toBe(2);
@@ -421,7 +421,7 @@ test('ses cartes d’attaque arrivent une par une (la suivante après la parade)
   expect(first.phase).toBe('defend');
   const shown = (r) => r.split(' | ').slice(2).join(' | ').split(', ').filter(Boolean);
   expect(shown(first.rail), 'une seule carte d’attaque posée').toHaveLength(1);
-  expect(first.rail).toMatch(new RegExp(`· ${first.hits} coups`));
+  expect(first.rail).toMatch(new RegExp(`^Parades \\d+/${first.hits} `)); // le ruban : parades / nombre de coups
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup-1.png`, animations: 'disabled' });
   await page.getByRole('button', { name: 'Encaisser' }).click();
   await ready(page, tapOn);

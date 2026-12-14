@@ -74,7 +74,8 @@ const setText = (el, v) => {
 export function createCombatStage(mid, side, fill, motion) {
   const rail = document.createElement('div');
   rail.className = 'combat-rail';
-  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-rail-cards"></div>';
+  // Le chrono : un médaillon doré, ∞ dedans tant que le combat n'a pas de temps limité (choix 7B de l'auteur, séance 122).
+  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-chrono" title="Temps illimité">∞</div><div class="combat-rail-cards"></div>';
   const cardsEl = rail.querySelector('.combat-rail-cards');
   const items = [];
   for (let i = 0; i < MAX_RAIL; i++) {
@@ -181,14 +182,14 @@ export function createCombatStage(mid, side, fill, motion) {
     showBilan(shownBilan);
     if (mode === 'enemy') return showEnemy(c, b);
     foeText = '';
-    if (!open && c.mode) sort = c.mode; // sorte choisie, aucune carte encore jouée : « 0 soin · limite 3 »
+    if (!open && c.mode) sort = c.mode; // sorte choisie, aucune carte encore jouée : « Soins 0/3 »
     const word = sort === 'soin' ? 'Soin' : 'Coup';
     const list = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
     for (const e of queue) if (e.type === 'joue' && list.length < c.perTurn) list.push({ card: e.card, label: 'Suivante', state: 'next' });
     list.reverse(); // la dernière carte jouée à gauche, les précédentes poussées à droite (comme dans Baten Kaitos, suite 14)
     const now = strike >= 0 && b ? combo[strike] : null;
     rail.classList.remove('foe-turn');
-    setText(count, `${plural(combo.length, sort === 'soin' ? 'soin' : 'coup')} · limite ${c.perTurn}`);
+    setText(count, `${sort === 'soin' ? 'Soins' : 'Combo'} ${combo.length}/${c.perTurn}`); // le ruban « COMBO 0/3 » (plan validé, étape 4)
     setText(name, now ? now.name : '');
     name.hidden = !now;
     const at = String(Math.max(0, list.findIndex((x) => x.state === 'striking')));
@@ -214,7 +215,7 @@ export function createCombatStage(mid, side, fill, motion) {
       list.push({ card, label, foe: true, guard: x?.card ?? null, state: x && i === foe.hit && b ? 'striking' : !x && i === cur && waiting ? 'aim' : 'done' });
     }
     rail.classList.add('foe-turn');
-    setText(count, `${plural(blows.filter((x) => x?.card).length, 'parade')} · ${plural(foe.of, 'coup')}`);
+    setText(count, `Parades ${blows.filter((x) => x?.card).length}/${foe.of}`);
     setText(name, foe.move);
     name.hidden = !foe.move;
     if (rail.style.getPropertyValue('--s') !== '0') rail.style.setProperty('--s', '0');

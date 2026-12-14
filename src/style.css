@@ -2455,3 +2455,94 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .combat-bar > .combat-hp { line-height: 16px; }
   .combat .combat-pile { box-shadow: 0 0 0 1px #6e4c14, 3px 3px 0 #1f4478, 4px 4px 0 #e2b54e, 5px 5px 0 #6e4c14, 7px 7px 0 rgb(40 26 8 / 0.35); }
 }
+
+/* Séance 122 : refonte graphique du combat, étape 4 — le haut de l'écran [TEMP]. Le cadre en haut à gauche serti d'or
+   (liseré blanc dedans), son coin : un médaillon doré au chariot ; les encoches vides marquées de crochets dorés ; le
+   ruban « COMBO 0/3 » en bleu roi ; le chrono, un médaillon avec ∞ dedans (7B : pas de temps limité pour l'instant) ;
+   la bulle en parchemin ; « À toi ! », les bandeaux de tour et le bilan en bleu et or. Version provisoire en CSS (2B) :
+   ni filtre, ni ombre animée ; de petites ombres fixes sur de petits éléments seulement. */
+.combat-rail {
+  border-color: transparent; border-width: 0 4px 4px 0;
+  background: linear-gradient(var(--kraft), var(--kraft)) padding-box, var(--dore) border-box;
+  outline: 1px solid rgb(255 255 255 / 0.75); outline-offset: -7px;
+}
+.combat-rail::before { background: linear-gradient(90deg, #17386e, #2f62a8); border-right: 3px solid #e2b54e; }
+.combat-rail::after { right: -21px; bottom: -21px; width: 42px; height: 42px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 36%22%3E%3Cdefs%3E%3ClinearGradient id=%22o%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff1b8%22/%3E%3Cstop offset=%22.3%22 stop-color=%22%23e2b54e%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%238a6420%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23fff1b8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a8781f%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22b%22 cx=%22.4%22 cy=%22.35%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%233a72bd%22/%3E%3Cstop offset=%221%22 stop-color=%22%23132c52%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M34.0 18.0L30.9 20.9L32.4 24.9L28.3 26.2L28.0 30.5L23.7 29.9L21.6 33.6L18.0 31.2L14.4 33.6L12.3 29.9L8.0 30.5L7.7 26.2L3.6 24.9L5.1 20.9L2.0 18.0L5.1 15.1L3.6 11.1L7.7 9.8L8.0 5.5L12.3 6.1L14.4 2.4L18.0 4.8L21.6 2.4L23.7 6.1L28.0 5.5L28.3 9.8L32.4 11.1L30.9 15.1Z%22 fill=%22url(%23o)%22 stroke=%22%236e4c14%22 stroke-width=%221.4%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2218%22 cy=%2218%22 r=%229.6%22 fill=%22url(%23b)%22 stroke=%22%236e4c14%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%2218%22 cy=%2218%22 r=%228.2%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.7%22 stroke-width=%22.7%22/%3E%3Cpath d=%22M12.5 14h2l1.6 6.2h6.4l1.4-4.6h-8.6%22 fill=%22none%22 stroke=%22%23ffe9a8%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2216.8%22 cy=%2222.6%22 r=%221.1%22 fill=%22%23ffe9a8%22/%3E%3Ccircle cx=%2221.6%22 cy=%2222.6%22 r=%221.1%22 fill=%22%23ffe9a8%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.combat .combat-count {
+  align-self: flex-start; padding: 2px 14px 1px; border: 2px solid transparent; border-radius: 4px;
+  background: linear-gradient(#3a72bd, #17386e) padding-box, var(--dore) border-box; box-shadow: 0 0 0 1px #6e4c14;
+  color: #ffe9a8; font-family: Georgia, 'Times New Roman', serif; letter-spacing: 0.08em;
+}
+.combat .combat-cardname {
+  border: 2px solid transparent; border-radius: 4px;
+  background: linear-gradient(#fdf6e2, #e8d6a8) padding-box, var(--dore) border-box; box-shadow: 0 0 0 1px #6e4c14;
+  color: #3d2a12; font-family: Georgia, 'Times New Roman', serif;
+}
+.combat .combat-rail.foe-turn .combat-cardname { background: linear-gradient(#d4604c, #8e2d21) padding-box, var(--dore) border-box; color: #fff6dc; }
+.combat .combat-rail-label { color: #5a4320; font-family: Georgia, 'Times New Roman', serif; }
+/* Le chrono : cadran bleu roi serti d'or, graduations, bouton de remontoir en haut. */
+.combat-chrono {
+  position: absolute; top: 12px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 3px solid transparent; border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 233 168 / 0.55) 0 2deg, transparent 2deg 30deg) padding-box,
+    radial-gradient(circle at 40% 35%, #3a72bd, #132c52 75%) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, inset 0 0 0 4px #17386e;
+  color: #ffe9a8; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 36px; line-height: 1;
+}
+.combat-chrono::before { content: ''; position: absolute; left: calc(50% - 5px); top: -9px; width: 10px; height: 6px; border: 1px solid #6e4c14; border-radius: 2px 2px 0 0; background: var(--dore); }
+/* Encoches vides : des crochets dorés aux quatre coins, au lieu du pointillé. */
+.combat .combat-rail-item.empty > .card.card-combat {
+  border: 2px solid transparent; opacity: 1;
+  --b: linear-gradient(#a8781f, #a8781f);
+  background: var(--b) left top / 16px 3px no-repeat, var(--b) left top / 3px 16px no-repeat,
+    var(--b) right top / 16px 3px no-repeat, var(--b) right top / 3px 16px no-repeat,
+    var(--b) left bottom / 16px 3px no-repeat, var(--b) left bottom / 3px 16px no-repeat,
+    var(--b) right bottom / 16px 3px no-repeat, var(--b) right bottom / 3px 16px no-repeat,
+    radial-gradient(ellipse at center, rgb(255 246 220 / 0.5), rgb(255 246 220 / 0.12));
+}
+/* La bulle : un parchemin serti d'or, sa pointe dorée. */
+.combat-handcol .combat-info {
+  border: 2px solid transparent; border-radius: 8px;
+  background: linear-gradient(#fbf3dc, #efe0b6) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, 0 3px 0 rgb(61 53 42 / 0.25);
+  outline: 1px solid rgb(255 255 255 / 0.7); outline-offset: -5px;
+}
+.combat-handcol .combat-info::after { border-top-color: #a8781f; }
+.combat .combat-info-name { font-family: Georgia, 'Times New Roman', serif; }
+/* « À toi ! » : une plaque bleu roi sertie d'or sur un ruban rouge bordé d'or. */
+.combat-intro::before { border: 0; background: var(--dore); }
+.combat-intro::after { content: ''; position: absolute; z-index: -1; left: -64px; right: -64px; top: calc(24% + 5px); bottom: calc(24% + 5px); background: linear-gradient(#d4604c, #8e2d21); clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
+.combat-intro-text {
+  border-color: transparent; background: linear-gradient(#3a72bd, #17386e) padding-box, var(--dore) border-box;
+  color: #ffe9a8; font-family: Georgia, 'Times New Roman', serif; outline: 2px solid rgb(255 255 255 / 0.7); outline-offset: -12px;
+}
+/* Bandeaux de tour (« La Cliente attaque ! ») : mêmes plaques serties d'or. */
+.combat .combat-turn { border: 2px solid transparent; background: linear-gradient(#3a72bd, #17386e) padding-box, var(--dore) border-box; box-shadow: 0 0 0 1px #6e4c14; color: #ffe9a8; font-family: Georgia, 'Times New Roman', serif; }
+.combat .combat-turn.turn-enemy { background: linear-gradient(#d4604c, #8e2d21) padding-box, var(--dore) border-box; color: #fff6dc; }
+.combat .combat-turn.turn-won { background: linear-gradient(#86a77f, #4c6b47) padding-box, var(--dore) border-box; color: #fff6dc; }
+.combat .combat-turn.turn-lost { background: linear-gradient(#9da2ab, #636873) padding-box, var(--dore) border-box; color: #fff6dc; }
+/* Le bilan : un parchemin serti d'or, son titre sur une bande bleu roi (rouge quand c'est elle qui frappe). */
+.combat .combat-bilan {
+  padding: 0 14px 10px; border: 3px solid transparent; border-radius: 10px;
+  background: linear-gradient(#fbf3dc, #ecdcae) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, 0 5px 0 rgb(40 26 8 / 0.3);
+}
+.combat .combat-bilan.side-enemy { background: linear-gradient(#f8e6dc, #e9c9ba) padding-box, var(--dore) border-box; }
+.combat .combat-bilan-title { margin: 0 -14px 6px; padding: 5px 14px 4px; border-bottom: 2px solid #e2b54e; border-radius: 7px 7px 0 0; background: linear-gradient(#3a72bd, #17386e); color: #ffe9a8; font-family: Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; text-align: center; }
+.combat .combat-bilan.side-enemy .combat-bilan-title { background: linear-gradient(#d4604c, #8e2d21); color: #fff6dc; }
+.combat .combat-bilan-why { text-align: center; }
+.combat .combat-bilan-total { border-top: 2px solid #a8781f; color: #3d2a12; font-family: Georgia, 'Times New Roman', serif; text-align: center; }
+.combat .combat-bilan > button {
+  border: 2px solid transparent; border-radius: 9px; background: linear-gradient(#3a72bd, #17386e) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, 0 2px 0 rgb(40 26 8 / 0.4); color: #fff6dc; font-family: Georgia, 'Times New Roman', serif; font-weight: 700;
+}
+@media (max-height: 520px) {
+  .combat-rail { border-width: 0 3px 3px 0; outline-offset: -5px; }
+  .combat-rail::after { right: -15px; bottom: -15px; width: 30px; height: 30px; }
+  .combat .combat-count { padding: 1px 8px 0; }
+  .combat-chrono { top: 8px; right: 10px; width: 30px; height: 30px; border-width: 2px; font-size: 24px; box-shadow: 0 0 0 1px #6e4c14, inset 0 0 0 3px #17386e; }
+  .combat-chrono::before { left: calc(50% - 4px); top: -7px; width: 8px; height: 5px; }
+  .combat .combat-rail-item.empty > .card.card-combat { background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, auto; }
+  .combat .combat-bilan { padding: 0 12px 6px; }
+  .combat .combat-bilan-title { margin: 0 -12px 4px; padding: 3px 12px 2px; }
+}
