@@ -19,6 +19,16 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 122 (Claude, session à distance) — 14/12/2026 — Refonte graphique du combat, étape 2 : le kit des cartes
+
+**Ce que le joueur voit de nouveau** : les cartes du combat sont en « dorure sur papier » (choix 1A) : cadre de carton doré à plusieurs couches avec filet clair et bord bronze, petits losanges bleus en haut et en bas, coins ornés, un fond par sorte (5A : Arme bleu nuit, Lancer rouge, Soin vert, Armure crème ; Inutile gris ; cartes de la Cliente prune), bande de lumière en diagonale et grain du papier. La force est dans un médaillon doré, l'âge de la carte est une petite pierre sertie sur le médaillon, le chiffre de 1 à 9 dans un losange bleu nuit en haut à droite. La carte choisie a un halo doré fixe.
+
+- Version **provisoire en CSS** (2B, `[TEMP]`), en attendant les images de l'auteur : bloc « Séance 122 » à la fin de `src/style.css`. Ni filtre, ni ombre animée. Rien d'autre n'est touché.
+- **Prompts Nano Banana 3** pour les vraies images (cadre, losange, médaillon, 4 fonds) : `_assets_stock/ui-combat/prompts-kit-cartes.md` (copie livrée dans les fichiers du projet, à poser dans `_assets_stock/ui-combat/` sur le PC ; doc de l'outil relue le 09/12).
+- **QA visuelle** : lot `kit-cartes-1` KO (losange du chiffre coupé à droite, chiffres minuscules et « Pare 8 » sur deux lignes sur téléphone) ; corrigé (losange entier dans le cadre, tailles minimales, étiquettes sur une ligne, pierre d'âge déplacée sur le médaillon) ; lot `kit-cartes-2` **OK**. Défauts déjà connus et gardés pour la suite (1A) : Balai et Coup de cabas sans dessin, pieds du héros cachés par le plateau sur téléphone.
+- **Tests** : `npm test` 433 réussis ; E2E `combat.spec.js`, `titre.spec.js`, `autodiag.spec.js` : 34 réussis, 10 sautés (projets non concernés), aucune erreur console. Pas de série complète : seul le style des cartes change (ni boucle, ni moteur, ni entrées). Téléphone : émulation dans le navigateur seulement ; essai réel à faire par l'auteur.
+- **Suite** : étape 3 (barres de vie, boutons, pile du panier).
+
 ## Séance 121 (Claude, session à distance) — 14/12/2026 — Le combat dans le rayon 2, cartes agrandies ; plan de la refonte graphique
 
 **Demandes de l'auteur** : un seul plan pour A (combat dans le rayon 2 en diagonale, héros actuel, cartes à la taille de la maquette) et B (refonte graphique du combat façon JRPG, d'après sa maquette). Réponses au plan : **1A** style « dorure sur papier » (bleu roi du rayon 2, carton doré gaufré, liseré blanc) ; **2B** je fais une version provisoire en attendant ses images ; **3A** une police à empattements libre de droits ; **4A** une bande fine de papier bleu et or sous la main ; **5A** un fond de carte par sorte ; **6A** le combat dans le rayon d'abord ; **7B** un chrono, avec le signe infini dedans pour l'instant (il y aura un vrai chrono plus tard) ; **8A** cartes 1,7 × sur PC, ce qui tient sur téléphone (≈ 1,3 ×). Fin de séance : **1A** défauts restants de la QA acceptés (gardés pour la refonte), **2A** envoi sur `main` autorisé.

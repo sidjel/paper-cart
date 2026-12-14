@@ -2226,3 +2226,88 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.calm .combat-top, .combat.calm .combat-bottom, .combat.calm .combat-rail, .combat.calm .combat-foe svg { transition: none; }
 .combat.in-place.turn-hero .combat-arena { transform: translateX(-50%); opacity: 1; } /* dans le décor, elle ne pâlit pas */
 #ui:has(> .combat.in-place:not([hidden])) .hud-bar { visibility: hidden; } /* comme sous l'écran à part : pas de pause pendant un combat */
+/* ---------- Séance 122 : refonte graphique du combat, étape 2 — le kit des cartes [TEMP] ----------
+   « Dorure sur papier » (choix 1A de l'auteur) : cadre de carton doré à plusieurs couches (bord bronze, dorure en dégradé,
+   filet clair intérieur), losanges bleus en haut et en bas, coins ornés, chiffre de 1 à 9 dans un losange bleu nuit,
+   force dans un médaillon doré, un fond par sorte (5A : Arme bleu nuit, Lancer rouge, Soin vert, Armure crème) avec une
+   bande claire en diagonale et le grain du papier, halo doré fixe sur la carte choisie. Version provisoire en CSS (2B),
+   en attendant les images de l'auteur (prompt : _assets_stock/ui-combat/). Ni filtre, ni ombre animée. */
+.combat .card.card-combat {
+  --or-1: #fff1b8; --or-2: #e2b54e; --or-3: #a8781f; --or-4: #6e4c14;
+  --fond-1: #f6ecd2; --fond-2: #dcc48f; --texte: #3d2a12; --medal: #6e4c14;
+  --cadre: calc(var(--cc) * 0.045 + 2px);
+  position: relative;
+  border: var(--cadre) solid transparent;
+  border-radius: calc(var(--cc) * 0.07);
+  background:
+    linear-gradient(125deg, transparent 40%, rgb(255 255 255 / 0.14) 40% 56%, transparent 56%) padding-box,
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 6px) padding-box,
+    linear-gradient(165deg, var(--fond-1), var(--fond-2)) padding-box,
+    linear-gradient(135deg, var(--or-1), var(--or-2) 22%, var(--or-4) 46%, var(--or-1) 56%, var(--or-3) 80%, var(--or-1)) border-box;
+  box-shadow: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 1px var(--or-4), 0 3px 0 rgb(40 26 8 / 0.45);
+  color: var(--texte);
+  overflow: clip;
+  overflow-clip-margin: calc(var(--cadre) + 6px);
+}
+.combat .card.card-combat::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--cadre) * -1);
+  z-index: 1;
+  pointer-events: none;
+  --d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 19 10 10 19 1 10z' fill='%23e2b54e' stroke='%236e4c14' stroke-width='1.5'/%3E%3Cpath d='M10 5 15 10 10 15 5 10z' fill='%232a6fb8' stroke='%23123a6b'/%3E%3Cpath d='M10 5 12.5 8.5 10 9.5z' fill='%23cfe6ff'/%3E%3C/svg%3E");
+  --c: calc(var(--cc) * 0.2);
+  --o: calc(var(--cadre) - 3px); /* les coins ornés posés sur le bord intérieur du cadre */
+  background:
+    var(--d) top 0 center / calc(var(--cc) * 0.13) no-repeat,
+    var(--d) bottom 0 center / calc(var(--cc) * 0.13) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%236e4c14' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%23f6d77e' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M7 11Q7 7 11 7' fill='none' stroke='%236e4c14' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='5' cy='5' r='2.3' fill='%232a6fb8' stroke='%236e4c14' stroke-width='1'/%3E%3C/svg%3E") top var(--o) left var(--o) / var(--c) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='matrix(1 0 0 -1 0 20)'%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%236e4c14' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%23f6d77e' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M7 11Q7 7 11 7' fill='none' stroke='%236e4c14' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='5' cy='5' r='2.3' fill='%232a6fb8' stroke='%236e4c14' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") bottom var(--o) left var(--o) / var(--c) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='matrix(-1 0 0 -1 20 20)'%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%236e4c14' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M2 18V5Q2 2 5 2h13' fill='none' stroke='%23f6d77e' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M7 11Q7 7 11 7' fill='none' stroke='%236e4c14' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='5' cy='5' r='2.3' fill='%232a6fb8' stroke='%236e4c14' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") bottom var(--o) right var(--o) / var(--c) no-repeat;
+}
+/* Un fond par sorte (5A). Les cartes d'attaque de la Cliente : prune, comme sa robe. */
+.combat .card.card-combat.kind-arme { --fond-1: #33639f; --fond-2: #132a4e; --texte: #fff6dc; --medal: #1f4278; }
+.combat .card.card-combat.kind-lancer { --fond-1: #bd4a3e; --fond-2: #6a1e19; --texte: #fff6dc; --medal: #8e2b25; }
+.combat .card.card-combat.kind-soin { --fond-1: #5a9566; --fond-2: #21482c; --texte: #fff6dc; --medal: #2f6b45; }
+.combat .card.card-combat.kind-armure { --medal: #44658c; }
+.combat .card.card-combat.kind-inutile { --fond-1: #a29e92; --fond-2: #5f5c53; --texte: #fff6dc; --medal: #55524a; }
+.combat .card.card-combat.kind-ennemi { --fond-1: #93526f; --fond-2: #44182f; --texte: #fff6dc; --medal: #c0503f; }
+/* En haut : la force dans un médaillon doré à gauche, l'icône de stade à côté (sur un rond clair, lisible sur tous les
+   fonds), le chiffre de 1 à 9 dans un losange bleu nuit en haut à droite (comme la maquette). */
+.combat .card-combat > .card-top { position: relative; z-index: 2; justify-content: flex-start; gap: 3px; }
+.combat .card.card-combat .card-power {
+  width: max(24px, calc(var(--cc) * 0.24)); height: max(24px, calc(var(--cc) * 0.24));
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: max(calc(12px * var(--ts, 1)), calc(var(--cc) * 0.12 * var(--ts, 1)));
+  color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal) 55%, white), var(--medal) 55%, color-mix(in srgb, var(--medal) 65%, black));
+  border: 2px solid var(--or-2);
+  box-shadow: 0 0 0 1px var(--or-4);
+}
+.combat .card-combat .card-stage svg { padding: 1px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 1px var(--or-4); }
+/* L'âge de la carte : une petite pierre sertie en bas à droite du médaillon (plus de place pour le losange sur téléphone). */
+.combat .card-combat .card-stage svg { position: absolute; z-index: 1; left: calc(max(24px, var(--cc) * 0.24) - 9px); top: calc(max(24px, var(--cc) * 0.24) - 10px); }
+.combat .card-combat .card-num {
+  position: absolute; top: -2px; right: -2px; z-index: 3; /* entier dans le cadre : la carte coupe ce qui dépasse */
+  display: grid; place-items: center; width: max(26px, calc(var(--cc) * 0.28)); aspect-ratio: 1; margin: 0;
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: max(calc(13px * var(--ts, 1)), calc(var(--cc) * 0.17 * var(--ts, 1)));
+  color: #fff6dc; text-shadow: 0 1px 0 #0b1d3a; isolation: isolate;
+}
+.combat .card-combat .card-num::before {
+  content: ''; position: absolute; inset: 16%; z-index: -1; transform: rotate(45deg); border-radius: 2px;
+  border: 2px solid var(--or-2); background: linear-gradient(135deg, #3a6db0, #132c52); box-shadow: 0 0 0 1px var(--or-4);
+}
+.combat .card-combat.card-played .card-num, .combat .card-combat .card-num { line-height: 1; }
+/* Le nom (cartes sans image) et les étiquettes : lisibles sur tous les fonds. */
+.combat .card-combat .card-name { position: relative; z-index: 2; color: var(--texte); }
+.combat .card-combat .card-img { position: relative; z-index: 0; }
+.combat .card-combat .card-props { position: relative; z-index: 2; flex-wrap: nowrap; gap: 2px; }
+.combat .card-combat .card-props span { white-space: nowrap; padding-inline: max(2px, calc(var(--cc) * 0.04)); } /* une seule ligne, jamais sur le cadre du bas */
+.combat .card-combat .card-props span { border-color: var(--or-4); background: rgb(255 246 220 / 0.94); color: #3d2a12; }
+/* Carte choisie : un halo doré fixe (pas d'ombre animée), à la place du cadre bleu. */
+.combat .combat-slot:focus-visible .card { outline: none; }
+.combat .combat-slot.sel:not(.off) .card.card-combat, .combat .combat-slot:not(:disabled):hover .card.card-combat, .combat .combat-slot:focus-visible .card.card-combat {
+  box-shadow: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 2px var(--or-1), 0 0 calc(var(--cc) * 0.14) calc(var(--cc) * 0.05) rgb(255 168 36 / 0.85);
+}
+/* Encoche vide (en haut à gauche) : un emplacement en pointillés dorés, sans dorure ni ornements. */
+.combat .combat-rail-item.empty > .card.card-combat { border: 2px dashed var(--or-3); background: rgb(255 246 220 / 0.3); box-shadow: none; opacity: 0.75; }
+.combat .combat-rail-item.empty > .card.card-combat::before { display: none; }
