@@ -569,7 +569,9 @@ test('valeurs des cartes : C en bas, le dessin et le chiffre ; A en haut à gauc
   await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeVisible();
   await expect(beer.locator('.vals-bot [data-v="atk"] em')).toBeHidden(); // pas de « ATK » : l'épée suffit
   await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
-  await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme/);
+  await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme|Ivre/);
+  await expect(beer.locator('.vals-bot [data-v="drunk"]')).toBeVisible(); // effet en plus : son icône (chope), après les valeurs
+  await expect(beer.locator('.vals-bot [data-v="poison"]')).toBeHidden();
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'haut' })));
   await openCombat(page, 25);
   await expect(page.locator('.combat')).not.toHaveClass(/vals-bas/);

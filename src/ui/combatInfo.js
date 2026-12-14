@@ -1,6 +1,5 @@
 // Écran de combat : ce que dit la bulle d'une carte, pourquoi une carte est grisée, et le gabarit de l'écran.
 
-export const KIND = { arme: 'Arme', lancer: 'Lancer', soin: 'Soin', armure: 'Armure', inutile: 'Inutilisable', ennemi: 'Attaque' };
 // Pourquoi une carte est grisée (core/combat.js : whyNot) : une ligne courte dans la bulle (suite 15).
 export const WHY = {
   armure: 'Sert à son tour, pour parer.',
@@ -29,7 +28,11 @@ export const ICON = {
   atk: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 1.4 6.2 9.8 4.4 8 12.8-.4z" transform="translate(0 1.4)" fill="#fff8ec" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.8 8.6l4.6 4.6M1.4 14.6l3-3" stroke="#3d352a" stroke-width="2" stroke-linecap="round"/></svg>',
   def: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2.2v4.6c0 3.6-2.6 5.8-6 7.2-3.4-1.4-6-3.6-6-7.2V3.2z" fill="#5f7a96" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   soin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5S1.2 10.2 1.2 5.6A3.4 3.4 0 0 1 8 4.2a3.4 3.4 0 0 1 6.8 1.4c0 4.6-6.8 8.9-6.8 8.9z" fill="#6f9a5e" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-  poison: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="9.5" r="4.5" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/><circle cx="12" cy="4.5" r="2.8" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/></svg>',
+  poison: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="9.5" r="4.5" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/><circle cx="12" cy="4.5" r="2.8" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/></svg>',  // Effets en plus, sur la carte (séance 122, demande de l'auteur : une icône par effet) : mal au ventre (visage
+  // nauséeux), ivre (chope de bière), inutilisable (sens interdit). ln : trait sans remplissage ; ink : point d'encre.
+  sick: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="#e6d68a" stroke="#3d352a" stroke-width="1.4"/><circle class="ink" cx="5.8" cy="6.4" r="1" fill="#3d352a"/><circle class="ink" cx="10.2" cy="6.4" r="1" fill="#3d352a"/><path class="ln" d="M4.6 11q.85-1.1 1.7 0t1.7 0 1.7 0 1.7 0" fill="none" stroke="#3d352a" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  drunk: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h7v8.5H3z" fill="#e9b94a" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/><path class="ln" d="M10 7.2h1.6a1.4 1.4 0 0 1 1.4 1.4v1.4a1.4 1.4 0 0 1-1.4 1.4H10" fill="none" stroke="#3d352a" stroke-width="1.4"/><circle cx="4.6" cy="4.4" r="1.9" fill="#fff8ec" stroke="#3d352a" stroke-width="1.2"/><circle cx="8" cy="3.9" r="2.2" fill="#fff8ec" stroke="#3d352a" stroke-width="1.2"/></svg>',
+  inutile: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle class="ln" cx="8" cy="8" r="5.6" fill="none" stroke="#3d352a" stroke-width="2.2"/><path class="ln" d="M4.1 11.9 11.9 4.1" fill="none" stroke="#3d352a" stroke-width="2.2"/></svg>',
 };
 // La bulle (séance 122, proposition de l'auteur) : le nom de la carte, ses effets en plus (poison…) et son stade ;
 // l'attaque, la défense et le soin sont écrits sur la carte.

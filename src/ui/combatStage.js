@@ -7,7 +7,7 @@
 // Préparé une fois au chargement, rempli ensuite (rien n'est créé en jeu, un contenu inchangé n'est pas réécrit).
 
 import { cardShell, fillCard } from './cards.js';
-import { KIND, ICON, cardStats } from './combatInfo.js';
+import { ICON, cardStats } from './combatInfo.js';
 
 const MAX_RAIL = 4; // encoches au plus (réglage « cartes jouées par tour » : 4 au plus ; ses coups : 3 au plus)
 const MAX_ROWS = 5; // lignes du bilan au plus
@@ -19,10 +19,14 @@ const BLANK = { uid: 'vide', name: '', kind: 'vide', value: '', stage: 'frais', 
 // attaque), défense en bleu, soin en vert, chacune avec son dessin (épée, bouclier, cœur : on les distingue sans les
 // couleurs). C (choix de l'auteur) : en bas de la carte, façon Pokémon, le dessin et le chiffre seulement ; A : en haut
 // à gauche, la valeur principale en premier. Préparées dans la carte au chargement (rien n'est créé en jeu).
+// Les effets en plus suivent, chacun avec son icône (demande de l'auteur) : poison et mal au ventre avec leurs dégâts par
+// tour, ivre (Bière bue) et inutilisable, l'icône seule.
 const VALS = ['atk', 'def', 'soin'];
-const VAL_LABEL = { atk: 'ATK', def: 'DEF', soin: 'Soin' };
+const FX = ['poison', 'sick', 'drunk', 'inutile'];
+const VAL_LABEL = { atk: 'ATK', def: 'DEF', soin: 'Soin', poison: 'Poison', sick: 'Mal au ventre', drunk: 'Ivre', inutile: 'Inutilisable' };
 const MAIN_VAL = { armure: 'def', soin: 'soin' }; // sinon l'attaque
-const valsHtml = (where) => `<span class="card-vals vals-${where}">${VALS.map((v) => `<b data-v="${v}" hidden>${ICON[v]}<em>${VAL_LABEL[v]}</em><i></i></b>`).join('')}</span>`;
+const valsHtml = (where) => `<span class="card-vals vals-${where}">${[...VALS, ...FX].map((v) => `<b data-v="${v}" hidden>${ICON[v]}<em>${VAL_LABEL[v]}</em><i></i></b>`).join('')}</span>`;
+const effects = (card) => ({ poison: card.poison || 0, sick: card.sick || 0, drunk: card.drunk ? '' : null, inutile: card.kind === 'inutile' ? '' : null });
 export function combatShell() {
   const el = cardShell();
   el.querySelector('.card-top').insertAdjacentHTML('beforeend', valsHtml('top'));
@@ -34,19 +38,20 @@ export function combatShell() {
 // guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
 export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
-    const props = card.kind === 'inutile' ? [KIND.inutile] : []; // la sorte se lit à ses dessins (épée, bouclier, cœur) : plus d'étiquette (séance 122)
+    const props = []; // sorte et effets se lisent à leurs dessins (épée, bouclier, cœur, poison…) : plus d'étiquette (séance 122)
     const s = card.kind === 'ennemi' ? { atk: card.value } : cardStats(card, guard(card));
+    const fx = card.kind === 'ennemi' ? {} : effects(card);
     const main = MAIN_VAL[card.kind] ?? 'atk';
     for (const b of el.querySelectorAll('.card-vals b')) {
       const v = b.dataset.v;
-      b.hidden = !s[v];
-      const r = v === main ? 'main' : 'alt'; // la principale d'abord ; l'autre clignote quand c'est elle qui sert
+      const isFx = FX.includes(v);
+      const val = isFx ? fx[v] : s[v];
+      b.hidden = isFx ? val === null || val === undefined || val === 0 : !val;
+      const r = isFx ? 'fx' : v === main ? 'main' : 'alt'; // la principale d'abord ; l'autre clignote quand c'est elle qui sert
       if (b.dataset.r !== r) b.dataset.r = r;
-      const t = String(s[v] || '');
+      const t = String(val || '');
       if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
     }
-    if (card.poison) props.push(`Poison ${card.poison}`);
-    if (card.sick) props.push('Mal au ventre');
     fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props, num: card.num }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${card.num ? ' has-num' : ''}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
     el.querySelector('.card-img').style.visibility = card.product ? '' : 'hidden'; // même hauteur sans image
   };
