@@ -2546,3 +2546,46 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .combat-bilan { padding: 0 12px 6px; }
   .combat .combat-bilan-title { margin: 0 -12px 4px; padding: 3px 12px 2px; }
 }
+
+/* ---------- Séance 122 : disposition du canevas de l'auteur (positions seulement) ----------
+   Plus de place pour les personnages et le décor : le cadre beige du haut n'est plus qu'une bande (titre, nom de la
+   carte, chrono), les cartes jouées pendent dessous sur le décor ; le bandeau du bas descend à une bande fine ; ta barre
+   de vie se pose sur cette bande, « Historique » dans le coin ; sa barre monte en haut, à gauche des boutons. */
+.combat { --band: 53px; }
+.combat .combat-rail { --cc: calc(clamp(47px, 6.3vw, 75px) * max(1, var(--card-k, 1) * 0.94)); --ci: calc(clamp(22px, 7.5vh, 54px) * max(1, var(--card-k, 1) * 0.94)); }
+.combat-rail { width: calc(3 * var(--cc) + 85px); padding: 0; border: 0; background: none; outline: 0; }
+.combat-rail::before { display: none; }
+.combat-rail::after { top: calc(var(--railh, 67px) - 21px); bottom: auto; }
+.combat-rail-head {
+  box-sizing: border-box; align-self: stretch; flex-direction: row; align-items: center; gap: 10px;
+  height: var(--railh, 67px); min-height: 0; padding: 9px 76px 4px 16px; align-items: flex-start; /* le titre en haut : les cartes qui pendent dessous ne le touchent pas (QA) */
+  border: 0 solid transparent; border-width: 0 4px 4px 0; border-radius: 0 0 20px 0;
+  background: linear-gradient(var(--kraft), var(--kraft)) padding-box, var(--dore) border-box;
+  outline: 1px solid rgb(255 255 255 / 0.75); outline-offset: -7px;
+}
+.combat .combat-rail-head > .combat-count { flex: none; white-space: nowrap; }
+.combat-rail-head > .combat-cardname, .combat-rail.foe-turn .combat-rail-head > .combat-cardname { margin-left: 0; max-width: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-rail-cards, .combat-rail.foe-turn .combat-rail-cards { margin-top: -15px; padding-top: 0; padding-left: 20px; }
+.combat-rail:not(.foe-turn) .combat-rail-cards { gap: 19px; }
+.combat-rail.foe-turn .combat-rail-cards { margin-top: 6px; }
+/* Les légendes (« Coup 1 », « À parer ») sont maintenant sur le décor : une petite plaque crème les garde lisibles. */
+.combat .combat-rail-label { padding: 0 8px; border: 1px solid #a8781f; border-radius: 6px; background: rgb(251 243 220 / 0.92); }
+.combat .combat-rail-item.empty > .combat-rail-label { opacity: 0.8; }
+.combat-top > .combat-enemy { margin-top: -2px; margin-right: 225px; }
+.combat-side > .combat-hero { position: absolute; left: 12.4vw; bottom: 32px; margin: 0; }
+.combat-side > .combat-histbtn { position: absolute; left: 6px; bottom: 8px; min-height: 23px; padding: 0 10px; font-size: calc(12px * var(--ts, 1)); }
+.combat-side > .combat-histbtn::after { inset: -11px 0; } /* zone à toucher gardée à 44 px */
+@media (max-height: 520px) {
+  .combat { --band: 30px; --railh: 44px; }
+  .combat .combat-rail { --cc: clamp(42px, 6vw, 60px); --ci: clamp(16px, 6vh, 34px); }
+  .combat-rail { width: max(300px, calc(3 * var(--cc) + 70px)); } /* le titre, le nom de la carte et le chrono tiennent sur une ligne */
+  .combat-rail::after { top: calc(var(--railh) - 15px); }
+  .combat-rail-head { padding: 4px 48px 3px 10px; gap: 6px; border-width: 0 3px 3px 0; border-radius: 0 0 14px 0; outline-offset: -5px; }
+  .combat-rail-cards, .combat-rail.foe-turn .combat-rail-cards { margin-top: -8px; padding-left: 10px; }
+  .combat-rail:not(.foe-turn) .combat-rail-cards { gap: 10px; }
+  .combat-rail.foe-turn .combat-rail-cards { margin-top: 4px; }
+  .combat-chrono { top: 6px; }
+  .combat .combat-rail-label { padding: 0 5px; }
+  .combat-side > .combat-hero { left: 8px; bottom: 34px; }
+  .combat-side > .combat-histbtn { left: 6px; bottom: 5px; min-height: 22px; }
+}

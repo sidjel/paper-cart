@@ -628,13 +628,15 @@ test('combat : PV aux coins, même taille ; menu des développeurs par-dessus le
   expect(Math.abs(hero.width - foe.width), 'même taille').toBeLessThan(1);
   expect(hero.x, 'la tienne à gauche').toBeLessThan(vp.width / 3);
   expect(hero.y, 'la tienne en bas').toBeGreaterThan(vp.height * 0.8);
-  expect(foe.x + foe.width, 'la sienne à droite').toBeGreaterThan(vp.width * 0.9);
-  expect(foe.y, 'la sienne en haut').toBeLessThan(vp.height * 0.35);
+  expect(foe.x + foe.width / 2, 'la sienne à droite').toBeGreaterThan(vp.width / 2);
+  expect(foe.y, 'la sienne en haut').toBeLessThan(vp.height * 0.2); // canevas de l'auteur : à gauche des boutons, tout en haut
   const gear = page.locator('.hud-bar [data-action="settings"]');
   await expect(gear).toBeVisible();
   await expect(page.locator('.hud-bar [data-action="pause"]')).toBeHidden(); // pas de pause pendant un combat
   const g = await gear.boundingBox();
-  expect(g.y + g.height, 'les boutons ne cachent pas son nom').toBeLessThanOrEqual((await page.locator('.combat-enemy .combat-name').boundingBox()).y + 1);
+  const first = await page.locator('.hud-bar button:visible').first().boundingBox();
+  expect(foe.x + foe.width, 'les boutons ne cachent pas sa barre').toBeLessThanOrEqual(first.x);
+  expect(g.y, 'menu des développeurs en haut').toBeLessThan(vp.height * 0.2);
   await gear.click();
   await expect.poll(() => page.evaluate(() => window.paperCart.state())).toBe('menu');
   await expect(page.locator('.settings')).toBeVisible();
