@@ -3,7 +3,8 @@
 // Les réglages modifiés sont gardés dans le navigateur (localStorage) d'une partie à l'autre.
 
 import helpFile from '../data/aide-reglages.json';
-import { WALK_PRESETS, TUNABLES, getValue, getDefault, setValue, overrides, applyOverrides, resetAll, onConfigChange } from '../config.js';
+import { TUNABLES, getValue, getDefault, setValue, overrides, applyOverrides, resetAll, onConfigChange } from '../config.js';
+import walkPresets from '../data/walk-presets.json'; // profils de marche à essayer (bouton « Profils de marche »)
 import { GLOBAL_GROUP, createProfileStore } from './settingsProfiles.js';
 import { createGlobalProfilesView, createTabProfilesBar } from './settingsProfilesUi.js';
 
@@ -272,7 +273,7 @@ export function createSettingsPanel(root, { onClose, extras = {} }) {
         const row = document.createElement('div');
         row.className = 'presets';
         row.append('Profil : ');
-        for (const preset of WALK_PRESETS) {
+        for (const preset of walkPresets.presets) {
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = preset.name;

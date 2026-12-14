@@ -17,6 +17,8 @@ import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill, faceOf } from './combatStage.js';
 import { createMotion } from './combatMotion.js';
+import { createCombatScene } from './combatScene.js';
+import { createCombatEffects } from './combatEffects.js';
 
 const MAX_HAND = 5; // main la plus grande permise par les réglages
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
@@ -27,7 +29,8 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
 // reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
 // sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut).
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, dev = false }) {
+// scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js).
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -82,12 +85,12 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let c = null;
   let passMode = false;
   const passPick = new Set();
-  let pop = 0; // alterne deux animations pour les relancer sans relire la page
   const queue = []; // événements pas encore montrés
   let wait = 0; // temps restant pour l'événement montré (s)
   const view = { enemy: 0, hero: 0, poison: 0, drunk: 0 }; // PV, poison et ivresse affichés pendant que les événements défilent
   let intro = 0; // « À toi ! » au milieu de l'écran : temps restant (s), le reste assombri (demande de l'auteur, suite 15)
-  const busy = () => wait > 0 || queue.length > 0 || intro > 0;
+  const place = createCombatScene(box, { scene, cardScale, reduceMotion }); // combat dans le lieu (choix 1A 2A)
+  const busy = () => wait > 0 || queue.length > 0 || intro > 0 || place.entering;
   let sel = -1; // carte dont on lit la description (-1 : aucune)
   let pointer = ''; // appareil du dernier appui sur l'écran ('touch', 'mouse', 'pen')
   let tapped = -1; // au doigt : carte touchée une 1re fois (un 2e toucher la joue)
@@ -131,34 +134,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     bubble.render({ k, guard: guardOf(c, k), at: sel, on: !handEls[sel].b.disabled, hint, no: !!why });
   }
 
-  function setBar(el, hp, max) {
-    el.querySelector('.combat-fill').style.transform = `scaleX(${Math.max(0, hp / max)})`;
-    el.querySelector('.combat-hp').textContent = `${hp} / ${max} PV`;
-  }
-
-  function popOn(el, text, kind) {
-    const p = el.querySelector('.combat-pop');
-    p.textContent = text;
-    pop = 1 - pop;
-    p.className = `combat-pop ${kind} run-${pop}`;
-    el.classList.toggle('shake-0', kind === 'hurt' && pop === 0);
-    el.classList.toggle('shake-1', kind === 'hurt' && pop === 1);
-  }
-
-  // Dégât du poison (choix 1A de l'auteur, séance 120) : « −10 poison » en vert, qui grossit puis reste ~2,5 s.
-  let poisonRun = 0;
-  function poisonHit(amount) {
-    poisonPop.textContent = `−${amount} poison`;
-    poisonRun = 1 - poisonRun;
-    poisonPop.className = `combat-poisonpop run-${poisonRun}`;
-  }
-
-  // La Cliente se jette en avant (chaque coup) : on voit qu'elle attaque.
-  let lungeRun = 0;
-  function lunge() {
-    lungeRun = 1 - lungeRun;
-    for (const r of [0, 1]) foeEl.classList.toggle(`lunge-${r}`, lungeRun === r);
-  }
+  const fx = createCombatEffects(foeEl, poisonPop); // barres, chiffres qui sautent, poison, élan (combatEffects.js)
 
   // Un événement de la logique devient une phrase et un chiffre qui saute ; renvoie sa durée.
   function showOne(e) {
@@ -170,7 +146,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       // La carte frappe dès qu'elle est choisie (comme dans Baten Kaitos 1) : elle se soulève, son chiffre saute.
       view.enemy = e.hp;
       view.drunk = e.drunk;
-      popOn(foeEl, `−${e.amount}`, 'hurt');
+      fx.pop(foeEl, `−${e.amount}`, 'hurt');
       line = `${e.card.name} : ${e.amount} dégâts !`;
       sound(e.card.kind === 'lancer' ? 'lance' : 'frappe');
     } else if (e.type === 'bilan') {
@@ -181,13 +157,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       sound('poison');
     } else if (e.type === 'soin') {
       view.hero = e.hp;
-      popOn(heroEl, `+${e.amount}`, 'heal');
+      fx.pop(heroEl, `+${e.amount}`, 'heal');
       line = `${e.card.name} : +${e.amount} PV.`;
       sound('soigne');
     } else if (e.type === 'rate') {
       // Ivre (Bière Secouée bue) : l'attaque rate, et on dit que c'est l'alcool (choix 2A de l'auteur, séance 120, suite 10).
       view.drunk = e.left;
-      popOn(foeEl, 'Raté !', 'miss');
+      fx.pop(foeEl, 'Raté !', 'miss');
       line = `${e.card.name} : raté ! Tu vois double, c’est l’alcool.`;
       sound('lance');
     } else if (e.type === 'ivre') {
@@ -199,7 +175,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'malaise') {
       setTurn('hero');
       view.hero = e.hp;
-      popOn(heroEl, `−${e.amount}`, 'hurt');
+      fx.pop(heroEl, `−${e.amount}`, 'hurt');
       line = `Mal au ventre : tu perds ${e.amount} PV.`;
       sound('encaisse');
     } else if (e.type === 'passe') {
@@ -208,7 +184,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else if (e.type === 'poison') {
       setTurn('enemy');
       view.enemy = e.hp;
-      poisonHit(e.amount);
+      fx.poison(e.amount);
       line = `Le poison lui fait ${e.amount} dégâts.`;
       sound('poison');
     } else if (e.type === 'melange') {
@@ -217,12 +193,12 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       sound('melange');
     } else if (e.type === 'attaque') {
       setTurn('enemy');
-      lunge();
+      fx.lunge();
       line = `${c.enemy.name} attaque : ${e.name} !`; // comme Baten Kaitos 1 : rien d'annoncé d'avance (choix 3A)
     } else if (e.type === 'coup') {
       view.hero = e.hp;
-      lunge();
-      popOn(heroEl, e.amount ? `−${e.amount}` : 'Paré !', e.amount ? 'hurt' : 'heal');
+      fx.lunge();
+      fx.pop(heroEl, e.amount ? `−${e.amount}` : 'Paré !', e.amount ? 'hurt' : 'heal');
       line = e.card ? `Coup de ${e.strength} : ${e.card.name} en pare ${e.parried}, tu perds ${e.amount} PV.` : `Coup de ${e.strength} : tu encaisses, tu perds ${e.amount} PV.`;
       sound(e.card ? 'pare' : 'encaisse');
     } else if (e.type === 'victoire') {
@@ -285,8 +261,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     }
     box.classList.toggle('busy', b);
     enemyEl.querySelector('.combat-name').textContent = c.enemy.name;
-    setBar(enemyEl, view.enemy, c.enemy.max);
-    setBar(heroEl, view.hero, c.hero.max);
+    fx.bar(enemyEl, view.enemy, c.enemy.max);
+    fx.bar(heroEl, view.hero, c.hero.max);
     // Empoisonnée : une icône près de son nom et des bulles vertes autour d'elle (choix 1A).
     const poisonText = view.poison ? `Empoisonnée : −${view.poison} par tour` : '';
     if (enemyEl.dataset.poison !== poisonText) {
@@ -326,7 +302,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     renderInfo();
     const hero = c.phase === 'hero' && !b;
     btn.cont.hidden = wait !== Infinity;
-    $('.combat-veil').hidden = wait !== Infinity && !intro; // le bilan ou « À toi ! » au milieu, le reste grisé derrière
+    $('.combat-veil').hidden = (wait !== Infinity && !intro) || place.entering; // le bilan ou « À toi ! » au milieu, le reste grisé derrière
     btn.end.hidden = !heroLive() || !c.played.length;
     const pick = hero && choosing();
     if (pick && !wasChoosing) moveOn = true; // nouveau tour : la sélection va sur « Attaquer »
@@ -386,6 +362,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Pendant le bilan : un appui le ferme seulement, la suite défile ensuite à son rythme (un geste = une action).
   function skip() {
     if (!busy()) return false;
+    if (place.entering) return true; // la caméra glisse encore : l'appui ne fait rien d'autre
     if (intro > 0) return (endIntro(), true);
     if (wait === Infinity) {
       wait = 0;
@@ -482,8 +459,10 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     render();
   }
 
-  function start() {
+  // entryTime : combat dans le lieu, durée de la glissade de la caméra avant que l'interface n'arrive (s).
+  function start(entryTime = 0) {
     c = create();
+    place.start(entryTime);
     history.close();
     log.start(c);
     passMode = false;
@@ -500,6 +479,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     logEl.textContent = `${c.enemy.name} te barre la route !`;
     box.hidden = false;
     setTurn('hero');
+    if (place.entering) introEl.hidden = true; // « À toi ! » attend que l'interface soit arrivée
     render();
     // La 1re carte jouable est mise en avant (clavier, manette).
     keepFocus(true);
@@ -507,6 +487,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
 
   return {
     start,
+    relayout: () => c && place.relayout(),
     close() {
       box.hidden = true;
       c = null;
@@ -517,6 +498,12 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     // Chaque image du jeu : fait avancer le défilement des événements.
     update(sec) {
       if (!c || history.isOpen) return;
+      if (place.entering) {
+        if (!place.step(sec)) return;
+        introEl.className = `combat-intro run-${turnRun}`; // l'interface est arrivée : « À toi ! »
+        introEl.hidden = !intro;
+        return void render();
+      }
       if (intro > 0) return void ((intro -= sec) <= 0 && endIntro()); // « À toi ! » d'abord, la suite ensuite
       if (wait <= 0) return;
       wait -= sec;
@@ -594,6 +581,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         sel,
         info: bubble.text(),
         intro: intro > 0, // « À toi ! » au milieu de l'écran
+        inPlace: place.inPlace, // combat dans le lieu (le décor derrière)
+        entering: place.entering, // la caméra glisse encore, l'interface n'est pas arrivée
       },
   };
 }

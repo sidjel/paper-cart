@@ -2204,3 +2204,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
    un peu d'air entre l'icône de stade et le chiffre. */
 .combat-rail-item.unused { visibility: hidden; }
 .card-combat .card-stage .card-num { margin-left: 3px; }
+/* ---------- Séance 121 : combat dans le lieu (point 7 ; choix 1A 2A 3A 8A de l'auteur) ----------
+   Les cartes à la taille de la maquette (× --card-k, réglage ⚙ « Taille des cartes » ; téléphone couché : × --card-k-phone).
+   Dans le lieu : fond transparent, on voit le rayon derrière ; la Cliente [TEMP] (son dessin, ses bulles, ses chiffres)
+   est posée sur sa place dans le décor (left / bottom / height écrits une fois par ui/combat.js) ; au début, la caméra
+   glisse (entering), puis les cartes montent, sa barre descend et la Cliente se déplie (transform seulement). */
+.combat { --cc: calc(clamp(47px, 6.3vw, 75px) * var(--card-k, 1)); --ci: calc(clamp(22px, 7.5vh, 54px) * var(--card-k, 1)); }
+@media (max-height: 520px) {
+  .combat { --cc: calc(clamp(42px, 6vw, 60px) * var(--card-k-phone, 1)); --ci: calc(clamp(16px, 6vh, 34px) * var(--card-k-phone, 1)); }
+}
+.combat.in-place { background: transparent; }
+.combat.in-place .combat-arena { position: fixed; z-index: 0; margin: 0; flex-direction: column; justify-content: flex-end; gap: 6px; transform: translateX(-50%); pointer-events: none; }
+.combat.in-place .combat-foe { height: 200px; transform-origin: 50% 100%; }
+.combat.in-place .combat-foe.beaten { opacity: 1; transform: translateX(40px) rotate(8deg) scale(0.9); }
+.combat.in-place .combat-top, .combat.in-place .combat-bottom, .combat.in-place .combat-rail, .combat.in-place .combat-foe svg { transition: transform 0.45s ease-out; }
+.combat.in-place.entering .combat-top { transform: translateY(-140%); }
+.combat.in-place.entering .combat-bottom { transform: translateY(110%); }
+.combat.in-place.entering .combat-rail { transform: translateX(-110%); }
+.combat.in-place.entering .combat-foe svg { transform: scaleY(0); }
+.combat.in-place .combat-foe svg { transform-origin: 50% 100%; }
+.combat.calm .combat-top, .combat.calm .combat-bottom, .combat.calm .combat-rail, .combat.calm .combat-foe svg { transition: none; }
+.combat.in-place.turn-hero .combat-arena { transform: translateX(-50%); opacity: 1; } /* dans le décor, elle ne pâlit pas */
+#ui:has(> .combat.in-place:not([hidden])) .hud-bar { visibility: hidden; } /* comme sous l'écran à part : pas de pause pendant un combat */

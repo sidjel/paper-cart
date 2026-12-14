@@ -15,6 +15,7 @@ import { createGear, takeItem, capacity, scanBlocked } from './core/gear.js';
 import { createConfirm } from './ui/confirm.js';
 import { createCombatUi } from './ui/combat.js';
 import { buildDeck, createCombat } from './core/combat.js';
+import { combatSpot, combatCameraX, glide } from './core/combatPlace.js';
 import combatData from './data/combat.json';
 import { createItemReveal } from './ui/itemReveal.js';
 import { createTreadmillUi } from './ui/treadmill.js';
@@ -180,9 +181,49 @@ const combatUi = createCombatUi(uiEl, {
   pace: () => config.combat.pace,
   turnIntro: () => config.combat.turnIntro,
   reduceMotion: () => config.display.reduceMotion,
+  scene: () => combatFoeScreen(),
+  cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone }),
 });
+// Combat dans le lieu (point 7, choix 1A 2A de l'auteur, suite 16) : { spot, from, to, t, dur } pendant le combat
+// (la caméra glisse de from à to en dur secondes), sinon null (écran à part, ou pas de combat).
+let combatCam = null;
 function startCombat() {
-  if (sm.go('combat')) combatUi.start();
+  if (!sm.go('combat')) return;
+  const spot = config.combat.inPlace ? combatSpot(place) : null;
+  combatCam = null;
+  if (spot) {
+    voices.silence();
+    // Le héros devant, en bas à gauche, de dos, tourné vers elle (en haut à droite).
+    walker.x = walker.prevX = spot.hero[0];
+    walker.z = walker.prevZ = spot.hero[1];
+    clearTarget(walker);
+    faceProduct(walker, spot.hero[0] + 100); // sans profondeur : de dos, tourné vers la droite (NE)
+    marker.hide();
+    const dur = config.display.reduceMotion ? 0 : config.combat.cameraGlide;
+    combatCam = { spot, from: camera.x, to: 0, t: 0, dur };
+    frameCombat();
+    render();
+  }
+  combatUi.start(combatCam ? combatCam.dur : 0);
+}
+// Où la caméra cadre les deux combattants (à refaire si la fenêtre change de taille).
+function frameCombat() {
+  const { spot } = combatCam;
+  const phone = window.innerHeight <= 520; // même limite que style.css (téléphone couché)
+  combatCam.foe = phone ? spot.foePhone : spot.foe;
+  combatCam.to = combatCameraX(worldToStageX(proj, spot.hero[0]), phone ? spot.heroAtPhone : spot.heroAt, stage.view.viewW, place.size[0]);
+}
+// La Cliente à l'écran (pixels de la page), là où la caméra s'arrêtera : milieu, bas des pieds, hauteur.
+const foeA = { x: 0, y: 0 };
+const foeB = { x: 0, y: 0 };
+function combatFoeScreen() {
+  if (!combatCam || !stage) return null;
+  const [fx, fz] = combatCam.foe;
+  const sx = worldToStageX(proj, fx) + stage.view.camX - combatCam.to; // comme si la caméra était déjà arrivée
+  const sy = worldToStageY(proj, fz);
+  stage.stageToClient(sx, sy, foeA);
+  stage.stageToClient(sx, sy - combatCam.spot.foeHeight * scaleAt(proj, fz), foeB);
+  return { x: foeA.x, foot: foeA.y, h: foeA.y - foeB.y };
 }
 const itemReveal = createItemReveal(uiEl, { objects: objectsFile.objects, base: BASE, device: touch ? 'touch' : 'keys' });
 const treadmill = createTreadmillUi(uiEl, {
@@ -977,7 +1018,10 @@ sm.onChange((now, before) => {
   if (now === 'play' && before === 'panier') say('aparte_panier');
   if (now === 'bench') voices.reset(); // les mesures se font sans voix ni mise en scène
   if (before === 'panier') basketUi.close();
-  if (before === 'combat') combatUi.close();
+  if (before === 'combat') {
+    combatUi.close();
+    combatCam = null;
+  }
   // Pas de touche « collée » après pause/menu/panier ; mais on garde la direction tenue pendant un changement de lieu pour ne pas couper la marche.
   if (before === 'play' && now !== 'transition') input?.clear();
   if (now === 'play' || now === 'bench') stepper.reset();
@@ -1121,7 +1165,12 @@ function layout() {
   const v = stage.view;
   const engine = renderer ? `PixiJS ${renderer.isWebGL ? 'WebGL' : 'Canvas'}` : 'PixiJS';
   renderLine = `${engine} · zoom ${config.camera.zoom} · scène ×${v.scale.toFixed(3)} · visible ${Math.round(v.viewW)}×${Math.round(v.viewH)} · images ×${assetStats.rasterScale.toFixed(2)} (densité ${window.devicePixelRatio} plafonnée à ${quality().pixelRatio}) · profil ${config.display.profile}`;
+  if (combatCam) {
+    frameCombat(); // la fenêtre a changé : on recadre les deux combattants, sans glisser
+    combatCam.t = combatCam.dur;
+  }
   if (renderer && !places?.busy && !sm.is('loading')) render();
+  if (combatCam) combatUi.relayout();
 }
 
 const camera = createCamera();
@@ -1216,7 +1265,9 @@ function render() {
   const v = stage.view;
   const camDt = lastCamTime < 0 ? 0 : Math.min(0.1, time - lastCamTime);
   lastCamTime = time;
-  if (voices.inScene() && asideP === 0) {
+  if (combatCam) {
+    camera.x = glide(combatCam.from, combatCam.to, combatCam.t, combatCam.dur); // combat dans le lieu : cadre les deux
+  } else if (voices.inScene() && asideP === 0) {
     // Conversation, avant la mise en scène : la caméra ne bouge plus, le héros s'avance au milieu de l'image.
   } else if (asideP > 0) {
     // Aparté : la caméra se centre sur le héros (le zoom resserre l'image autour de lui).
@@ -1335,7 +1386,16 @@ function frame(now) {
   } else if (sm.is('intro')) {
     updateIntro(Math.min(dt / 1000, 0.1));
   } else if (sm.is('combat')) {
-    combatUi.update(Math.min(dt / 1000, 0.1)); // défilement des événements du combat (la scène reste figée)
+    const sec = Math.min(dt / 1000, 0.1);
+    if (combatCam) {
+      // Combat dans le lieu : le décor vit (le héros se retourne en papier et cligne des yeux, les oiseaux volent),
+      // la caméra glisse jusqu'aux deux combattants ; personne ne marche (aucun pas de logique n'est joué).
+      places.revealStep(sec); // un combat lancé dès l'arrivée (départ « combat ») : le lieu apparaît quand même
+      stepper.advance(sec);
+      combatCam.t = Math.min(combatCam.dur, combatCam.t + sec);
+      render();
+    }
+    combatUi.update(sec); // défilement des événements du combat (la scène reste figée)
   } else if (sm.is('panier')) {
     voices.update(Math.min(dt / 1000, 0.1));
     if (auto) measure.stepAutodiagOverlay(Math.min(dt / 1000, 0.1));

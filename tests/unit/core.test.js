@@ -111,10 +111,11 @@ describe('réglages', () => {
   });
 });
 
-import { WALK_PRESETS, getDefault } from '../../src/config.js';
+import { getDefault } from '../../src/config.js';
+import walkPresets from '../../src/data/walk-presets.json';
 describe('profil de marche par défaut', () => {
   it('les valeurs par défaut sont celles du profil « Paper Mario »', () => {
-    const pm = WALK_PRESETS.find((p) => p.name === 'Paper Mario');
+    const pm = walkPresets.presets.find((p) => p.name === 'Paper Mario');
     for (const [k, v] of Object.entries(pm.values)) expect(getDefault(k)).toBe(v);
   });
 });

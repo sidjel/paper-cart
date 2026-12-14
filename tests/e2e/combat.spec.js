@@ -421,3 +421,41 @@ test('ses cartes d’attaque arrivent une par une (la suivante après la parade)
   expect(shown(second.rail), 'la 2e carte arrive après la 1re parade').toHaveLength(2);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup-2.png`, animations: 'disabled' });
 });
+
+// Séance 121 — combat dans le lieu (point 7 ; choix 1A 2A 3A 8A de l'auteur) : on voit le rayon 2 derrière les cartes ;
+// le héros devant, de dos, tourné vers le haut à droite ; la Cliente plus loin, à droite, sur le sol du rayon ; la caméra
+// glisse d'abord, puis les cartes montent. Le réglage ⚙ « Combat dans le rayon » éteint, l'écran à part revient.
+test('combat dans le rayon : le décor derrière, le héros de dos à gauche, la Cliente à droite', async ({ page }, run) => {
+  await page.goto('./?depart=combat&graine=3');
+  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  const start = await info(page);
+  expect(start.inPlace).toBe(true);
+  expect(start.entering, 'la caméra glisse avant que les cartes montent').toBe(true);
+  await page.waitForFunction(() => !window.paperCart.combat().entering, null, { timeout: 5_000 });
+  const hero = await page.evaluate(() => window.paperCart.hero());
+  expect(hero.dir).toBe('NE');
+  expect(hero.away).toBe(true);
+  expect(await page.evaluate(() => window.paperCart.place())).toBe('rayon-2');
+  // Le fond du combat est transparent : la scène se voit derrière.
+  expect(await page.locator('.combat').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  // La Cliente est dans la moitié droite de l'écran, au-dessus de la main, et sa taille suit la perspective.
+  const vp = page.viewportSize();
+  const foe = await page.locator('.combat-foe').boundingBox();
+  const hand = await page.locator('.combat-hand').boundingBox();
+  expect(foe.x + foe.width / 2).toBeGreaterThan(vp.width * 0.5);
+  expect(foe.y).toBeLessThan(hand.y);
+  expect(foe.height).toBeGreaterThan(vp.height * 0.08);
+  // Cartes agrandies (3A ; 8A : un peu moins sur téléphone couché) : plus grandes que celles de la suite 14 (75 px, 60 px).
+  const card = await page.locator('.combat-slot .card').first().boundingBox();
+  expect(card.width).toBeGreaterThan(run.project.name === 'telephone' ? 60 : 75);
+  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-rayon.png`, animations: 'disabled' });
+
+  // Réglage ⚙ éteint : l'écran à part, sans glissade.
+  await page.addInitScript(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.inPlace': false })));
+  await page.goto('./?depart=combat&graine=3');
+  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  const apart = await info(page);
+  expect(apart.inPlace).toBe(false);
+  expect(apart.entering).toBe(false);
+  expect(await page.locator('.combat').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+});

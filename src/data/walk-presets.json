@@ -1,0 +1,8 @@
+{
+  "comment": "Profils de marche à essayer (bouton du panneau de réglages ⚙) : ils règlent vitesse, accélération, freinage. Sortis de src/config.js à la séance 121 (taille du fichier).",
+  "presets": [
+    { "name": "Doux", "values": { "walk.maxSpeed": 480, "walk.acceleration": 3600, "walk.deceleration": 4800 } },
+    { "name": "Paper Mario", "values": { "walk.maxSpeed": 520, "walk.acceleration": 10000, "walk.deceleration": 12000 } },
+    { "name": "Moderne", "values": { "walk.maxSpeed": 600, "walk.acceleration": 6000, "walk.deceleration": 8000 } }
+  ]
+}

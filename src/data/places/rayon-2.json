@@ -139,6 +139,15 @@
     ]
   },
   "spawn": [2170, -150],
+  "combat": {
+    "comment": "Combat dans le lieu (choix 1A 2A de l'auteur, suite 16) : en diagonale, le héros devant en bas à gauche, de dos (NE), la Cliente plus loin en haut à droite, tournée vers lui. foeHeight : hauteur de son dessin [TEMP] à l'échelle 1 (px du monde). heroAt : place du héros sur l'écran (fraction de la largeur depuis la gauche ; heroAtPhone : téléphone couché, où la main prend le milieu). foePhone : sur téléphone couché, la Cliente se tient plus à droite, à côté de la main (au milieu, les cartes la cachaient : QA visuelle de la séance 121).",
+    "hero": [1500, 30],
+    "foe": [2550, 250],
+    "foePhone": [3330, 250],
+    "foeHeight": 360,
+    "heroAt": 0.25,
+    "heroAtPhone": 0.13
+  },
   "walkMask": {
     "comment": "Même repère que le rayon 1 (z=276 au pied des étagères, mur biais gauche suivi au pixel près). Passage central vers le rayon 1 (x 2045–2295, prolongé jusqu'à z -250) aligné sur l'ouverture « ↓ RAYON 1 ».",
     "area": [
