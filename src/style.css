@@ -1636,7 +1636,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-buttons button:disabled { opacity: 0.4; cursor: default; } /* « Attaquer » sans carte d'attaque en main */
 .combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
 .combat-slot.sel .card { transform: translateY(-6px); } /* soulevée, sans cadre (demande de l'auteur, suite 13) */
-.combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-6px); }
+.combat-slot:focus-visible .card { transform: translateY(-6px); }
+@media (hover: hover) { .combat-slot:not(:disabled):hover .card { transform: translateY(-6px); } } /* au doigt, le survol « colle » après un toucher : pas de carte soulevée par erreur (séance 122) */
 .combat-slot:focus-visible { outline: none; }
 .combat-slot:focus-visible .card { outline: 3px solid #5f7a96; outline-offset: 2px; } /* le cadre suit la carte soulevée */
 /* Suite 11 (demande de l'auteur) : toutes les cartes du combat ont la même taille et le même style (ta main, tes cartes
@@ -1876,7 +1877,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot { padding: 4px; border-radius: 10px; background: #e3d7bd; box-shadow: inset 0 2px 3px rgb(61 53 42 / 0.3); }
 .combat-slot.empty { width: calc(var(--cc) + 8px); height: calc(var(--cc) * 1.4 + 8px); border: 0; align-self: auto; }
 .combat-slot .card { transition: transform 0.15s ease-out; }
-.combat-slot.sel .card, .combat-slot:not(:disabled):hover .card, .combat-slot:focus-visible .card { transform: translateY(-10px); }
+.combat-slot.sel .card, .combat-slot:focus-visible .card { transform: translateY(-10px); }
+@media (hover: hover) { .combat-slot:not(:disabled):hover .card { transform: translateY(-10px); } }
 .combat-handcol .combat-hand { padding-top: 10px; }
 /* Glissements (combatMotion.js). */
 .card-combat.in-0 { animation: combat-in-0 0.3s ease-out; }
@@ -2247,7 +2249,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   box-shadow: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 1px var(--or-4), 0 3px 0 rgb(40 26 8 / 0.45);
   color: var(--texte);
   overflow: clip;
-  overflow-clip-margin: calc(var(--cadre) + 6px);
+  overflow-clip-margin: border-box 6px; /* le losange du chiffre peut mordre le cadre (une variable ici rendait 0 px) */
 }
 .combat .card.card-combat::before {
   content: '';
@@ -2276,7 +2278,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
    fonds), le chiffre de 1 à 9 dans un losange bleu nuit en haut à droite (comme la maquette). */
 .combat .card-combat > .card-top { position: relative; z-index: 2; justify-content: flex-start; gap: 3px; }
 .combat .card.card-combat .card-power {
-  width: max(24px, calc(var(--cc) * 0.24)); height: max(24px, calc(var(--cc) * 0.24));
+  width: max(22px, calc(var(--cc) * 0.24)); height: max(22px, calc(var(--cc) * 0.24));
   font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: max(calc(12px * var(--ts, 1)), calc(var(--cc) * 0.12 * var(--ts, 1)));
   color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal) 55%, white), var(--medal) 55%, color-mix(in srgb, var(--medal) 65%, black));
@@ -2285,10 +2287,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 }
 .combat .card-combat .card-stage svg { padding: 1px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 1px var(--or-4); }
 /* L'âge de la carte : une petite pierre sertie en bas à droite du médaillon (plus de place pour le losange sur téléphone). */
-.combat .card-combat .card-stage svg { position: absolute; z-index: 1; left: calc(max(24px, var(--cc) * 0.24) - 9px); top: calc(max(24px, var(--cc) * 0.24) - 10px); }
+.combat .card-combat .card-stage svg { position: absolute; z-index: 1; left: calc(max(22px, var(--cc) * 0.24) - 7px); top: calc(max(22px, var(--cc) * 0.24) - 8px); }
 .combat .card-combat .card-num {
-  position: absolute; top: -2px; right: -2px; z-index: 3; /* entier dans le cadre : la carte coupe ce qui dépasse */
-  display: grid; place-items: center; width: max(26px, calc(var(--cc) * 0.28)); aspect-ratio: 1; margin: 0;
+  position: absolute; top: calc(var(--cadre) * -1 - 3px); right: calc(var(--cadre) * -1 - 3px); z-index: 3; /* posé sur le coin du cadre, comme la maquette */
+  display: grid; place-items: center; width: max(24px, calc(var(--cc) * 0.28)); aspect-ratio: 1; margin: 0;
   font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: max(calc(13px * var(--ts, 1)), calc(var(--cc) * 0.17 * var(--ts, 1)));
   color: #fff6dc; text-shadow: 0 1px 0 #0b1d3a; isolation: isolate;
 }
@@ -2300,14 +2302,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Le nom (cartes sans image) et les étiquettes : lisibles sur tous les fonds. */
 .combat .card-combat .card-name { position: relative; z-index: 2; color: var(--texte); }
 .combat .card-combat .card-img { position: relative; z-index: 0; }
-.combat .card-combat .card-props { position: relative; z-index: 2; flex-wrap: nowrap; gap: 2px; }
-.combat .card-combat .card-props span { white-space: nowrap; padding-inline: max(2px, calc(var(--cc) * 0.04)); } /* une seule ligne, jamais sur le cadre du bas */
+.combat .card-combat .card-props { position: relative; z-index: 2; gap: 1px 2px; }
+.combat .card-combat .card-props span { white-space: nowrap; padding-inline: max(2px, calc(var(--cc) * 0.04)); } /* une étiquette entière par ligne, jamais coupée */
 .combat .card-combat .card-props span { border-color: var(--or-4); background: rgb(255 246 220 / 0.94); color: #3d2a12; }
 /* Carte choisie : un halo doré fixe (pas d'ombre animée), à la place du cadre bleu. */
 .combat .combat-slot:focus-visible .card { outline: none; }
-.combat .combat-slot.sel:not(.off) .card.card-combat, .combat .combat-slot:not(:disabled):hover .card.card-combat, .combat .combat-slot:focus-visible .card.card-combat {
-  box-shadow: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 2px var(--or-1), 0 0 calc(var(--cc) * 0.14) calc(var(--cc) * 0.05) rgb(255 168 36 / 0.85);
-}
+.combat .card.card-combat { --halo: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 2px var(--or-1), 0 0 calc(var(--cc) * 0.14) calc(var(--cc) * 0.05) rgb(255 168 36 / 0.85); }
+.combat .combat-slot.sel:not(.off) .card.card-combat, .combat .combat-slot:focus-visible .card.card-combat { box-shadow: var(--halo); }
+@media (hover: hover) { .combat .combat-slot:not(:disabled):hover .card.card-combat { box-shadow: var(--halo); } } /* survol à la souris seulement (au doigt, il collait) */
 /* Encoche vide (en haut à gauche) : un emplacement en pointillés dorés, sans dorure ni ornements. */
 .combat .combat-rail-item.empty > .card.card-combat { border: 2px dashed var(--or-3); background: rgb(255 246 220 / 0.3); box-shadow: none; opacity: 0.75; }
 .combat .combat-rail-item.empty > .card.card-combat::before { display: none; }

@@ -459,3 +459,21 @@ test('combat dans le rayon : le décor derrière, le héros de dos à gauche, la
   expect(apart.entering).toBe(false);
   expect(await page.locator('.combat').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 });
+
+// Bug signalé par l'auteur (séance 122, capture) : au doigt, une carte touchée une fois (choisie, pas jouée) restait
+// soulevée avec son halo quand on revenait au choix « Attaquer / Se soigner / Passe ».
+test('doigt : revenir au choix ne laisse aucune carte soulevée', async ({ page }, run) => {
+  test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
+  await openCombat(page, 3);
+  test.skip((await page.locator(SORT).count()) === 0, 'main sans carte d’attaque ni de soin (tirage)');
+  await page.locator(SORT).first().tap();
+  const playable = page.locator(PLAYABLE);
+  test.skip((await playable.count()) === 0, 'aucune carte jouable (tirage)');
+  await playable.first().tap(); // 1er toucher : la carte est choisie et décrite
+  await expect(page.locator('.combat-slot.sel')).toHaveCount(1);
+  await page.locator('.combat [data-b="cancel"]').tap(); // retour au choix de la sorte
+  await expect(page.locator('.combat [data-b="atk"]')).toBeVisible();
+  await expect(page.locator('.combat-slot.sel'), 'aucune carte mise en avant pendant le choix').toHaveCount(0);
+  const lifted = () => page.locator('.combat-slot .card').evaluateAll((els) => els.filter((e) => !e.hidden && getComputedStyle(e).transform !== 'none').map((e) => `${e.parentElement.className} ${getComputedStyle(e).transform}`));
+  await expect.poll(lifted, { message: 'aucune carte soulevée pendant le choix', timeout: 2_000 }).toEqual([]);
+});

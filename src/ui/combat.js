@@ -297,7 +297,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
       slot.classList.toggle('off', off);
       slot.setAttribute('aria-disabled', String(off));
-      slot.classList.toggle('sel', i === sel && !!k && !over); // combat fini : plus de carte mise en avant
+      slot.classList.toggle('sel', i === sel && !!k && !over && !lock); // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
     renderInfo();
     const hero = c.phase === 'hero' && !b;
