@@ -577,6 +577,26 @@ test('valeurs des cartes : C en bas, le dessin et le chiffre ; A en haut à gauc
   await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
 });
 
+// CI (séance 122) : la carte piochée qui sort de la pile passe au-dessus des cartes voisines ; un clic sur une voisine
+// pendant son vol jouait la carte piochée à sa place. Elle ne prend aucun clic pendant qu'elle vole.
+test('la carte piochée en vol ne prend pas le clic destiné à sa voisine', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 3);
+  await page.locator('.combat [data-b="atk"]').click();
+  await page.locator('.combat-slot[data-slot="0"]').click();
+  const hits = await page.evaluate(async () => {
+    const out = [];
+    const s = document.querySelector('.combat-slot[data-slot="1"]');
+    for (let t = 0; t < 14; t++) {
+      const r = s.getBoundingClientRect();
+      out.push(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.combat-slot')?.dataset.slot ?? '-');
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    }
+    return out;
+  });
+  expect(hits.filter((h) => h === '0'), `au milieu de la 2e carte : ${hits.join(' ')}`).toEqual([]);
+});
+
 // Retours de l'auteur (séance 122) : tes PV en bas à gauche, les siens en haut à droite, de la même taille ; le menu des
 // développeurs (⚙, DBG) reste en haut à droite pendant le combat, et s'ouvre par-dessus sans le fermer.
 test('combat : PV aux coins, même taille ; menu des développeurs par-dessus le combat', async ({ page }, run) => {

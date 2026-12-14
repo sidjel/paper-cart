@@ -2401,3 +2401,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Les PV posés sur le décor s'en détachent : une petite ombre fixe sous l'onglet et la barre (QA : sur téléphone, son
    nom se lisait avec l'enseigne du rayon). */
 .combat-enemy > :is(.combat-name, .combat-bar), .combat-side > .combat-hero > :is(.combat-name, .combat-bar) { box-shadow: 0 3px 0 rgb(61 53 42 / 0.35); }
+/* La carte piochée vole de la pile à sa place par-dessus ses voisines : pendant ce vol, elle ne prend aucun clic (sinon
+   un clic sur sa voisine la jouait à sa place ; repéré par la CI, séance 122). */
+.combat .card-combat:is(.in-0, .in-1) { pointer-events: none; }
