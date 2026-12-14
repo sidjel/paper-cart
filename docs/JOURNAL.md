@@ -19,6 +19,28 @@ Le rapport le plus récent est en haut. Les étapes validées par l'auteur y son
 
 > Rapports plus anciens : `docs/journal/anciens-rapports.md` (déplacés tels quels à la séance 51).
 
+## Séance 121 (Claude, session à distance) — 14/12/2026 — Le combat dans le rayon 2, cartes agrandies ; plan de la refonte graphique
+
+**Demandes de l'auteur** : un seul plan pour A (combat dans le rayon 2 en diagonale, héros actuel, cartes à la taille de la maquette) et B (refonte graphique du combat façon JRPG, d'après sa maquette). Réponses au plan : **1A** style « dorure sur papier » (bleu roi du rayon 2, carton doré gaufré, liseré blanc) ; **2B** je fais une version provisoire en attendant ses images ; **3A** une police à empattements libre de droits ; **4A** une bande fine de papier bleu et or sous la main ; **5A** un fond de carte par sorte ; **6A** le combat dans le rayon d'abord ; **7B** un chrono, avec le signe infini dedans pour l'instant (il y aura un vrai chrono plus tard) ; **8A** cartes 1,7 × sur PC, ce qui tient sur téléphone (≈ 1,3 ×). Fin de séance : **1A** défauts restants de la QA acceptés (gardés pour la refonte), **2A** envoi sur `main` autorisé.
+
+**Ce qui est jouable et changé maintenant** (`?depart=combat`) :
+- **Le combat se passe dans le rayon 2**, le décor derrière les cartes (fond du combat transparent). Au début, la caméra glisse (0,8 s) ; le héros se retourne en papier, de dos, tourné vers le haut à droite (pose `NE`) ; puis les cartes montent, la barre de la Cliente descend, la Cliente se déplie, et « À toi ! » arrive. Le décor reste vivant pendant le combat (clignements, oiseaux), personne ne marche.
+- **Places** (bloc `combat` de `rayon-2.json`) : héros devant à gauche (x 1500, z 30), Cliente plus loin à droite (x 2550, z 250 ; sur téléphone couché x 3330, à droite de la main qui la cachait). Sa taille suit la perspective. La Cliente reste le dessin [TEMP] posé par-dessus le décor (ses bulles de poison, ses chiffres, son élan marchent comme avant) ; elle ne pâlit plus quand c'est ton tour.
+- **Cartes agrandies** : × 1,7 sur PC (taille de la maquette), × 1,3 sur téléphone couché.
+- Boutons du haut (pause, son, ⚙, DBG) cachés pendant le combat, comme sous l'écran à part.
+
+**Réglages ajoutés** (⚙, groupe Combat) : « Combat dans le rayon (sinon écran à part) », « Caméra au début du combat (durée) », « Taille des cartes », « Taille des cartes (téléphone couché) ».
+
+**Ce qui a été vérifié, et comment** : tests de la logique ✔ (433, Knip compris, dont 5 nouveaux dans `tests/unit/combatPlace.test.js` : places, cadrage PC 16:9 et téléphone 20:9, glissade) ; construction ✔ ; série E2E complète ✔ (173 réussis, 77 sautés selon le tirage ou l'appareil, plus les 5 tests WebGL lancés à part sous écran virtuel), dont le nouveau test « combat dans le rayon » (PC et téléphone : décor visible, héros `NE` de dos, Cliente à droite au-dessus de la main, cartes agrandies, réglage éteint = écran à part). QA visuelle : lots `combat-rayon-1` et `combat-rayon-2` (inspecteur indépendant) : KO deux fois ; corrigé : la Cliente cachée par les cartes sur téléphone. Restent (venus d'avant, acceptés par l'auteur, 1A) : Balai et carte d'attaque sans dessin, Cliente provisoire sans liseré, liseré gauche (suite 15), petits textes sur téléphone, « Annuler » à cheval sur la ligne pointillée, carte choisie soulevée pendant le bilan. **Pas vérifié** : vrai téléphone, vraie manette, fluidité sur appareil réel (la scène est maintenant redessinée à chaque image pendant le combat, comme en marchant).
+
+**Comment tester** : 1) ⚙ → Départ → « combat » (ou `?depart=combat`) ; 2) regarder la glissade et l'arrivée des cartes ; 3) jouer un tour, laisser la Cliente attaquer ; 4) sur téléphone couché : la Cliente à droite de la main ; 5) ⚙ → Combat → éteindre « Combat dans le rayon » pour comparer.
+
+**Décisions mineures prises seul** : `config.js` et `ui/combat.js` dépassaient la limite de 600 lignes : profils de marche sortis dans `data/walk-presets.json` (rien ne change en jeu), `ui/combat.js` découpé (`combatScene.js` : combat dans le lieu ; `combatEffects.js` : barres, chiffres, poison, élan). Le héros se met au quart gauche de l'écran (`heroAt`), plus à gauche sur téléphone.
+
+**Proposition pour la séance suivante** : étape 2 de la refonte (kit des cartes : cadre doré à plusieurs couches, losange du chiffre, pastille de force, fond par sorte), avec la version provisoire (2B) et le prompt pour tes images.
+
+**Serveur local** : non lancé (session à distance) ; `npm run dev` dans `C:\Paper Cart - krita-codex-mcp`.
+
 ## Séance 120, suite 16 (Claude) — 13/12/2026 — Chiffre de 1 à 9 au hasard, cartes de la Cliente une par une
 
 **Réponses de l'auteur** : point 5 vide par erreur (2B) ; chiffre de 1 à 9 **tiré au hasard** comme dans Baten Kaitos (avec le prix, deux cartes identiques auraient toujours le même) ; ses coups **un par un** (2A) ; nom caché gardé sur les cartes à image (3A). Il propose de faire le combat dans le rayon même, héros en bas à gauche regardant en haut à droite, Cliente en haut à droite (pour garder l'interface) ; il demande de comparer la taille des cartes avec la maquette.
