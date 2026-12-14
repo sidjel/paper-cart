@@ -321,9 +321,12 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
   const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
-  await expect(slot(1)).toContainText('Pare 7');
+  // Valeurs en haut à gauche (séance 122, version A) : la parade d'urgence est la défense (bouclier bleu).
+  const val = (i, v) => slot(i).locator(`.vals-top [data-v="${v}"]`);
+  await expect(val(1, 'def').locator('i')).toHaveText('7');
+  await expect(val(1, 'def')).toBeVisible();
   await expect(slot(3)).toContainText('Arme');
-  await expect(slot(3)).not.toContainText('Pare');
+  await expect(val(3, 'def')).toBeHidden();
   await page.locator('.combat [data-b="atk"]').click();
   // À ton tour d'attaquer : l'inscription « Arme » et la force de la Louche clignotent doucement (pas sa parade).
   await expect.poll(async () => (await info(page)).glow.slice(0, 4)).toEqual(['main', 'main', '', '']); // Bière (Lancer), Louche ; pas la Pizza ni les Lames (un seul usage)
@@ -339,7 +342,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   expect(c.hand[3]).toMatchObject({ name: 'Lames de Rasoir', guard: 0 });
   await expect(slot(1)).toBeEnabled();
   expect(c.glow[1], 'à son tour : la parade « Pare 7 » clignote').toBe('alt');
-  await expect(slot(1).locator('.card-props span').nth(1)).toHaveCSS('animation-name', 'combat-glow');
+  await expect(val(1, 'def')).toHaveCSS('animation-name', 'combat-glow');
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-pare-surligne.png`, animations: 'disabled' });
   if (run.project.name !== 'telephone') {
     await slot(1).focus();
@@ -358,7 +361,7 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   await page.locator('.combat [data-b="heal"]').click();
   // Au tour des soins : c'est son inscription « Soin 15 » qui clignote, pas sa force de Lancer.
   await expect.poll(async () => (await info(page)).glow[0]).toBe('alt');
-  await expect(page.locator('.combat-slot[data-slot="0"] .card-props span').nth(1)).toHaveText('Soin 15');
+  await expect(page.locator('.combat-slot[data-slot="0"] .vals-top [data-v="soin"] i')).toHaveText('15'); // valeurs en haut à gauche (séance 122)
   await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-soin-surligne.png`, animations: 'disabled' });
   await press(page.locator('.combat-slot[data-slot="0"]'));
@@ -553,4 +556,20 @@ test('carte grisée touchée : elle est décrite, aucune autre carte ne se soul�
     return;
   }
   test.skip(true, 'aucun tirage avec une carte grisée');
+});
+
+// Valeurs des cartes, deux versions à tester (séance 122, choix A et C de l'auteur) : A en haut à gauche (défaut),
+// C en lignes en bas, façon Pokémon (réglage ⚙ « Valeurs des cartes »).
+test('valeurs des cartes : A en haut à gauche, C en bas (réglage)', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
+  await openCombat(page, 25); // 1re main : Bière Secouée (Lancer 35, Soin 15), Louche (Arme 20, pare 7)…
+  const beer = page.locator('.combat-slot[data-slot="0"]');
+  await expect(beer.locator('.vals-top [data-v="atk"]')).toBeVisible();
+  await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
+  await openCombat(page, 25);
+  await expect(page.locator('.combat')).toHaveClass(/vals-bas/);
+  await expect(beer.locator('.vals-bot [data-v="atk"] i')).toHaveText('35');
+  await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeVisible();
+  await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
 });

@@ -3,7 +3,7 @@
 // posée sur sa place dans le lieu ; au début, la caméra glisse (classe « entering »), puis les cartes montent et sa
 // barre descend (transitions CSS de style.css). Aussi : la taille des cartes (réglages ⚙). Rien n'est créé ici.
 // scene() : la Cliente à l'écran ({ x, foot, h } en pixels de la page : milieu, bas des pieds, hauteur), ou null
-// (écran à part) ; cardScale() : { pc, phone } ; reduceMotion() : pas de glissade.
+// (écran à part) ; cardScale() : { pc, phone, values } (values : où sont écrites les valeurs des cartes) ; reduceMotion() : pas de glissade.
 
 export function createCombatScene(box, { scene, cardScale, reduceMotion }) {
   const arena = box.querySelector('.combat-arena');
@@ -36,6 +36,7 @@ export function createCombatScene(box, { scene, cardScale, reduceMotion }) {
       const k = cardScale();
       box.style.setProperty('--card-k', String(k.pc));
       box.style.setProperty('--card-k-phone', String(k.phone));
+      box.classList.toggle('vals-bas', k.values === 'bas'); // valeurs des cartes en bas (version C, séance 122)
       place();
       entry = this.inPlace && !reduceMotion() ? entryTime : 0;
       box.classList.toggle('entering', entry > 0);

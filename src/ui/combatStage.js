@@ -7,7 +7,7 @@
 // Préparé une fois au chargement, rempli ensuite (rien n'est créé en jeu, un contenu inchangé n'est pas réécrit).
 
 import { cardShell, fillCard } from './cards.js';
-import { KIND } from './combatInfo.js';
+import { KIND, ICON, cardStats } from './combatInfo.js';
 
 const MAX_RAIL = 4; // encoches au plus (réglage « cartes jouées par tour » : 4 au plus ; ses coups : 3 au plus)
 const MAX_ROWS = 5; // lignes du bilan au plus
@@ -15,14 +15,36 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !' };
 const BLANK = { uid: 'vide', name: '', kind: 'vide', value: '', stage: 'frais', product: null }; // encoche vide
 
+// Valeurs écrites sur la carte (séance 122, choix de l'auteur à tester : A ou C, réglage ⚙ « Valeurs des cartes ») :
+// attaque en rouge (un Lancer est une attaque), défense en bleu, soin en vert, chacune avec son dessin (épée, bouclier,
+// cœur : on les distingue sans les couleurs). A : en haut à gauche, la valeur principale en premier ; C : en lignes en
+// bas de la carte, façon Pokémon. Préparées dans la carte au chargement (rien n'est créé en jeu).
+const VALS = ['atk', 'def', 'soin'];
+const VAL_LABEL = { atk: 'ATK', def: 'DEF', soin: 'Soin' };
+const MAIN_VAL = { armure: 'def', soin: 'soin' }; // sinon l'attaque
+const valsHtml = (where) => `<span class="card-vals vals-${where}">${VALS.map((v) => `<b data-v="${v}" hidden>${ICON[v]}<em>${VAL_LABEL[v]}</em><i></i></b>`).join('')}</span>`;
+export function combatShell() {
+  const el = cardShell();
+  el.querySelector('.card-top').insertAdjacentHTML('beforeend', valsHtml('top'));
+  el.querySelector('.card-props').insertAdjacentHTML('beforebegin', valsHtml('bot'));
+  return el;
+}
+
 // Remplit une carte du combat (main, combo, parade).
 // guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
 export function makeFill(imageUrl, guard) {
   return (el, card, extra = '') => {
     const props = [KIND[card.kind] ?? ''];
-    // Le 2e usage d'une carte double vient juste après sa sorte (il clignote quand c'est lui qui sert) :
-    if (card.kind === 'arme' && guard(card) > 0) props.push(`Pare ${guard(card)}`);
-    if (card.heal) props.push(`Soin ${card.heal}`);
+    const s = card.kind === 'ennemi' ? { atk: card.value } : cardStats(card, guard(card));
+    const main = MAIN_VAL[card.kind] ?? 'atk';
+    for (const b of el.querySelectorAll('.card-vals b')) {
+      const v = b.dataset.v;
+      b.hidden = !s[v];
+      const r = v === main ? 'main' : 'alt'; // la principale d'abord ; l'autre clignote quand c'est elle qui sert
+      if (b.dataset.r !== r) b.dataset.r = r;
+      const t = String(s[v] || '');
+      if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
+    }
     if (card.poison) props.push(`Poison ${card.poison}`);
     if (card.sick) props.push('Mal au ventre');
     fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props, num: card.num }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${card.num ? ' has-num' : ''}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
@@ -55,8 +77,8 @@ export function createCombatStage(mid, side, fill, motion) {
     wrap.className = 'combat-rail-item';
     const label = document.createElement('span');
     label.className = 'combat-rail-label';
-    const card = cardShell();
-    const guard = cardShell(); // ta parade, posée sur sa carte d'attaque
+    const card = combatShell();
+    const guard = combatShell(); // ta parade, posée sur sa carte d'attaque
     wrap.append(label, card, guard);
     cardsEl.appendChild(wrap);
     items.push({ wrap, label, card, guard, key: '', gkey: '', uid: '', land: '', gland: '' });

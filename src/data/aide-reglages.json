@@ -203,6 +203,7 @@
     "combat.cameraGlide": "Combat dans le rayon : au début, la caméra glisse pendant ce temps (en secondes) jusqu’à cadrer les deux combattants, puis les cartes montent et la barre de la Cliente descend. 0 : tout de suite.",
     "combat.cardScale": "Taille des cartes du combat, par rapport à celle d’avant (×). 1,7 : la taille de la maquette. Vaut au prochain combat.",
     "combat.cardScalePhone": "La même chose sur un écran peu haut (téléphone couché), où la place manque. Vaut au prochain combat.",
+    "combat.cardValues": "Où sont écrites l’attaque (rouge, épée), la défense (bleu, bouclier) et le soin (vert, cœur) d’une carte : A, en haut à gauche ; C, en lignes en bas de la carte, comme dans Pokémon. À tester, vaut au prochain combat.",
     "combat.pace": "Durée d’affichage de chaque effet du combat (chaque carte, chaque coup de l’ennemi). Plus haut : plus lent, plus facile à suivre ; un toucher fait toujours défiler.",
     "combat.perTurn": "Nombre de cartes qu’on peut jouer au plus à son tour (le panier : 3). Plus haut : attaques et soins plus forts.",
     "combat.enemyHp": "Points de vie des ennemis, multipliés par ce nombre. Plus haut : combats plus longs.",

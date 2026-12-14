@@ -2341,3 +2341,41 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .combat-rail .card-combat .card-num { width: 18px; font-size: calc(10px * var(--ts, 1)); }
   .combat .combat-rail .card-combat .card-stage svg { display: none; }
 }
+/* ---------- Séance 122 : valeurs des cartes, deux versions à tester (réglage ⚙ « Valeurs des cartes ») [TEMP] ----------
+   Attaque en rouge (épée), défense en bleu (bouclier), soin en vert (cœur) : le dessin les distingue sans les couleurs.
+   A (par défaut) : en haut à gauche, la valeur principale en premier, l'autre dessous ; C (.vals-bas) : en lignes en bas
+   de la carte, façon Pokémon. Le médaillon unique d'avant et les étiquettes « Pare 7 » / « Soin 5 » sont remplacés. */
+.combat .card-combat .card-power { display: none; }
+.combat .card-vals { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.combat .card-vals b { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border: 1.5px solid var(--or-2); border-radius: 999px; box-shadow: 0 0 0 1px var(--or-4); color: #fff; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; line-height: 1.05; font-size: max(calc(11px * var(--ts, 1)), calc(var(--cc) * 0.11 * var(--ts, 1))); text-shadow: 0 1px 0 rgb(0 0 0 / 0.45); white-space: nowrap; }
+.combat .card-vals b[data-v="atk"] { background: linear-gradient(#cf5b4e, #8a2a22); }
+.combat .card-vals b[data-v="def"] { background: linear-gradient(#5486c6, #1f4478); }
+.combat .card-vals b[data-v="soin"] { background: linear-gradient(#62ad70, #2a6838); }
+.combat .card-vals b[data-r="main"] { order: -1; }
+.combat .card-vals svg { flex: none; width: 1.1em; height: 1.1em; }
+.combat .card-vals svg :is(path, circle) { fill: #fff8ec; stroke: #3d2a12; }
+.combat .card-vals :is(em, i) { font-style: normal; font-family: inherit; }
+.combat .card-vals em { font-size: 0.8em; letter-spacing: 0.02em; }
+/* A : en haut à gauche, chiffre et dessin seulement ; la valeur principale un peu plus grande. La pierre d'âge suit. */
+.combat .vals-top { order: -1; }
+.combat .vals-top em { display: none; }
+.combat .vals-top b[data-r="main"] { font-size: max(calc(13px * var(--ts, 1)), calc(var(--cc) * 0.14 * var(--ts, 1))); }
+.combat .card-combat .card-stage svg { position: static; align-self: flex-start; margin-top: 2px; }
+.combat .vals-bot { display: none; }
+/* C : en lignes en bas, chacune avec son nom (ATK, DEF, Soin), sur toute la largeur. */
+.combat.vals-bas .vals-top { display: none; }
+.combat.vals-bas .vals-bot { display: flex; align-self: stretch; align-items: stretch; margin: 2px 2px 1px; }
+.combat.vals-bas .vals-bot b { justify-content: flex-start; gap: 3px; border-radius: 5px; padding: 1px 5px 1px 3px; }
+.combat.vals-bas .vals-bot i { margin-left: auto; font-style: normal; }
+/* L'usage possible maintenant clignote doucement (suite 10) : la valeur, plus l'étiquette de la sorte. */
+.combat .card-combat.glow-main .card-props span:first-child, .combat .card-combat.glow-alt .card-props span:nth-child(2) { animation: none; background: rgb(255 246 220 / 0.94); }
+.card-combat.glow-main .card-vals b[data-r="main"], .card-combat.glow-alt .card-vals b[data-r="alt"] { animation: combat-glow 1.4s ease-in-out infinite; }
+.combat.calm .card-vals b { animation: none; }
+@media (prefers-reduced-motion: reduce) { .card-vals b { animation: none !important; } }
+@media (max-height: 520px) {
+  .combat .card-vals b, .combat .vals-top b[data-r="main"] { font-size: calc(10px * var(--ts, 1)); padding: 0 4px 0 2px; border-width: 1px; }
+  .combat .combat-rail .card-vals b { font-size: calc(9px * var(--ts, 1)); padding: 0 3px 0 2px; }
+  .combat.vals-bas .vals-bot em { display: none; } /* téléphone : la place manque, le dessin suffit */
+  .combat:not(.vals-bas) .card-combat .card-stage svg { display: none; } /* A : la pierre d'âge passait sous le losange ; l'âge reste dans la bulle */
+  .combat.vals-bas .vals-bot b { padding: 0 3px 0 2px; }
+}

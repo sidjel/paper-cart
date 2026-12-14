@@ -8,14 +8,13 @@
 // Commandes : doigt et souris (toucher une carte, un bouton) ; clavier et manette : gauche / droite
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
-import { cardShell } from './cards.js';
 import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
 import { promptText } from './combatText.js';
 import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createBubble } from './combatBubble.js';
 import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
-import { createCombatStage, makeFill, faceOf } from './combatStage.js';
+import { createCombatStage, makeFill, faceOf, combatShell } from './combatStage.js';
 import { createMotion } from './combatMotion.js';
 import { createCombatScene } from './combatScene.js';
 import { createCombatEffects } from './combatEffects.js';
@@ -55,7 +54,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const b = document.createElement('button');
     b.className = 'combat-slot';
     b.dataset.slot = String(i);
-    const card = cardShell();
+    const card = combatShell();
     b.appendChild(card);
     b.insertAdjacentHTML('beforeend', CURSOR_SVG);
     $('.combat-hand').appendChild(b);
