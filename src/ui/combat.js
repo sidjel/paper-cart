@@ -121,7 +121,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);
   }
 
-  const select = (i) => renderInfo((sel = i));
+  // La carte mise en avant change (souris, clavier, manette) : sa marque la suit aussitôt, sans attendre le prochain
+  // affichage (séance 122 : l'ancienne restait soulevée à côté de la nouvelle).
+  let selOk = false; // des cartes peuvent être mises en avant (ni choix de la sorte, ni bilan, ni fin du combat)
+  const select = (i) => {
+    renderInfo((sel = i));
+    handEls.forEach(({ b, card }, j) => b.classList.toggle('sel', selOk && j === sel && !card.hidden));
+  };
 
   // Bulle au-dessus de la carte choisie (suite 15) : ses valeurs, et pourquoi elle est grisée.
   function renderInfo() {
@@ -282,13 +288,16 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     $('.combat-prompt').textContent = prompt();
     // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
     const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0;
+    selOk = !over && !lock;
+    // Les cartes piochées sortent de la pile du panier (séance 122) : positions lues avant d'écrire, seulement s'il y en a.
+    if (handEls.some(({ b: slot }, i) => c.hand[i] && slot.dataset.uid !== String(c.hand[i].uid))) motion.deal($('.combat-pile'), handEls.map(({ b: slot }) => slot));
     handEls.forEach(({ b: slot, card }, i) => {
       const k = c.hand[i];
       slot.hidden = i >= c.handSize;
       slot.classList.toggle('empty', !k);
       card.hidden = !k;
       const glow = k && !passMode && (!b || heroLive()) && canPlay(c, i) ? faceOf(c, k, guardOf(c, k)) : '';
-      if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k));
+      if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k, card, i));
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
       slot.disabled = over || !k || lock;

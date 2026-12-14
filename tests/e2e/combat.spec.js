@@ -477,3 +477,55 @@ test('doigt : revenir au choix ne laisse aucune carte soulevée', async ({ page 
   const lifted = () => page.locator('.combat-slot .card').evaluateAll((els) => els.filter((e) => !e.hidden && getComputedStyle(e).transform !== 'none').map((e) => `${e.parentElement.className} ${getComputedStyle(e).transform}`));
   await expect.poll(lifted, { message: 'aucune carte soulevée pendant le choix', timeout: 2_000 }).toEqual([]);
 });
+
+// Bug signalé par l'auteur (séance 122, 3e capture) : à la souris, deux cartes soulevées à la fois ; l'ancienne
+// carte choisie gardait sa marque quand la souris passait sur une autre.
+test('souris : une seule carte soulevée, celle sous la souris', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'souris : PC');
+  for (const graine of [5, 9, 3, 2]) {
+    await openCombat(page, graine);
+    if (!(await page.locator(SORT).count())) continue;
+    await page.locator(SORT).first().click();
+    const playable = page.locator(PLAYABLE);
+    if ((await playable.count()) < 2) continue;
+    await playable.nth(0).hover();
+    await playable.nth(1).hover();
+    const target = await playable.nth(1).getAttribute('data-slot');
+    await expect(page.locator('.combat-slot.sel')).toHaveCount(1);
+    await expect(page.locator('.combat-slot.sel')).toHaveAttribute('data-slot', target);
+    const lifted = () => page.locator('.combat-hand .combat-slot').evaluateAll((els) => els.filter((s) => { const c = s.querySelector('.card'); return c && !c.hidden && getComputedStyle(c).transform !== 'none'; }).map((s) => s.dataset.slot));
+    await expect.poll(lifted, { message: 'une seule carte soulevée', timeout: 2_000 }).toEqual([target]);
+    return;
+  }
+  test.skip(true, 'aucun tirage avec deux cartes jouables');
+});
+
+// Bug signalé par l'auteur (séance 122, 1re et 2e captures) : la carte qui pare tombait sous la carte à parer
+// (trop bas) et agrandissait le cadre du haut à gauche ; elle doit la recouvrir en partie, sans rien agrandir.
+test('parade : la carte qui pare recouvre en partie le coup, le cadre garde sa taille', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
+  const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
+  for (const graine of [2, 4, 7, 9, 1]) {
+    await openCombat(page, graine);
+    await page.locator('.combat [data-b="pass"]').click();
+    await page.locator('.combat-slot').first().click();
+    await page.locator('.combat [data-b="passOk"]').click();
+    await page.waitForFunction(() => window.paperCart.combat().phase === 'defend', null, { timeout: 15_000 });
+    await ready(page);
+    const rail = page.locator('.combat-rail');
+    const before = await rail.boundingBox();
+    const guard = page.locator(PLAYABLE);
+    if (!(await guard.count())) continue;
+    await press(guard.first());
+    const g = page.locator('.combat-rail-item:not([hidden]) > .card-guard:not([hidden])').first();
+    await expect(g).toBeVisible();
+    const foe = await g.locator('xpath=..').locator('> .card').first().boundingBox();
+    const after = await rail.boundingBox();
+    expect(after.height, 'le cadre du haut à gauche ne grandit pas').toBeCloseTo(before.height, 0);
+    // la carte finit de glisser (0,5 s) : on attend qu'elle soit posée sur le coup
+    await expect.poll(async () => (await g.boundingBox()).y, { message: 'la parade recouvre le coup (pas en dessous)', timeout: 2_000 }).toBeLessThan(foe.y + foe.height * 0.6);
+    expect((await g.boundingBox()).x, 'la parade est décalée sur le coup').toBeLessThan(foe.x + foe.width);
+    return;
+  }
+  test.skip(true, 'aucun tirage avec une parade possible');
+});

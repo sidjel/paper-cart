@@ -84,6 +84,9 @@ export function createCombatStage(mid, side, fill, motion) {
   // used : encoches utiles (au-delà, la place reste gardée mais vide : son attaque à 1 coup n'en montre pas 3).
   function showSlots(n, list, used = n) {
     const before = items.map((it) => it.uid); // une carte qui vient de l'encoche de gauche y glisse
+    // Écart entre deux encoches voisines, lu avant toute écriture et seulement si une carte va glisser (séance 122).
+    const slides = list.some((x, i) => i > 0 && i < n && x && String(x.card.uid) !== items[i].uid && before[i - 1] === String(x.card.uid));
+    if (slides) motion.step(items[0].wrap, items[1].wrap);
     items.forEach((it, i) => {
       it.wrap.hidden = i >= n;
       it.wrap.classList.toggle('unused', i >= used);
@@ -96,7 +99,7 @@ export function createCombatStage(mid, side, fill, motion) {
       if (key !== it.key) {
         it.key = key;
         const uid = x ? String(card.uid) : '';
-        if (uid !== it.uid) it.land = !uid ? '' : i > 0 && before[i - 1] === uid ? motion.shift() : motion.land(it.card, x.foe); // elle arrive : de ta main, de son côté, ou de l'encoche voisine
+        if (uid !== it.uid) it.land = !uid ? '' : i > 0 && before[i - 1] === uid ? motion.shift(it.card) : motion.land(it.card, x.foe); // elle arrive : de ta main, de son côté, ou de l'encoche voisine
         it.uid = uid;
         fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}${it.land}`);
       }

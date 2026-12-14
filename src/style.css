@@ -1881,14 +1881,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (hover: hover) { .combat-slot:not(:disabled):hover .card { transform: translateY(-10px); } }
 .combat-handcol .combat-hand { padding-top: 10px; }
 /* Glissements (combatMotion.js). */
-.card-combat.in-0 { animation: combat-in-0 0.3s ease-out; }
-.card-combat.in-1 { animation: combat-in-1 0.3s ease-out; }
-@keyframes combat-in-0 { from { transform: translateX(calc(var(--cc) * 1.2)); opacity: 0; } }
-@keyframes combat-in-1 { from { transform: translateX(calc(var(--cc) * 1.2)); opacity: 0; } }
-.card-combat.land-0 { animation: combat-land-0 0.32s ease-out; }
-.card-combat.land-1 { animation: combat-land-1 0.32s ease-out; }
-@keyframes combat-land-0 { from { transform: translate(var(--fx, 0), var(--fy, 0)); } }
-@keyframes combat-land-1 { from { transform: translate(var(--fx, 0), var(--fy, 0)); } }
+.card-combat.in-0 { animation: combat-in-0 0.5s ease-out; } /* sort de la pile du panier en 0,5 s (séance 122) */
+.card-combat.in-1 { animation: combat-in-1 0.5s ease-out; }
+@keyframes combat-in-0 { from { transform: translate(var(--fx, calc(var(--cc) * 1.2)), var(--fy, 0)) scale(0.6); opacity: 0; z-index: 10; } 30% { opacity: 1; } 99% { z-index: 10; } }
+@keyframes combat-in-1 { from { transform: translate(var(--fx, calc(var(--cc) * 1.2)), var(--fy, 0)) scale(0.6); opacity: 0; z-index: 10; } 30% { opacity: 1; } 99% { z-index: 10; } }
+.card-combat.land-0 { animation: combat-land-0 0.5s ease-in-out; } /* même durée que la carte poussée (séance 122) : elle arrive quand l'autre libère la place, et reste devant */
+.card-combat.land-1 { animation: combat-land-1 0.5s ease-in-out; }
+@keyframes combat-land-0 { from { transform: translate(var(--fx, 0), var(--fy, 0)); z-index: 11; } 99% { z-index: 11; } }
+@keyframes combat-land-1 { from { transform: translate(var(--fx, 0), var(--fy, 0)); z-index: 11; } 99% { z-index: 11; } }
+.card-combat.shift-0 { animation: combat-shift-0 0.5s ease-in-out; } /* poussée vers l'encoche de droite en 0,5 s (séance 122, comme Baten Kaitos) */
+.card-combat.shift-1 { animation: combat-shift-1 0.5s ease-in-out; }
+@keyframes combat-shift-0 { from { transform: translate(var(--fx, 0), var(--fy, 0)); z-index: 10; } 99% { z-index: 10; } }
+@keyframes combat-shift-1 { from { transform: translate(var(--fx, 0), var(--fy, 0)); z-index: 10; } 99% { z-index: 10; } }
 .card-combat.foe-in-0 { animation: combat-foe-in-0 0.3s ease-out; }
 .card-combat.foe-in-1 { animation: combat-foe-in-1 0.3s ease-out; }
 @keyframes combat-foe-in-0 { from { transform: translateX(calc(var(--cc) * 2)); opacity: 0; } }
@@ -2276,6 +2280,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat .card.card-combat.kind-ennemi { --fond-1: #93526f; --fond-2: #44182f; --texte: #fff6dc; --medal: #c0503f; }
 /* En haut : la force dans un médaillon doré à gauche, l'icône de stade à côté (sur un rond clair, lisible sur tous les
    fonds), le chiffre de 1 à 9 dans un losange bleu nuit en haut à droite (comme la maquette). */
+.combat .combat-rail-item > .card-guard.card-combat { position: absolute; top: 18%; } /* la parade reste posée sur le coup (séance 122 : le « relative » du kit la faisait tomber dessous et agrandissait le cadre) */
+/* Le nom du combo (ruban rouge) garde sa place même caché : le cadre du haut à gauche ne change pas de hauteur
+   d'un tour à l'autre (séance 122, retour de l'auteur). */
+.combat .combat-rail-head > .combat-cardname[hidden] { display: block !important; visibility: hidden; } /* comme .narrator[hidden] : gardé en place, invisible, sans toucher */
 .combat .card-combat > .card-top { position: relative; z-index: 2; justify-content: flex-start; gap: 3px; }
 .combat .card.card-combat .card-power {
   width: max(22px, calc(var(--cc) * 0.24)); height: max(22px, calc(var(--cc) * 0.24));
@@ -2313,3 +2321,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Encoche vide (en haut à gauche) : un emplacement en pointillés dorés, sans dorure ni ornements. */
 .combat .combat-rail-item.empty > .card.card-combat { border: 2px dashed var(--or-3); background: rgb(255 246 220 / 0.3); box-shadow: none; opacity: 0.75; }
 .combat .combat-rail-item.empty > .card.card-combat::before { display: none; }
+/* Le cadre du haut à gauche garde la même hauteur d'un tour à l'autre (séance 122) : à son tour, la légende passe
+   au-dessus des cartes avec une marge ; à ton tour, la même place est gardée sous la légende. */
+.combat-rail:not(.foe-turn) .combat-rail-cards { padding-bottom: 20px; }
+@media (max-height: 520px) { .combat-rail:not(.foe-turn) .combat-rail-cards { padding-bottom: 22px; } }
