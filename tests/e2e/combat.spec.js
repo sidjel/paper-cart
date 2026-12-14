@@ -573,3 +573,15 @@ test('valeurs des cartes : A en haut à gauche, C en bas (réglage)', async ({ p
   await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeVisible();
   await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
 });
+
+// Décision de l'auteur (séance 122) : le réglage « réduire les animations » de Windows ou d'Android ne change rien au jeu
+// (chez lui, les cartes se téléportaient) ; seul le réglage ⚙ « Réduire les animations » compte.
+test('réglage du système « réduire les animations » : les cartes glissent quand même', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openCombat(page, 9);
+  await page.locator('.combat [data-b="atk"]').click();
+  await page.locator(PLAYABLE).first().click();
+  const moving = () => page.evaluate(() => document.getAnimations().map((a) => a.animationName).filter((n) => /^combat-(in|land|shift)-/.test(n)));
+  await expect.poll(moving, { timeout: 2_000 }).not.toEqual([]);
+});

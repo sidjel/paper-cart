@@ -251,6 +251,7 @@ function applyAccess() {
   document.documentElement.style.setProperty('--ts', TEXT_SCALE[config.access.textSize] ?? 1);
   document.documentElement.style.setProperty('--narrator-alpha', config.display.narratorAlpha);
   document.documentElement.style.setProperty('--menu-alpha', config.display.menuAlpha);
+  document.documentElement.classList.toggle('reduce-motion', config.display.reduceMotion); // seul le réglage ⚙ compte, jamais celui du système (séance 122)
   const { brightness: b, contrast: c } = config.access;
   gameEl.style.filter = b === 1 && c === 1 ? '' : `brightness(${b}) contrast(${c})`;
 }
@@ -1554,7 +1555,7 @@ async function start() {
       else if (value === 'non') exitFullscreen();
     }
     if (key === 'display.crt' || key === 'display.crtStrength') applyCrt();
-    if (key.startsWith('access.') || key === 'display.narratorAlpha' || key === 'display.menuAlpha') applyAccess();
+    if (key.startsWith('access.') || key === 'display.narratorAlpha' || key === 'display.menuAlpha' || key === 'display.reduceMotion') applyAccess();
     if (key === 'scene.depthScale') debugPerspective?.refresh();
     if ((key === 'walk.footRadiusX' || key === 'walk.footRadiusZ' || key === 'scene.depthScale') && mask && proj) {
       updateMaskFootprint(mask, { rx: config.walk.footRadiusX, rz: config.walk.footRadiusZ, scaleAt: (z) => scaleAt(proj, z) });

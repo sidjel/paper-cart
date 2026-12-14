@@ -77,6 +77,14 @@ describe('garde-fous : règles du code', () => {
     }
     expect(bad).toEqual([]);
   });
+  // Décision de l'auteur (séance 122) : un réglage du système (Windows, Android : « réduire les animations », thème
+  // sombre…) n'influence jamais le jeu ; seuls les réglages ⚙ du jeu comptent.
+  it('les préférences du système (prefers-*) ne changent rien au jeu : ni en CSS, ni en JavaScript', () => {
+    const bad = [];
+    for (const f of files('src', ['.css', '.js'])) if (/prefers-/.test(noComments(read(f)))) bad.push(f);
+    if (/prefers-/.test(read('index.html'))) bad.push('index.html');
+    expect(bad).toEqual([]);
+  });
   it(`tests/e2e/ : exactement ${FIXED_WAIT_LIMIT} attentes fixes (waitForTimeout ou setTimeout hors test.setTimeout et commentaires)`, () => {
     let count = 0;
     for (const f of files('tests/e2e', ['.js'])) {

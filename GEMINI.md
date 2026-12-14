@@ -83,6 +83,7 @@
 - Les outils de diagnostic ne deviennent jamais des commandes de jeu. On ne réécrit pas un système qui marche juste pour uniformiser. Un bug visuel ou sonore qui n'apparaît que sur l'appareil : **interrupteurs d'essai enchaînés** depuis le diagnostic (nom de la variante affiché), puis débogage Chrome par USB si besoin (procédure `mesures`).
 - Ne jamais modifier du code qui fonctionne hors du périmètre de la séance sans le dire.
 - Aucune dépendance nouvelle ni ressource externe sans accord.
+- **Les réglages du système n'influencent jamais le jeu** (décision de l'auteur, séance 122) : ni Windows, ni Android, ni le navigateur (« réduire les animations », thème sombre…) ne changent le gameplay, l'histoire, l'affichage ou les animations ; seuls les réglages ⚙ du jeu comptent. Garde-fou : `tests/unit/regles.test.js` (aucun `prefers-` dans `src/`).
 - Accessibilité : contrôles complets au clavier/souris, à la manette et au doigt ; option « réduire les animations » ; textes lisibles sur téléphone.
 - `docs/VISION.md` ne change qu'à la demande de l'auteur.
 

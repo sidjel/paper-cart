@@ -691,7 +691,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .scan-button .hold-fill { position: absolute; inset: 0; z-index: -1; background: rgb(61 53 42 / 0.3); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
 .scan-button small { display: block; font-size: calc(10px * var(--ts, 1)); font-weight: 400; }
 #ui > .scan-button.visible { opacity: 1; pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) { .panier-button.bump, .scanette-button.bump, .item-reveal-card.pop { animation: none; } }
+.reduce-motion .panier-button.bump, .reduce-motion .scanette-button.bump, .reduce-motion .item-reveal-card.pop { animation: none; }
 
 /* ---------- Narrateur : annonce au haut-parleur ---------- */
 /* Placée par le code (transform) sous le haut-parleur qui parle ; apparition en fondu seulement. */
@@ -847,7 +847,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 }
 .still.tap::after { animation: none; }
 @keyframes tap-blink { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .hero-bubble.tap::after { animation: none; } }
+.reduce-motion .hero-bubble.tap::after { animation: none; }
 @media (max-height: 460px) {
   .narrator { max-width: calc(100% - 300px); padding: 7px 12px 8px 10px; }
   .narrator-text, .hero-bubble-text { font-size: calc(14px * var(--ts, 1)); }
@@ -1567,7 +1567,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .hero-surprise { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; }
 .hero-surprise svg { display: block; animation: surprise-pop 0.35s ease-out; transform-origin: 30px 60px; }
 @keyframes surprise-pop { from { transform: scale(0.2); } 60% { transform: scale(1.2); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .hero-surprise svg { animation: none; } }
+.reduce-motion .hero-surprise svg { animation: none; }
 /* Un lieu n'a pas pu être chargé, même le lieu de départ (src/game/places.js) : message et « Réessayer ». */
 .place-error { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #14110d; color: #f3ecdc; text-align: center; padding: 24px; }
 .place-error[hidden] { display: none; }
@@ -1581,7 +1581,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .place-wait span:nth-child(2) { animation-delay: 0.15s; }
 .place-wait span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes place-wait { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(12deg); } }
-@media (prefers-reduced-motion: reduce) { .place-wait span { animation: none; } }
+.reduce-motion .place-wait span { animation: none; }
 .place-wait.still span { animation: none; }
 /* Écran titre, mode dev : liste des points de départ (src/ui/title.js). */
 .title-dev { opacity: 0.75; font-size: 0.8em; }
@@ -1679,12 +1679,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.calm .combat-pop.run-1 { animation: combat-fade-1 1.4s linear; }
 @keyframes combat-fade-0 { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes combat-fade-1 { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .combat-who, .combat-foe, .combat-pop, .combat-fill, .card-combat { animation: none; transition: none; }
-  .combat .combat-hero.drunk, .combat .card-combat .card-power, .combat .card-combat .card-props span { animation: none; } /* surlignage gardé, sans clignoter */
-  .combat-pop.run-0 { animation: combat-fade-0 1.4s linear; }
-  .combat-pop.run-1 { animation: combat-fade-1 1.4s linear; }
-}
+/* « Réduire les animations » (réglage ⚙ du jeu seulement, jamais celui du système : décision de l'auteur, séance 122). */
+.reduce-motion .combat-who, .reduce-motion .combat-foe, .reduce-motion .combat-pop, .reduce-motion .combat-fill, .reduce-motion .card-combat { animation: none; transition: none; }
+.reduce-motion .combat .combat-hero.drunk, .reduce-motion .combat .card-combat .card-power, .reduce-motion .combat .card-combat .card-props span { animation: none; } /* surlignage gardé, sans clignoter */
+.reduce-motion .combat-pop.run-0 { animation: combat-fade-0 1.4s linear; }
+.reduce-motion .combat-pop.run-1 { animation: combat-fade-1 1.4s linear; }
 .combat-foe { position: relative; flex: none; height: clamp(56px, 21vh, 190px); aspect-ratio: 3 / 4; }
 .combat-foe svg { width: 100%; height: 100%; display: block; }
 .combat-foe .combat-pop { right: auto; left: 100%; top: 10%; font-size: calc(28px * var(--ts, 1)); }
@@ -1710,7 +1709,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-info-kind { font-style: italic; }
 .combat-info-why.no { color: #a0402f; font-weight: 700; }
 .combat.calm .combat-turn { animation: none; }
-@media (prefers-reduced-motion: reduce) { .combat-turn, .combat-foe { animation: none !important; } }
+.reduce-motion .combat-turn, .reduce-motion .combat-foe { animation: none !important; }
 /* Séance 120 (suite) : la Cliente qui se jette en avant, et la fenêtre « Historique » à copier. */
 .combat-arena { display: flex; flex: none; align-items: center; justify-content: center; gap: 16px; margin: 4px 0; }
 .card.card-combat.striking { transform: translateY(-12px) scale(1.08); outline: 3px solid #e9c24a; outline-offset: 2px; } /* ta carte en cours : jaune comme son bandeau */
@@ -1754,7 +1753,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.keys .combat-slot:focus .combat-cursor { opacity: 1; animation: combat-cursor 0.8s ease-in-out infinite alternate; }
 @keyframes combat-cursor { to { transform: translateX(-4px); } }
 .combat.calm .combat-cursor { animation: none; }
-@media (prefers-reduced-motion: reduce) { .combat-cursor { animation: none !important; } }
+.reduce-motion .combat-cursor { animation: none !important; }
 .combat-rail-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 /* Écran peu haut (téléphone couché) : le compteur et le bandeau à gauche des cartes, cartes plus petites. */
 @media (max-height: 520px) {
@@ -1794,13 +1793,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.calm .combat-bubbles i:nth-child(3n) { transform: translateY(-62px); }
 .combat.calm .combat-poisonpop.run-0 { animation: combat-poisonpop-calm-0 2.6s linear; } /* deux noms : chaque dégât relance l'effacement */
 .combat.calm .combat-poisonpop.run-1 { animation: combat-poisonpop-calm-1 2.6s linear; }
-@media (prefers-reduced-motion: reduce) {
-  .combat-bubbles i { animation: none; opacity: 0.85; }
-  .combat-bubbles i:nth-child(odd) { transform: translateY(-38px); }
-  .combat-bubbles i:nth-child(3n) { transform: translateY(-62px); }
-  .combat-poisonpop.run-0 { animation: combat-poisonpop-calm-0 2.6s linear; }
-  .combat-poisonpop.run-1 { animation: combat-poisonpop-calm-1 2.6s linear; }
-}
+.reduce-motion .combat-bubbles i { animation: none; opacity: 0.85; }
+.reduce-motion .combat-bubbles i:nth-child(odd) { transform: translateY(-38px); }
+.reduce-motion .combat-bubbles i:nth-child(3n) { transform: translateY(-62px); }
+.reduce-motion .combat-poisonpop.run-0 { animation: combat-poisonpop-calm-0 2.6s linear; }
+.reduce-motion .combat-poisonpop.run-1 { animation: combat-poisonpop-calm-1 2.6s linear; }
+
 /* Séance 120 (suite 6) : la petite main du clavier et de la manette montre aussi les boutons (« Continuer », « Fin du
    combo », « Historique »…), à leur gauche. */
 .combat-buttons button, .combat-histbtn { position: relative; }
@@ -1897,7 +1895,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @keyframes combat-foe-in-0 { from { transform: translateX(calc(var(--cc) * 2)); opacity: 0; } }
 @keyframes combat-foe-in-1 { from { transform: translateX(calc(var(--cc) * 2)); opacity: 0; } }
 .combat.calm .card-combat { animation: none; }
-@media (prefers-reduced-motion: reduce) { .card-combat { animation: none !important; } }
+.reduce-motion .card-combat { animation: none !important; }
 /* Bandeau du tour : au-dessus de la Cliente à son tour, au-dessus de tes PV au tien (setTurn le déplace). */
 .combat-arena { position: relative; transition: transform 0.3s ease-out, opacity 0.3s ease-out; }
 .combat.turn-hero .combat-arena { transform: scale(0.94); opacity: 0.7; } /* le côté qui ne joue pas s'efface un peu */
@@ -2160,7 +2158,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @keyframes combat-intro-0 { from { transform: scale(0.15); } to { transform: scale(1); } }
 @keyframes combat-intro-1 { from { transform: scale(0.15); } to { transform: scale(1); } }
 .combat.calm .combat-intro { animation: none; }
-@media (prefers-reduced-motion: reduce) { .combat-intro { animation: none !important; } }
+.reduce-motion .combat-intro { animation: none !important; }
 .combat:has(> .combat-intro:not([hidden])) > .combat-veil { background: rgb(30 25 18 / 0.6); }
 @media (max-height: 520px) {
   .combat { --band: calc(var(--cc) * 0.7 + 38px); }
@@ -2371,7 +2369,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat .card-combat.glow-main .card-props span:first-child, .combat .card-combat.glow-alt .card-props span:nth-child(2) { animation: none; background: rgb(255 246 220 / 0.94); }
 .card-combat.glow-main .card-vals b[data-r="main"], .card-combat.glow-alt .card-vals b[data-r="alt"] { animation: combat-glow 1.4s ease-in-out infinite; }
 .combat.calm .card-vals b { animation: none; }
-@media (prefers-reduced-motion: reduce) { .card-vals b { animation: none !important; } }
+.reduce-motion .card-vals b { animation: none !important; }
 @media (max-height: 520px) {
   .combat .card-vals b, .combat .vals-top b[data-r="main"] { font-size: calc(10px * var(--ts, 1)); padding: 0 4px 0 2px; border-width: 1px; }
   .combat .combat-rail .card-vals b { font-size: calc(9px * var(--ts, 1)); padding: 0 3px 0 2px; }
