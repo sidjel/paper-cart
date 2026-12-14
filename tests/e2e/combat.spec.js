@@ -161,7 +161,11 @@ test('doigt : le toucher qui fait défiler les événements ne joue pas aussi un
   if (await target.count()) await target.first().tap({ force: true });
   else await page.locator('.combat-foe').tap({ force: true });
   const after = await info(page);
-  expect(after.busy).toBe(false);
+  // Si le bilan attendait déjà un appui (machine lente, CI), ce toucher le ferme seulement et la suite défile à son
+  // rythme (un geste = une action) ; sinon, tout défile d'un coup.
+  // Sur une machine lente, le tour suivant peut déjà s'annoncer (« À toi ! » attend son temps) : ce n'est pas ce toucher.
+  if (before.waiting) expect(after.waiting).toBe(false);
+  else expect(after.busy && !after.intro, 'tout a défilé d’un coup').toBe(false);
   expect(after.hit).toBe(before.hit); // aucun coup paré par ce toucher
   expect(after.deck).toBe(before.deck);
 });

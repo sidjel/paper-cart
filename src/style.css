@@ -2375,7 +2375,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .card-vals b, .combat .vals-top b[data-r="main"] { font-size: calc(10px * var(--ts, 1)); padding: 0 4px 0 2px; border-width: 1px; }
   .combat .combat-rail .card-vals b { font-size: calc(9px * var(--ts, 1)); padding: 0 3px 0 2px; }
   .combat:not(.vals-bas) .card-combat .card-stage svg { display: none; } /* A : la pierre d'âge passait sous le losange ; l'âge reste dans la bulle */
-  .combat.vals-bas .vals-bot b { padding: 0 2px 0 1px; gap: 1px; font-size: calc(8px * var(--ts, 1)); }
+  .combat.vals-bas .vals-bot b { padding: 0 3px 0 1px; gap: 1px; font-size: calc(11px * var(--ts, 1)); } /* téléphone : taille d'avant, lisible (choix de l'auteur : un tiers plus petit sur PC seulement) */
   /* Téléphone : les valeurs côte à côte, à cheval sur le cadre doré (empilées, elles écrasaient le dessin : QA). */
   .combat.vals-bas .vals-bot { gap: 2px 1px; margin: 2px -6px 0; }
   .combat.vals-bas .vals-bot svg { width: 0.95em; height: 0.95em; }
