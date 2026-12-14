@@ -1636,7 +1636,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-buttons button:disabled { opacity: 0.4; cursor: default; } /* « Attaquer » sans carte d'attaque en main */
 .combat-slot:disabled .card, .combat-slot.off .card { opacity: 0.4; }
 .combat-slot.sel .card { transform: translateY(-6px); } /* soulevée, sans cadre (demande de l'auteur, suite 13) */
-.combat-slot:focus-visible .card { transform: translateY(-6px); }
 @media (hover: hover) { .combat-slot:not(:disabled):hover .card { transform: translateY(-6px); } } /* au doigt, le survol « colle » après un toucher : pas de carte soulevée par erreur (séance 122) */
 .combat-slot:focus-visible { outline: none; }
 .combat-slot:focus-visible .card { outline: 3px solid #5f7a96; outline-offset: 2px; } /* le cadre suit la carte soulevée */
@@ -1877,7 +1876,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-slot { padding: 4px; border-radius: 10px; background: #e3d7bd; box-shadow: inset 0 2px 3px rgb(61 53 42 / 0.3); }
 .combat-slot.empty { width: calc(var(--cc) + 8px); height: calc(var(--cc) * 1.4 + 8px); border: 0; align-self: auto; }
 .combat-slot .card { transition: transform 0.15s ease-out; }
-.combat-slot.sel .card, .combat-slot:focus-visible .card { transform: translateY(-10px); }
+.combat-slot.sel .card { transform: translateY(-10px); } /* seule la carte choisie se soulève (au clavier, la sélection suit le focus ; séance 122) */
 @media (hover: hover) { .combat-slot:not(:disabled):hover .card { transform: translateY(-10px); } }
 .combat-handcol .combat-hand { padding-top: 10px; }
 /* Glissements (combatMotion.js). */
@@ -2219,6 +2218,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-height: 520px) {
   .combat { --cc: calc(clamp(42px, 6vw, 60px) * var(--card-k-phone, 1)); --ci: calc(clamp(16px, 6vh, 34px) * var(--card-k-phone, 1)); }
 }
+/* Séance 122 (retour de l'auteur : le cadre du haut à gauche était bien plus grand sur ses écrans, moins hauts que les
+   miens, et passait sur le nom et la barre de la Cliente) : comme sur la maquette, les cartes jouées en haut à gauche sont
+   plus petites que celles de la main (× 0,75 sur PC, jamais plus petites qu'avant l'agrandissement ; téléphone : taille d'avant). */
+.combat .combat-rail { --cc: calc(clamp(47px, 6.3vw, 75px) * max(1, var(--card-k, 1) * 0.75)); --ci: calc(clamp(22px, 7.5vh, 54px) * max(1, var(--card-k, 1) * 0.75)); }
+@media (max-height: 520px) {
+  .combat .combat-rail { --cc: clamp(42px, 6vw, 60px); --ci: clamp(16px, 6vh, 34px); } /* la taille d'avant l'agrandissement : plus petit, les noms ne se lisent plus */
+}
 .combat.in-place { background: transparent; }
 .combat.in-place .combat-arena { position: fixed; z-index: 0; margin: 0; flex-direction: column; justify-content: flex-end; gap: 6px; transform: translateX(-50%); pointer-events: none; }
 .combat.in-place .combat-foe { height: 200px; transform-origin: 50% 100%; }
@@ -2284,6 +2290,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Le nom du combo (ruban rouge) garde sa place même caché : le cadre du haut à gauche ne change pas de hauteur
    d'un tour à l'autre (séance 122, retour de l'auteur). */
 .combat .combat-rail-head > .combat-cardname[hidden] { display: block !important; visibility: hidden; } /* comme .narrator[hidden] : gardé en place, invisible, sans toucher */
+/* Sous la carte qui pare, les textes du coup (nom, étiquettes) sont cachés : seul son médaillon dépasse, les écritures ne
+   se chevauchent plus (séance 122, retour de l'auteur). Le nom du coup reste écrit dans le ruban rouge. */
+.combat .combat-rail-item:has(> .card-guard:not([hidden])) > .card:not(.card-guard) :is(.card-name, .card-props, .card-img) { visibility: hidden; }
 .combat .card-combat > .card-top { position: relative; z-index: 2; justify-content: flex-start; gap: 3px; }
 .combat .card.card-combat .card-power {
   width: max(22px, calc(var(--cc) * 0.24)); height: max(22px, calc(var(--cc) * 0.24));
@@ -2316,7 +2325,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Carte choisie : un halo doré fixe (pas d'ombre animée), à la place du cadre bleu. */
 .combat .combat-slot:focus-visible .card { outline: none; }
 .combat .card.card-combat { --halo: inset 0 0 0 1px var(--or-4), inset 0 0 0 2.5px rgb(255 241 184 / 0.7), 0 0 0 2px var(--or-1), 0 0 calc(var(--cc) * 0.14) calc(var(--cc) * 0.05) rgb(255 168 36 / 0.85); }
-.combat .combat-slot.sel:not(.off) .card.card-combat, .combat .combat-slot:focus-visible .card.card-combat { box-shadow: var(--halo); }
+.combat .combat-slot.sel:not(.off) .card.card-combat { box-shadow: var(--halo); }
 @media (hover: hover) { .combat .combat-slot:not(:disabled):hover .card.card-combat { box-shadow: var(--halo); } } /* survol à la souris seulement (au doigt, il collait) */
 /* Encoche vide (en haut à gauche) : un emplacement en pointillés dorés, sans dorure ni ornements. */
 .combat .combat-rail-item.empty > .card.card-combat { border: 2px dashed var(--or-3); background: rgb(255 246 220 / 0.3); box-shadow: none; opacity: 0.75; }
@@ -2325,3 +2334,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
    au-dessus des cartes avec une marge ; à ton tour, la même place est gardée sous la légende. */
 .combat-rail:not(.foe-turn) .combat-rail-cards { padding-bottom: 20px; }
 @media (max-height: 520px) { .combat-rail:not(.foe-turn) .combat-rail-cards { padding-bottom: 22px; } }
+/* Téléphone : les cartes jouées en haut à gauche sont petites (séance 122) ; médaillon et losange réduits, sans la
+   pierre d'âge, pour laisser lire le nom. */
+@media (max-height: 520px) {
+  .combat .combat-rail .card.card-combat .card-power { width: 16px; height: 16px; border-width: 1px; font-size: calc(9px * var(--ts, 1)); }
+  .combat .combat-rail .card-combat .card-num { width: 18px; font-size: calc(10px * var(--ts, 1)); }
+  .combat .combat-rail .card-combat .card-stage svg { display: none; }
+}

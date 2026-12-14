@@ -66,7 +66,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       select(i);
     });
     b.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && !b.hidden && !b.disabled) b.focus({ preventScroll: true });
+      if (e.pointerType !== 'mouse' || b.hidden || b.disabled) return;
+      userPicked = true; // choisie par la souris : le jeu ne la remplace pas par une jouable (séance 122)
+      b.focus({ preventScroll: true });
     });
     handEls.push({ b, card });
   }
@@ -121,9 +123,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     sound({ hero: 'aToi', enemy: 'aElle', won: 'victoire', lost: 'defaite' }[who]);
   }
 
-  // La carte mise en avant change (souris, clavier, manette) : sa marque la suit aussitôt, sans attendre le prochain
-  // affichage (séance 122 : l'ancienne restait soulevée à côté de la nouvelle).
-  let selOk = false; // des cartes peuvent être mises en avant (ni choix de la sorte, ni bilan, ni fin du combat)
+  // La marque de la carte mise en avant la suit aussitôt (séance 122) ; selOk : ni choix de la sorte, ni bilan, ni fin.
+  let selOk = false;
   const select = (i) => {
     renderInfo((sel = i));
     handEls.forEach(({ b, card }, j) => b.classList.toggle('sel', selOk && j === sel && !card.hidden));
@@ -418,6 +419,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       sel = i;
     } else if (!canPlay(c, i) || (touch && tapped !== i)) {
       if (touch) tapped = i;
+      userPicked = true; // touchée ou cliquée pour la lire : la sélection reste dessus (séance 122)
       select(i);
       render();
       return;

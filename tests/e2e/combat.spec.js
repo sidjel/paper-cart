@@ -156,8 +156,10 @@ test('doigt : le toucher qui fait défiler les événements ne joue pas aussi un
   const before = await info(page);
   // Pendant le défilement : toucher une carte active (une Armure, qui pourrait parer), sinon l'ennemi.
   const target = page.locator(PLAYABLE);
-  if (await target.count()) await target.first().tap();
-  else await page.locator('.combat-foe').tap();
+  // force : un vrai doigt touche l'endroit tout de suite, même si la carte glisse encore ou si le voile du bilan la
+  // couvre (sans force, Playwright attendait 30 s une carte immobile : échec 3 fois sur 12, séance 122).
+  if (await target.count()) await target.first().tap({ force: true });
+  else await page.locator('.combat-foe').tap({ force: true });
   const after = await info(page);
   expect(after.busy).toBe(false);
   expect(after.hit).toBe(before.hit); // aucun coup paré par ce toucher
@@ -528,4 +530,27 @@ test('parade : la carte qui pare recouvre en partie le coup, le cadre garde sa t
     return;
   }
   test.skip(true, 'aucun tirage avec une parade possible');
+});
+
+// Bug signalé par l'auteur (séance 122, 2e test) : toucher ou cliquer une carte grisée soulevait la carte jouable
+// d'à côté (le jeu y remettait la sélection) ; au doigt, une carte se soulevait sans avoir été touchée.
+test('carte grisée touchée : elle est décrite, aucune autre carte ne se soulève', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'pc (souris) et téléphone (doigt)');
+  const touch = run.project.name === 'telephone';
+  const lifted = () => page.locator('.combat-hand .combat-slot').evaluateAll((els) => els.filter((s) => { const c = s.querySelector('.card'); return c && !c.hidden && getComputedStyle(c).transform !== 'none'; }).map((s) => s.dataset.slot));
+  for (const graine of [2, 4, 5, 9]) {
+    await openCombat(page, graine);
+    if (!(await page.locator(SORT).count())) continue;
+    await (touch ? page.locator(SORT).first().tap() : page.locator(SORT).first().click());
+    const off = page.locator('.combat-hand .combat-slot.off');
+    if (!(await off.count())) continue;
+    if (touch) await expect.poll(lifted, { message: 'au doigt, rien de soulevé avant de toucher', timeout: 2_000 }).toEqual([]);
+    const target = await off.first().getAttribute('data-slot');
+    // force : Playwright refuse un élément aria-disabled, un vrai doigt ou une souris le peut (la carte grisée se lit).
+    await (touch ? off.first().tap({ force: true }) : off.first().click({ force: true }));
+    await expect(page.locator('.combat-slot.sel')).toHaveAttribute('data-slot', target);
+    await expect.poll(lifted, { message: 'aucune carte soulevée (la grisée reste à plat)', timeout: 2_000 }).toEqual([]);
+    return;
+  }
+  test.skip(true, 'aucun tirage avec une carte grisée');
 });
