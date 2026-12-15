@@ -2636,3 +2636,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .combat-rail-item.r-now::after { left: calc(50% - 6px); top: -11px; width: 12px; height: 7px; }
   .combat .combat-rail-item.r-future > .combat-rail-label { font-size: calc(8px * var(--ts, 1)); }
 }
+
+/* ---------- Séance 122 : valeurs dans la bulle seulement (choix de l'auteur du 15/12, comme Baten Kaitos) ----------
+   La carte garde son chiffre de 1 à 9 et ses icônes d'effet (poison, mal au ventre, ivre, inutilisable) ; l'attaque,
+   la défense et le soin se lisent dans la bulle. Réglage ⚙ « Valeurs des cartes » (A et C restent au choix). */
+.combat.vals-bulle .card-vals b:not([data-r="fx"]) { display: none; }
+.combat:not(.vals-bulle) .combat-info .stat-atk, .combat:not(.vals-bulle) .combat-info .stat-def, .combat:not(.vals-bulle) .combat-info .stat-soin { display: none; }
+.combat .combat-info .combat-stat[hidden] { display: none; }
+.combat .combat-info .combat-stat.glow { animation: combat-glow 1.4s ease-in-out infinite; } /* l'usage possible maintenant (suite 10) */
+.combat.calm .combat-info .combat-stat.glow, .reduce-motion .combat .combat-info .combat-stat.glow { animation: none; }

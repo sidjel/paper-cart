@@ -100,7 +100,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let turnRun = 0; // alterne deux animations de la bannière
   const turnEl = $('.combat-turn');
   const turnText = $('.combat-turn-text');
-  const bubble = createBubble($('.combat-info'));
+  const bubble = createBubble($('.combat-info'), () => box.classList.contains('vals-bulle'));
   const introEl = $('.combat-intro');
 
   // Bannière de tour (choix 1A de l'auteur) : « À TOI ! » ou « LA CLIENTE ATTAQUE ! », le côté qui joue en lumière.
@@ -137,7 +137,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
     if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
-    bubble.render({ k, guard: guardOf(c, k), at: sel, on: !handEls[sel].b.disabled, hint, no: !!why });
+    const guard = guardOf(c, k);
+    bubble.render({ k, guard, at: sel, on: !handEls[sel].b.disabled, hint, no: !!why, face: canPlay(c, sel) && !passMode ? faceOf(c, k, guard) : '' });
   }
 
   const fx = createCombatEffects(foeEl, poisonPop); // barres, chiffres qui sautent, poison, élan (combatEffects.js)

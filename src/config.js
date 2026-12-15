@@ -124,7 +124,7 @@ export const config = {
     weaponGuardMax: 15, // [TEMP] une Arme ne pare jamais plus que ça (la plus faible Armure du panier d'essai)
     drunkMiss: 0.5, // [TEMP] ivre (Bière Secouée bue) : chance que chacune des 2 attaques suivantes rate (choix 2A, séance 120, suite 10)
     inPlace: true, cameraGlide: 0.8, // combat dans le lieu, sinon écran à part (choix 1A, suite 16) ; glissade de la caméra au début (s)
-    cardScale: 1.7, cardScalePhone: 1.3, cardValues: 'bas', // taille des cartes (× suite 14) : maquette (3A), téléphone couché : ce qui tient (8A) ; valeurs : 'bas' (C, façon Pokémon, choix de l'auteur, séance 122) ou 'haut' (A)
+    cardScale: 1.7, cardScalePhone: 1.3, cardValues: 'bulle', // taille des cartes (× suite 14) : maquette (3A), téléphone couché : ce qui tient (8A) ; valeurs : 'bulle' (dans la bulle seulement, choix de l'auteur du 15/12, comme Baten Kaitos), 'bas' (C, façon Pokémon, séance 122) ou 'haut' (A)
   },
   chariot: {
     offset: 125, // distance entre le héros et le milieu du chariot qu'il pousse (px du monde)
@@ -408,7 +408,7 @@ export const TUNABLES = [
   { group: 'Combat', key: 'combat.inPlace', label: 'Combat dans le rayon (sinon écran à part)', type: 'bool' },
   { group: 'Combat', key: 'combat.cameraGlide', label: 'Caméra au début du combat (durée)', min: 0, max: 2, step: 0.1, unit: 's' },
   { group: 'Combat', key: 'combat.cardScale', label: 'Taille des cartes', min: 1, max: 2.2, step: 0.05, unit: '×' },
-  { group: 'Combat', key: 'combat.cardValues', label: 'Valeurs des cartes', type: 'choice', options: [['haut', 'A : en haut à gauche'], ['bas', 'C : en bas (Pokémon)']] },
+  { group: 'Combat', key: 'combat.cardValues', label: 'Valeurs des cartes', type: 'choice', options: [['bulle', 'Dans la bulle seulement'], ['haut', 'A : en haut à gauche'], ['bas', 'C : en bas (Pokémon)']] },
   { group: 'Combat', key: 'combat.cardScalePhone', label: 'Taille des cartes (téléphone couché)', min: 1, max: 2.2, step: 0.05, unit: '×' },
   { group: 'Chariot', key: 'chariot.offset', label: 'Distance au héros', min: 60, max: 220, step: 5, unit: 'px' },
   { group: 'Chariot', key: 'chariot.depthOffset', label: 'Distance en profondeur (face / dos)', min: 20, max: 140, step: 2, unit: 'px' },

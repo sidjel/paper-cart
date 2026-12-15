@@ -36,7 +36,8 @@ export function createCombatScene(box, { scene, cardScale, reduceMotion }) {
       const k = cardScale();
       box.style.setProperty('--card-k', String(k.pc));
       box.style.setProperty('--card-k-phone', String(k.phone));
-      box.classList.toggle('vals-bas', k.values === 'bas'); // valeurs des cartes en bas (version C, séance 122)
+      box.classList.toggle('vals-bas', k.values !== 'haut'); // valeurs des cartes en bas (version C, séance 122)
+      box.classList.toggle('vals-bulle', k.values === 'bulle'); // valeurs dans la bulle seulement (choix de l'auteur, 15/12) : la carte garde ses icônes d'effet
       place();
       entry = this.inPlace && !reduceMotion() ? entryTime : 0;
       box.classList.toggle('entering', entry > 0);

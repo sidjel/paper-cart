@@ -35,11 +35,12 @@ export const ICON = {
   inutile: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle class="ln" cx="8" cy="8" r="5.6" fill="none" stroke="#3d352a" stroke-width="2.2"/><path class="ln" d="M4.1 11.9 11.9 4.1" fill="none" stroke="#3d352a" stroke-width="2.2"/></svg>',
 };
 // La bulle (séance 122, proposition de l'auteur) : le nom de la carte, ses effets en plus (poison…) et son stade ;
-// l'attaque, la défense et le soin sont écrits sur la carte.
+// l'attaque, la défense et le soin y sont aussi quand ils ne sont pas écrits sur la carte (réglage « Valeurs des
+// cartes » : « dans la bulle », choix de l'auteur du 15/12, comme Baten Kaitos).
 export const STAGE_LABEL = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri' }; // un outil ne vieillit pas : pas de stade
 const BUBBLE_HTML = `<div class="combat-info">
           <div class="combat-info-name"></div>
-          <div class="combat-info-stats"><span class="combat-stat stat-poison">${ICON.poison}<b>POISON</b><i></i></span><span class="combat-info-note"></span><span class="combat-info-stage"></span></div>
+          <div class="combat-info-stats"><span class="combat-stat stat-atk">${ICON.atk}<b>ATK</b><i></i></span><span class="combat-stat stat-def">${ICON.def}<b>DEF</b><i></i></span><span class="combat-stat stat-soin">${ICON.soin}<b>SOIN</b><i></i></span><span class="combat-stat stat-poison">${ICON.poison}<b>POISON</b><i></i></span><span class="combat-info-note"></span><span class="combat-info-stage"></span></div>
           <div class="combat-info-why"></div>
         </div>`;
 

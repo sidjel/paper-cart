@@ -321,7 +321,10 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
 
 test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« Pare 7 » sur la carte)', async ({ page }, run) => {
   // Lien ?graine=25 : 1re main Bière Secouée, Louche (Arme 20 → pare 7), Pizza Tiède, Lames de Rasoir (trop petites
-  // pour parer) ; la Cliente prépare « Coup de cabas » (1 coup de 60).
+  // pour parer) ; la Cliente prépare « Coup de cabas » (1 coup de 60). Valeurs sur la carte (réglage C) : on y lit la
+  // parade qui clignote ; avec les valeurs dans la bulle (par défaut), c'est la bulle qui clignote (test plus bas).
+  await openCombat(page, 25);
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
   const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
@@ -350,7 +353,7 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-pare-surligne.png`, animations: 'disabled' });
   if (run.project.name !== 'telephone') {
     await slot(1).focus();
-    await expect.poll(async () => (await info(page)).info).toMatch(/^Louche/); // la bulle : le nom (ses valeurs sont sur la carte)
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Louche/); // la bulle : le nom (réglage C : ses valeurs sont sur la carte)
   }
   await press(slot(1));
   await expect.poll(async () => (await info(page)).hero).toBe(c.hero - 53); // 60 − 7
@@ -562,20 +565,38 @@ test('carte grisée touchée : elle est décrite, aucune autre carte ne se soul�
   test.skip(true, 'aucun tirage avec une carte grisée');
 });
 
-// Valeurs des cartes (séance 122) : C, en bas façon Pokémon, le dessin et le chiffre seulement (choix de l'auteur, par
-// défaut) ; A en haut à gauche reste dans le réglage ⚙ « Valeurs des cartes ». Plus d'étiquette de sorte (Arme, Soin…).
-test('valeurs des cartes : C en bas, le dessin et le chiffre ; A en haut à gauche (réglage)', async ({ page }, run) => {
+// Valeurs des cartes : dans la bulle seulement (choix de l'auteur du 15/12, comme Baten Kaitos, par défaut) : la carte
+// garde son chiffre et ses icônes d'effet ; C (en bas façon Pokémon) et A (en haut à gauche) restent dans le réglage ⚙.
+test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (réglage)', async ({ page }, run) => {
   test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
   await openCombat(page, 25); // 1re main : Bière Secouée (Lancer 35, Soin 15), Louche (Arme 20, pare 7)…
   const beer = page.locator('.combat-slot[data-slot="0"]');
+  await expect(page.locator('.combat')).toHaveClass(/vals-bulle/);
+  await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
+  await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeHidden();
+  await expect(beer.locator('.vals-bot [data-v="drunk"]')).toBeVisible(); // effet en plus : son icône (chope) reste sur la carte
+  await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme|Ivre/);
+  if (run.project.name !== 'telephone') {
+    await page.locator('.combat [data-b="atk"]').click();
+    await beer.focus();
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| ATK 35 \| SOIN 15/);
+    await expect(page.locator('.combat-info .stat-atk.glow')).toBeVisible(); // à l'attaque : sa force clignote (carte double)
+    await expect(page.locator('.combat-info .stat-atk')).toBeVisible();
+  }
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
+  await openCombat(page, 25);
   await expect(page.locator('.combat')).toHaveClass(/vals-bas/);
+  await expect(page.locator('.combat')).not.toHaveClass(/vals-bulle/);
   await expect(beer.locator('.vals-bot [data-v="atk"] i')).toHaveText('35');
   await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeVisible();
   await expect(beer.locator('.vals-bot [data-v="atk"] em')).toBeHidden(); // pas de « ATK » : l'épée suffit
   await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
-  await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme|Ivre/);
-  await expect(beer.locator('.vals-bot [data-v="drunk"]')).toBeVisible(); // effet en plus : son icône (chope), après les valeurs
   await expect(beer.locator('.vals-bot [data-v="poison"]')).toBeHidden();
+  if (run.project.name !== 'telephone') {
+    await page.locator('.combat [data-b="atk"]').click();
+    await beer.focus();
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Bue : ivre/); // la bulle sans les valeurs
+  }
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'haut' })));
   await openCombat(page, 25);
   await expect(page.locator('.combat')).not.toHaveClass(/vals-bas/);
@@ -609,6 +630,8 @@ test('valeurs des cartes : les pastilles tiennent dans la carte (écrans de l’
   test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
   await page.setViewportSize(run.project.name === 'telephone' ? { width: 800, height: 360 } : { width: 1717, height: 807 });
   await openCombat(page, 6); // 1re main avec deux valeurs sur une carte (attaque et défense, attaque et poison)
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
+  await openCombat(page, 6); // valeurs sur la carte (réglage C)
   const out = await page.evaluate(() => [...document.querySelectorAll('.combat-hand .combat-slot .card')].flatMap((c) => {
     const r = c.getBoundingClientRect();
     const bw = parseFloat(getComputedStyle(c).borderLeftWidth);
