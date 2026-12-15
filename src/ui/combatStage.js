@@ -87,7 +87,7 @@ export function createCombatStage(mid, side, fill, motion) {
     const guard = combatShell(); // ta parade, posée sur sa carte d'attaque
     wrap.append(label, card, guard);
     cardsEl.appendChild(wrap);
-    items.push({ wrap, label, card, guard, key: '', gkey: '', uid: '', land: '', gland: '' });
+    items.push({ wrap, label, card, guard, key: '', gkey: '', uid: '', land: '', role: '', area: null });
   }
   const count = rail.querySelector('.combat-count');
   const name = rail.querySelector('.combat-cardname');
@@ -108,33 +108,61 @@ export function createCombatStage(mid, side, fill, motion) {
   mid.appendChild(bilan);
   side.appendChild(pile);
 
-  // n encoches ; list : [{ card, label, state : 'done' | 'striking' | 'next', guard, foe }] (au-delà : encoches vides).
-  // used : encoches utiles (au-delà, la place reste gardée mais vide : son attaque à 1 coup n'en montre pas 3).
-  function showSlots(n, list, used = n) {
-    const before = items.map((it) => it.uid); // une carte qui vient de l'encoche de gauche y glisse
-    // Écart entre deux encoches voisines, lu avant toute écriture et seulement si une carte va glisser (séance 122).
-    const slides = list.some((x, i) => i > 0 && i < n && x && String(x.card.uid) !== items[i].uid && before[i - 1] === String(x.card.uid));
-    if (slides) motion.step(items[0].wrap, items[1].wrap);
+  // Les encoches, dans l'ordre : la carte active (le moment présent), puis les cartes passées (à sa droite, la plus récente
+  // d'abord), puis les cartes à venir (dessous) — demande de l'auteur, séance 122, comme Baten Kaitos.
+  // slots : [{ role : 'now' | 'past' | 'future', x : { card, label, state : 'done' | 'striking' | 'next' | 'aim', guard, foe } | null }]
+  // (x null : encoche vide) ; used : encoches utiles (au-delà, la place reste gardée mais vide).
+  function showSlots(slots, used = slots.length) {
+    // Place de chaque encoche dans la grille [ligne, colonne] : l'active (1, 1), les passées (1, 2…), à venir (2, 1…).
+    let past = 0;
+    let future = 0;
+    const areas = slots.map((e) => (e.role === 'now' ? [1, 1] : e.role === 'past' ? [1, 2 + past++] : [2, 1 + future++]));
+    const where = new Map(); // carte (ou parade) → sa place avant ce rendu
+    items.forEach((it) => {
+      if (it.uid) where.set(it.uid, it.area);
+      if (it.gkey) where.set(`g${it.gkey}`, it.area);
+    });
+    const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+    const moves = slots.some((e, i) => {
+      const a = e.x ? where.get(String(e.x.card.uid)) : null;
+      const g = e.x?.guard ? where.get(`g${e.x.guard.uid}`) : null;
+      return (a && !same(a, areas[i])) || (g && !same(g, areas[i]));
+    });
+    if (moves) motion.snap(cardsEl); // lu avant toute écriture
     items.forEach((it, i) => {
-      it.wrap.hidden = i >= n;
+      const e = slots[i];
+      it.wrap.hidden = !e;
+      if (!e) return;
       it.wrap.classList.toggle('unused', i >= used);
-      if (i >= n) return;
-      const x = list[i];
+      if (it.role !== e.role) {
+        if (it.role) it.wrap.classList.remove(`r-${it.role}`);
+        it.wrap.classList.add(`r-${e.role}`);
+        it.role = e.role;
+      }
+      if (!same(it.area, areas[i])) {
+        it.area = areas[i];
+        it.wrap.style.gridArea = `${areas[i][0]} / ${areas[i][1]}`;
+      }
+      const x = e.x;
       it.wrap.classList.toggle('empty', !x);
-      setText(it.label, x ? x.label : String(i + 1));
+      setText(it.label, x ? x.label : '');
       const card = x ? x.card : BLANK;
       const key = x ? `${card.uid}|${card.name}|${card.value}|${x.state}` : 'vide';
       if (key !== it.key) {
         it.key = key;
         const uid = x ? String(card.uid) : '';
-        if (uid !== it.uid) it.land = !uid ? '' : i > 0 && before[i - 1] === uid ? motion.shift(it.card) : motion.land(it.card, x.foe); // elle arrive : de ta main, de son côté, ou de l'encoche voisine
+        if (uid !== it.uid) {
+          const from = where.get(uid);
+          it.land = !uid ? '' : from ? motion.move(it.card, from, areas[i]) : motion.land(it.card, x.foe); // elle arrive : de ta main, de son côté, ou d'une autre place
+        }
         it.uid = uid;
         fill(it.card, card, ` card-played${x?.foe ? ' card-foe' : ''}${x?.state === 'striking' ? ' striking' : x?.state === 'next' ? ' next' : x?.state === 'aim' ? ' aim' : ''}${it.land}`);
       }
       it.guard.hidden = !x?.guard;
-      if (x?.guard && it.gkey !== x.guard.uid) {
-        it.gkey = x.guard.uid;
-        fill(it.guard, x.guard, ` card-played card-guard${motion.land(it.guard)}`);
+      if (x?.guard && it.gkey !== String(x.guard.uid)) {
+        const from = where.get(`g${x.guard.uid}`);
+        it.gkey = String(x.guard.uid);
+        fill(it.guard, x.guard, ` card-played card-guard${from ? motion.move(it.guard, from, areas[i]) : motion.land(it.guard)}`);
       }
       if (!x?.guard) it.gkey = '';
     });
@@ -184,17 +212,18 @@ export function createCombatStage(mid, side, fill, motion) {
     foeText = '';
     if (!open && c.mode) sort = c.mode; // sorte choisie, aucune carte encore jouée : « Soins 0/3 »
     const word = sort === 'soin' ? 'Soin' : 'Coup';
-    const list = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
-    for (const e of queue) if (e.type === 'joue' && list.length < c.perTurn) list.push({ card: e.card, label: 'Suivante', state: 'next' });
-    list.reverse(); // la dernière carte jouée à gauche, les précédentes poussées à droite (comme dans Baten Kaitos, suite 14)
-    const now = strike >= 0 && b ? combo[strike] : null;
+    const played = combo.map((card, i) => ({ card, label: `${word} ${i + 1}`, state: i === strike && b ? 'striking' : 'done' }));
+    const next = [];
+    for (const e of queue) if (e.type === 'joue' && played.length + next.length < c.perTurn) next.push({ card: e.card, label: 'Suivante', state: 'next' });
+    const active = strike >= 0 ? strike : played.length - 1; // la carte qui agit, sinon la dernière jouée
+    const past = played.filter((_, i) => i !== active).reverse(); // à droite de l'active, la plus récente d'abord
+    const future = Array.from({ length: Math.max(0, c.perTurn - 1 - past.length) }, (_, i) => next[i] ?? null); // dessous
+    const now = active >= 0 ? played[active] : null;
     rail.classList.remove('foe-turn');
     setText(count, `${sort === 'soin' ? 'Soins' : 'Combo'} ${combo.length}/${c.perTurn}`); // le ruban « COMBO 0/3 » (plan validé, étape 4)
-    setText(name, now ? now.name : '');
-    name.hidden = !now;
-    const at = String(Math.max(0, list.findIndex((x) => x.state === 'striking')));
-    if (rail.style.getPropertyValue('--s') !== at) rail.style.setProperty('--s', at); // son nom doré au-dessus d'elle
-    showSlots(c.perTurn, list);
+    setText(name, now && b ? now.card.name : '');
+    name.hidden = !(now && b);
+    showSlots([{ role: 'now', x: now }, ...past.map((x) => ({ role: 'past', x })), ...future.map((x) => ({ role: 'future', x }))]);
   }
 
   // Son attaque : une carte par coup (force cachée jusqu'au coup), ta parade posée dessus, ce que tu perds dessous.
@@ -202,24 +231,25 @@ export function createCombatStage(mid, side, fill, motion) {
     const waiting = c.phase === 'defend' && !b; // le coup suivant attend ta parade
     const cur = waiting ? c.hit : foe.hit;
     const list = [];
-    for (let i = 0; i < foe.of; i++) {
+    for (let i = 0; i <= Math.min(cur, foe.of - 1); i++) {
       // Ses cartes arrivent une par une, comme dans Baten Kaitos (choix 2A de l'auteur, suite 16) : la suivante se
-      // pose quand la précédente est parée ; d'ici là, son encoche reste vide (le nombre de coups se lit au compteur).
-      if (i > cur) {
-        list.push(null);
-        continue;
-      }
+      // pose quand la précédente est parée ; d'ici là, sa place reste vide, dessous (le nombre de coups se lit au compteur).
       const x = blows[i];
       const card = { uid: `foe${i}`, name: foe.move, kind: 'ennemi', value: x ? String(x.strength) : '?', stage: 'outil', product: null };
       const label = x ? (x.amount ? `−${x.amount} PV` : 'Paré !') : i === cur && waiting ? 'À parer' : `Coup ${i + 1}`;
       list.push({ card, label, foe: true, guard: x?.card ?? null, state: x && i === foe.hit && b ? 'striking' : !x && i === cur && waiting ? 'aim' : 'done' });
     }
+    const now = list[list.length - 1] ?? null; // le coup du moment présent
+    const past = list.slice(0, -1).reverse(); // les coups déjà parés, à sa droite
+    const future = Array.from({ length: Math.max(0, foe.of - list.length) }, () => ({ role: 'future', x: null })); // ceux à venir, dessous
+    const n = Math.max(c.perTurn, foe.of);
+    const slots = [{ role: 'now', x: now }, ...past.map((x) => ({ role: 'past', x })), ...future];
+    while (slots.length < n) slots.push({ role: 'past', x: null }); // places gardées, vides et cachées
     rail.classList.add('foe-turn');
     setText(count, `Parades ${blows.filter((x) => x?.card).length}/${foe.of}`);
     setText(name, foe.move);
     name.hidden = !foe.move;
-    if (rail.style.getPropertyValue('--s') !== '0') rail.style.setProperty('--s', '0');
-    showSlots(Math.max(c.perTurn, foe.of), list, foe.of);
+    showSlots(slots, foe.of);
     const x = blows[cur];
     foeText = `${foe.move} | Coup ${cur + 1} sur ${foe.of} | ${waiting || !x ? '?' : x.strength} | ${waiting || !x ? 'Force cachée jusqu’au coup.' : `${x.strength} − ${x.parried} = ${x.amount} PV perdus`}`;
   }
@@ -287,8 +317,11 @@ export function createCombatStage(mid, side, fill, motion) {
       const guard = (it) => (it.guard.hidden ? '' : ` + ${it.guard.querySelector('.card-name').textContent}`);
       return `${count.textContent} | ${name.textContent} | ${shown.map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}${guard(it)}`).join(', ')}`;
     },
-    // L'encoche i (pour y faire glisser la carte jouée).
-    slotEl: (i) => items[i]?.card,
+    // L'encoche où va se poser la carte que tu joues : la carte active si rien n'agit, sinon la 1re place à venir.
+    nextEl() {
+      if (mode === 'enemy' || strike < 0) return items[0].card;
+      return items.find((it) => it.role === 'future' && it.wrap.classList.contains('empty'))?.card ?? items[0].card;
+    },
     bilanEl: bilan,
     get slots() {
       return items.filter((it) => !it.wrap.hidden).length;

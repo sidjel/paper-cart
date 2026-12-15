@@ -423,7 +423,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       render();
       return;
     } else {
-      motion.aim(handEls[i].card, stage.slotEl(c.phase === 'defend' ? c.hit : 0)); // lu avant d'écrire
+      motion.aim(handEls[i].card, stage.nextEl()); // lu avant d'écrire
       if (c.phase === 'defend') defend(c, i);
       else play(c, i);
       tapped = -1; // au doigt, la nouvelle carte de cette place se lit d'abord

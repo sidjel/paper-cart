@@ -8,7 +8,7 @@ export function createMotion(reduce) {
   let jump = null; // { dx, dy } : de la carte touchée jusqu'à l'encoche visée
   let run = 0;
   let from = []; // par place de la main : { dx, dy } depuis la pile du panier
-  let gap = null; // { dx, dy } : de l'encoche de gauche à sa voisine
+  let spots = null; // pistes de la grille du haut à gauche : { cols, rows } (débuts en px), lues avant d'écrire
   return {
     // Au geste, avant de jouer : d'où part la carte (from) et où elle va (to).
     aim(from, to) {
@@ -29,20 +29,27 @@ export function createMotion(reduce) {
       jump = null;
       return ` land-${run}`;
     },
-    // Écart entre deux encoches voisines (a puis b), lu avant d'écrire : d'où part une carte poussée.
-    step(a, b) {
-      gap = null;
-      if (reduce() || !a || !b) return;
-      const r1 = a.getBoundingClientRect();
-      const r2 = b.getBoundingClientRect();
-      if (r1.width && r2.width) gap = { dx: r1.left - r2.left, dy: r1.top - r2.top };
+    // Places du haut à gauche : une grille aux pistes fixes (ligne 1 : l'active puis les passées ; ligne 2 : celles à
+    // venir). Ses pistes sont lues une fois, avant toute écriture, seulement quand une carte va changer de place.
+    snap(grid) {
+      spots = null;
+      if (reduce() || !grid) return;
+      const st = getComputedStyle(grid);
+      const starts = (list, gap) => {
+        const out = [0];
+        list.split(' ').forEach((t) => out.push(out[out.length - 1] + parseFloat(t) + gap));
+        return out;
+      };
+      spots = { cols: starts(st.gridTemplateColumns, parseFloat(st.columnGap) || 0), rows: starts(st.gridTemplateRows, parseFloat(st.rowGap) || 0) };
     },
-    // Une carte poussée d'une encoche vers la droite (la nouvelle prend sa place à gauche) : elle y glisse en 0,5 s
-    // depuis l'encoche voisine (demande de l'auteur, séance 122, comme dans Baten Kaitos).
-    shift(el) {
-      if (reduce() || !gap) return '';
-      el.style.setProperty('--fx', `${Math.round(gap.dx)}px`);
-      el.style.setProperty('--fy', `${Math.round(gap.dy)}px`);
+    // Une carte passe de la place a à la place b ([ligne, colonne], comptées depuis 1) : la carte active devient passée,
+    // une carte à venir devient active ; elle y glisse en 0,5 s (demande de l'auteur, séance 122, comme Baten Kaitos).
+    move(el, a, b) {
+      if (reduce() || !spots) return '';
+      const x = (p) => spots.cols[p[1] - 1] ?? 0;
+      const y = (p) => spots.rows[p[0] - 1] ?? 0;
+      el.style.setProperty('--fx', `${Math.round(x(a) - x(b))}px`);
+      el.style.setProperty('--fy', `${Math.round(y(a) - y(b))}px`);
       run = 1 - run;
       return ` shift-${run}`;
     },

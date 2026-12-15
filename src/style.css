@@ -1737,7 +1737,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-rail-cards { display: flex; align-items: stretch; gap: 6px; padding-top: 18px; }
 .combat-rail-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .combat-rail-item > .card { flex: 1; } /* même hauteur, quel que soit le nombre de lignes du nom */
-.combat-rail-label { order: 1; font-weight: 700; font-size: calc(12px * var(--ts, 1)); }
+.combat-rail-label { order: 1; font-weight: 700; font-size: calc(12px * var(--ts, 1)); white-space: nowrap; }
 .card.card-combat.next { opacity: 0.75; outline: 3px dashed #5f7a96; outline-offset: 2px; }
 .combat-bilan { position: absolute; left: calc(50% + 90px); top: 50%; z-index: 2; min-width: min(260px, calc(50% - 100px)); max-width: calc(50% - 100px); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 rgb(61 53 42 / 0.25); transform: translateY(-50%); } /* à droite de la Cliente : ni sur elle, ni sur les cartes du haut */
 .combat-bilan.side-enemy { background: #f3dcd4; }
@@ -2603,3 +2603,36 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.busy .combat-rail:not(.foe-turn) .combat-rail-item:not(.empty) > .card.card-played:not(.next)::after { opacity: 1; animation: combat-lueur 0.8s ease-in-out infinite alternate; }
 @keyframes combat-lueur { from { opacity: 0.25; } to { opacity: 1; } }
 .combat.calm .combat-rail .card.card-combat::after, .reduce-motion .combat .combat-rail .card.card-combat::after { animation: none !important; }
+
+/* ---------- Séance 122 : le moment présent en haut à gauche (demande de l'auteur, comme Baten Kaitos) ----------
+   L'encoche de la carte active a son propre socle (bleu roi serti d'or) : c'est la carte du moment présent. Les cartes
+   passées se rangent à sa droite, un peu plus petites ; les cartes à venir dessous, en petit. */
+.combat .combat-rail { --ccr: calc(clamp(47px, 6.3vw, 75px) * max(1, var(--card-k, 1) * 0.94)); --cir: calc(clamp(22px, 7.5vh, 54px) * max(1, var(--card-k, 1) * 0.94)); --cc: var(--ccr); --ci: var(--cir); }
+.combat-rail { width: calc(var(--ccr) * 2.6 + 85px); }
+.combat .combat-rail .combat-rail-cards { display: grid; grid-template-columns: var(--ccr) repeat(3, calc(var(--ccr) * 0.8)); grid-template-rows: auto auto; align-items: start; justify-items: start; column-gap: 19px; row-gap: 10px; } /* pistes fixes : combatMotion.js en déduit les glissements */
+.combat .combat-rail.foe-turn .combat-rail-cards { column-gap: calc(var(--ccr) * 0.44 + 10px); }
+.combat .combat-rail-item.r-past { --cc: calc(var(--ccr) * 0.8); --ci: calc(var(--cir) * 0.8); }
+.combat .combat-rail-item.r-future { --cc: calc(var(--ccr) * 0.55); --ci: calc(var(--cir) * 0.55); }
+.combat .combat-rail-item.r-future .card-vals, .combat .combat-rail-item.r-future .card-name { visibility: hidden; } /* en petit : l'image et le chiffre suffisent */
+.combat .combat-rail-label:empty { visibility: hidden; }
+.combat .combat-rail-item.r-future > .combat-rail-label { font-size: calc(10px * var(--ts, 1)); }
+/* Le socle de la carte active. */
+.combat .combat-rail-item.r-now::before {
+  content: ''; position: absolute; left: -8px; right: -8px; top: -8px; height: calc(var(--cc) * 1.4 + 16px);
+  border: 3px solid transparent; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(160deg, #2f62a8, #132c52) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, inset 0 0 0 2px rgb(255 255 255 / 0.55);
+}
+.combat .combat-rail.foe-turn .combat-rail-item.r-now::before { top: calc(1.4em + 12px); } /* sa légende est au-dessus de la carte */
+.combat .combat-rail-item.r-now::after { content: ''; position: absolute; left: calc(50% - 9px); top: -17px; width: 18px; height: 11px; pointer-events: none;
+  background: var(--dore); clip-path: polygon(0 0, 100% 0, 50% 100%); } /* petite flèche dorée : c'est ici que ça se joue */
+.combat .combat-rail.foe-turn .combat-rail-item.r-now::after { display: none; }
+.combat .combat-rail-item.r-now.empty > .card.card-combat { background-color: transparent; }
+.combat .combat-rail:not(.foe-turn) .combat-rail-item.r-now > .combat-rail-label { margin-top: 12px; } /* sous le socle */
+@media (max-height: 520px) {
+  .combat .combat-rail { --ccr: clamp(42px, 6vw, 60px); --cir: clamp(16px, 6vh, 34px); width: max(300px, calc(var(--ccr) * 2.6 + 85px)); } /* le titre, le nom de la carte et le chrono tiennent sur une ligne */
+  .combat .combat-rail .combat-rail-cards { column-gap: 10px; row-gap: 6px; }
+  .combat .combat-rail-item.r-now::before { left: -5px; right: -5px; top: -5px; height: calc(var(--cc) * 1.4 + 10px); border-width: 2px; border-radius: 8px; }
+  .combat .combat-rail-item.r-now::after { left: calc(50% - 6px); top: -11px; width: 12px; height: 7px; }
+  .combat .combat-rail-item.r-future > .combat-rail-label { font-size: calc(8px * var(--ts, 1)); }
+}
