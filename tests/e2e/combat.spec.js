@@ -658,3 +658,13 @@ test('réglage du système « réduire les animations » : les cartes glissent q
   const moving = () => page.evaluate(() => document.getAnimations().map((a) => a.animationName).filter((n) => /^combat-(in|land|shift)-/.test(n)));
   await expect.poll(moving, { timeout: 2_000 }).not.toEqual([]);
 });
+
+// Demande de l'auteur (séance 122, comme Baten Kaitos) : la carte jouée arrive en haut à gauche et luit (lumière qui oscille).
+test('la carte jouée luit en haut à gauche pendant le combo', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 25);
+  await page.locator('.combat [data-b="atk"]').click();
+  await page.locator(PLAYABLE).first().click();
+  const glow = () => page.evaluate(() => [...document.querySelectorAll('.combat-rail-item:not(.empty) > .card-played')].map((c) => getComputedStyle(c, '::after').animationName));
+  await expect.poll(glow, { timeout: 2_000 }).toContain('combat-lueur');
+});

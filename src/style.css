@@ -2589,3 +2589,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-side > .combat-hero { left: 8px; bottom: 34px; }
   .combat-side > .combat-histbtn { left: 6px; bottom: 5px; min-height: 22px; }
 }
+
+/* ---------- Séance 122 : la carte jouée brille en haut à gauche (comme Baten Kaitos, demande de l'auteur) ----------
+   Tant que ton combo se joue, chaque carte jouée en haut à gauche luit : une lueur dorée qui oscille, portée par la
+   carte elle-même (elle la suit quand elle glisse). Le calque de la lueur reste en place en permanence (opacité 0 au
+   repos : rien n'apparaît ni ne disparaît) ; seule son opacité s'anime, l'ombre dorée est fixe et tient dans la marge
+   de 6 px laissée autour de la carte. « Réduire les animations » (⚙) : lueur fixe. */
+.combat .combat-rail .card.card-combat::after {
+  content: ''; position: absolute; inset: calc(var(--cadre) * -1); z-index: 2; border-radius: inherit; pointer-events: none;
+  opacity: 0; will-change: opacity;
+  box-shadow: 0 0 4px 2px rgb(255 214 90 / 0.95), inset 0 0 calc(var(--cc) * 0.12) calc(var(--cc) * 0.03) rgb(255 222 120 / 0.8);
+}
+.combat.busy .combat-rail:not(.foe-turn) .combat-rail-item:not(.empty) > .card.card-played:not(.next)::after { opacity: 1; animation: combat-lueur 0.8s ease-in-out infinite alternate; }
+@keyframes combat-lueur { from { opacity: 0.25; } to { opacity: 1; } }
+.combat.calm .combat-rail .card.card-combat::after, .reduce-motion .combat .combat-rail .card.card-combat::after { animation: none !important; }
