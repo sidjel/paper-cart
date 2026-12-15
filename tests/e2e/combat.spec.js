@@ -701,9 +701,7 @@ test('chrono : 1er choix libre, puis le combo s’arrête et le coup passe sans 
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clockChain': 1, 'combat.clockParry': 1 })));
   await openCombat(page, 25);
   const chrono = page.locator('.combat-chrono');
-  await expect(chrono).toHaveText('∞');
-  await page.waitForTimeout(1_500);
-  expect((await info(page)).phase, '1er choix : temps libre').toBe('hero');
+  await expect(chrono).toHaveText('∞'); // 1er choix : temps libre (la logique : tests/unit/combatClock.test.js)
   await page.locator('.combat [data-b="atk"]').click();
   await page.locator('.combat-slot[data-slot="0"]').click();
   await expect.poll(async () => (await info(page)).played).toBe(1);
@@ -724,7 +722,6 @@ test('chrono coupé dans les réglages : temps libre, ∞ reste affiché', async
   await page.locator('.combat [data-b="atk"]').click();
   await page.locator('.combat-slot[data-slot="0"]').click();
   await ready(page);
-  await page.waitForTimeout(2_000);
   expect((await info(page)).phase).toBe('hero');
-  await expect(page.locator('.combat-chrono')).toHaveText('∞');
+  await expect(page.locator('.combat-chrono')).toHaveText('∞'); // allumé, il montrerait les secondes (test ci-dessus)
 });
