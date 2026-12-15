@@ -2645,3 +2645,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat .combat-info .combat-stat[hidden] { display: none; }
 .combat .combat-info .combat-stat.glow { animation: combat-glow 1.4s ease-in-out infinite; } /* l'usage possible maintenant (suite 10) */
 .combat.calm .combat-info .combat-stat.glow, .reduce-motion .combat .combat-info .combat-stat.glow { animation: none; }
+
+/* ---------- Séance 122 : le chrono (choix 1B de l'auteur, 15/12) ----------
+   Le médaillon montre ∞ quand le temps est libre (1er choix du tour), sinon les secondes qui restent pour la carte
+   suivante du combo ou pour parer ; les 2 dernières secondes, il bat (transform seulement). */
+.combat-chrono.num { font-size: 26px; font-variant-numeric: tabular-nums; }
+.combat-chrono.urgent { color: #ffd0b0; animation: combat-chrono-bat 0.5s ease-in-out infinite alternate; }
+@keyframes combat-chrono-bat { to { transform: scale(1.12); } }
+.combat.calm .combat-chrono.urgent, .reduce-motion .combat .combat-chrono.urgent { animation: none; }
+@media (max-height: 520px) {
+  .combat-chrono.num { font-size: 17px; }
+}

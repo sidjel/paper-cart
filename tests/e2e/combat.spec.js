@@ -691,3 +691,40 @@ test('la carte jouée luit en haut à gauche pendant le combo', async ({ page },
   const glow = () => page.evaluate(() => [...document.querySelectorAll('.combat-rail-item:not(.empty) > .card-played')].map((c) => getComputedStyle(c, '::after').animationName));
   await expect.poll(glow, { timeout: 2_000 }).toContain('combat-lueur');
 });
+
+// Chrono (choix 1B de l'auteur, 15/12, comme Baten Kaitos) : le 1er choix du tour reste libre ; ensuite, le combo
+// s'arrête si on tarde à choisir la carte suivante, et le coup passe sans défense si on tarde à parer.
+// Chrono réglé à 1 s pour aller vite (réglages ⚙ « Chrono : carte suivante du combo » et « Chrono : parer un coup »).
+test('chrono : 1er choix libre, puis le combo s’arrête et le coup passe sans défense', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 25);
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clockChain': 1, 'combat.clockParry': 1 })));
+  await openCombat(page, 25);
+  const chrono = page.locator('.combat-chrono');
+  await expect(chrono).toHaveText('∞');
+  await page.waitForTimeout(1_500);
+  expect((await info(page)).phase, '1er choix : temps libre').toBe('hero');
+  await page.locator('.combat [data-b="atk"]').click();
+  await page.locator('.combat-slot[data-slot="0"]').click();
+  await expect.poll(async () => (await info(page)).played).toBe(1);
+  await expect(chrono).toHaveClass(/num/); // les secondes à la place de ∞
+  await ready(page);
+  await expect.poll(async () => (await info(page)).phase, { message: 'le combo s’arrête tout seul', timeout: 5_000 }).not.toBe('hero');
+  const hp = (await info(page)).hero;
+  await ready(page);
+  await expect.poll(async () => (await info(page)).hero, { message: 'le coup passe sans défense', timeout: 8_000 }).toBeLessThan(hp);
+  expect((await info(page)).history).toMatch(/sans défense|−\d+ PV/i);
+});
+
+test('chrono coupé dans les réglages : temps libre, ∞ reste affiché', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 25);
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clock': false, 'combat.clockChain': 1 })));
+  await openCombat(page, 25);
+  await page.locator('.combat [data-b="atk"]').click();
+  await page.locator('.combat-slot[data-slot="0"]').click();
+  await ready(page);
+  await page.waitForTimeout(2_000);
+  expect((await info(page)).phase).toBe('hero');
+  await expect(page.locator('.combat-chrono')).toHaveText('∞');
+});

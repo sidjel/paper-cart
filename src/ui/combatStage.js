@@ -75,7 +75,7 @@ export function createCombatStage(mid, side, fill, motion) {
   const rail = document.createElement('div');
   rail.className = 'combat-rail';
   // Le chrono : un médaillon doré, ∞ dedans tant que le combat n'a pas de temps limité (choix 7B de l'auteur, séance 122).
-  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-chrono" title="Temps illimité">∞</div><div class="combat-rail-cards"></div>';
+  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-chrono" title="Temps libre">∞</div><div class="combat-rail-cards"></div>';
   const cardsEl = rail.querySelector('.combat-rail-cards');
   const items = [];
   for (let i = 0; i < MAX_RAIL; i++) {

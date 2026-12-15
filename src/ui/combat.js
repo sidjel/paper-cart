@@ -8,6 +8,7 @@
 // Commandes : doigt et souris (toucher une carte, un bouton) ; clavier et manette : gauche / droite
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
+import { createChrono } from './combatChrono.js';
 import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
 import { promptText } from './combatText.js';
 import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
@@ -24,12 +25,9 @@ const MAX_HAND = 5; // main la plus grande permise par les réglages
 // Séance 120 : chaque carte et chaque coup de l'ennemi se montrent l'un après l'autre, plus lentement.
 const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
-
-// create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ;
-// reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
-// sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut).
-// scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js).
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), dev = false }) {
+// create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ; reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
+// sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut) ; scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js) ; clock() : réglages du chrono.
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), clock: clockCfg = () => ({ on: false }), dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -437,6 +435,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     if (!endTurn(c)) return;
     refresh();
   });
+  const chrono = createChrono($('.combat-chrono'), clockCfg, (late) => (late === 'chain' ? endTurn(c) : defend(c, null)) && refresh()); // chrono (choix 1B) : à zéro, le combo s'arrête ou le coup est encaissé
   btn.pass.addEventListener('click', () => {
     passMode = true;
     passPick.clear();
@@ -516,6 +515,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         return void render();
       }
       if (intro > 0) return void ((intro -= sec) <= 0 && endIntro()); // « À toi ! » d'abord, la suite ensuite
+      chrono.tick(c, sec, !busy() && !history.isOpen && !passMode && (turn === 'hero' ? 'hero' : true)); // il compte quand l'écran attend le joueur
       if (wait <= 0) return;
       wait -= sec;
       if (wait > 0) return;

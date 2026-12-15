@@ -8,7 +8,7 @@
 - **Abandon de l'ancien plateau 5×2** de Maxi-Gouffre. Face à face, tour par tour, points de vie des deux côtés.
 - (1C) On voit **combien de coups** l'ennemi va porter et **leur élément** : une couleur émane de ses cartes. On ne voit pas leur force. *(Remplace « l'ennemi annonce son prochain coup ».)*
 - (2A) **Deux moments séparés** : à son tour, on attaque **ou** on soigne, une seule cible pour tout le tour ; au tour de l'ennemi, on pare **chaque coup** avec une carte de défense de sa main. Les cartes qui ne servent pas à ce moment sont grisées.
-- (3A) **Jamais de chronomètre**, ni pour jouer ni pour se défendre.
+- (1B, 15/12/2026, **remplace 3A « jamais de chronomètre »**) **Chrono comme Baten Kaitos** : le 1er choix du tour reste libre ; ensuite, un temps limité pour choisir la carte suivante du combo (sinon le combo s'arrête) et pour parer chaque coup de l'ennemi (sinon le coup passe sans défense). Le médaillon ∞ montre les secondes. [TEMP] 4 s et 5 s, réglables dans ⚙, chrono coupable.
 - (4B) Une carte jouée est **aussitôt remplacée** par la suivante du deck ; deck vide = **un tour perdu** pour remélanger ; option **« Passe »** : changer des cartes de sa main au prix de son tour.
 - (5A) **Le stade décide du type** de la carte (armure, soin, arme, arme lancée), donc du moment où l'on peut la jouer. Une carte pourrie mangée ferait mal : on la lance.
 - (6A, revu) **Nombres de 1 à 9** ✅ **tirés au hasard à chaque pioche**, comme dans *Baten Kaitos* (choix de l'auteur, séance 120, suite 16 : avec le prix, deux cartes identiques auraient toujours le même chiffre) ; affichés en haut à droite de la carte. Paires et suites donnent les bonus (« Prizes ») de *Baten Kaitos*, avec ses pourcentages (pas encore en jeu).

@@ -183,6 +183,7 @@ const combatUi = createCombatUi(uiEl, {
   reduceMotion: () => config.display.reduceMotion,
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
+  clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, parry: config.combat.clockParry }),
 });
 // Combat dans le lieu (point 7, choix 1A 2A de l'auteur, suite 16) : { spot, from, to, t, dur } pendant le combat
 // (la caméra glisse de from à to en dur secondes), sinon null (écran à part, ou pas de combat).
