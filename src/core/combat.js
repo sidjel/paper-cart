@@ -21,12 +21,14 @@
 //
 // L'affichage lit l'état et la liste `events` (qu'il vide après lecture) ; rien n'attend le temps réel.
 
+import { prizeOf } from './prize.js';
 import { createRng } from './rng.js';
 
 const ATTACK_KINDS = ['arme', 'lancer'];
 const SORTS = ['attaque', 'soin'];
 const POISON_TURNS = 3; // tours de l'ennemi touchés par un poison
 
+// Bonus des chiffres (Prizes) : core/prize.js.
 const clean = (t) => (t ?? '').replace(/^\[TEMP\]\s*/, '');
 
 // Les cartes d'un deck des données : [{ uid, family, stage, name, kind, value, poison, product, price, natures }].
@@ -87,8 +89,10 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 
 // opts : { cards, enemy (données), heroHp, enemyHp (sinon celui des données), handSize, perTurn, seed,
 //          weaponGuard, weaponGuardMax (parade d'urgence des Armes), askMode (choisir la sorte avant les cartes),
-//          drunkMiss (chance qu'une attaque rate quand on est ivre) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5 }) {
+//          drunkMiss (chance qu'une attaque rate quand on est ivre),
+//          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
+//          prizes (bonus des chiffres : paires, suites…) }
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -100,6 +104,8 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     weaponGuardMax,
     askMode,
     drunkMiss,
+    discardPlay,
+    prizes,
     deck: shuffle(rng, cards),
     hand: [],
     discard: [],
@@ -143,10 +149,11 @@ const intentOf = (m) => ({ id: m.id, name: clean(m.name), hits: m.hits.slice(), 
 export function canPlay(c, slot) {
   const card = c.hand[slot];
   if (!card) return false;
-  if (c.phase === 'defend') return guardOf(c, card) > 0; // Armure, ou Arme en urgence
+  if (c.phase === 'defend') return guardOf(c, card) > 0 || c.discardPlay; // Armure, ou Arme en urgence ; sinon on la jette
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
   const sorts = sortsOf(card);
-  if (c.mode === null) return !c.askMode && sorts.length > 0;
+  if (!sorts.length) return c.discardPlay; // carte qui ne sert pas : jouée pour s'en débarrasser (deadCard)
+  if (c.mode === null) return !c.askMode;
   return sorts.includes(c.mode);
 }
 
@@ -186,6 +193,7 @@ export function whyNot(c, slot) {
 export function play(c, slot) {
   if (c.phase !== 'hero' || !canPlay(c, slot)) return false;
   const card = c.hand[slot];
+  if (!sortsOf(card).length) return deadCard(c, slot);
   c.mode ??= sortsOf(card)[0];
   c.hand[slot] = draw(c);
   c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
@@ -231,9 +239,21 @@ export function play(c, slot) {
   return true;
 }
 
+// Comme Baten Kaitos (choix 2 de l'auteur, 15/12) : à ton tour, une carte qui ne sert pas (Armure, carte inutilisable)
+// se joue pour s'en débarrasser ; elle ne fait rien et arrête le combo (remplace la Passe, en pause dans ⚙).
+function deadCard(c, slot) {
+  const card = c.hand[slot];
+  c.hand[slot] = draw(c);
+  c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn, dead: true });
+  c.events.push({ type: 'jetee', card });
+  c.played.push({ card, amount: 0, dead: true });
+  endCombo(c, 'jetee');
+  return true;
+}
+
 // Le héros a-t-il au moins une carte jouable pour son tour ?
 export function anyPlayable(c) {
-  return c.hand.some((_, i) => canPlay(c, i));
+  return c.hand.some((k, i) => canPlay(c, i) && sortsOf(k).length > 0); // une carte jetée ne prolonge pas le combo
 }
 
 // « Fin du tour » : le joueur arrête son combo (au moins une carte jouée) ; l'ennemi agit.
@@ -245,8 +265,17 @@ export function endTurn(c) {
 
 // Bilan du combo (reason : 'limite', 'bloque', 'fin', 'ko'), puis les cartes vont à la défausse.
 function closeCombo(c, reason) {
-  const total = c.played.reduce((t, x) => t + x.amount, 0);
-  c.events.push({ type: 'bilan', side: 'hero', mode: c.mode, parts: c.played.slice(), total, count: c.played.length, of: c.perTurn, reason });
+  let total = c.played.reduce((t, x) => t + x.amount, 0);
+  // Bonus des chiffres (choix 4A) : en attaque, des dégâts en plus sur le total du combo (comme Baten Kaitos).
+  const prize = c.prizes && c.mode === 'attaque' && c.enemy.hp > 0 ? prizeOf(c.played.filter((x) => !x.dead).map((x) => x.card.num)) : null;
+  let bonus = 0;
+  if (prize) {
+    bonus = Math.min(c.enemy.hp, Math.round((total * prize.pct) / 100));
+    c.enemy.hp -= bonus;
+    total += bonus;
+    c.events.push({ type: 'prix', side: 'hero', name: prize.name, pct: prize.pct, amount: bonus, hp: c.enemy.hp });
+  }
+  c.events.push({ type: 'bilan', side: 'hero', mode: c.mode, parts: c.played.slice(), total, count: c.played.length, of: c.perTurn, reason, prize: prize && { ...prize, amount: bonus } });
   c.discard.push(...c.played.map((x) => x.card));
   c.played = [];
   c.mode = null;
@@ -254,6 +283,7 @@ function closeCombo(c, reason) {
 
 function endCombo(c, reason) {
   closeCombo(c, reason);
+  if (c.enemy.hp <= 0) return win(c); // le bonus des chiffres l'a mise K.O.
   enemyTurn(c);
 }
 
@@ -296,6 +326,7 @@ function enemyTurn(c) {
 export function defend(c, slot = null) {
   if (c.phase !== 'defend') return false;
   if (slot !== null && !canPlay(c, slot)) return false;
+  if (slot !== null && guardOf(c, c.hand[slot]) <= 0) return throwAway(c, slot);
   const strength = c.intent.hits[c.hit];
   const card = slot === null ? null : c.hand[slot];
   const guard = card ? guardOf(c, card) : 0;
@@ -312,7 +343,14 @@ export function defend(c, slot = null) {
   const ko = c.hero.hp <= 0;
   if (ko || c.hit >= c.intent.hits.length) {
     const sum = (k) => c.blows.reduce((t, x) => t + x[k], 0);
-    c.events.push({ type: 'bilan', side: 'enemy', name: c.intent.name, parts: c.blows.slice(), strength: sum('strength'), parried: sum('parried'), total: sum('amount'), of: c.intent.hits.length });
+    // Bonus des chiffres en défense (choix 4A) : les chiffres des parades du tour font baisser les dégâts reçus.
+    const prize = c.prizes && !ko ? prizeOf(c.blows.filter((x) => x.card).map((x) => x.card.num), 'defense') : null;
+    const back = prize ? Math.min(c.hero.max - c.hero.hp, Math.round((sum('amount') * prize.pct) / 100)) : 0;
+    if (prize) {
+      c.hero.hp += back;
+      c.events.push({ type: 'prix', side: 'enemy', name: prize.name, pct: prize.pct, amount: back, hp: c.hero.hp });
+    }
+    c.events.push({ type: 'bilan', side: 'enemy', name: c.intent.name, parts: c.blows.slice(), strength: sum('strength'), parried: sum('parried'), total: sum('amount') - back, of: c.intent.hits.length, prize: prize && { ...prize, amount: back } });
   }
   if (ko) {
     c.phase = 'lost';
@@ -320,6 +358,15 @@ export function defend(c, slot = null) {
     return true;
   }
   if (c.hit >= c.intent.hits.length) heroTurn(c);
+  return true;
+}
+
+// En défense, une carte qui ne pare pas se jette pour en piocher une autre ; le coup attend toujours (comme Baten Kaitos).
+function throwAway(c, slot) {
+  const card = c.hand[slot];
+  c.discard.push(card);
+  c.hand[slot] = draw(c);
+  c.events.push({ type: 'jetee', card, slot, drawn: c.hand[slot], defend: true });
   return true;
 }
 

@@ -2656,3 +2656,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-height: 520px) {
   .combat-chrono.num { font-size: 17px; }
 }
+/* Bonus des chiffres (choix 4A, 15/12) : la figure en cours dans le ruban, et sa ligne dans le bilan. */
+.combat-prize { flex: none; padding: 1px 8px; border: 1px solid #a8781f; border-radius: 10px; background: linear-gradient(#fff3c4, #e9c24a); color: #3d2a12; font-weight: 800; font-size: calc(13px * var(--ts, 1)); white-space: nowrap; }
+.combat .combat-rail-head.has-prize > .combat-cardname { display: none !important; }
+.combat-rail.foe-turn .combat-prize { background: linear-gradient(#e6f0ff, #9fbbe8); border-color: #2c4a8a; color: #13254d; }
+.combat-bilan-prize { margin: 4px 0 0; color: #7a4a00; font-weight: 800; text-align: center; font-size: calc(15px * var(--ts, 1)); }
+@media (max-height: 520px) {
+  .combat-prize { font-size: calc(10px * var(--ts, 1)); padding: 0 5px; }
+  .combat-bilan-prize { margin-top: 1px; font-size: calc(11px * var(--ts, 1)); }
+}

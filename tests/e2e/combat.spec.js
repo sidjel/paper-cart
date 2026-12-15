@@ -13,6 +13,12 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').toEqual([]));
 
 const info = (page) => page.evaluate(() => window.paperCart.combat());
+// Boutons « Attaquer / Se soigner » en pause (choix 1A, 15/12) : la 1re carte décide. Ils ne servent que si le réglage
+// ⚙ les remet ; sinon cette aide ne fait rien.
+async function sortBtn(page, b) {
+  const el = page.locator(`.combat [data-b="${b}"]`);
+  if (await el.isVisible()) await el.click();
+}
 // Attend la fin du défilement ; le bilan, lui, attend un appui : go() le ferme (par défaut, clic sur « Continuer »).
 async function ready(page, go = () => page.locator('.combat [data-b="cont"]').click()) {
   for (let i = 0; i < 12; i++) {
@@ -57,7 +63,7 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
     await page.keyboard.press('Enter');
   }
   const end = await info(page);
-  expect(['won', 'lost']).toContain(end.phase);
+  expect(['won', 'lost'], JSON.stringify({ phase: end.phase, deck: end.deck, hand: end.hand?.map((k) => k?.name), prompt: end.prompt, focus: await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)) })).toContain(end.phase);
   expect([...phases]).toEqual(expect.arrayContaining(['hero', 'defend']));
   await ready(page, () => page.keyboard.press('Enter'));
   await expect(page.locator('.combat [data-b="leave"]')).toBeVisible();
@@ -83,8 +89,26 @@ test('clavier : un combat entier se joue avec Entrée et les flèches, jusqu’a
 
 // Une carte jouable (pas grisée) ; au doigt, un 1er toucher la décrit, un 2e la joue (B1.1, choix 3A).
 const PLAYABLE = '.combat-slot:not([disabled]):not(.off)';
+// Une carte qui sert (pas seulement à s'en débarrasser, « dud », comme Baten Kaitos, 15/12).
+const USEFUL = `${PLAYABLE}:not(.dud)`;
 // Début du tour (choix de l'auteur, séance 120, suite 10) : « Attaquer » ou « Se soigner » d'abord (le 1er possible).
 const SORT = '.combat [data-b="atk"]:not([disabled]):not([hidden]), .combat [data-b="heal"]:not([disabled]):not([hidden])';
+// Passer vite à son attaque (plus de « Passe », choix 2 de l'auteur, 15/12) : jouer une carte puis « Fin du tour ».
+async function skipTurn(page) {
+  const before = (await info(page)).played;
+  const slot = page.locator(PLAYABLE).first();
+  await slot.click();
+  if ((await info(page)).played === before) await slot.click(); // au doigt : 1er toucher = description
+  await page.waitForFunction(() => !window.paperCart.combat().busy || window.paperCart.combat().phase !== 'hero');
+  if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
+}
+// Les boutons en pause remis par le réglage ⚙ (« Attaquer / Se soigner » et « Passe »), pour les essayer encore.
+const PAUSED = { 'combat.askMode': true, 'combat.passButton': true };
+async function openPaused(page, graine) {
+  await openCombat(page, graine);
+  await page.evaluate((v) => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify(v)), PAUSED);
+  await openCombat(page, graine);
+}
 
 test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt remplacée) ; les coups se parent au toucher', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
@@ -93,12 +117,10 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   await expect(page.locator('.combat-intro')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   // Main tirée au hasard : sans carte d'attaque, la consigne propose de se soigner (échec CI du 13/12, suite 13).
-  await expect(page.locator('.combat-prompt')).toContainText(/^Ton tour|^Rien pour attaquer/);
-  // Choisir la sorte puis jouer la 1re carte jouable ; sinon, faire une Passe d'une carte.
+  await expect(page.locator('.combat-prompt')).toContainText(/^Ton tour|^Rien d’utile/);
+  // Plus de choix « Attaquer / Se soigner » (choix 1A, 15/12) : la 1re carte jouée décide.
   const playable = page.locator(PLAYABLE);
-  if (await page.locator(SORT).count()) {
-    await page.locator(SORT).first().tap();
-    expect((await info(page)).mode).toBeTruthy();
+  {
     const deck = (await info(page)).deck;
     await playable.first().tap();
     const read = await info(page);
@@ -109,10 +131,6 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     await expect.poll(async () => (await info(page)).deck).toBe(deck - 1); // remplacée par la suivante du deck
     const c = await info(page);
     if (c.phase === 'hero') await page.locator('.combat [data-b="end"]').tap();
-  } else {
-    await page.locator('.combat [data-b="pass"]').tap();
-    await page.locator('.combat-slot').first().tap();
-    await page.locator('.combat [data-b="passOk"]').tap();
   }
   // Les événements défilent seuls (le bilan attend un toucher), puis l'ennemi attaque : on pare (ou on encaisse) chaque coup.
   const tapOn = () => page.locator('.combat-veil').tap({ position: { x: 20, y: 20 } }); // le bilan au milieu, l'écran grisé derrière : on le touche (suite 14)
@@ -125,7 +143,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   const hits = (await info(page)).hits;
   for (let h = 0; h < hits; h++) {
     await ready(page, tapOn);
-    const armor = page.locator(PLAYABLE);
+    const armor = page.locator(USEFUL);
     if (await armor.count()) {
       await armor.first().tap();
       await armor.first().tap();
@@ -147,10 +165,9 @@ test('doigt : le toucher qui fait défiler les événements ne joue pas aussi un
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
   const playable = page.locator(PLAYABLE);
-  test.skip((await page.locator(SORT).count()) === 0, 'main sans carte jouable (tirage)');
-  await page.locator(SORT).first().tap();
   await playable.first().tap();
   await playable.first().tap();
+  await sortBtn(page, 'atk'); // une carte à deux usages : lancée
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').tap();
   expect((await info(page)).busy).toBe(true);
   const before = await info(page);
@@ -209,9 +226,12 @@ test('manette : A joue la carte mise en avant, la croix déplace la sélection',
 test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
   await openCombat(page);
-  // Pendant le choix « Attaquer / Se soigner », les cartes ne se choisissent pas (suite 14) : on choisit d'abord.
-  test.skip((await page.locator(SORT).count()) === 0, 'main sans carte d’attaque ni de soin (tirage)');
-  await page.locator(SORT).first().tap();
+  // La 1re carte décide de la sorte (choix 1A, 15/12) : on en joue une, les cartes de l'autre sorte se grisent.
+  const first = page.locator(PLAYABLE).first();
+  await first.tap();
+  await first.tap();
+  await page.waitForFunction(() => window.paperCart.combat().played >= 1 || window.paperCart.combat().phase !== 'hero');
+  test.skip((await info(page)).phase !== 'hero', 'la 1re carte a fini le tour (tirage)');
   const off = page.locator('.combat-slot.off');
   test.skip((await off.count()) === 0, 'main sans carte grisée (tirage)');
   const before = await info(page);
@@ -243,7 +263,7 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const apart = (p, q) => p.right <= q.left || q.right <= p.left || p.bottom <= q.top || q.bottom <= p.top;
   for (const [i, j] of [[0, 1], [0, 2]]) expect(apart(boxes[i], boxes[j]), `${i} et ${j} se recouvrent`).toBe(true);
   expect((await info(page)).slots, '3 encoches en haut à gauche').toBe(3);
-  await page.locator(`.combat [data-b="${sort === 'soin' ? 'heal' : 'atk'}"]`).click();
+  await sortBtn(page, sort === 'soin' ? 'heal' : 'atk');
   await page.locator(`.combat-slot[data-slot="${a}"]`).click();
   const one = await info(page);
   if (sort === 'attaque') expect(one.enemy, 'la carte frappe tout de suite').toBeLessThan(enemy);
@@ -252,7 +272,9 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   await page.locator(`.combat-slot[data-slot="${b}"]`).click();
   const two = await info(page);
   expect(two.played).toBe(2);
-  expect(two.rail).toContain('Suivante');
+  // « Suivante » tant que la 1re agit ; sur une machine chargée (CI à 4 essais en même temps), la 1re a parfois déjà
+  // fini et la 2e agit déjà (« Coup 2 ») : l'essai visait seulement qu'elle se choisisse pendant le défilement.
+  expect(two.rail).toMatch(/Suivante|Coup 2/);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png`, animations: 'disabled' });
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
   await expect.poll(async () => (await info(page)).bilan, { timeout: 10_000 }).toMatch(/Bilan de (ton combo|tes soins).*Total/);
@@ -271,8 +293,6 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
 test('clavier : la petite main montre la carte choisie, pas à la souris', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'PC');
   await openCombat(page, 3); // graine 3 : Balai, Rouleau à Pâtisserie, Fromage Vivant en tête de main (la 2e jouée, une autre peut suivre)
-  await expect(page.locator('.combat [data-b="atk"]')).toBeFocused(); // début du tour : « Attaquer » d'abord
-  await page.keyboard.press('Enter'); // la sélection va sur la 1re carte d'attaque
   await expect(page.locator('.combat-slot[data-slot="0"]')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   const cursor = page.locator('.combat-slot:focus .combat-cursor');
@@ -303,7 +323,7 @@ test('poison : bulles vertes autour de la Cliente, et « −10 poison » à chaq
   expect(first.hand[3].name).toBe('Bactérie Mortelle');
   expect(first.bubbles).toBe(false);
   expect(first.poison).toBe('');
-  await page.evaluate(() => document.querySelector('.combat [data-b="atk"]').click());
+  await sortBtn(page, 'atk');
   await page.evaluate(() => document.querySelector('.combat-slot[data-slot="3"]').click());
   await page.waitForFunction(() => window.paperCart.combat().bubbles); // les bulles viennent avec l'effet de la carte
   expect((await info(page)).poison).toBe('Empoisonnée : −10 par tour');
@@ -334,11 +354,12 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   await expect(val(1, 'def')).toBeVisible();
   await expect(slot(3).locator('.card')).toHaveClass(/kind-arme/); // plus d'étiquette « Arme » : son épée suffit
   await expect(val(3, 'def')).toBeHidden();
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   // À ton tour d'attaquer : l'inscription « Arme » et la force de la Louche clignotent doucement (pas sa parade).
   await expect.poll(async () => (await info(page)).glow.slice(0, 4)).toEqual(['main', 'main', '', '']); // Bière (Lancer), Louche ; pas la Pizza ni les Lames (un seul usage)
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-attaque-surligne.png`, animations: 'disabled' });
   await press(slot(0)); // Bière Secouée
+  await sortBtn(page, 'atk'); // deux usages : lancée
   await expect.poll(async () => (await info(page)).played).toBe(1);
   await ready(page);
   await page.locator('.combat [data-b="end"]').click();
@@ -365,21 +386,18 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   // Lien ?graine=25 : la Bière Secouée est la 1re carte de la 1re main (Lancer 35, ou Soin 15 bue).
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
-  await page.locator('.combat [data-b="heal"]').click();
-  // Au tour des soins : c'est son inscription « Soin 15 » qui clignote, pas sa force de Lancer.
-  await expect.poll(async () => (await info(page)).glow[0]).toBe('alt');
-  await expect(page.locator('.combat-slot[data-slot="0"] .vals-bot [data-v="soin"] i')).toHaveText('15'); // valeurs en bas (séance 122, version C)
-  await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
-  await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-soin-surligne.png`, animations: 'disabled' });
+  // Carte à deux usages jouée en 1re : « Attaquer » (lancée) ou « Se soigner » (bue) décide (15/12).
   await press(page.locator('.combat-slot[data-slot="0"]'));
+  await expect(page.locator('.combat-prompt')).toContainText('deux usages');
+  await page.locator('.combat [data-b="heal"]').click(); // bue : soin 15, puis ivre
   await expect.poll(async () => (await info(page)).drunk).toBe('Ivre : 2 attaques à risque');
   await expect(page.locator('.combat-hero')).toHaveClass(/drunk/);
   expect((await info(page)).history).toContain('Tu es ivre');
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-ivre.png`, animations: 'disabled' });
 });
 
-test('début du tour sans carte d’attaque : « Attaquer » grisé, la consigne dit pourquoi', async ({ page }, run) => {
-  await openCombat(page, 4); // graine 4 : Éponge, Céréales Fluo, Baguette Fraîche, Banane Parfaite (aucune attaque)
+test('boutons en pause (réglage ⚙), début du tour sans carte d’attaque : « Attaquer » grisé, la consigne dit pourquoi', async ({ page }, run) => {
+  await openPaused(page, 4); // graine 4 : Éponge, Céréales Fluo, Baguette Fraîche, Banane Parfaite (aucune attaque)
   await expect(page.locator('.combat [data-b="atk"]')).toBeDisabled();
   await expect(page.locator('.combat [data-b="heal"]')).toBeEnabled();
   await expect(page.locator('.combat-prompt')).toHaveText('Ton tour : rien pour attaquer, soigne-toi (ou Passe).');
@@ -415,9 +433,7 @@ test('ses cartes d’attaque arrivent une par une (la suivante après la parade)
     if ((await info(page)).hits >= 2) seed = g;
   }
   expect(seed, 'une graine où son 1er coup en a plusieurs').toBeGreaterThan(0);
-  await page.locator('.combat [data-b="pass"]').click();
-  await page.locator('.combat-slot').first().click();
-  await page.locator('.combat [data-b="passOk"]').click();
+  await skipTurn(page);
   const tapOn = () => page.locator('.combat-veil').click({ position: { x: 20, y: 20 } });
   await ready(page, tapOn);
   const first = await info(page);
@@ -474,9 +490,9 @@ test('combat dans le rayon : le décor derrière, le héros de dos à gauche, la
 
 // Bug signalé par l'auteur (séance 122, capture) : au doigt, une carte touchée une fois (choisie, pas jouée) restait
 // soulevée avec son halo quand on revenait au choix « Attaquer / Se soigner / Passe ».
-test('doigt : revenir au choix ne laisse aucune carte soulevée', async ({ page }, run) => {
+test('boutons en pause (réglage ⚙), doigt : revenir au choix ne laisse aucune carte soulevée', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
-  await openCombat(page, 3);
+  await openPaused(page, 3);
   test.skip((await page.locator(SORT).count()) === 0, 'main sans carte d’attaque ni de soin (tirage)');
   await page.locator(SORT).first().tap();
   const playable = page.locator(PLAYABLE);
@@ -496,8 +512,6 @@ test('souris : une seule carte soulevée, celle sous la souris', async ({ page }
   test.skip(run.project.name !== 'pc', 'souris : PC');
   for (const graine of [5, 9, 3, 2]) {
     await openCombat(page, graine);
-    if (!(await page.locator(SORT).count())) continue;
-    await page.locator(SORT).first().click();
     const playable = page.locator(PLAYABLE);
     if ((await playable.count()) < 2) continue;
     await playable.nth(0).hover();
@@ -519,14 +533,12 @@ test('parade : la carte qui pare recouvre en partie le coup, le cadre garde sa t
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
   for (const graine of [2, 4, 7, 9, 1]) {
     await openCombat(page, graine);
-    await page.locator('.combat [data-b="pass"]').click();
-    await page.locator('.combat-slot').first().click();
-    await page.locator('.combat [data-b="passOk"]').click();
+    await skipTurn(page);
     await page.waitForFunction(() => window.paperCart.combat().phase === 'defend', null, { timeout: 15_000 });
     await ready(page);
     const rail = page.locator('.combat-rail');
     const before = await rail.boundingBox();
-    const guard = page.locator(PLAYABLE);
+    const guard = page.locator(USEFUL);
     if (!(await guard.count())) continue;
     await press(guard.first());
     const g = page.locator('.combat-rail-item:not([hidden]) > .card-guard:not([hidden])').first();
@@ -549,7 +561,7 @@ test('carte grisée touchée : elle est décrite, aucune autre carte ne se soul�
   const touch = run.project.name === 'telephone';
   const lifted = () => page.locator('.combat-hand .combat-slot').evaluateAll((els) => els.filter((s) => { const c = s.querySelector('.card'); return c && !c.hidden && getComputedStyle(c).transform !== 'none'; }).map((s) => s.dataset.slot));
   for (const graine of [2, 4, 5, 9]) {
-    await openCombat(page, graine);
+    await openPaused(page, graine); // les boutons en pause (réglage ⚙) : après « Attaquer », l'Armure est grisée
     if (!(await page.locator(SORT).count())) continue;
     await (touch ? page.locator(SORT).first().tap() : page.locator(SORT).first().click());
     const off = page.locator('.combat-hand .combat-slot.off');
@@ -577,7 +589,7 @@ test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (rég
   await expect(beer.locator('.vals-bot [data-v="drunk"]')).toBeVisible(); // effet en plus : son icône (chope) reste sur la carte
   await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme|Ivre/);
   if (run.project.name !== 'telephone') {
-    await page.locator('.combat [data-b="atk"]').click();
+    await sortBtn(page, 'atk');
     await beer.focus();
     await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| ATK 35 \| SOIN 15/);
     await expect(page.locator('.combat-info .stat-atk.glow')).toBeVisible(); // à l'attaque : sa force clignote (carte double)
@@ -593,7 +605,7 @@ test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (rég
   await expect(beer.locator('.vals-top [data-v="atk"]')).toBeHidden();
   await expect(beer.locator('.vals-bot [data-v="poison"]')).toBeHidden();
   if (run.project.name !== 'telephone') {
-    await page.locator('.combat [data-b="atk"]').click();
+    await sortBtn(page, 'atk');
     await beer.focus();
     await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Bue : ivre/); // la bulle sans les valeurs
   }
@@ -609,8 +621,9 @@ test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (rég
 test('la carte piochée en vol ne prend pas le clic destiné à sa voisine', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await openCombat(page, 3);
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   await page.locator('.combat-slot[data-slot="0"]').click();
+  await sortBtn(page, 'atk'); // une carte à deux usages (Bière) : lancée
   const hits = await page.evaluate(async () => {
     const out = [];
     const s = document.querySelector('.combat-slot[data-slot="1"]');
@@ -666,8 +679,8 @@ test('combat : PV aux coins, même taille ; menu des développeurs par-dessus le
   await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(() => window.paperCart.state())).toBe('combat');
   await expect(page.locator('.combat')).toBeVisible();
-  await page.locator('.combat [data-b="atk"]').click(); // le combat reprend où il était
-  await expect.poll(async () => (await info(page)).mode).toBe('attaque');
+  await expect(page.locator(PLAYABLE).first()).toBeVisible(); // le combat reprend où il était
+  expect((await info(page)).phase).toBe('hero');
 });
 
 // Décision de l'auteur (séance 122) : le réglage « réduire les animations » de Windows ou d'Android ne change rien au jeu
@@ -676,7 +689,7 @@ test('réglage du système « réduire les animations » : les cartes glissent q
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openCombat(page, 9);
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   await page.locator(PLAYABLE).first().click();
   const moving = () => page.evaluate(() => document.getAnimations().map((a) => a.animationName).filter((n) => /^combat-(in|land|shift)-/.test(n)));
   await expect.poll(moving, { timeout: 2_000 }).not.toEqual([]);
@@ -686,8 +699,9 @@ test('réglage du système « réduire les animations » : les cartes glissent q
 test('la carte jouée luit en haut à gauche pendant le combo', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await openCombat(page, 25);
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   await page.locator(PLAYABLE).first().click();
+  await sortBtn(page, 'atk'); // la Bière (deux usages) : lancée
   const glow = () => page.evaluate(() => [...document.querySelectorAll('.combat-rail-item:not(.empty) > .card-played')].map((c) => getComputedStyle(c, '::after').animationName));
   await expect.poll(glow, { timeout: 2_000 }).toContain('combat-lueur');
 });
@@ -702,8 +716,9 @@ test('chrono : 1er choix libre, puis le combo s’arrête et le coup passe sans 
   await openCombat(page, 25);
   const chrono = page.locator('.combat-chrono');
   await expect(chrono).toHaveText('∞'); // 1er choix : temps libre (la logique : tests/unit/combatClock.test.js)
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   await page.locator('.combat-slot[data-slot="0"]').click();
+  await sortBtn(page, 'atk'); // une carte à deux usages (Bière) : lancée
   await expect.poll(async () => (await info(page)).played).toBe(1);
   await expect(chrono).toHaveClass(/num/); // les secondes à la place de ∞
   await ready(page);
@@ -719,8 +734,9 @@ test('chrono coupé dans les réglages : temps libre, ∞ reste affiché', async
   await openCombat(page, 25);
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clock': false, 'combat.clockChain': 1 })));
   await openCombat(page, 25);
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   await page.locator('.combat-slot[data-slot="0"]').click();
+  await sortBtn(page, 'atk'); // une carte à deux usages (Bière) : lancée
   await ready(page);
   expect((await info(page)).phase).toBe('hero');
   await expect(page.locator('.combat-chrono')).toHaveText('∞'); // allumé, il montrerait les secondes (test ci-dessus)
@@ -732,9 +748,10 @@ test('geste du héros : il s’élance quand il attaque, recule quand il pare', 
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await openCombat(page, 25); // 1re main : Bière Secouée, Louche (pare 7)… ; elle prépare « Coup de cabas »
   const gesture = (kind) => page.waitForFunction((k) => window.paperCart.heroGesture().kind === k, kind, { polling: 50, timeout: 5_000 }); // le geste dure 0,4 à 0,55 s
-  await page.locator('.combat [data-b="atk"]').click();
+  await sortBtn(page, 'atk');
   const lunge = gesture('attaque');
-  await page.locator('.combat-slot[data-slot="0"]').click(); // Bière Secouée lancée
+  await page.locator('.combat-slot[data-slot="0"]').click(); // Bière Secouée…
+  await sortBtn(page, 'atk'); // … lancée
   await lunge;
   await ready(page);
   await page.locator('.combat [data-b="end"]').click();

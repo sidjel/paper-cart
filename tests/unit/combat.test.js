@@ -391,3 +391,62 @@ describe('chiffre de 1 à 9 tiré au hasard à chaque pioche (choix de l’auteu
     expect(run(3).nums).not.toEqual(run(4).nums);
   });
 });
+
+// Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte qui ne sert pas se joue pour s'en débarrasser,
+// et les chiffres des cartes (paires, suites) donnent un bonus, en attaque comme en défense.
+describe('comme Baten Kaitos : carte jetée et bonus des chiffres', () => {
+  const bk = (o) => {
+    const c = createCombat({ cards: [], enemy: enemy(o.hp ?? 100, o.hits ?? [10]), heroHp: o.heroHp ?? 100, handSize: o.hand.length, seed: 1, discardPlay: true, prizes: true });
+    c.hand = o.hand.slice();
+    c.deck = (o.deck ?? []).slice();
+    return c;
+  };
+  it('à ton tour, une Armure se joue sans effet et arrête le combo', () => {
+    const c = bk({ hand: [card(1, 'arme', 10), card(2, 'armure', 5)], deck: [card(3, 'arme', 4)] });
+    expect(canPlay(c, 1)).toBe(true);
+    expect(whyNot(c, 1)).toBeNull();
+    play(c, 0);
+    play(c, 1);
+    const ev = takeEvents(c);
+    expect(ev.some((e) => e.type === 'jetee')).toBe(true);
+    expect(c.enemy.hp).toBe(90);
+    expect(c.phase).toBe('defend'); // le combo s'est arrêté
+    expect(c.discard.map((k) => k.uid)).toContain(2);
+  });
+  it('une carte qui ne sert pas ne prolonge pas le combo (« bloqué » : seule une carte utile compte)', () => {
+    const c = bk({ hand: [card(1, 'arme', 10), card(2, 'armure', 5)] });
+    play(c, 0); // plus de pioche : il reste l'Armure seule
+    expect(c.phase).toBe('defend');
+  });
+  it('en défense, une carte qui ne pare pas se jette pour en piocher une autre ; le coup attend', () => {
+    const c = bk({ hand: [card(1, 'soin', 10)], deck: [card(2, 'armure', 8)], hits: [10] });
+    Object.assign(c, { phase: 'defend', hit: 0, blows: [] });
+    expect(canPlay(c, 0)).toBe(true);
+    const hit = c.hit;
+    defend(c, 0);
+    expect(c.hit).toBe(hit);
+    expect(c.phase).toBe('defend');
+    expect(c.hand[0].uid).toBe(2); // une Armure piochée, qui pare le même coup
+    expect(c.hero.hp).toBe(100);
+  });
+  it('attaque : une suite de 2 rapporte 13 % du total en plus', () => {
+    const c = bk({ hand: [card(1, 'arme', 50, { num: 6 }), card(2, 'arme', 50, { num: 5 })], hp: 300 });
+    play(c, 0);
+    play(c, 1);
+    endTurn(c);
+    const ev = takeEvents(c);
+    const prix = ev.find((e) => e.type === 'prix');
+    expect(prix).toMatchObject({ side: 'hero', name: 'Suite de 2', pct: 13, amount: 13 });
+    expect(c.enemy.hp).toBe(300 - 100 - 13);
+    expect(ev.find((e) => e.type === 'bilan' && e.side === 'hero').total).toBe(113);
+  });
+  it('défense : une paire de parades rend une partie des dégâts reçus', () => {
+    const c = bk({ hand: [card(1, 'armure', 5, { num: 3 }), card(2, 'armure', 5, { num: 3 })], hits: [55, 55], heroHp: 200 });
+    Object.assign(c, { phase: 'defend', hit: 0, blows: [] });
+    defend(c, 0);
+    defend(c, 1);
+    const ev = takeEvents(c);
+    expect(ev.find((e) => e.type === 'prix')).toMatchObject({ side: 'enemy', name: 'Paire', pct: 9, amount: 9 }); // 9 % de 100
+    expect(c.hero.hp).toBe(200 - 100 + 9);
+  });
+});

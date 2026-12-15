@@ -171,7 +171,9 @@ const combatUi = createCombatUi(uiEl, {
       weaponGuard: config.combat.weaponGuard,
       weaponGuardMax: config.combat.weaponGuardMax,
       drunkMiss: config.combat.drunkMiss,
-      askMode: true, // « Attaquer » ou « Se soigner » d'abord, puis les cartes (choix de l'auteur, séance 120, suite 10)
+      askMode: config.combat.askMode, // « Attaquer » ou « Se soigner » d'abord (séance 120, suite 10 ; en pause : choix 1A du 15/12)
+      discardPlay: !config.combat.passButton, // comme Baten Kaitos : pas de Passe, une carte qui ne sert pas se joue (choix 2)
+      prizes: config.combat.prizes, // bonus des chiffres : paires, suites (choix 4A)
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },

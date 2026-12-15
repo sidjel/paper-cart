@@ -8,11 +8,13 @@
 
 import { cardShell, fillCard } from './cards.js';
 import { ICON, cardStats } from './combatInfo.js';
+import { prizeOf } from '../core/prize.js';
+import { sortsOf } from '../core/combat.js';
 
 const MAX_RAIL = 4; // encoches au plus (réglage « cartes jouées par tour » : 4 au plus ; ses coups : 3 au plus)
 const MAX_ROWS = 5; // lignes du bilan au plus
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
-const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !' };
+const END = { limite: 'Limite atteinte', bloque: 'Plus de carte qui puisse suivre', fin: 'Tu arrêtes le combo', ko: 'Elle est K.O. !', jetee: 'Carte jetée : elle ne sert pas ici, ton tour s’arrête' };
 const BLANK = { uid: 'vide', name: '', kind: 'vide', value: '', stage: 'frais', product: null }; // encoche vide
 
 // Valeurs écrites sur la carte (séance 122, réglage ⚙ « Valeurs des cartes ») : attaque en rouge (un Lancer est une
@@ -75,7 +77,7 @@ export function createCombatStage(mid, side, fill, motion) {
   const rail = document.createElement('div');
   rail.className = 'combat-rail';
   // Le chrono : un médaillon doré, ∞ dedans tant que le combat n'a pas de temps limité (choix 7B de l'auteur, séance 122).
-  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div></div><div class="combat-chrono" title="Temps libre">∞</div><div class="combat-rail-cards"></div>';
+  rail.innerHTML = '<div class="combat-rail-head"><div class="combat-count"></div><div class="combat-cardname"></div><div class="combat-prize" hidden></div></div><div class="combat-chrono" title="Temps libre">∞</div><div class="combat-rail-cards"></div>';
   const cardsEl = rail.querySelector('.combat-rail-cards');
   const items = [];
   for (let i = 0; i < MAX_RAIL; i++) {
@@ -91,13 +93,20 @@ export function createCombatStage(mid, side, fill, motion) {
   }
   const count = rail.querySelector('.combat-count');
   const name = rail.querySelector('.combat-cardname');
+  const prizeEl = rail.querySelector('.combat-prize'); // la figure des chiffres en cours (« Suite de 2 +13 % », choix 4A)
+  const showPrize = (on, nums, side) => {
+    const p = on ? prizeOf(nums, side) : null;
+    setText(prizeEl, p ? `${p.name} ${side === 'defense' ? '−' : '+'}${p.pct} %` : '');
+    prizeEl.hidden = !p;
+    prizeEl.parentElement.classList.toggle('has-prize', !!p); // la figure prend la place du nom (déjà écrit sur la carte)
+  };
 
   const bilan = document.createElement('div');
   bilan.className = 'combat-bilan';
   bilan.hidden = true;
-  bilan.innerHTML = `<p class="combat-bilan-title"></p><p class="combat-bilan-why"></p><div class="combat-bilan-rows">${'<div class="combat-bilan-row"><span></span><b></b></div>'.repeat(MAX_ROWS)}</div><p class="combat-bilan-total"></p>`;
+  bilan.innerHTML = `<p class="combat-bilan-title"></p><p class="combat-bilan-why"></p><div class="combat-bilan-rows">${'<div class="combat-bilan-row"><span></span><b></b></div>'.repeat(MAX_ROWS)}</div><p class="combat-bilan-prize" hidden></p><p class="combat-bilan-total"></p>`;
   const rows = [...bilan.querySelectorAll('.combat-bilan-row')].map((r) => ({ r, what: r.firstChild, n: r.lastChild }));
-  const bl = { title: bilan.querySelector('.combat-bilan-title'), why: bilan.querySelector('.combat-bilan-why'), total: bilan.querySelector('.combat-bilan-total') };
+  const bl = { title: bilan.querySelector('.combat-bilan-title'), why: bilan.querySelector('.combat-bilan-why'), total: bilan.querySelector('.combat-bilan-total'), prize: bilan.querySelector('.combat-bilan-prize') };
 
   const pile = document.createElement('div');
   pile.className = 'combat-pile';
@@ -223,6 +232,7 @@ export function createCombatStage(mid, side, fill, motion) {
     setText(count, `${sort === 'soin' ? 'Soins' : 'Combo'} ${combo.length}/${c.perTurn}`); // le ruban « COMBO 0/3 » (plan validé, étape 4)
     setText(name, now && b ? now.card.name : '');
     name.hidden = !(now && b);
+    showPrize(c.prizes && sort === 'attaque', combo.filter((k) => sortsOf(k).length).map((k) => k.num), 'attaque');
     showSlots([{ role: 'now', x: now }, ...past.map((x) => ({ role: 'past', x })), ...future.map((x) => ({ role: 'future', x }))]);
   }
 
@@ -249,6 +259,7 @@ export function createCombatStage(mid, side, fill, motion) {
     setText(count, `Parades ${blows.filter((x) => x?.card).length}/${foe.of}`);
     setText(name, foe.move);
     name.hidden = !foe.move;
+    showPrize(c.prizes, blows.filter((x) => x?.card).map((x) => x.card.num), 'defense');
     showSlots(slots, foe.of);
     const x = blows[cur];
     foeText = `${foe.move} | Coup ${cur + 1} sur ${foe.of} | ${waiting || !x ? '?' : x.strength} | ${waiting || !x ? 'Force cachée jusqu’au coup.' : `${x.strength} − ${x.parried} = ${x.amount} PV perdus`}`;
@@ -262,7 +273,7 @@ export function createCombatStage(mid, side, fill, motion) {
     lastBilan = e;
     const hero = e.side === 'hero';
     bilan.className = `combat-bilan ${hero ? 'side-hero' : 'side-enemy'}`;
-    setText(bl.title, hero ? (e.mode === 'soin' ? 'Bilan de tes soins' : 'Bilan de ton combo') : `Bilan : ${e.name}`);
+    setText(bl.title, hero ? (e.mode === 'soin' ? 'Bilan de tes soins' : e.mode ? 'Bilan de ton combo' : 'Ton tour') : `Bilan : ${e.name}`);
     setText(bl.why, hero ? END[e.reason] : '');
     rows.forEach((row, i) => {
       const p = e.parts[i];
@@ -270,13 +281,16 @@ export function createCombatStage(mid, side, fill, motion) {
       if (!p) return;
       if (hero) {
         setText(row.what, p.card.name);
-        setText(row.n, e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
+        setText(row.n, p.dead ? 'jetée' : e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
       } else {
         setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (sans défense)'}`);
         setText(row.n, p.amount ? `−${p.amount}` : '0');
       }
     });
-    setText(bl.total, hero ? (e.mode === 'soin' ? `Total : +${e.total} PV` : `Total : ${e.total} dégâts`) : `Tu perds ${e.total} PV`);
+    // Bonus des chiffres (choix 4A, comme la ligne « Prize » de Baten Kaitos) : « Suite de 2 : +13 % (+5) ».
+    bl.prize.hidden = !e.prize;
+    if (e.prize) setText(bl.prize, `${e.prize.name} : ${hero ? '+' : '−'}${e.prize.pct} % (${hero ? '+' : '−'}${e.prize.amount}${hero ? '' : ' PV'})`);
+    setText(bl.total, hero ? (e.mode === 'soin' ? `Total : +${e.total} PV` : e.mode ? `Total : ${e.total} dégâts` : 'Aucun effet') : `Tu perds ${e.total} PV`);
   }
 
   return {
@@ -302,7 +316,7 @@ export function createCombatStage(mid, side, fill, motion) {
     get bilanText() {
       if (bilan.hidden) return '';
       const shown = rows.filter((row) => !row.r.hidden).map((row) => `${row.what.textContent} ${row.n.textContent}`);
-      return [bl.title.textContent, bl.why.textContent, ...shown, bl.total.textContent].filter(Boolean).join(' | ');
+      return [bl.title.textContent, bl.why.textContent, ...shown, bl.prize.hidden ? '' : bl.prize.textContent, bl.total.textContent].filter(Boolean).join(' | ');
     },
     pile(n) {
       setText(pileN, String(n));
@@ -315,7 +329,7 @@ export function createCombatStage(mid, side, fill, motion) {
     get railText() {
       const shown = items.filter((it) => !it.wrap.hidden && !it.wrap.classList.contains('empty'));
       const guard = (it) => (it.guard.hidden ? '' : ` + ${it.guard.querySelector('.card-name').textContent}`);
-      return `${count.textContent} | ${name.textContent} | ${shown.map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}${guard(it)}`).join(', ')}`;
+      return `${count.textContent}${prizeEl.hidden ? '' : ` (${prizeEl.textContent})`} | ${name.textContent} | ${shown.map((it) => `${it.label.textContent}: ${it.card.querySelector('.card-name').textContent}${guard(it)}`).join(', ')}`;
     },
     // L'encoche où va se poser la carte que tu joues : la carte active si rien n'agit, sinon la 1re place à venir.
     nextEl() {
