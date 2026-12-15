@@ -63,6 +63,7 @@ export function makeFill(imageUrl, guard) {
 // maintenant clignote doucement (choix de l'auteur, séance 120, suite 10). guard : ce qu'elle pare.
 export function faceOf(c, k, guard) {
   if (!((k.kind === 'arme' && guard > 0) || k.heal > 0)) return '';
+  if (c.phase === 'hero' && c.mode === 'attaque' && !sortsOf(k).includes('attaque')) return ''; // un soin la soignerait (3C) : pas de lueur
   const alt = c.phase === 'defend' ? k.kind === 'arme' : c.mode === 'soin' && k.kind !== 'soin'; // l'Armure pare avec sa 1re inscription
   return alt ? ' glow-alt' : ' glow-main';
 }
@@ -200,7 +201,7 @@ export function createCombatStage(mid, side, fill, motion) {
       mode = 'hero';
       combo.push(e.card);
       strike = combo.length - 1;
-    } else if (e.type === 'degats' || e.type === 'soin' || e.type === 'rate') strike = combo.indexOf(e.card);
+    } else if (e.type === 'degats' || e.type === 'soin' || e.type === 'rate' || e.type === 'soinElle') strike = combo.indexOf(e.card);
     else if (e.type === 'bilan') {
       if (e.side === 'hero') open = false;
       shownBilan = e;
@@ -227,7 +228,10 @@ export function createCombatStage(mid, side, fill, motion) {
     const active = strike >= 0 ? strike : played.length - 1; // la carte qui agit, sinon la dernière jouée
     const past = played.filter((_, i) => i !== active).reverse(); // à droite de l'active, la plus récente d'abord
     const future = Array.from({ length: Math.max(0, c.perTurn - 1 - past.length) }, (_, i) => next[i] ?? null); // dessous
-    const now = active >= 0 ? played[active] : null;
+    const cur = active >= 0 ? played[active] : null;
+    // Sous la carte du moment présent, ce qu'elle fait (choix 5a de l'auteur, comme le « Attack » de Baten Kaitos).
+    const does = cur && (sort === 'soin' ? 'Soin' : sortsOf(cur.card).includes('attaque') ? 'Attaque' : 'Soin pour elle');
+    const now = cur && { ...cur, label: does };
     rail.classList.remove('foe-turn');
     setText(count, `${sort === 'soin' ? 'Soins' : 'Combo'} ${combo.length}/${c.perTurn}`); // le ruban « COMBO 0/3 » (plan validé, étape 4)
     setText(name, now && b ? now.card.name : '');
@@ -246,7 +250,7 @@ export function createCombatStage(mid, side, fill, motion) {
       // pose quand la précédente est parée ; d'ici là, sa place reste vide, dessous (le nombre de coups se lit au compteur).
       const x = blows[i];
       const card = { uid: `foe${i}`, name: foe.move, kind: 'ennemi', value: x ? String(x.strength) : '?', stage: 'outil', product: null };
-      const label = x ? (x.amount ? `−${x.amount} PV` : 'Paré !') : i === cur && waiting ? 'À parer' : `Coup ${i + 1}`;
+      const label = x ? (x.amount ? `−${x.amount} PV` : 'Paré !') : i === cur && waiting ? 'Défense' : `Coup ${i + 1}`; // 5a : « Défense » (choix de l'auteur, 15/12)
       list.push({ card, label, foe: true, guard: x?.card ?? null, state: x && i === foe.hit && b ? 'striking' : !x && i === cur && waiting ? 'aim' : 'done' });
     }
     const now = list[list.length - 1] ?? null; // le coup du moment présent
@@ -256,7 +260,7 @@ export function createCombatStage(mid, side, fill, motion) {
     const slots = [{ role: 'now', x: now }, ...past.map((x) => ({ role: 'past', x })), ...future];
     while (slots.length < n) slots.push({ role: 'past', x: null }); // places gardées, vides et cachées
     rail.classList.add('foe-turn');
-    setText(count, `Parades ${blows.filter((x) => x?.card).length}/${foe.of}`);
+    setText(count, `Défense ${blows.filter((x) => x?.card).length}/${foe.of}`); // « Défense » plutôt que « Parades » (choix de l'auteur, 15/12)
     setText(name, foe.move);
     name.hidden = !foe.move;
     showPrize(c.prizes, blows.filter((x) => x?.card).map((x) => x.card.num), 'defense');
@@ -281,7 +285,7 @@ export function createCombatStage(mid, side, fill, motion) {
       if (!p) return;
       if (hero) {
         setText(row.what, p.card.name);
-        setText(row.n, p.dead ? 'jetée' : e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
+        setText(row.n, p.dead ? 'jetée' : p.healFoe ? `+${-p.amount} pour elle` : e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
       } else {
         setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (sans défense)'}`);
         setText(row.n, p.amount ? `−${p.amount}` : '0');
@@ -290,7 +294,7 @@ export function createCombatStage(mid, side, fill, motion) {
     // Bonus des chiffres (choix 4A, comme la ligne « Prize » de Baten Kaitos) : « Suite de 2 : +13 % (+5) ».
     bl.prize.hidden = !e.prize;
     if (e.prize) setText(bl.prize, `${e.prize.name} : ${hero ? '+' : '−'}${e.prize.pct} % (${hero ? '+' : '−'}${e.prize.amount}${hero ? '' : ' PV'})`);
-    setText(bl.total, hero ? (e.mode === 'soin' ? `Total : +${e.total} PV` : e.mode ? `Total : ${e.total} dégâts` : 'Aucun effet') : `Tu perds ${e.total} PV`);
+    setText(bl.total, hero ? (e.mode === 'soin' ? `Total : +${e.total} PV` : e.mode ? (e.total < 0 ? `Elle reprend ${-e.total} PV` : `Total : ${e.total} dégâts`) : 'Aucun effet') : `Tu perds ${e.total} PV`);
   }
 
   return {

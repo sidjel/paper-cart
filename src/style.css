@@ -2665,3 +2665,31 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-prize { font-size: calc(10px * var(--ts, 1)); padding: 0 5px; }
   .combat-bilan-prize { margin-top: 1px; font-size: calc(11px * var(--ts, 1)); }
 }
+/* Choix 5b et 5d de l'auteur (15/12, comme Baten Kaitos) : le chrono en bas à gauche, « Défense » à côté pendant son
+   attaque, rouge quand il compte ; le total du bilan en grand. */
+.combat > .combat-chrono { top: auto; right: auto; left: 34px; bottom: 112px; z-index: 3; }
+.combat > .combat-chrono.num.run {
+  background: repeating-conic-gradient(rgb(255 210 190 / 0.45) 0 2deg, transparent 2deg 30deg) padding-box,
+    radial-gradient(circle at 40% 35%, #d8493b, #5c1410 75%) padding-box, var(--dore) border-box;
+  box-shadow: 0 0 0 1px #6e4c14, inset 0 0 0 4px #6e1a12; color: #fff1d6;
+}
+.combat > .combat-chrono::after {
+  content: attr(data-label); position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
+  padding: 2px 10px; border: 2px solid #a8781f; border-radius: 8px; background: linear-gradient(#24508f, #132c52);
+  color: #ffe9a8; font-size: calc(15px * var(--ts, 1)); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+}
+.combat > .combat-chrono:not([data-label])::after, .combat > .combat-chrono[data-label='']::after { display: none; }
+.combat .combat-bilan-total { font-size: calc(30px * var(--ts, 1)); }
+@media (max-height: 520px) {
+  .combat > .combat-chrono { left: 12px; bottom: 74px; }
+  .combat > .combat-chrono::after { font-size: calc(11px * var(--ts, 1)); padding: 1px 6px; }
+  .combat .combat-bilan-total { font-size: calc(19px * var(--ts, 1)); }
+}
+/* QA bk-2 : à son tour aussi, la légende du moment présent (« Défense ») va sous la carte, comme « Attaque ». */
+.combat .combat-rail.foe-turn .combat-rail-label { order: 1; margin-bottom: 0; }
+.combat .combat-rail.foe-turn .combat-rail-item.r-now > .combat-rail-label { margin-top: 12px; position: relative; z-index: 2; }
+@media (max-height: 520px) {
+  /* Téléphone : le médaillon un peu plus haut (loin de « Toi »), « Défense » au-dessus de lui (loin du héros). */
+  .combat > .combat-chrono { left: 10px; bottom: 84px; }
+  .combat > .combat-chrono::after { left: 50%; top: auto; bottom: calc(100% + 9px); transform: translateX(-50%); }
+}

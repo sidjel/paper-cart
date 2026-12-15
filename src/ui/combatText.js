@@ -30,6 +30,12 @@ export function promptText({ c, live, waiting, busy, touch, passMode, choosing }
 // Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte jetée, et le bonus des chiffres (paire, suite…).
 // u : { fx (combatEffects.js), foeEl, heroEl, view (ce que l'écran montre), sound } ; renvoie la phrase de l'historique.
 export function extraEvent(e, { fx, foeEl, heroEl, view, sound }) {
+  if (e.type === 'soinElle') {
+    view.enemy = e.hp;
+    fx.pop(foeEl, `+${e.amount}`, 'heal');
+    sound('soigne');
+    return `${e.card.name} la soigne : +${e.amount} PV pour elle.`;
+  }
   if (e.type === 'jetee') {
     sound('passe');
     return e.defend ? `${e.card.name} ne pare rien : tu la jettes et tu en pioches une autre.` : `${e.card.name} ne sert à rien ici : tu t’en débarrasses, ton tour s’arrête.`;

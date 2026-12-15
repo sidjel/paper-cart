@@ -92,7 +92,7 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 //          drunkMiss (chance qu'une attaque rate quand on est ivre),
 //          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
 //          prizes (bonus des chiffres : paires, suites…) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false }) {
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -105,6 +105,7 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     askMode,
     drunkMiss,
     discardPlay,
+    healFoe,
     prizes,
     deck: shuffle(rng, cards),
     hand: [],
@@ -154,7 +155,7 @@ export function canPlay(c, slot) {
   const sorts = sortsOf(card);
   if (!sorts.length) return c.discardPlay; // carte qui ne sert pas : jouée pour s'en débarrasser (deadCard)
   if (c.mode === null) return !c.askMode;
-  return sorts.includes(c.mode);
+  return sorts.includes(c.mode) || (c.healFoe && c.mode === 'attaque' && sorts.includes('soin')); // 3C : un soin joué sur elle la soigne
 }
 
 // Début de ton tour : peut-on choisir cette sorte (au moins une carte de la main la sert) ?
@@ -199,6 +200,16 @@ export function play(c, slot) {
   c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
   let amount;
   let missed = false;
+  // Comme Baten Kaitos (choix 3C de l'auteur, 15/12) : un soin glissé dans une attaque soigne la Cliente.
+  if (c.mode === 'attaque' && !sortsOf(card).includes('attaque')) {
+    amount = Math.min(powerOf(card, 'soin'), c.enemy.max - c.enemy.hp);
+    c.enemy.hp += amount;
+    c.events.push({ type: 'soinElle', amount, card, hp: c.enemy.hp });
+    c.played.push({ card, amount: -amount, healFoe: true });
+    if (c.played.length >= c.perTurn) endCombo(c, 'limite');
+    else if (!anyPlayable(c)) endCombo(c, 'bloque');
+    return true;
+  }
   if (c.mode === 'attaque' && c.hero.drunk > 0) {
     c.hero.drunk--;
     missed = c.rng.next() < c.drunkMiss; // ivre : l'attaque peut rater sa cible
@@ -253,7 +264,8 @@ function deadCard(c, slot) {
 
 // Le héros a-t-il au moins une carte jouable pour son tour ?
 export function anyPlayable(c) {
-  return c.hand.some((k, i) => canPlay(c, i) && sortsOf(k).length > 0); // une carte jetée ne prolonge pas le combo
+  // Une carte jetée ne prolonge pas le combo, un soin qui la soignerait (3C) non plus.
+  return c.hand.some((k, i) => canPlay(c, i) && (c.mode ? sortsOf(k).includes(c.mode) : sortsOf(k).length > 0));
 }
 
 // « Fin du tour » : le joueur arrête son combo (au moins une carte jouée) ; l'ennemi agit.
@@ -270,7 +282,7 @@ function closeCombo(c, reason) {
   const prize = c.prizes && c.mode === 'attaque' && c.enemy.hp > 0 ? prizeOf(c.played.filter((x) => !x.dead).map((x) => x.card.num)) : null;
   let bonus = 0;
   if (prize) {
-    bonus = Math.min(c.enemy.hp, Math.round((total * prize.pct) / 100));
+    bonus = Math.min(c.enemy.hp, Math.max(0, Math.round((total * prize.pct) / 100)));
     c.enemy.hp -= bonus;
     total += bonus;
     c.events.push({ type: 'prix', side: 'hero', name: prize.name, pct: prize.pct, amount: bonus, hp: c.enemy.hp });

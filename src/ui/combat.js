@@ -23,7 +23,7 @@ import { createCombatEffects } from './combatEffects.js';
 const MAX_HAND = 5; // main la plus grande permise par les réglages
 // Durée d'affichage de chaque événement (s), multipliée par le réglage « vitesse » ; 0 : aucun arrêt.
 // Séance 120 : chaque carte et chaque coup de l'ennemi se montrent l'un après l'autre, plus lentement.
-const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4, jetee: 0.7, prix: 1.3 };
+const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4, jetee: 0.7, prix: 1.3, soinElle: 0.9 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ; reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
 // sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut) ; scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js) ; clock() : réglages du chrono ; heroGesture(geste) : le héros s'élance ('attaque') ou recule ('parade').
@@ -72,6 +72,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const fill = makeFill(imageUrl, (k) => guardOf(c, k)); // une Arme montre aussi sa parade d'urgence
   const motion = createMotion(reduceMotion); // les cartes glissent (main → encoche, pioche → main)
   const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill, motion);
+  box.appendChild($('.combat-chrono')); // le chrono en bas à gauche, comme le « Initial Time » de Baten Kaitos (choix 5b)
   stage.bilanEl.appendChild(btn.cont); // « Continuer » dans la fenêtre du bilan, au milieu de l'écran (suite 14)
   // Images des cartes décodées d'avance (rien n'apparaît « à froid »).
   const warm = imageIds.map((id) => {
@@ -134,7 +135,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
     const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
-    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
+    if (!why && c.phase === 'hero' && c.mode === 'attaque' && !sortsOf(k).includes('attaque')) hint = 'Attention : elle soignerait la Cliente.'; // 3C
+    else if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
     const guard = guardOf(c, k);
     bubble.render({ k, guard, at: sel, on: !handEls[sel].b.disabled, hint, no: !!why, face: canPlay(c, sel) && !passMode ? faceOf(c, k, guard) : '' });
   }
@@ -154,7 +156,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       line = `${e.card.name} : ${e.amount} dégâts !`;
       sound(e.card.kind === 'lancer' ? 'lance' : 'frappe'), heroGesture('attaque'); // il s'élance vers elle (choix 2A)
     } else if (e.type === 'bilan') {
-      line = e.side === 'hero' ? (e.mode === 'attaque' ? `Total : ${e.total} dégâts.` : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;
+      line = e.side === 'hero' ? (e.mode === 'attaque' ? (e.total < 0 ? `Elle reprend ${-e.total} PV en tout.` : `Total : ${e.total} dégâts.`) : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;
     } else if (e.type === 'empoisonne') {
       view.poison += e.amount; // les bulles vertes apparaissent quand la carte l'empoisonne
       line = `Empoisonnée : ${e.amount} par tour, pendant 3 tours.`;
@@ -205,7 +207,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       fx.pop(heroEl, e.amount ? `−${e.amount}` : 'Paré !', e.amount ? 'hurt' : 'heal');
       line = e.card ? `Coup de ${e.strength} : ${e.card.name} en pare ${e.parried}, tu perds ${e.amount} PV.` : `Coup de ${e.strength} : tu encaisses, tu perds ${e.amount} PV.`;
       sound(e.card ? 'pare' : 'encaisse'), e.card && heroGesture('parade'); // il recule d'un pas en parant (choix 2A)
-    } else if (e.type === 'jetee' || e.type === 'prix') line = extraEvent(e, { fx, foeEl, heroEl, view, sound }); // comme Baten Kaitos (choix 2, 4A)
+    } else if (e.type === 'jetee' || e.type === 'prix' || e.type === 'soinElle') line = extraEvent(e, { fx, foeEl, heroEl, view, sound }); // comme Baten Kaitos (choix 2, 4A)
     else if (e.type === 'victoire') {
       setTurn('won');
       line = `Victoire ! ${c.enemy.name} s'enfuit vers les caisses.`;
@@ -304,7 +306,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
       slot.classList.toggle('off', off); // « dud » : jouable seulement pour s'en débarrasser (comme Baten Kaitos, 15/12)
-      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : !sortsOf(k).length));
+      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : c.mode ? !sortsOf(k).includes(c.mode) : !sortsOf(k).length));
       slot.setAttribute('aria-disabled', String(off));
       slot.classList.toggle('sel', i === sel && !!k && !over && (!lock || i === dual)); // carte à deux usages : elle reste soulevée pendant le choix // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
@@ -512,7 +514,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         return void render();
       }
       if (intro > 0) return void ((intro -= sec) <= 0 && endIntro()); // « À toi ! » d'abord, la suite ensuite
-      chrono.tick(c, sec, !busy() && !history.isOpen && !passMode && (turn === 'hero' ? 'hero' : true)); // il compte quand l'écran attend le joueur
+      chrono.tick(c, sec, !busy() && !history.isOpen && !passMode && (turn === 'hero' ? 'hero' : true), turn); // il compte quand l'écran attend le joueur
       if (wait <= 0) return;
       wait -= sec;
       if (wait > 0) return;

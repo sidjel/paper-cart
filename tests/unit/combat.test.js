@@ -396,7 +396,7 @@ describe('chiffre de 1 à 9 tiré au hasard à chaque pioche (choix de l’auteu
 // et les chiffres des cartes (paires, suites) donnent un bonus, en attaque comme en défense.
 describe('comme Baten Kaitos : carte jetée et bonus des chiffres', () => {
   const bk = (o) => {
-    const c = createCombat({ cards: [], enemy: enemy(o.hp ?? 100, o.hits ?? [10]), heroHp: o.heroHp ?? 100, handSize: o.hand.length, seed: 1, discardPlay: true, prizes: true });
+    const c = createCombat({ cards: [], enemy: enemy(o.hp ?? 100, o.hits ?? [10]), heroHp: o.heroHp ?? 100, handSize: o.hand.length, seed: 1, discardPlay: true, prizes: true, healFoe: true });
     c.hand = o.hand.slice();
     c.deck = (o.deck ?? []).slice();
     return c;
@@ -428,6 +428,24 @@ describe('comme Baten Kaitos : carte jetée et bonus des chiffres', () => {
     expect(c.phase).toBe('defend');
     expect(c.hand[0].uid).toBe(2); // une Armure piochée, qui pare le même coup
     expect(c.hero.hp).toBe(100);
+  });
+  it('3C : un soin glissé dans une attaque soigne la Cliente, sans prolonger le combo de lui-même', () => {
+    const c = bk({ hand: [card(1, 'arme', 30, { num: 1 }), card(2, 'soin', 10, { num: 5 }), card(3, 'arme', 5, { num: 9 })], hp: 100 });
+    play(c, 0); // attaque : 100 → 70
+    expect(canPlay(c, 1)).toBe(true);
+    play(c, 1); // la Banane la soigne : 70 → 80
+    const ev = takeEvents(c);
+    expect(ev.find((e) => e.type === 'soinElle')).toMatchObject({ amount: 10, hp: 80 });
+    expect(c.enemy.hp).toBe(80);
+    play(c, 2);
+    const bilan = takeEvents(c).find((e) => e.type === 'bilan');
+    expect(bilan.total).toBe(30 - 10 + 5);
+    expect(bilan.parts[1]).toMatchObject({ amount: -10, healFoe: true });
+  });
+  it('3C : il ne reste qu’un soin en main pendant l’attaque, le combo s’arrête (« bloqué »)', () => {
+    const c = bk({ hand: [card(1, 'arme', 30), card(2, 'soin', 10)], hp: 100 });
+    play(c, 0);
+    expect(c.phase).toBe('defend');
   });
   it('attaque : une suite de 2 rapporte 13 % du total en plus', () => {
     const c = bk({ hand: [card(1, 'arme', 50, { num: 6 }), card(2, 'arme', 50, { num: 5 })], hp: 300 });

@@ -150,7 +150,7 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
     } else await page.locator('.combat [data-b="noDef"]').tap();
     if (h === 0) {
       expect((await info(page)).foe).toMatch(/= \d+\sPV perdus/); // le calcul du coup : force − paré = perdus
-      expect((await info(page)).rail).toMatch(/^Parades \d+\/\d+/);
+      expect((await info(page)).rail).toMatch(/^Défense \d+\/\d+/);
       await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup.png`, animations: 'disabled' });
     }
   }
@@ -440,7 +440,7 @@ test('ses cartes d’attaque arrivent une par une (la suivante après la parade)
   expect(first.phase).toBe('defend');
   const shown = (r) => r.split(' | ').slice(2).join(' | ').split(', ').filter(Boolean);
   expect(shown(first.rail), 'une seule carte d’attaque posée').toHaveLength(1);
-  expect(first.rail).toMatch(new RegExp(`^Parades \\d+/${first.hits} `)); // le ruban : parades / nombre de coups
+  expect(first.rail).toMatch(new RegExp(`^Défense \\d+/${first.hits} `)); // le ruban : défenses / nombre de coups
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-coup-1.png`, animations: 'disabled' });
   await page.getByRole('button', { name: 'Encaisser' }).click();
   await ready(page, tapOn);
@@ -760,4 +760,26 @@ test('geste du héros : il s’élance quand il attaque, recule quand il pare', 
   const step = gesture('parade');
   await page.locator('.combat-slot[data-slot="1"]').click(); // la Louche pare
   await step;
+});
+
+// Choix 3C, 5a, 5b de l'auteur (15/12, comme Baten Kaitos) : « Attaque » sous la carte du moment présent ; un soin
+// glissé dans l'attaque soigne la Cliente ; le chrono en bas à gauche, rouge quand il compte, « Défense » à son tour.
+test('soin glissé dans l’attaque : il la soigne ; « Attaque » sous la carte, chrono rouge puis « Défense »', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 3); // 1re main : Balai, Rouleau à Pâtisserie, Fromage Vivant, Banane Parfaite (soin)
+  await page.locator('.combat-slot[data-slot="0"]').click();
+  await expect.poll(async () => (await info(page)).rail).toMatch(/Attaque: Balai/);
+  await ready(page);
+  const chrono = page.locator('.combat > .combat-chrono');
+  await expect(chrono).toHaveClass(/run/); // il compte : rouge
+  const hp = (await info(page)).enemy;
+  await expect(page.locator('.combat-slot[data-slot="3"]')).toHaveClass(/dud/); // la Banane : jouable, mais la sélection l'évite
+  await page.locator('.combat-slot[data-slot="3"]').click();
+  await expect.poll(async () => (await info(page)).enemy).toBeGreaterThan(hp);
+  await expect.poll(async () => (await info(page)).history).toContain('la soigne');
+  await ready(page);
+  if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
+  await ready(page);
+  expect((await info(page)).phase).toBe('defend');
+  await expect(chrono).toHaveAttribute('data-label', 'Défense');
 });

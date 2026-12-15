@@ -3,7 +3,7 @@
 // (un titre par tour, une ligne par carte ou par coup, le total ; ni la main ni les cartes piochées).
 // Construit à partir des événements de core/combat.js, au moment où ils arrivent ; aucune page web ici.
 
-const HERO = ['joue', 'degats', 'soin', 'rate', 'ivre', 'malade', 'empoisonne', 'passe', 'melange', 'malaise'];
+const HERO = ['joue', 'degats', 'soin', 'soinElle', 'rate', 'ivre', 'malade', 'empoisonne', 'passe', 'melange', 'malaise'];
 
 export function createCombatLog() {
   const lines = [];
@@ -37,6 +37,9 @@ export function createCombatLog() {
         if (t === 'poison' || t === 'attaque') header('enemy');
         if (t === 'degats') say(`${e.card.name} : ${e.amount} dégâts${e.amount < e.card.value ? ` (il ne lui restait que ${e.amount} PV)` : ''} → ${foe} ${e.hp} PV`);
         else if (t === 'soin') say(`${e.card.name} : +${e.amount} PV${e.amount < e.power ? ` (Soin ${e.power}, tu étais presque au maximum)` : ''} → toi ${e.hp} PV`);
+        else if (t === 'soinElle') say(`${e.card.name} : la soigne, +${e.amount} PV → ${foe} ${e.hp} PV`);
+        else if (t === 'jetee') say(e.defend ? `${e.card.name} : ne pare rien, jetée (une autre piochée)` : `${e.card.name} : ne sert à rien ici, jetée (ton tour s'arrête)`);
+        else if (t === 'prix') say(e.side === 'hero' ? `${e.name} : +${e.pct} % → −${e.amount} PV pour elle, ${foe} ${e.hp} PV` : `${e.name} : ${e.pct} % de rendu → +${e.amount} PV, toi ${e.hp} PV`);
         else if (t === 'rate') say(`${e.card.name} : ratée, tu es ivre (0 dégât)`);
         else if (t === 'ivre') say(`Tu es ivre : tes ${e.attacks} prochaines attaques peuvent rater`);
         else if (t === 'malade') say(`Viande crue : mal au ventre, −${e.amount} PV à chacun de tes 3 prochains tours`);
@@ -47,7 +50,7 @@ export function createCombatLog() {
         else if (t === 'poison') say(`Poison : ${e.amount} dégâts → ${foe} ${e.hp} PV`);
         else if (t === 'attaque') say(`${e.name} : ${plural(e.hits, 'coup')}`);
         else if (t === 'coup') say(`Coup ${e.index + 1} : ${e.strength}, ${e.card ? `paré ${e.parried} par ${e.card.name}` : 'encaissé'} → ${e.amount ? `−${e.amount} PV` : 'rien perdu'}, toi ${e.hp} PV`);
-        else if (t === 'bilan') say(e.side === 'enemy' ? `Total : tu perds ${e.total} PV` : e.mode === 'soin' ? `Total : +${e.total} PV` : `Total : ${e.total} dégâts`);
+        else if (t === 'bilan') say(e.side === 'enemy' ? `Total : tu perds ${e.total} PV` : e.mode === 'soin' ? `Total : +${e.total} PV` : !e.mode ? 'Aucun effet' : e.total < 0 ? `Elle reprend ${-e.total} PV` : `Total : ${e.total} dégâts`);
         else if (t === 'victoire') lines.push('', `Victoire ! ${foe} s'enfuit vers les caisses.`);
         else if (t === 'defaite') lines.push('', 'Défaite : tu tombes dans les pommes au milieu du rayon.');
       }

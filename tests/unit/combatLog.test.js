@@ -50,4 +50,32 @@ describe('historique du combat', () => {
     expect(t).toContain('  Total : 50 dégâts');
     expect(t).toContain('Victoire !');
   });
+
+  it('comme Baten Kaitos (15/12) : soin qui la soigne, bonus des chiffres, carte jetée', () => {
+    const c = createCombat({ cards: [], enemy: { name: 'Cliente', hp: 200, moves: [{ id: 'm', name: 'Coup', hits: [10], weight: 1 }] }, heroHp: 150, handSize: 4, perTurn: 3, seed: 1, discardPlay: true, prizes: true, healFoe: true });
+    c.hand = [card(1, 'arme', 50, { num: 6 }), card(2, 'soin', 10, { num: 5 }), card(3, 'arme', 5, { num: 1 }), card(9, 'armure', 5)];
+    c.deck = [4, 5, 6].map((i) => card(i, 'armure', 1));
+    const log = createCombatLog();
+    log.start(c);
+    play(c, 0);
+    play(c, 1); // le soin la soigne ; le combo continue (il reste une arme)
+    endTurn(c);
+    log.add(takeEvents(c));
+    defend(c, 1); // une Armure piochée… ou une carte jetée : on joue la place 1 (une Armure du deck)
+    log.add(takeEvents(c));
+    const t = log.text();
+    expect(t).toContain('  Carte2 : la soigne, +10 PV → Cliente 160 PV');
+    expect(t).toContain('  Suite de 2 : +13 % → −5 PV pour elle, Cliente 155 PV');
+    expect(t).toContain('  Total : 45 dégâts');
+    expect(t).toMatch(/Coup 1 : 10, paré/);
+    const d = createCombat({ cards: [], enemy: { name: 'Cliente', hp: 50, moves: [{ id: 'm', name: 'Coup', hits: [10], weight: 1 }] }, heroHp: 150, handSize: 1, seed: 1, discardPlay: true });
+    d.hand = [card(7, 'armure', 5)];
+    d.deck = [card(8, 'arme', 1)];
+    const dl = createCombatLog();
+    dl.start(d);
+    play(d, 0);
+    dl.add(takeEvents(d));
+    expect(dl.text()).toContain('  Carte7 : ne sert à rien ici, jetée (ton tour s\'arrête)');
+    expect(dl.text()).toContain('  Aucun effet');
+  });
 });
