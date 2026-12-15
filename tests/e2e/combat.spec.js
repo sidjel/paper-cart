@@ -725,3 +725,22 @@ test('chrono coupé dans les réglages : temps libre, ∞ reste affiché', async
   expect((await info(page)).phase).toBe('hero');
   await expect(page.locator('.combat-chrono')).toHaveText('∞'); // allumé, il montrerait les secondes (test ci-dessus)
 });
+
+// Geste provisoire du héros (choix 2A de l'auteur, 15/12) : il s'élance vers la Cliente quand sa carte l'attaque, et
+// recule d'un pas quand il pare un coup avec une carte (sa position affichée seulement ; logique : core/heroGesture.js).
+test('geste du héros : il s’élance quand il attaque, recule quand il pare', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await openCombat(page, 25); // 1re main : Bière Secouée, Louche (pare 7)… ; elle prépare « Coup de cabas »
+  const gesture = (kind) => page.waitForFunction((k) => window.paperCart.heroGesture().kind === k, kind, { polling: 'raf', timeout: 5_000 });
+  await page.locator('.combat [data-b="atk"]').click();
+  const lunge = gesture('attaque');
+  await page.locator('.combat-slot[data-slot="0"]').click(); // Bière Secouée lancée
+  await lunge;
+  await ready(page);
+  await page.locator('.combat [data-b="end"]').click();
+  await ready(page);
+  expect((await info(page)).phase).toBe('defend');
+  const step = gesture('parade');
+  await page.locator('.combat-slot[data-slot="1"]').click(); // la Louche pare
+  await step;
+});

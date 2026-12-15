@@ -26,8 +26,8 @@ const MAX_HAND = 5; // main la plus grande permise par les réglages
 const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, malade: 1.1, malaise: 1.1, passe: 0.7, poison: 1.6, melange: 1.3, attaque: 1.4, coup: 1.4 };
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ; reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
-// sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut) ; scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js) ; clock() : réglages du chrono.
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), clock: clockCfg = () => ({ on: false }), dev = false }) {
+// sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut) ; scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js) ; clock() : réglages du chrono ; heroGesture(geste) : le héros s'élance ('attaque') ou recule ('parade').
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), clock: clockCfg = () => ({ on: false }), heroGesture = () => {}, dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -153,7 +153,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       view.drunk = e.drunk;
       fx.pop(foeEl, `−${e.amount}`, 'hurt');
       line = `${e.card.name} : ${e.amount} dégâts !`;
-      sound(e.card.kind === 'lancer' ? 'lance' : 'frappe');
+      sound(e.card.kind === 'lancer' ? 'lance' : 'frappe'), heroGesture('attaque'); // il s'élance vers elle (choix 2A)
     } else if (e.type === 'bilan') {
       line = e.side === 'hero' ? (e.mode === 'attaque' ? `Total : ${e.total} dégâts.` : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;
     } else if (e.type === 'empoisonne') {
@@ -170,7 +170,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       view.drunk = e.left;
       fx.pop(foeEl, 'Raté !', 'miss');
       line = `${e.card.name} : raté ! Tu vois double, c’est l’alcool.`;
-      sound('lance');
+      sound('lance'), heroGesture('attaque');
     } else if (e.type === 'ivre') {
       view.drunk = e.attacks;
       line = `Tu es ivre ! Chacune de tes ${e.attacks} prochaines attaques peut rater sa cible.`;
@@ -205,7 +205,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       fx.lunge();
       fx.pop(heroEl, e.amount ? `−${e.amount}` : 'Paré !', e.amount ? 'hurt' : 'heal');
       line = e.card ? `Coup de ${e.strength} : ${e.card.name} en pare ${e.parried}, tu perds ${e.amount} PV.` : `Coup de ${e.strength} : tu encaisses, tu perds ${e.amount} PV.`;
-      sound(e.card ? 'pare' : 'encaisse');
+      sound(e.card ? 'pare' : 'encaisse'), e.card && heroGesture('parade'); // il recule d'un pas en parant (choix 2A)
     } else if (e.type === 'victoire') {
       setTurn('won');
       line = `Victoire ! ${c.enemy.name} s'enfuit vers les caisses.`;

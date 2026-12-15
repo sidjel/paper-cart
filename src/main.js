@@ -15,6 +15,7 @@ import { createGear, takeItem, capacity, scanBlocked } from './core/gear.js';
 import { createConfirm } from './ui/confirm.js';
 import { createCombatUi } from './ui/combat.js';
 import { buildDeck, createCombat } from './core/combat.js';
+import { createGesture, startGesture, stepGesture, gestureAmount } from './core/heroGesture.js';
 import { combatSpot, combatCameraX, glide } from './core/combatPlace.js';
 import combatData from './data/combat.json';
 import { createItemReveal } from './ui/itemReveal.js';
@@ -184,7 +185,9 @@ const combatUi = createCombatUi(uiEl, {
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
   clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, parry: config.combat.clockParry }),
+  heroGesture: (kind) => combatCam && !config.display.reduceMotion && startGesture(heroGesture, kind), // geste provisoire (choix 2A)
 });
+const heroGesture = createGesture(); // le héros s'élance ou recule pendant le combat dans le lieu (core/heroGesture.js)
 // Combat dans le lieu (point 7, choix 1A 2A de l'auteur, suite 16) : { spot, from, to, t, dur } pendant le combat
 // (la caméra glisse de from à to en dur secondes), sinon null (écran à part, ou pas de combat).
 let combatCam = null;
@@ -1207,6 +1210,18 @@ function studioMamiePose(heroDist) {
   return { dir: walker.dir, walking: walker.moving, dist: walker.distance - heroDist };
 }
 
+// Combat dans le lieu (choix 2A) : déplacement affiché du héros pendant son geste, vers la Cliente (attaque) ou à
+// l'opposé (parade), en pixels de la scène.
+function heroStep(scale) {
+  const f = combatCam ? gestureAmount(heroGesture) : 0;
+  if (!f) return [0, 0];
+  const { hero, foe } = { hero: combatCam.spot.hero, foe: combatCam.foe };
+  const dx = worldToStageX(proj, foe[0]) - worldToStageX(proj, hero[0]);
+  const dy = worldToStageY(proj, foe[1]) - worldToStageY(proj, hero[1]);
+  const len = Math.hypot(dx, dy) || 1;
+  const d = f * scale * (f > 0 ? config.combat.lunge : config.combat.stepBack);
+  return [(dx / len) * d, (dy / len) * d];
+}
 function render() {
   const a = stepper.alpha;
   const x = walker.prevX + (walker.x - walker.prevX) * a;
@@ -1218,7 +1233,8 @@ function render() {
   shown.level = actorLevel(depthRefs, z, chariot.heroNearer(z, a));
   shown.time = time;
   const emotion = voices.emotion(walker.moving);
-  sprite.render(shown.x, shown.y, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
+  const [gx, gy] = heroStep(shown.scale); // combat : le héros s'élance vers elle ou recule (sa position affichée seulement)
+  sprite.render(shown.x + gx, shown.y + gy, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
   sprite.setLevel(shown.level);
   guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
   chariot.render(a, depthRefs, z);
@@ -1399,6 +1415,7 @@ function frame(now) {
       places.revealStep(sec); // un combat lancé dès l'arrivée (départ « combat ») : le lieu apparaît quand même
       stepper.advance(sec);
       combatCam.t = Math.min(combatCam.dur, combatCam.t + sec);
+      stepGesture(heroGesture, sec);
       render();
     }
     combatUi.update(sec); // défilement des événements du combat (la scène reste figée)
@@ -1618,6 +1635,7 @@ async function start() {
     carton: () => carton.info(),
     combat: () => combatUi.info(),
     startCombat: () => startCombat(),
+    heroGesture: () => ({ ...heroGesture }), // tests : le geste du héros pendant le combat ({ kind, t })
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)
     hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget, distance: walker.distance }),
     // Scanner : produit à portée, scan en cours, cartes du Panier.
