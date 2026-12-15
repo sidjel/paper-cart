@@ -64,14 +64,20 @@ export async function walkHorizontalUntil(page, targetX, checkFn, arg, { margin 
       ? (h.x < targetX - margin ? targetX - margin : targetX)
       : (h.x > targetX + margin ? targetX + margin : targetX);
     await page.keyboard.down(key);
-    await page.waitForFunction(
-      ({ tx, goRight }) => {
-        const x = window.paperCart.hero().x;
-        return goRight ? x >= tx : x <= tx;
-      },
-      { tx: stopX, goRight: right },
-      { timeout },
-    );
+    await page
+      .waitForFunction(
+        ({ tx, goRight }) => {
+          const x = window.paperCart.hero().x;
+          return goRight ? x >= tx : x <= tx;
+        },
+        { tx: stopX, goRight: right },
+        { timeout },
+      )
+      .catch(async (e) => {
+        // Diagnostic (CI, séance 122) : où le héros s'est arrêté, pour savoir ce qui le bloque.
+        const at = await page.evaluate(() => window.paperCart.hero()).catch(() => null);
+        throw new Error(`${e.message} — héros bloqué avant x = ${stopX} : ${JSON.stringify(at)}`);
+      });
     await page.keyboard.up(key);
     await waitHeroStopped(page);
     if (await page.evaluate(checkFn, arg)) return;
