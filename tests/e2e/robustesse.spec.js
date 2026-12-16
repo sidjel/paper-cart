@@ -81,3 +81,16 @@ test('un chargement lent : un signe d’attente apparaît dans le noir, puis le 
   await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-essai', null, { timeout: 15000 });
   await expect(page.locator('.place-wait')).toBeHidden();
 });
+
+// Capture de l'auteur (16/12, téléphone) : « Le jeu n'a pas pu démarrer : HTTP 503 (…heros-n-walk-6.webp) ». Le serveur
+// (GitHub Pages) n'a pas répondu une fois pour une seule image : le jeu réessaie au lieu de tout abandonner.
+test('le serveur ne répond pas une fois (HTTP 503) : l’image est redemandée, le lieu s’ouvre quand même', async ({ page }) => {
+  let refused = 0;
+  await page.route('**/rayon-fond*', async (r) => {
+    if (refused++ === 0) return r.fulfill({ status: 503, body: 'Service Unavailable' });
+    return r.continue();
+  });
+  await page.evaluate(() => window.paperCart.useExit('vers-rayon'));
+  await page.waitForFunction(() => window.paperCart.state() === 'play' && window.paperCart.place() === 'rayon-essai', null, { timeout: 15000 });
+  expect(refused).toBeGreaterThan(1);
+});

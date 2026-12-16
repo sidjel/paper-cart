@@ -66,9 +66,26 @@ function targetSize(e, maxSide) {
   ];
 }
 
+// Le serveur ne répond pas une fois (HTTP 503 de GitHub Pages sur le téléphone de l'auteur, 16/12 ; réseau coupé un
+// instant) : on redemande l'image, après 0,4 s puis 1,2 s, avant d'abandonner. Une image absente (404) échoue aussitôt.
+const RETRY_DELAYS = [400, 1200];
+const retryable = (status) => status >= 500 || status === 429 || status === 408;
+async function fetchRetry(url) {
+  for (let i = 0; ; i++) {
+    let res = null;
+    try {
+      res = await fetch(url);
+    } catch (err) {
+      if (i >= RETRY_DELAYS.length) throw err;
+    }
+    if (res && (res.ok || !retryable(res.status) || i >= RETRY_DELAYS.length)) return res;
+    await new Promise((done) => setTimeout(done, RETRY_DELAYS[i]));
+  }
+}
+
 // Charge un bitmap (.webp/.png/.jpg) via fetch + createImageBitmap (0 nœud DOM, décodage hors thread principal).
 async function loadBitmapDirect(e, maxSide) {
-  const res = await fetch(e.url);
+  const res = await fetchRetry(e.url);
   if (!res.ok) throw new Error(`HTTP ${res.status} (${e.url})`);
   const blob = await res.blob();
   const [pw, ph] = targetSize(e, maxSide);
