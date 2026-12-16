@@ -2693,3 +2693,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat > .combat-chrono { left: 10px; bottom: 84px; }
   .combat > .combat-chrono::after { left: 50%; top: auto; bottom: calc(100% + 9px); transform: translateX(-50%); }
 }
+/* Cible du tour (choix 1A de l'auteur, 16/12, comme Baten Kaitos 1) : une flèche dorée sur la Cliente, ou un cadre doré
+   sur ta barre « Toi » ; on la change avec « Cible », ou en touchant la Cliente ou ta barre. */
+.combat.aim-foe .combat-foe, .combat.aim-hero .combat-foe { pointer-events: auto; cursor: pointer; }
+.combat.aim-foe .combat-hero, .combat.aim-hero .combat-hero { cursor: pointer; }
+.combat-foe::after, .combat-hero::after { content: ''; position: absolute; left: 50%; width: 34px; height: 29px; margin-left: -17px; opacity: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c4'/%3E%3Cstop offset='1' stop-color='%23d9a520'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2h22L13 20z' fill='url(%23g)' stroke='%235a3a0c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.combat-foe::after { bottom: calc(100% - 8px); }
+.combat-hero::after { bottom: calc(100% + 18px); }
+.combat.aim-foe .combat-foe::after, .combat.aim-hero .combat-hero::after { opacity: 1; animation: combat-aim 0.8s ease-in-out infinite alternate; }
+.combat.aim-hero .combat-hero .combat-bar { outline: 3px solid #e9c24a; outline-offset: 2px; }
+.combat [data-b='target'] { white-space: nowrap; }
+@keyframes combat-aim { to { transform: translateY(-6px); } }
+.combat.calm .combat-foe::after, .combat.calm .combat-hero::after, .reduce-motion .combat .combat-foe::after, .reduce-motion .combat .combat-hero::after { animation: none; }
+@media (max-height: 520px) {
+  .combat-foe::after, .combat-hero::after { width: 22px; height: 19px; margin-left: -11px; }
+  .combat-hero::after { bottom: calc(100% + 12px); }
+}

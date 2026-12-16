@@ -63,7 +63,7 @@ export function makeFill(imageUrl, guard) {
 // maintenant clignote doucement (choix de l'auteur, séance 120, suite 10). guard : ce qu'elle pare.
 export function faceOf(c, k, guard) {
   if (!((k.kind === 'arme' && guard > 0) || k.heal > 0)) return '';
-  if (c.phase === 'hero' && c.mode === 'attaque' && !sortsOf(k).includes('attaque')) return ''; // un soin la soignerait (3C) : pas de lueur
+  if (c.phase === 'hero' && (c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque')) === 'attaque' && !sortsOf(k).includes('attaque')) return ''; // un soin la soignerait (3C) : pas de lueur
   const alt = c.phase === 'defend' ? k.kind === 'arme' : c.mode === 'soin' && k.kind !== 'soin'; // l'Armure pare avec sa 1re inscription
   return alt ? ' glow-alt' : ' glow-main';
 }

@@ -118,8 +118,8 @@ test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt rem
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
   // Main tirée au hasard : sans carte d'attaque, la consigne propose de se soigner (échec CI du 13/12, suite 13).
   await expect(page.locator('.combat-prompt')).toContainText(/^Ton tour|^Rien d’utile/);
-  // Plus de choix « Attaquer / Se soigner » (choix 1A, 15/12) : la 1re carte jouée décide.
-  const playable = page.locator(PLAYABLE);
+  // Plus de choix « Attaquer / Se soigner » (choix 1A, 15/12) : la cible du tour décide (la Cliente par défaut).
+  const playable = page.locator(USEFUL);
   {
     const deck = (await info(page)).deck;
     await playable.first().tap();
@@ -386,10 +386,12 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   // Lien ?graine=25 : la Bière Secouée est la 1re carte de la 1re main (Lancer 35, ou Soin 15 bue).
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
-  // Carte à deux usages jouée en 1re : « Attaquer » (lancée) ou « Se soigner » (bue) décide (15/12).
-  await press(page.locator('.combat-slot[data-slot="0"]'));
-  await expect(page.locator('.combat-prompt')).toContainText('deux usages');
-  await page.locator('.combat [data-b="heal"]').click(); // bue : soin 15, puis ivre
+  // Cible du tour (choix 1A, 16/12) : sur elle, la Bière est lancée ; on se vise (« Cible ») pour la boire.
+  await expect(page.locator('.combat')).toHaveClass(/aim-foe/);
+  await page.locator('.combat [data-b="target"]').click();
+  await expect(page.locator('.combat')).toHaveClass(/aim-hero/);
+  await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
+  await press(page.locator('.combat-slot[data-slot="0"]')); // bue : soin 15, puis ivre
   await expect.poll(async () => (await info(page)).drunk).toBe('Ivre : 2 attaques à risque');
   await expect(page.locator('.combat-hero')).toHaveClass(/drunk/);
   expect((await info(page)).history).toContain('Tu es ivre');

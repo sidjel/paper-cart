@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../src/data/combat.json';
 import catalog from '../../src/data/products.json';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget } from '../../src/core/combat.js';
 
 // Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin (chaque carte agit dès qu'elle est jouée,
 // comme dans Baten Kaitos 1), défense coup par coup, bilans, deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
@@ -107,6 +107,8 @@ describe('combat B1', () => {
   it('soin : rend des PV sans dépasser le maximum', () => {
     const c = fixed({ hand: [card(1, 'soin', 50)], deck: [card(2, 'arme', 1)], heroHp: 100 });
     c.hero.hp = 70;
+    expect(canPlay(c, 0)).toBe(false); // la cible est la Cliente (par défaut) : un soin ne se joue pas sur elle ici
+    setTarget(c, 'hero'); // tu te vises (choix 1A, 16/12)
     play(c, 0); // aussitôt ; l'arme piochée ne peut pas suivre un soin : fin du combo
     expect(c.hero.hp).toBe(100);
     expect(c.phase).toBe('defend');
@@ -234,6 +236,7 @@ describe('steak haché cru : il nourrit, mais donne mal au ventre (choix de l’
     const steak = card(1, 'soin', 40, { sick: 10 });
     const c = fixed({ hand: [steak, card(2, 'armure', 50), card(3, 'armure', 50), card(4, 'armure', 50)], deck: Array.from({ length: 12 }, (_, i) => card(10 + i, 'armure', 50)), heroHp: 100, hits: [5] });
     c.hero.hp = 50;
+    setTarget(c, 'hero');
     play(c, 0); // reste des armures : le combo s'arrête seul
     expect(c.hero.hp).toBe(90);
     let ev = takeEvents(c);
@@ -394,6 +397,38 @@ describe('chiffre de 1 à 9 tiré au hasard à chaque pioche (choix de l’auteu
 
 // Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte qui ne sert pas se joue pour s'en débarrasser,
 // et les chiffres des cartes (paires, suites) donnent un bonus, en attaque comme en défense.
+describe('cible du tour (choix 1A, 16/12, comme Baten Kaitos 1)', () => {
+  const mk = (hand) => {
+    const c = createCombat({ cards: [], enemy: enemy(100, [10]), heroHp: 100, handSize: hand.length, seed: 1, discardPlay: true, healFoe: true });
+    c.hand = hand.slice();
+    c.deck = [card(9, 'armure', 1), card(10, 'armure', 1), card(11, 'armure', 1)];
+    c.hero.hp = 50;
+    return c;
+  };
+  it('sur toi : seuls les soins, l’attaque est grisée avec sa raison ; la cible ne change plus après la 1re carte', () => {
+    const c = mk([card(1, 'arme', 10), card(2, 'soin', 20), card(3, 'soin', 5)]);
+    expect(c.target).toBe('enemy');
+    expect(setTarget(c, 'hero')).toBe(true);
+    expect(canPlay(c, 0)).toBe(false);
+    expect(whyNot(c, 0)).toBe('cible');
+    play(c, 1);
+    expect(c.hero.hp).toBe(70);
+    expect(c.mode).toBe('soin');
+    expect(setTarget(c, 'enemy')).toBe(false);
+  });
+  it('sur elle : la Bière (deux usages) est lancée ; un soin la soigne (3C) ; au tour suivant, la cible revient sur elle', () => {
+    const beer = card(1, 'lancer', 35, { heal: 15, drunk: 2 });
+    const c = mk([beer, card(2, 'soin', 20), card(3, 'arme', 5)]);
+    play(c, 0);
+    expect(c.enemy.hp).toBe(65);
+    expect(c.hero.drunk).toBe(0);
+    setTarget(c, 'hero');
+    expect(c.target).toBe('enemy');
+    endTurn(c);
+    expect(c.target).toBe('enemy');
+  });
+});
+
 describe('comme Baten Kaitos : carte jetée et bonus des chiffres', () => {
   const bk = (o) => {
     const c = createCombat({ cards: [], enemy: enemy(o.hp ?? 100, o.hits ?? [10]), heroHp: o.heroHp ?? 100, handSize: o.hand.length, seed: 1, discardPlay: true, prizes: true, healFoe: true });

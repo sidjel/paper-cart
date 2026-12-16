@@ -9,8 +9,8 @@
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
 import { createChrono } from './combatChrono.js';
-import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf } from '../core/combat.js';
-import { promptText, extraEvent } from './combatText.js';
+import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget } from '../core/combat.js';
+import { promptText, extraEvent, showAim } from './combatText.js';
 import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createBubble } from './combatBubble.js';
 import { createCombatLog } from './combatLog.js';
@@ -135,8 +135,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
     const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
-    if (!why && c.phase === 'hero' && c.mode === 'attaque' && !sortsOf(k).includes('attaque')) hint = 'Attention : elle soignerait la Cliente.'; // 3C
-    else if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
+    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
+    if (!why && c.phase === 'hero' && c.target === 'enemy' && !sortsOf(k).includes('attaque')) hint = `Attention : elle soignerait la Cliente. ${hint}`.trim(); // 3C
     const guard = guardOf(c, k);
     bubble.render({ k, guard, at: sel, on: !handEls[sel].b.disabled, hint, no: !!why, face: canPlay(c, sel) && !passMode ? faceOf(c, k, guard) : '' });
   }
@@ -240,8 +240,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   const prompt = () => promptText({ c, live: heroLive(), waiting: wait === Infinity, busy: busy(), touch: pointer === 'touch', passMode, choosing: choosing() });
 
   // Début de ton tour (séance 120, suite 10 ; en pause depuis le 15/12, choix 1A : réglage ⚙) : « Attaquer » ou « Se soigner » d'abord.
-  let dual = -1; // 1re carte à deux usages (Bière : lancée ou bue) : « Attaquer / Se soigner » décide (15/12)
-  const choosing = () => !!c && (c.askMode || dual >= 0) && c.phase === 'hero' && c.mode === null && !c.played.length && !passMode;
+  const choosing = () => !!c && c.askMode && c.phase === 'hero' && c.mode === null && !c.played.length && !passMode;
   let wasChoosing = false;
   // Ton combo est en cours et montré : on peut choisir la carte suivante pendant que la précédente agit.
   const heroLive = () => !!c && c.phase === 'hero' && turn === 'hero' && !passMode && !history.isOpen;
@@ -306,9 +305,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
       slot.classList.toggle('off', off); // « dud » : jouable seulement pour s'en débarrasser (comme Baten Kaitos, 15/12)
-      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : c.mode ? !sortsOf(k).includes(c.mode) : !sortsOf(k).length));
+      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : !sortsOf(k).includes(c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'))));
       slot.setAttribute('aria-disabled', String(off));
-      slot.classList.toggle('sel', i === sel && !!k && !over && (!lock || i === dual)); // carte à deux usages : elle reste soulevée pendant le choix // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
+      slot.classList.toggle('sel', i === sel && !!k && !over && !lock); // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
     renderInfo();
     const hero = c.phase === 'hero' && !b;
@@ -320,6 +319,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     wasChoosing = pick;
     box.classList.toggle('choosing', pick); // les cartes un peu grisées tant que la sorte n'est pas choisie
     btn.atk.hidden = btn.heal.hidden = !pick;
+    showAim({ box, btn: btn.target, label: label.target, c, on: hero && !c.askMode && !c.played.length && !passMode && !over }); // la cible, avant la 1re carte
     btn.pass.hidden = c.discardPlay || !(pick || (hero && !c.askMode && !c.played.length && !passMode)); // Passe en pause (choix 2, comme Baten Kaitos)
     btn.atk.disabled = !canChoose(c, 'attaque');
     btn.heal.disabled = !canChoose(c, 'soin');
@@ -414,7 +414,6 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // lit seulement pourquoi.
   function pressSlot(i) {
     if (!c || (busy() && !heroLive())) return;
-    dual = -1;
     const touch = pointer === 'touch' || pointer === 'pen';
     if (passMode) {
       if (passPick.has(i)) passPick.delete(i);
@@ -429,7 +428,6 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else {
       motion.aim(handEls[i].card, stage.nextEl()); // lu avant d'écrire
       if (c.phase === 'defend') defend(c, i);
-      else if (c.mode === null && sortsOf(c.hand[i]).length > 1) return ((dual = sel = i), refocus());
       else play(c, i);
       tapped = -1; // au doigt, la nouvelle carte de cette place se lit d'abord
       if (touch) sel = -1;
@@ -449,12 +447,14 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   btn.cancel.addEventListener('click', () => (passMode ? cancelPass() : backToChoice()));
   // « Attaquer » / « Se soigner » : la sélection va sur la 1re carte de cette sorte ; « Annuler » (retour) y revient.
   const refocus = () => (render(), keepFocus(true));
-  for (const [b, sort] of [[btn.atk, 'attaque'], [btn.heal, 'soin']]) b.addEventListener('click', () => chooseMode(c, sort) && (dual >= 0 ? (play(c, dual), (dual = -1), refresh()) : refocus()));
+  for (const [b, sort] of [[btn.atk, 'attaque'], [btn.heal, 'soin']]) b.addEventListener('click', () => chooseMode(c, sort) && refocus());
+  // Cible du tour (choix 1A, 16/12) : le bouton la change ; toucher la Cliente ou ta barre « Toi » la choisit aussi.
+  const aim = (t) => setTarget(c, t) && refocus();
+  btn.target.addEventListener('click', () => aim(c.target === 'hero' ? 'enemy' : 'hero'));
+  foeEl.addEventListener('click', () => aim('enemy'));
+  heroEl.addEventListener('click', () => aim('hero'));
   const backToChoice = () => unchoose(c) && ((tapped = -1), refocus());
-  btn.noDef.addEventListener('click', () => {
-    defend(c, null);
-    refresh();
-  });
+  btn.noDef.addEventListener('click', () => (defend(c, null), refresh()));
   btn.again.addEventListener('click', () => start());
   if (dev) box.insertAdjacentHTML('beforeend', '<button class="combat-dev" tabindex="-1">Rejouer</button>'); // développeurs : recommencer le combat
   box.querySelector('.combat-dev')?.addEventListener('click', () => start());

@@ -113,7 +113,8 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     hero: { hp: heroHp, max: heroHp, sick: [], drunk: 0 }, // sick : maux de ventre { amount, turns } ; drunk : attaques ivres à venir
     enemy: { name: clean(enemy.name), banner: clean(enemy.banner ?? enemy.name), hp, max: hp, moves: enemy.moves, poisons: [] },
     phase: 'hero', // 'hero' | 'defend' | 'won' | 'lost'
-    mode: null, // tour du héros : 'attaque' | 'soin' (choisi, ou fixé par la 1re carte jouée)
+    mode: null, // tour du héros : 'attaque' | 'soin' (choisi, ou fixé par la cible à la 1re carte jouée)
+    target: 'enemy', // cible du tour (choix 1A de l'auteur, 16/12, comme Baten Kaitos 1) : 'enemy' (la Cliente) ou 'hero' (toi)
     played: [], // cartes jouées ce tour, avec leur effet : { card, amount }
     blows: [], // coups de l'ennemi ce tour : { strength, parried, amount, card }
     intent: null, // coup préparé par l'ennemi : { id, name, hits }
@@ -154,8 +155,17 @@ export function canPlay(c, slot) {
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
   const sorts = sortsOf(card);
   if (!sorts.length) return c.discardPlay; // carte qui ne sert pas : jouée pour s'en débarrasser (deadCard)
-  if (c.mode === null) return !c.askMode;
-  return sorts.includes(c.mode) || (c.healFoe && c.mode === 'attaque' && sorts.includes('soin')); // 3C : un soin joué sur elle la soigne
+  if (c.mode === null && c.askMode) return false;
+  const mode = c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'); // sans boutons de choix : la cible décide
+  return sorts.includes(mode) || (c.healFoe && mode === 'attaque' && sorts.includes('soin')); // 3C : un soin joué sur elle la soigne
+}
+
+// Cible du tour (choix 1A de l'auteur, 16/12) : la Cliente ou toi, tant qu'aucune carte n'est jouée ; elle vaut pour
+// tout le combo. Sur toi, seuls les soins se jouent ; sur elle, les attaques (et les soins, qui la soignent : 3C).
+export function setTarget(c, target) {
+  if (c.phase !== 'hero' || c.played.length || c.askMode || !['enemy', 'hero'].includes(target)) return false;
+  c.target = target;
+  return true;
 }
 
 // Début de ton tour : peut-on choisir cette sorte (au moins une carte de la main la sert) ?
@@ -180,14 +190,15 @@ export function unchoose(c) {
 // Pourquoi cette carte ne peut pas être jouée maintenant (null si elle le peut) : l'écran l'explique.
 // 'armure' : une Armure ne sert qu'au tour de l'ennemi ; 'defense' : à son tour, seules les Armures et les Armes parent ;
 // 'attaque' / 'soin' : le tour a pris l'autre sorte ; 'choix' : la sorte n'est pas encore choisie ;
-// 'inutile' : la carte ne sert à rien (Baguette Rassise) ; 'attente' : ce n'est pas le moment (combat fini).
+// 'cible' : tu te vises toi-même (seuls les soins) ; 'inutile' : la carte ne sert à rien (Baguette Rassise) ; 'attente' : ce n'est pas le moment (combat fini).
 export function whyNot(c, slot) {
   const card = c.hand[slot];
   if (!card || canPlay(c, slot)) return null;
   if (c.phase === 'defend') return 'defense';
   if (c.phase !== 'hero') return 'attente';
   if (!sortsOf(card).length) return card.kind === 'armure' ? 'armure' : 'inutile';
-  return c.mode ?? 'choix';
+  if (!c.askMode && c.target === 'hero') return 'cible'; // tu te vises : seuls les soins
+  return c.mode ?? (c.askMode ? 'choix' : 'attaque');
 }
 
 // Tour du héros : jouer une carte ; elle agit aussitôt (comme dans Baten Kaitos 1), puis elle est remplacée.
@@ -195,7 +206,7 @@ export function play(c, slot) {
   if (c.phase !== 'hero' || !canPlay(c, slot)) return false;
   const card = c.hand[slot];
   if (!sortsOf(card).length) return deadCard(c, slot);
-  c.mode ??= sortsOf(card)[0];
+  c.mode ??= c.target === 'hero' ? 'soin' : 'attaque';
   c.hand[slot] = draw(c);
   c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
   let amount;
@@ -291,6 +302,7 @@ function closeCombo(c, reason) {
   c.discard.push(...c.played.map((x) => x.card));
   c.played = [];
   c.mode = null;
+  c.target = 'enemy'; // à chaque tour, la cible revient sur elle
 }
 
 function endCombo(c, reason) {
@@ -310,6 +322,7 @@ export function pass(c, slots) {
   }
   for (const i of chosen) c.hand[i] = draw(c);
   c.mode = null;
+  c.target = 'enemy';
   c.events.push({ type: 'passe', count: chosen.length });
   enemyTurn(c);
   return true;

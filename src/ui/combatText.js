@@ -17,14 +17,22 @@ export function promptText({ c, live, waiting, busy, touch, passMode, choosing }
   if (c.phase === 'lost') return 'On recommence ?';
   if (c.phase === 'defend') return `Coup ${c.hit + 1} sur ${c.intent.hits.length} : pare avec une Armure (une Arme en urgence), ou encaisse.`;
   if (passMode) return 'Passe : choisis les cartes à jeter, puis valide.';
-  if (choosing && !c.askMode) return 'Cette carte a deux usages : « Attaquer » (lancée) ou « Se soigner » (bue, mangée) ?';
   if (c.phase === 'hero' && c.mode === null && !c.askMode && !c.played.length)
-    return anyPlayable(c) ? 'Ton tour : joue une carte, la 1re décide (attaque ou soin).' : 'Rien d’utile en main : joue une carte pour t’en débarrasser.';
+    return anyPlayable(c) ? `Ton tour : ${c.target === 'hero' ? 'tu te vises, joue un soin' : 'vise la Cliente, joue une attaque'} (la cible change avec « Cible »).` : c.target === 'hero' ? 'Aucun soin en main : vise la Cliente (« Cible »).' : 'Rien d’utile en main : joue une carte pour t’en débarrasser.';
   if (choosing) {
     const [atk, heal] = [canChoose(c, 'attaque'), canChoose(c, 'soin')];
     return atk && heal ? 'Ton tour : attaquer ou te soigner ?' : atk ? 'Ton tour : rien pour te soigner, attaque (ou Passe).' : heal ? 'Ton tour : rien pour attaquer, soigne-toi (ou Passe).' : 'Rien pour attaquer ni te soigner : fais une Passe.';
   }
   return anyPlayable(c) ? `${c.mode === 'soin' ? 'Soin' : 'Attaque'} : choisis une carte, elle agit aussitôt (jusqu’à ${c.perTurn} à la suite).` : 'Aucune carte jouable : fais une Passe.';
+}
+
+// Cible du tour (choix 1A de l'auteur, 16/12) : le bouton « Cible : … » et la marque sur la Cliente ou sur ta barre.
+export function showAim({ box, btn, label, c, on }) {
+  btn.hidden = !on;
+  const t = c.target === 'hero' ? 'Cible : toi' : 'Cible : la Cliente';
+  if (label.textContent !== t) label.textContent = t;
+  box.classList.toggle('aim-hero', on && c.target === 'hero');
+  box.classList.toggle('aim-foe', on && c.target === 'enemy');
 }
 
 // Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte jetée, et le bonus des chiffres (paire, suite…).

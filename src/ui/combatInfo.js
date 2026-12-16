@@ -7,7 +7,8 @@ export const WHY = {
   attaque: 'Pas de soin ce tour-ci.',
   soin: 'Pas d’attaque ce tour-ci.',
   choix: 'Choisis d’abord « Attaquer » ou « Se soigner ».',
-  inutile: 'Inutilisable : jette-la avec une Passe.',
+  cible: 'Tu te vises : seulement des soins. Vise la Cliente pour attaquer.',
+  inutile: 'Inutilisable : joue-la pour t’en débarrasser.',
   attente: '',
 };
 
@@ -116,6 +117,7 @@ export const COMBAT_HTML = `
     </div>
     <div class="combat-buttons">
       <button class="primary" data-b="cont">Continuer</button>
+      <button data-b="target">Cible : la Cliente</button>
       <button class="primary" data-b="end">Fin du tour</button>
       <button class="primary" data-b="passOk"></button>
       <button data-b="cancel">Annuler</button>
