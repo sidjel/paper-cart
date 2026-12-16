@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { clockGoal, createClock, tickClock } from '../../src/core/combatClock.js';
 
-const cfg = { on: true, chain: 4, parry: 5 };
-const combat = (o = {}) => ({ phase: 'hero', played: [], perTurn: 3, round: 1, hit: 0, ...o });
+const cfg = { on: true, chain: 4, walk: 1 };
+const combat = (o = {}) => ({ phase: 'hero', played: [], perTurn: 3, round: 1, hit: 0, enemy: { walk: 5, swing: 2 }, ...o });
 
 describe('chrono du combat (choix 1B de l’auteur)', () => {
   it('le 1er choix du tour reste libre', () => {
@@ -17,6 +17,11 @@ describe('chrono du combat (choix 1B de l’auteur)', () => {
     const b = clockGoal(combat({ phase: 'defend', hit: 1 }), cfg);
     expect(a).toMatchObject({ kind: 'parry', time: 5 });
     expect(a.key).not.toBe(b.key); // chaque coup remet le chrono à plein
+  });
+  it('temps pour parer = marche de l’ennemi jusqu’au héros (1er coup), puis son geste (coups suivants), × réglage (3A)', () => {
+    expect(clockGoal(combat({ phase: 'defend', hit: 0 }), cfg).time).toBe(5);
+    expect(clockGoal(combat({ phase: 'defend', hit: 1 }), cfg).time).toBe(2);
+    expect(clockGoal(combat({ phase: 'defend', hit: 0 }), { ...cfg, walk: 0.5 }).time).toBe(2.5);
   });
   it('coupé dans les réglages : jamais de limite', () => {
     expect(clockGoal(combat({ phase: 'defend' }), { ...cfg, on: false })).toBeNull();

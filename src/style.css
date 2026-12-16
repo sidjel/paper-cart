@@ -2710,3 +2710,29 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat-foe::after, .combat-hero::after { width: 22px; height: 19px; margin-left: -11px; }
   .combat-hero::after { bottom: calc(100% + 12px); }
 }
+
+/* Combat dans le lieu, choix 3A et 4A de l'auteur (16/12) : la Cliente marche jusqu'au héros pendant qu'il peut parer
+   (position écrite par combatScene.js, sans transition), puis l'écran tremble quand le coup fait mal. Le tremblement
+   passe par la propriété « translate », qui s'ajoute au « transform » de sa marche sans l'écraser. */
+.combat.in-place .combat-arena.walking { transition: none; transform-origin: 50% 100%; }
+#game.quake-0, .combat-arena.quake-0 { animation: combat-quake-0 0.34s linear; }
+#game.quake-1, .combat-arena.quake-1 { animation: combat-quake-1 0.34s linear; }
+@keyframes combat-quake-0 { 15% { translate: -9px 4px; } 35% { translate: 8px -3px; } 55% { translate: -6px 2px; } 75% { translate: 4px -1px; } 100% { translate: 0 0; } }
+@keyframes combat-quake-1 { 15% { translate: -9px 4px; } 35% { translate: 8px -3px; } 55% { translate: -6px 2px; } 75% { translate: 4px -1px; } 100% { translate: 0 0; } }
+.reduce-motion #game, .reduce-motion .combat-arena { animation: none !important; }
+/* Répliques du début du combat (choix 3A, 16/12) : bulles de papier, la sienne au-dessus d'elle, celle du héros
+   au-dessus de sa tête ; les cartes attendent la fin (classe « talking »). */
+.combat.in-place.talking .combat-top { transform: translateY(-140%); }
+.combat.in-place.talking .combat-bottom { transform: translateY(110%); }
+.combat.in-place.talking .combat-rail { transform: translateX(-110%); }
+.combat-say { position: absolute; z-index: 4; margin: 0; width: max-content; max-width: min(340px, 60vw); padding: 8px 14px; border: 3px solid var(--ink); border-radius: 14px; background: #f6efdc; color: var(--ink); font-weight: 700; font-size: calc(17px * var(--ts, 1)); line-height: 1.25; text-align: center; pointer-events: none; box-shadow: 0 3px 0 rgb(61 53 42 / 0.35); }
+.combat-say::after { content: ''; position: absolute; top: 100%; border: 10px solid transparent; border-top-color: var(--ink); translate: 0 -2px; }
+/* Les deux bulles s'ouvrent vers le milieu de l'écran (elle est à droite, lui à gauche) : elles restent dans l'écran. */
+.combat-arena > .say-enemy { bottom: calc(100% + 14px); right: 35%; }
+.say-enemy::after { right: 14px; }
+.combat > .say-hero { position: fixed; translate: -30px calc(-100% - 16px); }
+.say-hero::after { left: 18px; }
+.combat-say[hidden] { display: block !important; opacity: 0.001; pointer-events: none !important; } /* séance 68 : voir .narrator[hidden] (garde son calque) */
+@media (max-height: 520px) {
+  .combat-say { font-size: calc(13px * var(--ts, 1)); padding: 5px 10px; max-width: min(260px, 46vw); }
+}

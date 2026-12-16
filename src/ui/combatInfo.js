@@ -91,6 +91,7 @@ export const COMBAT_HTML = `
   </div>
   <div class="combat-mid">
     <div class="combat-arena">
+      <p class="combat-say say-enemy" hidden></p>
       <div class="combat-foe">${FOE_SVG}<span class="combat-bubbles" aria-hidden="true">${'<i></i>'.repeat(BUBBLES)}</span><span class="combat-pop"></span><span class="combat-poisonpop"></span></div>
     </div>
   </div>
@@ -127,4 +128,5 @@ export const COMBAT_HTML = `
     </div>
   </div>
   <div class="combat-veil" hidden></div>
-  <div class="combat-intro" hidden><span class="combat-intro-text">À toi !</span></div>`;
+  <div class="combat-intro" hidden><span class="combat-intro-text">À toi !</span></div>
+  <p class="combat-say say-hero" hidden></p>`;

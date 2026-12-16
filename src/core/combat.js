@@ -111,7 +111,8 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     hand: [],
     discard: [],
     hero: { hp: heroHp, max: heroHp, sick: [], drunk: 0 }, // sick : maux de ventre { amount, turns } ; drunk : attaques ivres à venir
-    enemy: { name: clean(enemy.name), banner: clean(enemy.banner ?? enemy.name), hp, max: hp, moves: enemy.moves, poisons: [] },
+    // walk : secondes pour marcher jusqu'au héros (1er coup) ; swing : pour chaque coup suivant (temps pour parer, 3A).
+    enemy: { name: clean(enemy.name), banner: clean(enemy.banner ?? enemy.name), hp, max: hp, moves: enemy.moves, poisons: [], walk: enemy.walk ?? 3, swing: enemy.swing ?? 1.5, intro: (enemy.intro ?? []).map((l) => ({ who: l.who, text: clean(l.text) })) },
     phase: 'hero', // 'hero' | 'defend' | 'won' | 'lost'
     mode: null, // tour du héros : 'attaque' | 'soin' (choisi, ou fixé par la cible à la 1re carte jouée)
     target: 'enemy', // cible du tour (choix 1A de l'auteur, 16/12, comme Baten Kaitos 1) : 'enemy' (la Cliente) ou 'hero' (toi)

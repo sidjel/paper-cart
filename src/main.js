@@ -16,6 +16,7 @@ import { createConfirm } from './ui/confirm.js';
 import { createCombatUi } from './ui/combat.js';
 import { buildDeck, createCombat } from './core/combat.js';
 import { createGesture, startGesture, stepGesture, gestureAmount } from './core/heroGesture.js';
+import { createWalk, walkTo as runTo, stepWalk, goingForward, RUN_TIME, RETURN_TIME } from './core/combatWalk.js';
 import { combatSpot, combatCameraX, glide } from './core/combatPlace.js';
 import combatData from './data/combat.json';
 import { createItemReveal } from './ui/itemReveal.js';
@@ -163,7 +164,7 @@ const combatUi = createCombatUi(uiEl, {
     const enemy = combatData.enemies.cliente;
     return createCombat({
       cards: buildDeck(combatData, 'panier-b1'),
-      enemy,
+      enemy: config.combat.talk ? enemy : { ...enemy, intro: [] }, // répliques du début (3A), coupables dans ⚙
       heroHp: config.combat.heroHp,
       enemyHp: enemy.hp * config.combat.enemyHp,
       handSize: config.combat.handSize,
@@ -187,10 +188,11 @@ const combatUi = createCombatUi(uiEl, {
   reduceMotion: () => config.display.reduceMotion,
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
-  clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, parry: config.combat.clockParry }),
-  heroGesture: (kind) => combatCam && !config.display.reduceMotion && startGesture(heroGesture, kind), // geste provisoire (choix 2A)
+  clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, walk: config.combat.walkTime }),
+  heroGesture: (kind) => combatCam && !config.display.reduceMotion && (kind === 'course' ? (runTo(heroRun, 1, RUN_TIME), true) : kind === 'retour' ? runTo(heroRun, 0, RETURN_TIME) : startGesture(heroGesture, kind)), // gestes provisoires (2A) ; il court jusqu'à elle (4A)
 });
 const heroGesture = createGesture(); // le héros s'élance ou recule pendant le combat dans le lieu (core/heroGesture.js)
+const heroRun = createWalk(); // il court jusqu'à elle pour attaquer, puis revient (choix 4A, core/combatWalk.js)
 // Combat dans le lieu (point 7, choix 1A 2A de l'auteur, suite 16) : { spot, from, to, t, dur } pendant le combat
 // (la caméra glisse de from à to en dur secondes), sinon null (écran à part, ou pas de combat).
 let combatCam = null;
@@ -198,6 +200,7 @@ function startCombat() {
   if (!sm.go('combat')) return;
   const spot = config.combat.inPlace ? combatSpot(place) : null;
   combatCam = null;
+  runTo(heroRun, 0, 0);
   if (spot) {
     voices.silence();
     // Le héros devant, en bas à gauche, de dos, tourné vers elle (en haut à droite).
@@ -230,7 +233,27 @@ function combatFoeScreen() {
   const sy = worldToStageY(proj, fz);
   stage.stageToClient(sx, sy, foeA);
   stage.stageToClient(sx, sy - combatCam.spot.foeHeight * scaleAt(proj, fz), foeB);
-  return { x: foeA.x, foot: foeA.y, h: foeA.y - foeB.y };
+  const h = foeA.y - foeB.y;
+  // Là où elle s'arrête quand elle marche vers le héros (choix 3A) : devant lui (réglage « distance »).
+  const [tx, rz] = combatReach(combatCam.foe, combatCam.spot.hero, 1);
+  const tz = rz + FOE_BEHIND; // un peu en retrait derrière lui : ses pieds restent au-dessus des cartes
+  stage.stageToClient(worldToStageX(proj, tx) + stage.view.camX - combatCam.to, worldToStageY(proj, tz), foeB);
+  const to = { x: foeB.x, foot: foeB.y, k: scaleAt(proj, tz) / scaleAt(proj, fz) };
+  const [hx, hz] = combatCam.spot.hero; // le haut de la tête du héros : sa réplique du début (3A)
+  stage.stageToClient(worldToStageX(proj, hx) + stage.view.camX - combatCam.to, worldToStageY(proj, hz) - combatCam.spot.foeHeight * scaleAt(proj, hz), foeB);
+  return { x: foeA.x, foot: foeA.y, h, to, hero: { x: foeB.x, top: foeB.y } };
+}
+const FOE_BEHIND = 90; // [TEMP] profondeur de plus là où elle s'arrête (unités du rayon)
+// Point du chemin de from à to où l'on s'arrête devant l'autre (réglage combat.gap), à la part p du trajet.
+function combatReach(from, to, p) {
+  const f = p * Math.max(0, 1 - config.combat.gap / (Math.hypot(to[0] - from[0], to[1] - from[1]) || 1));
+  return [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f];
+}
+// Combat : où le héros est affiché quand il court jusqu'à elle (choix 4A) ; [x, z] du monde.
+function heroRunAt(x, z) {
+  if (!combatCam || !heroRun.p) return [x, z];
+  const [tx, tz] = combatReach(combatCam.spot.hero, combatCam.foe, heroRun.p);
+  return [x + tx - combatCam.spot.hero[0], z + tz - combatCam.spot.hero[1]];
 }
 const itemReveal = createItemReveal(uiEl, { objects: objectsFile.objects, base: BASE, device: touch ? 'touch' : 'keys' });
 const treadmill = createTreadmillUi(uiEl, {
@@ -1227,8 +1250,7 @@ function heroStep(scale) {
 }
 function render() {
   const a = stepper.alpha;
-  const x = walker.prevX + (walker.x - walker.prevX) * a;
-  const z = walker.prevZ + (walker.z - walker.prevZ) * a;
+  const [x, z] = heroRunAt(walker.prevX + (walker.x - walker.prevX) * a, walker.prevZ + (walker.z - walker.prevZ) * a);
   const time = stepper.time + a * stepper.step; // temps de jeu lissé, figé en pause
   shown.x = worldToStageX(proj, x);
   shown.y = worldToStageY(proj, z);
@@ -1237,7 +1259,8 @@ function render() {
   shown.time = time;
   const emotion = voices.emotion(walker.moving);
   const [gx, gy] = heroStep(shown.scale); // combat : le héros s'élance vers elle ou recule (sa position affichée seulement)
-  sprite.render(shown.x + gx, shown.y + gy, shown.scale, walker.facing, walker.away, walker.moving, time, walker.distance, scan.active, emotion, walker.dir);
+  const running = !!combatCam && goingForward(heroRun); // il court vers elle : ses jambes bougent (4A)
+  sprite.render(shown.x + gx, shown.y + gy, shown.scale, walker.facing, walker.away, walker.moving || running, time, walker.distance + heroRun.p * 600, scan.active, emotion, walker.dir);
   sprite.setLevel(shown.level);
   guard.render(a, time, voices.typing() && voices.narrator.voice === 'agent', config.display.reduceMotion);
   chariot.render(a, depthRefs, z);
@@ -1419,6 +1442,7 @@ function frame(now) {
       stepper.advance(sec);
       combatCam.t = Math.min(combatCam.dur, combatCam.t + sec);
       stepGesture(heroGesture, sec);
+      stepWalk(heroRun, sec);
       render();
     }
     combatUi.update(sec); // défilement des événements du combat (la scène reste figée)
@@ -1639,6 +1663,7 @@ async function start() {
     combat: () => combatUi.info(),
     startCombat: () => startCombat(),
     heroGesture: () => ({ ...heroGesture }), // tests : le geste du héros pendant le combat ({ kind, t })
+    heroRun: () => heroRun.p, // tests : où en est sa course vers elle (0 : à sa place, 1 : devant elle ; choix 4A)
     chariotToggle: () => chariot.toggle(), // tests : lâcher ou reprendre le chariot (s'il est à côté)
     hero: () => ({ x: walker.x, z: walker.z, facing: walker.facing, away: walker.away, dir: walker.dir, hasTarget: walker.hasTarget, distance: walker.distance }),
     // Scanner : produit à portée, scan en cours, cartes du Panier.

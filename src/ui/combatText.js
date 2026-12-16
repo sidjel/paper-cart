@@ -38,6 +38,14 @@ export function showAim({ box, btn, label, c, on }) {
 // Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte jetée, et le bonus des chiffres (paire, suite…).
 // u : { fx (combatEffects.js), foeEl, heroEl, view (ce que l'écran montre), sound } ; renvoie la phrase de l'historique.
 export function extraEvent(e, { fx, foeEl, heroEl, view, sound }) {
+  if (e.type === 'ivre') {
+    view.drunk = e.attacks;
+    return `Tu es ivre ! Chacune de tes ${e.attacks} prochaines attaques peut rater sa cible.`;
+  }
+  if (e.type === 'malade') {
+    sound('poison');
+    return `Viande crue : tu auras mal au ventre (−${e.amount} PV à chacun de tes 3 prochains tours).`;
+  }
   if (e.type === 'soinElle') {
     view.enemy = e.hp;
     fx.pop(foeEl, `+${e.amount}`, 'heal');

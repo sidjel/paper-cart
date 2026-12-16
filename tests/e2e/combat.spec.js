@@ -9,6 +9,12 @@ const errors = [];
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
   watchConsole(page, errors);
+  // Répliques du début coupées (elles retardent chaque combat de 7 s), sauf lien « &talk » (test des répliques).
+  await page.addInitScript(() => {
+    if (location.search.includes('talk')) return;
+    const key = 'paper-cart.reglages.v1';
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
+  });
 });
 test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').toEqual([]));
 
@@ -112,7 +118,7 @@ async function openPaused(page, graine) {
 
 test('doigt : 1er toucher = description, 2e = la carte est jouée (aussitôt remplacée) ; les coups se parent au toucher', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
-  await openCombat(page);
+  await openCombat(page, 25); // graine fixe : une main avec une carte d'attaque (sans elle, la sélection évite toutes les cartes : échec CI du 16/12)
   expect((await info(page)).turn).toBe('hero');
   await expect(page.locator('.combat-intro')).toHaveText(/à toi/i);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-debut.png`, animations: 'disabled' });
@@ -273,8 +279,8 @@ test('souris : la 1re carte frappe aussitôt, la 2e se choisit pendant qu’elle
   const two = await info(page);
   expect(two.played).toBe(2);
   // « Suivante » tant que la 1re agit ; sur une machine chargée (CI à 4 essais en même temps), la 1re a parfois déjà
-  // fini et la 2e agit déjà (« Coup 2 ») : l'essai visait seulement qu'elle se choisisse pendant le défilement.
-  expect(two.rail).toMatch(/Suivante|Coup 2/);
+  // fini et la 2e agit déjà (la 1re passe à droite : « Coup 1 ») : l'essai visait seulement qu'elle se choisisse pendant le défilement.
+  expect(two.rail).toMatch(/Suivante|Coup 1:/);
   await page.screenshot({ path: `test-results/captures/combat-${run.project.name}-suivante.png`, animations: 'disabled' });
   if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
   await expect.poll(async () => (await info(page)).bilan, { timeout: 10_000 }).toMatch(/Bilan de (ton combo|tes soins).*Total/);
@@ -560,6 +566,7 @@ test('parade : la carte qui pare recouvre en partie le coup, le cadre garde sa t
 // d'à côté (le jeu y remettait la sélection) ; au doigt, une carte se soulevait sans avoir été touchée.
 test('carte grisée touchée : elle est décrite, aucune autre carte ne se soulève', async ({ page }, run) => {
   test.skip(run.project.name === 'webgl', 'pc (souris) et téléphone (doigt)');
+  test.setTimeout(60_000); // jusqu'à 4 tirages, 2 chargements chacun : plus de 30 s sur la CI (échec du 16/12)
   const touch = run.project.name === 'telephone';
   const lifted = () => page.locator('.combat-hand .combat-slot').evaluateAll((els) => els.filter((s) => { const c = s.querySelector('.card'); return c && !c.hidden && getComputedStyle(c).transform !== 'none'; }).map((s) => s.dataset.slot));
   for (const graine of [2, 4, 5, 9]) {
@@ -714,7 +721,7 @@ test('la carte jouée luit en haut à gauche pendant le combo', async ({ page },
 test('chrono : 1er choix libre, puis le combo s’arrête et le coup passe sans défense', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await openCombat(page, 25);
-  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clockChain': 1, 'combat.clockParry': 1 })));
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.clockChain': 1, 'combat.walkTime': 0.5 })));
   await openCombat(page, 25);
   const chrono = page.locator('.combat-chrono');
   await expect(chrono).toHaveText('∞'); // 1er choix : temps libre (la logique : tests/unit/combatClock.test.js)
@@ -784,4 +791,41 @@ test('soin glissé dans l’attaque : il la soigne ; « Attaque » sous la carte
   await ready(page);
   expect((await info(page)).phase).toBe('defend');
   await expect(chrono).toHaveAttribute('data-label', 'Défense');
+});
+
+// Choix 3A et 4A de l'auteur (16/12) : au début, ils se parlent (un appui passe la réplique) ; le héros court jusqu'à elle
+// pour attaquer et revient au bilan ; à son tour, elle marche jusqu'à lui pendant le temps pour parer, qu'on peut
+// utiliser jusqu'au dernier moment ; au coup, l'écran tremble.
+test('répliques du début, course du héros, marche de la Cliente jusqu’au coup', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  test.setTimeout(60_000);
+  await page.goto('./?depart=combat&graine=25&talk');
+  await page.waitForFunction(() => window.paperCart?.state() === 'combat');
+  const her = page.locator('.say-enemy');
+  const him = page.locator('.say-hero');
+  await expect(her).not.toHaveAttribute('hidden', { timeout: 8_000 }); // [hidden] garde son calque (presque transparent)
+  await expect(her).toHaveText(/pressée/);
+  await page.locator('.combat').click({ position: { x: 600, y: 300 } }); // un appui : la réplique suivante
+  await expect(him).not.toHaveAttribute('hidden');
+  await expect(her).toHaveAttribute('hidden', '');
+  await expect(page.locator('.combat')).toHaveClass(/talking/); // les cartes attendent
+  await page.locator('.combat').click({ position: { x: 600, y: 300 } });
+  await expect(him).toHaveAttribute('hidden', '');
+  await expect(page.locator('.combat')).not.toHaveClass(/talking/);
+  await page.waitForFunction(() => !window.paperCart.combat().intro, null, { timeout: 8_000 });
+  // Il court jusqu'à elle avec la 1re carte, reste pendant le combo, revient au bilan.
+  await page.locator('.combat-slot[data-slot="0"]').click(); // Bière Secouée, lancée sur elle
+  await page.waitForFunction(() => window.paperCart.heroRun() === 1, null, { polling: 50, timeout: 5_000 });
+  await page.locator('.combat [data-b="end"]').click();
+  await page.locator('.combat [data-b="cont"]').click();
+  await page.waitForFunction(() => window.paperCart.heroRun() === 0, null, { polling: 50, timeout: 5_000 });
+  // Son tour : elle avance vers lui pendant qu'il peut encore parer, puis le coup passe et l'écran tremble.
+  await page.waitForFunction(() => { const c = window.paperCart.combat(); return c.phase === 'defend' && !c.busy; }, null, { timeout: 10_000 });
+  const arena = page.locator('.combat-arena');
+  await expect(arena).toHaveClass(/walking/);
+  await expect(page.locator('.combat-slot[data-slot="1"]')).toBeEnabled(); // il peut parer pendant qu'elle marche
+  await expect(page.locator('#game')).toHaveClass(/quake-/, { timeout: 6_000 }); // elle est arrivée : le coup (sans défense) fait mal
+  await expect.poll(async () => (await info(page)).history).toMatch(/encaissé/);
+  await page.locator('.combat [data-b="cont"]').click();
+  await expect(arena).not.toHaveClass(/walking/); // elle revient à sa place
 });

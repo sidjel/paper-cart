@@ -166,6 +166,12 @@
       "name": "[TEMP] Cliente pressée",
       "banner": "[TEMP] La Cliente attaque !",
       "hp": 250,
+      "walk": 2.2,
+      "swing": 1.3,
+      "intro": [
+        { "who": "enemy", "text": "[TEMP] Poussez-vous, je suis pressée !" },
+        { "who": "hero", "text": "[TEMP] Elle a l’air pressée… Elle va frapper vite et fort. Reste sur tes gardes." }
+      ],
       "weak": ["moisi"],
       "resist": ["propre"],
       "moves": [

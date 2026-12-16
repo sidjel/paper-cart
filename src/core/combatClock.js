@@ -4,11 +4,13 @@
 // Logique pure : le temps avance avec le temps de jeu (figé en pause) et seulement quand l'écran attend le joueur.
 
 // Le chrono qui s'applique maintenant à un combat (core/combat.js), ou null (temps libre).
-// on : chrono en marche (réglage ⚙) ; chain : secondes pour la carte suivante ; parry : secondes pour parer un coup.
-export function clockGoal(c, { on, chain, parry }) {
+// on : chrono en marche (réglage ⚙) ; chain : secondes pour la carte suivante ; walk : multiplie le temps pour parer.
+// Temps pour parer (choix 3A de l'auteur, 16/12) : celui que l'ennemi met à marcher jusqu'au héros (1er coup : c.enemy.walk),
+// puis à porter chaque coup suivant (c.enemy.swing) ; on peut parer jusqu'au dernier moment. Chaque ennemi a sa vitesse.
+export function clockGoal(c, { on, chain, walk = 1 }) {
   if (!on || !c) return null;
   if (c.phase === 'hero' && c.played.length > 0 && c.played.length < c.perTurn) return { kind: 'chain', key: `chain ${c.round} ${c.played.length}`, time: chain };
-  if (c.phase === 'defend') return { kind: 'parry', key: `parry ${c.round} ${c.hit}`, time: parry };
+  if (c.phase === 'defend') return { kind: 'parry', key: `parry ${c.round} ${c.hit}`, time: walk * (c.hit === 0 ? c.enemy.walk : c.enemy.swing) };
   return null;
 }
 

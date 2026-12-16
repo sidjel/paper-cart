@@ -17,7 +17,7 @@ import { createCombatLog } from './combatLog.js';
 import { createHistoryPanel } from './combatHistory.js';
 import { createCombatStage, makeFill, faceOf, combatShell } from './combatStage.js';
 import { createMotion } from './combatMotion.js';
-import { createCombatScene } from './combatScene.js';
+import { createCombatScene, RUN_TIME } from './combatScene.js';
 import { createCombatEffects } from './combatEffects.js';
 
 const MAX_HAND = 5; // main la plus grande permise par les réglages
@@ -89,7 +89,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let wait = 0; // temps restant pour l'événement montré (s)
   const view = { enemy: 0, hero: 0, poison: 0, drunk: 0 }; // PV, poison et ivresse affichés pendant que les événements défilent
   let intro = 0; // « À toi ! » au milieu de l'écran : temps restant (s), le reste assombri (demande de l'auteur, suite 15)
-  const place = createCombatScene(box, { scene, cardScale, reduceMotion }); // combat dans le lieu (choix 1A 2A)
+  const place = createCombatScene(box, { scene, cardScale, reduceMotion, clock: clockCfg, pace }); // combat dans le lieu (choix 1A 2A)
   const busy = () => wait > 0 || queue.length > 0 || intro > 0 || place.entering;
   let sel = -1; // carte dont on lit la description (-1 : aucune)
   let pointer = ''; // appareil du dernier appui sur l'écran ('touch', 'mouse', 'pen')
@@ -148,6 +148,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     stage.event(e); // le centre suit : cartes du combo, sa carte d'attaque, tes parades, le bilan
     if (e.type === 'joue') {
       sound('pose');
+      if (e.mode === 'attaque' && !e.index && heroGesture('course')) return RUN_TIME * pace(); // il court jusqu'à elle avant le 1er coup (4A)
     } else if (e.type === 'degats') {
       // La carte frappe dès qu'elle est choisie (comme dans Baten Kaitos 1) : elle se soulève, son chiffre saute.
       view.enemy = e.hp;
@@ -172,12 +173,6 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       fx.pop(foeEl, 'Raté !', 'miss');
       line = `${e.card.name} : raté ! Tu vois double, c’est l’alcool.`;
       sound('lance'), heroGesture('attaque');
-    } else if (e.type === 'ivre') {
-      view.drunk = e.attacks;
-      line = `Tu es ivre ! Chacune de tes ${e.attacks} prochaines attaques peut rater sa cible.`;
-    } else if (e.type === 'malade') {
-      line = `Viande crue : tu auras mal au ventre (−${e.amount} PV à chacun de tes 3 prochains tours).`;
-      sound('poison');
     } else if (e.type === 'malaise') {
       setTurn('hero');
       view.hero = e.hp;
@@ -206,8 +201,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       fx.lunge();
       fx.pop(heroEl, e.amount ? `−${e.amount}` : 'Paré !', e.amount ? 'hurt' : 'heal');
       line = e.card ? `Coup de ${e.strength} : ${e.card.name} en pare ${e.parried}, tu perds ${e.amount} PV.` : `Coup de ${e.strength} : tu encaisses, tu perds ${e.amount} PV.`;
-      sound(e.card ? 'pare' : 'encaisse'), e.card && heroGesture('parade'); // il recule d'un pas en parant (choix 2A)
-    } else if (e.type === 'jetee' || e.type === 'prix' || e.type === 'soinElle') line = extraEvent(e, { fx, foeEl, heroEl, view, sound }); // comme Baten Kaitos (choix 2, 4A)
+      sound(e.card ? 'pare' : 'encaisse'), e.card && heroGesture('parade'), place.strike(e.amount > 0); // il recule en parant (2A) ; elle frappe, l'écran tremble (3A)
+    } else if (['jetee', 'prix', 'soinElle', 'ivre', 'malade'].includes(e.type)) line = extraEvent(e, { fx, foeEl, heroEl, view, sound }); // comme Baten Kaitos (choix 2, 4A)
     else if (e.type === 'victoire') {
       setTurn('won');
       line = `Victoire ! ${c.enemy.name} s'enfuit vers les caisses.`;
@@ -217,7 +212,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     }
     if (line) logEl.textContent = line;
     // Le bilan reste affiché jusqu'à ce que le joueur appuie (demande de l'auteur, séance 120) : « Continuer ».
-    if (e.type === 'bilan') return Infinity;
+    if (e.type === 'bilan') return e.side === 'hero' && heroGesture('retour'), Infinity; // il revient à sa place (4A)
     return (PACE[e.type] ?? 0) * pace();
   }
 
@@ -374,7 +369,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // Pendant le bilan : un appui le ferme seulement, la suite défile ensuite à son rythme (un geste = une action).
   function skip() {
     if (!busy()) return false;
-    if (place.entering) return true; // la caméra glisse encore : l'appui ne fait rien d'autre
+    if (place.entering) return (place.skipSay(), true); // la caméra glisse encore, ou ils se parlent : l'appui passe la réplique
     if (intro > 0) return (endIntro(), true);
     if (wait === Infinity) {
       wait = 0;
@@ -471,7 +466,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   // entryTime : combat dans le lieu, durée de la glissade de la caméra avant que l'interface n'arrive (s).
   function start(entryTime = 0) {
     c = create();
-    place.start(entryTime);
+    place.start(entryTime, c.enemy.intro);
     history.close();
     log.start(c);
     passMode = false;
@@ -514,7 +509,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         return void render();
       }
       if (intro > 0) return void ((intro -= sec) <= 0 && endIntro()); // « À toi ! » d'abord, la suite ensuite
-      chrono.tick(c, sec, !busy() && !history.isOpen && !passMode && (turn === 'hero' ? 'hero' : true), turn); // il compte quand l'écran attend le joueur
+      const run = !busy() && !history.isOpen && !passMode && (turn === 'hero' ? 'hero' : true); // l'écran attend le joueur
+      chrono.tick(c, sec, run, turn), place.foeStep(c, sec, run === true, turn); // le chrono compte ; elle marche vers toi (3A)
       if (wait <= 0) return;
       wait -= sec;
       if (wait > 0) return;
