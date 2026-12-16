@@ -10,10 +10,13 @@ test.beforeEach(async ({ page }) => {
   errors.length = 0;
   watchConsole(page, errors);
   // Répliques du début coupées (elles retardent chaque combat de 7 s), sauf lien « &talk » (test des répliques).
+  // Bulle et bouton « Cible », en pause depuis le 16/12, remis pour les tests qui les vérifient (les tests des réglages
+  // par défaut les recoupent avec settings()).
   await page.addInitScript(() => {
     if (location.search.includes('talk')) return;
     const key = 'paper-cart.reglages.v1';
-    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
+    const paused = { 'combat.bubble': true, 'combat.targetButton': true };
+    localStorage.setItem(key, JSON.stringify({ ...paused, ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
   });
 });
 test.afterEach(() => expect(errors, 'aucune erreur ni alerte dans la console').toEqual([]));
@@ -229,8 +232,15 @@ test('manette : A joue la carte mise en avant, la croix déplace la sélection',
   else expect(after.played + (after.phase !== 'hero' ? 1 : 0)).toBeGreaterThan(c.played);
 });
 
+// Réglages ⚙ posés avant l'ouverture (après ceux du beforeEach) : pour les tests d'une règle mise en pause.
+const settings = (page, values) => page.addInitScript((v) => {
+  const key = 'paper-cart.reglages.v1';
+  localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) || '{}'), ...v }));
+}, values);
+
 test('doigt : une carte grisée explique pourquoi, sans rien jouer', async ({ page }, run) => {
   test.skip(run.project.name !== 'telephone', 'doigt : téléphone simulé');
+  await settings(page, { 'combat.rows': false }); // main en lignes : la carte de l'autre ligne ne se touche plus
   await openCombat(page);
   // La 1re carte décide de la sorte (choix 1A, 15/12) : on en joue une, les cartes de l'autre sorte se grisent.
   const first = page.locator(PLAYABLE).first();
@@ -775,6 +785,8 @@ test('geste du héros : il s’élance quand il attaque, recule quand il pare', 
 // glissé dans l'attaque soigne la Cliente ; le chrono en bas à gauche, rouge quand il compte, « Défense » à son tour.
 test('soin glissé dans l’attaque : il la soigne ; « Attaque » sous la carte, chrono rouge puis « Défense »', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  // Choix 3C (15/12), en pause depuis le 16/12 (1A : on ne soigne jamais la Cliente) : sans la main en lignes.
+  await settings(page, { 'combat.rows': false, 'combat.healFoe': true });
   await openCombat(page, 3); // 1re main : Balai, Rouleau à Pâtisserie, Fromage Vivant, Banane Parfaite (soin)
   await page.locator('.combat-slot[data-slot="0"]').click();
   await expect.poll(async () => (await info(page)).rail).toMatch(/Attaque: Balai/);
@@ -791,6 +803,68 @@ test('soin glissé dans l’attaque : il la soigne ; « Attaque » sous la carte
   await ready(page);
   expect((await info(page)).phase).toBe('defend');
   await expect(chrono).toHaveAttribute('data-label', 'Défense');
+});
+
+// Main en lignes (choix 1A de l'auteur, 16/12) : la cible du tour choisit la ligne ; on ne peut jamais soigner la Cliente.
+// Pas de bouton « Cible » ni de bulle (en pause dans ⚙) : Tab, un double appui sur la cible ou les gâchettes de la manette.
+test('main en lignes : la cible choisit la ligne, Tab et le double clic changent de cible, jamais de soin pour elle', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'PC (le doigt : test suivant)');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 3); // 1re main : Balai, Rouleau à Pâtisserie, Fromage Vivant, Banane Parfaite (soin)
+  const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
+  expect((await info(page)).target).toBe('enemy');
+  await expect(page.locator('.combat [data-b="target"]')).toHaveAttribute('hidden', '');
+  await expect(slot(3)).toHaveClass(/back/); // la Banane attend derrière, grisée
+  await expect(slot(3)).toBeDisabled();
+  await expect(slot(0)).not.toHaveClass(/back/);
+  await expect(slot(0)).toHaveAttribute('data-row', 'Attaque');
+  await expect(slot(3)).toHaveAttribute('data-row', 'Soins');
+  const before = await info(page);
+  await slot(3).click({ force: true }); // un clic sur la carte de derrière ne joue rien
+  expect((await info(page)).played).toBe(before.played);
+  await slot(0).hover();
+  expect((await info(page)).info).toBe(''); // plus de bulle
+  await page.keyboard.press('Tab'); // l'autre cible : toi ; les soins passent devant
+  await expect.poll(async () => (await info(page)).target).toBe('hero');
+  await expect(slot(3)).not.toHaveClass(/back/);
+  await expect(slot(3)).toHaveAttribute('data-row', 'Soins');
+  await expect(slot(0)).toHaveClass(/back/);
+  await page.locator('.combat-foe').dblclick(); // double clic sur elle : elle redevient la cible
+  await expect.poll(async () => (await info(page)).target).toBe('enemy');
+  await page.locator('.combat-herohit').dblclick(); // double clic sur toi
+  await expect.poll(async () => (await info(page)).target).toBe('hero');
+  await slot(3).click(); // la Banane, sur toi
+  await expect.poll(async () => (await info(page)).history).not.toContain('la soigne');
+});
+
+test('main en lignes : les gâchettes de la manette changent de cible', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'PC');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await page.addInitScript(() => {
+    const pad = { index: 0, connected: true, id: 'essai', mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    navigator.getGamepads = () => [pad];
+    window.__padButton = (i, on) => (pad.buttons[i].pressed = on);
+    window.__padPlug = () => {
+      const e = new Event('gamepadconnected');
+      e.gamepad = pad;
+      window.dispatchEvent(e);
+    };
+  });
+  await openCombat(page, 3);
+  await page.evaluate(() => window.__padPlug());
+  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const tap = async (i) => {
+    await page.evaluate((i) => window.__padButton(i, true), i);
+    await frames();
+    await page.evaluate((i) => window.__padButton(i, false), i);
+    await frames();
+  };
+  await frames();
+  expect((await info(page)).target).toBe('enemy');
+  await tap(5); // RB
+  expect((await info(page)).target).toBe('hero');
+  await tap(4); // LB
+  expect((await info(page)).target).toBe('enemy');
 });
 
 // Choix 3A et 4A de l'auteur (16/12) : au début, ils se parlent (un appui passe la réplique) ; le héros court jusqu'à elle

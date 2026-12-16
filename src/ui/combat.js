@@ -11,6 +11,7 @@
 import { createChrono } from './combatChrono.js';
 import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget } from '../core/combat.js';
 import { promptText, extraEvent, showAim } from './combatText.js';
+import { backOf, showRows, onDouble } from './combatRows.js';
 import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createBubble } from './combatBubble.js';
 import { createCombatLog } from './combatLog.js';
@@ -27,7 +28,7 @@ const PACE = { rate: 1, ivre: 1.2, degats: 0.9, empoisonne: 0.8, soin: 0.8, mala
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 // create() : un nouveau combat (core/combat.js) ; imageUrl(produit) : son image ; onExit() : retour au rayon ; reduceMotion() : l'option « réduire les animations » (pas de secousse ni de chiffre qui saute) ;
 // sound(nom) : joue un bruitage du combat (audio/audio.js) ; pace() : durée des événements (× 1 par défaut) ; scene(), cardScale() : combat dans le lieu et taille des cartes (combatScene.js) ; clock() : réglages du chrono ; heroGesture(geste) : le héros s'élance ('attaque') ou recule ('parade').
-export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), clock: clockCfg = () => ({ on: false }), heroGesture = () => {}, dev = false }) {
+export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, reduceMotion = () => false, sound = () => {}, pace = () => 1, turnIntro = () => 3, scene = () => null, cardScale = () => ({ pc: 1, phone: 1 }), clock: clockCfg = () => ({ on: false }), heroGesture = () => {}, look = () => ({ bubble: true, targetButton: true }), dev = false }) {
   const box = document.createElement('div');
   box.className = 'combat panel';
   box.hidden = true;
@@ -130,7 +131,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
 
   // Bulle au-dessus de la carte choisie (suite 15) : ses valeurs, et pourquoi elle est grisée.
   function renderInfo() {
-    const k = sel >= 0 ? c?.hand[sel] : null;
+    const k = sel >= 0 && look().bubble ? c?.hand[sel] : null; // bulle retirée (16/12), réactivable dans ⚙
     if (!k) return bubble.render({ k: null, on: false });
     const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
     const why = ahead ? null : whyNot(c, sel);
@@ -295,7 +296,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k, card, i));
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
-      slot.disabled = over || !k || lock;
+      const back = backOf(c, k, !over && (c.phase === 'hero' || c.phase === 'defend')); // main en lignes : derrière, pas jouable (16/12)
+      slot.classList.toggle('back', back);
+      slot.disabled = over || !k || lock || back;
       const off = !!k && !passMode && !canPlay(c, i) && !(choosing() && sortsOf(k).length); // au choix : seules l'Armure et l'inutile sont grisées
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
@@ -304,6 +307,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       slot.setAttribute('aria-disabled', String(off));
       slot.classList.toggle('sel', i === sel && !!k && !over && !lock); // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
+    showRows(handEls, c, !over && (c.phase === 'hero' || c.phase === 'defend'));
     renderInfo();
     const hero = c.phase === 'hero' && !b;
     btn.cont.hidden = wait !== Infinity;
@@ -314,7 +318,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     wasChoosing = pick;
     box.classList.toggle('choosing', pick); // les cartes un peu grisées tant que la sorte n'est pas choisie
     btn.atk.hidden = btn.heal.hidden = !pick;
-    showAim({ box, btn: btn.target, label: label.target, c, on: hero && !c.askMode && !c.played.length && !passMode && !over }); // la cible, avant la 1re carte
+    showAim({ box, btn: btn.target, label: label.target, c, on: hero && !c.askMode && !c.played.length && !passMode && !over, button: look().targetButton }); // la cible, avant la 1re carte
     btn.pass.hidden = c.discardPlay || !(pick || (hero && !c.askMode && !c.played.length && !passMode)); // Passe en pause (choix 2, comme Baten Kaitos)
     btn.atk.disabled = !canChoose(c, 'attaque');
     btn.heal.disabled = !canChoose(c, 'soin');
@@ -445,9 +449,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   for (const [b, sort] of [[btn.atk, 'attaque'], [btn.heal, 'soin']]) b.addEventListener('click', () => chooseMode(c, sort) && refocus());
   // Cible du tour (choix 1A, 16/12) : le bouton la change ; toucher la Cliente ou ta barre « Toi » la choisit aussi.
   const aim = (t) => setTarget(c, t) && refocus();
-  btn.target.addEventListener('click', () => aim(c.target === 'hero' ? 'enemy' : 'hero'));
-  foeEl.addEventListener('click', () => aim('enemy'));
-  heroEl.addEventListener('click', () => aim('hero'));
+  const swap = () => c && aim(c.target === 'hero' ? 'enemy' : 'hero');
+  btn.target.addEventListener('click', swap); // bouton « Cible » en pause (⚙) : un double appui sur la cible suffit (16/12)
+  for (const [el, t] of [[foeEl, 'enemy'], [heroEl, 'hero'], [$('.combat-herohit'), 'hero']]) onDouble(el, () => aim(t));
   const backToChoice = () => unchoose(c) && ((tapped = -1), refocus());
   btn.noDef.addEventListener('click', () => (defend(c, null), refresh()));
   btn.again.addEventListener('click', () => start());
@@ -538,6 +542,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (next.dataset.slot) select(Number(next.dataset.slot)); // déjà mise en avant : la décrire quand même
     },
     // Action (Entrée, A) : fait défiler les événements, sinon l'élément mis en avant.
+    target: () => swap(), // Tab, gâchettes de la manette : l'autre cible
     press() {
       pointer = '';
       setKeys(true);
@@ -564,9 +569,9 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         glow: handEls.map(({ card }) => (card.classList.contains('glow-alt') ? 'alt' : card.classList.contains('glow-main') ? 'main' : '')),
         played: c.played.length,
         perTurn: c.perTurn,
+        target: c.target, // 'enemy' ou 'hero' : la cible du tour choisit la ligne de la main (1A, 16/12)
         hits: c.intent.hits.length,
-        poison: $('.combat-poison').textContent,
-        poisonPop: poisonPop.textContent,
+        poison: $('.combat-poison').textContent, poisonPop: poisonPop.textContent,
         bubbles: foeEl.classList.contains('poisoned'),
         hit: c.hit,
         deck: c.deck.length,

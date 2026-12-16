@@ -91,8 +91,8 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 //          weaponGuard, weaponGuardMax (parade d'urgence des Armes), askMode (choisir la sorte avant les cartes),
 //          drunkMiss (chance qu'une attaque rate quand on est ivre),
 //          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
-//          prizes (bonus des chiffres : paires, suites…) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false }) {
+//          prizes (bonus des chiffres : paires, suites…), rows (main en lignes : seules les cartes de la ligne du moment se jouent) }
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -105,7 +105,8 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     askMode,
     drunkMiss,
     discardPlay,
-    healFoe,
+    healFoe: healFoe && !rows, // en lignes, un soin ne vise jamais la Cliente (choix 1A de l'auteur, 16/12)
+    rows: rows && !askMode,
     prizes,
     deck: shuffle(rng, cards),
     hand: [],
@@ -149,9 +150,19 @@ const intentOf = (m) => ({ id: m.id, name: clean(m.name), hits: m.hits.slice(), 
 
 
 // La carte de cette place de la main peut-elle être jouée maintenant ?
+// Main en lignes (proposition de l'auteur, 16/12 : le joueur ne doit pas pouvoir se tromper) : la carte est-elle dans la
+// ligne du moment ? Ton tour : les attaques si tu vises la Cliente, les soins si tu te vises ; son tour : ce qui pare
+// (Armures, Armes). Les autres attendent derrière, grisées ; une carte qui ne sert à rien n'est d'aucune ligne.
+export function inRow(c, card) {
+  if (c.phase === 'defend') return guardOf(c, card) > 0;
+  return sortsOf(card).includes(c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'));
+}
+export const useless = (card) => !sortsOf(card).length && card.kind !== 'armure';
+
 export function canPlay(c, slot) {
   const card = c.hand[slot];
   if (!card) return false;
+  if (c.rows && (c.phase === 'defend' || c.phase === 'hero') && !inRow(c, card) && !useless(card)) return false; // derrière : pas jouable
   if (c.phase === 'defend') return guardOf(c, card) > 0 || c.discardPlay; // Armure, ou Arme en urgence ; sinon on la jette
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
   const sorts = sortsOf(card);

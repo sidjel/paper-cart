@@ -2736,3 +2736,28 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 @media (max-height: 520px) {
   .combat-say { font-size: calc(13px * var(--ts, 1)); padding: 5px 10px; max-width: min(260px, 46vw); }
 }
+
+/* Main en lignes (proposition de l'auteur, 16/12 ; combatRows.js) : devant, à gauche, la ligne du moment avec son nom
+   dessous ; derrière, décalées à droite, plus petites, grisées, les autres (pas jouables). */
+.combat-hand .combat-slot.back { order: 1; translate: 0 -12%; scale: 0.78; z-index: 0; transform-origin: 0 100%; }
+.combat-hand .combat-slot.back[data-row] { z-index: 1; } /* son nom passe devant les autres cartes de sa ligne */
+.combat-hand .combat-slot.back[data-row]::after { width: calc(100% + (var(--n, 1) - 1) * (100% - 8px) / 0.78); } /* cartes réduites et serrées (−14 px) */
+.combat-hand .combat-slot:not(.back)[data-row] { z-index: 2; }
+.combat-hand .combat-slot:not(.back) { z-index: 1; }
+.combat-hand .combat-slot.back .card { opacity: 0.65; } /* grisées mais leur nom se lit encore (QA lignes-1) */
+.combat-hand .combat-slot.back ~ .combat-slot.back { margin-left: -14px; } /* serrées l'une contre l'autre, au deuxième plan */
+.combat-slot[data-row]::after { content: attr(data-row); position: absolute; left: 0; bottom: -4px; z-index: 3; width: calc(var(--n, 1) * 100% + (var(--n, 1) - 1) * 6px); box-sizing: border-box; padding: 1px 0; border-radius: 4px; color: #fff; font: 700 calc(11px * var(--ts, 1)) / 1.15 Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; pointer-events: none; }
+.combat-slot[data-row-kind='attaque']::after { background: #b23a2e; }
+.combat-slot[data-row-kind='soin']::after { background: #3f8a4a; }
+.combat-slot[data-row-kind='defense']::after { background: #2f5ea8; }
+.combat-slot.back[data-row]::after { opacity: 0.85; font-size: calc(11px / 0.78 * var(--ts, 1)); } /* même taille à l'écran que devant, malgré la réduction */
+.combat-slot[data-row-kind='autre']::after { background: #4a463c; }
+.combat-slot.back[data-row-kind='autre']::after { opacity: 1; }
+@media (max-height: 520px) {
+  .combat-slot[data-row]::after { font-size: calc(9.5px * var(--ts, 1)); bottom: -3px; }
+  .combat-slot.back[data-row]::after { font-size: calc(9.5px / 0.78 * var(--ts, 1)); }
+}
+/* Zone invisible sur le héros dessiné dans le décor : un double appui le vise (16/12). */
+.combat-herohit { position: fixed; z-index: 1; width: 120px; translate: -50% 0; pointer-events: none; }
+.combat.in-place.aim-foe .combat-herohit, .combat.in-place.aim-hero .combat-herohit { pointer-events: auto; cursor: pointer; }
+.combat:not(.in-place) .combat-herohit { display: none; }

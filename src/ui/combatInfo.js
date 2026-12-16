@@ -129,4 +129,5 @@ export const COMBAT_HTML = `
   </div>
   <div class="combat-veil" hidden></div>
   <div class="combat-intro" hidden><span class="combat-intro-text">À toi !</span></div>
-  <p class="combat-say say-hero" hidden></p>`;
+  <p class="combat-say say-hero" hidden></p>
+  <div class="combat-herohit" aria-label="Toi : un double appui pour te viser"></div>`;

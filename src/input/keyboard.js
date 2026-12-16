@@ -31,7 +31,8 @@ const SIDE = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'righ
 
 // onUsed() : le clavier vient de servir (aides à l'écran).
 // canSkip() : une réplique peut être passée (Tab sert alors à « Passer », sinon à son rôle habituel).
-export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => false) {
+// tabTarget() : pendant un combat, Tab change de cible (action « target », 16/12).
+export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => false, tabTarget = () => false) {
   const down = new Set();
   const held = new Set(); // touches d'action gardées enfoncées (ouvrir le carton en maintenant le bouton)
 
@@ -47,10 +48,10 @@ export function createKeyboard(onAction, onUsed = () => {}, canSkip = () => fals
       if (e.code === 'Enter' || e.code === 'NumpadEnter') e.target.blur();
       if (e.code !== 'Escape') return;
     }
-    if (e.code === 'Tab' && canSkip()) {
+    if (e.code === 'Tab' && (canSkip() || tabTarget())) {
       e.preventDefault();
       onUsed();
-      if (!e.repeat) onAction('skip');
+      if (!e.repeat) onAction(canSkip() ? 'skip' : 'target');
       return;
     }
     if (e.code === 'Escape' && (document.fullscreenElement || document.webkitFullscreenElement)) {

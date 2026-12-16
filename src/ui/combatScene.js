@@ -20,6 +20,7 @@ export function createCombatScene(box, { scene, cardScale, reduceMotion, clock =
   const arena = box.querySelector('.combat-arena');
   const foe = box.querySelector('.combat-foe');
   const gameEl = document.getElementById('game');
+  const heroHit = box.querySelector('.combat-herohit');
   let entry = 0; // temps restant de la glissade de la caméra (s)
   let at = null; // sa place à l'écran (lue une fois par placement)
   const walk = createWalk();
@@ -58,6 +59,8 @@ export function createCombatScene(box, { scene, cardScale, reduceMotion, clock =
     foe.style.height = `${Math.round(at.h)}px`;
     sayEl.hero.style.left = `${Math.round(at.hero.x)}px`;
     sayEl.hero.style.top = `${Math.round(at.hero.top)}px`;
+    // Le héros est dessiné dans le décor : une zone invisible sur lui reçoit le double appui pour se viser (16/12).
+    Object.assign(heroHit.style, { left: `${Math.round(at.hero.x)}px`, top: `${Math.round(at.hero.top)}px`, height: `${Math.round(at.hero.foot - at.hero.top)}px` });
     shownP = -1; // la position est à réécrire
   }
 

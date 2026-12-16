@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../src/data/combat.json';
 import catalog from '../../src/data/products.json';
-import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget } from '../../src/core/combat.js';
+import { buildDeck, createCombat, canPlay, play, endTurn, pass, defend, takeEvents, anyPlayable, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget, inRow } from '../../src/core/combat.js';
 
 // Combat B1 (docs/COMBAT_PROPOSITION.md v4) : deck, main, attaque ou soin (chaque carte agit dès qu'elle est jouée,
 // comme dans Baten Kaitos 1), défense coup par coup, bilans, deck vide (tour perdu pour remélanger), Passe, victoire et défaite.
@@ -501,5 +501,34 @@ describe('comme Baten Kaitos : carte jetée et bonus des chiffres', () => {
     const ev = takeEvents(c);
     expect(ev.find((e) => e.type === 'prix')).toMatchObject({ side: 'enemy', name: 'Paire', pct: 9, amount: 9 }); // 9 % de 100
     expect(c.hero.hp).toBe(200 - 100 + 9);
+  });
+});
+
+describe('main en lignes (proposition de l’auteur, 16/12) : on ne peut pas se tromper de carte', () => {
+  const mk = (hand) => {
+    const c = createCombat({ cards: [], enemy: enemy(100, [10]), heroHp: 100, handSize: hand.length, seed: 1, discardPlay: true, healFoe: true, rows: true });
+    c.hand = hand.slice();
+    c.deck = [card(9, 'armure', 1), card(10, 'armure', 1), card(11, 'armure', 1)];
+    c.hero.hp = 50;
+    return c;
+  };
+  it('elle visée : les attaques devant ; les soins et l’Armure derrière, pas jouables ; jamais de soin pour elle', () => {
+    const c = mk([card(1, 'arme', 10), card(2, 'soin', 20), card(3, 'armure', 5), card(4, 'inutile', 0)]);
+    expect(c.healFoe).toBe(false);
+    expect([0, 1, 2].map((i) => inRow(c, c.hand[i]))).toEqual([true, false, false]);
+    expect([0, 1, 2, 3].map((i) => canPlay(c, i))).toEqual([true, false, false, true]); // l'inutile se joue pour s'en débarrasser
+  });
+  it('toi visé : les soins passent devant, les attaques derrière', () => {
+    const c = mk([card(1, 'arme', 10), card(2, 'soin', 20)]);
+    setTarget(c, 'hero');
+    expect([canPlay(c, 0), canPlay(c, 1)]).toEqual([false, true]);
+  });
+  it('à son tour : ce qui pare devant (Armure, Arme) ; un soin reste derrière et ne se jette pas', () => {
+    const c = mk([card(1, 'arme', 30), card(2, 'soin', 20), card(3, 'armure', 5)]);
+    play(c, 0);
+    endTurn(c);
+    expect(c.phase).toBe('defend');
+    expect([0, 1, 2].map((i) => canPlay(c, i))).toEqual([true, false, true]);
+    expect(defend(c, 1)).toBe(false);
   });
 });

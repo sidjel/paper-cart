@@ -27,8 +27,8 @@ export function promptText({ c, live, waiting, busy, touch, passMode, choosing }
 }
 
 // Cible du tour (choix 1A de l'auteur, 16/12) : le bouton « Cible : … » et la marque sur la Cliente ou sur ta barre.
-export function showAim({ box, btn, label, c, on }) {
-  btn.hidden = !on;
+export function showAim({ box, btn, label, c, on, button = true }) {
+  btn.hidden = !on || !button; // bouton « Cible » en pause par défaut : un double appui sur la cible suffit (16/12)
   const t = c.target === 'hero' ? 'Cible : toi' : 'Cible : la Cliente';
   if (label.textContent !== t) label.textContent = t;
   box.classList.toggle('aim-hero', on && c.target === 'hero');

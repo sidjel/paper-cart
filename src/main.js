@@ -175,7 +175,8 @@ const combatUi = createCombatUi(uiEl, {
       askMode: config.combat.askMode, // « Attaquer » ou « Se soigner » d'abord (séance 120, suite 10 ; en pause : choix 1A du 15/12)
       discardPlay: !config.combat.passButton, // comme Baten Kaitos : pas de Passe, une carte qui ne sert pas se joue (choix 2)
       prizes: config.combat.prizes, // bonus des chiffres : paires, suites (choix 4A)
-      healFoe: config.combat.healFoe, // un soin glissé dans une attaque la soigne (3C)
+      healFoe: config.combat.healFoe, // un soin glissé dans une attaque la soigne (3C ; en pause : jamais avec la main en lignes)
+      rows: config.combat.rows, // main en lignes : la cible choisit la ligne (choix 1A, 16/12)
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },
@@ -189,6 +190,7 @@ const combatUi = createCombatUi(uiEl, {
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
   clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, walk: config.combat.walkTime }),
+  look: () => ({ bubble: config.combat.bubble, targetButton: config.combat.targetButton }), // bulle et bouton « Cible » en pause (16/12)
   heroGesture: (kind) => combatCam && !config.display.reduceMotion && (kind === 'course' ? (runTo(heroRun, 1, RUN_TIME), true) : kind === 'retour' ? runTo(heroRun, 0, RETURN_TIME) : startGesture(heroGesture, kind)), // gestes provisoires (2A) ; il court jusqu'à elle (4A)
 });
 const heroGesture = createGesture(); // le héros s'élance ou recule pendant le combat dans le lieu (core/heroGesture.js)
@@ -241,7 +243,9 @@ function combatFoeScreen() {
   const to = { x: foeB.x, foot: foeB.y, k: scaleAt(proj, tz) / scaleAt(proj, fz) };
   const [hx, hz] = combatCam.spot.hero; // le haut de la tête du héros : sa réplique du début (3A)
   stage.stageToClient(worldToStageX(proj, hx) + stage.view.camX - combatCam.to, worldToStageY(proj, hz) - combatCam.spot.foeHeight * scaleAt(proj, hz), foeB);
-  return { x: foeA.x, foot: foeA.y, h, to, hero: { x: foeB.x, top: foeB.y } };
+  const heroTop = foeB.y;
+  stage.stageToClient(worldToStageX(proj, hx) + stage.view.camX - combatCam.to, worldToStageY(proj, hz), foeB);
+  return { x: foeA.x, foot: foeA.y, h, to, hero: { x: foeB.x, top: heroTop, foot: foeB.y } };
 }
 const FOE_BEHIND = 90; // [TEMP] profondeur de plus là où elle s'arrête (unités du rayon)
 // Point du chemin de from à to où l'on s'arrête devant l'autre (réglage combat.gap), à la part p du trajet.
@@ -982,6 +986,14 @@ function handleAction(action) {
         voices.focusChoice(action === 'left' ? 0 : 1);
       }
       break;
+    case 'shoulderLeft': // gâchettes de la manette : gauche / droite, sauf en combat où elles changent de cible (16/12)
+    case 'shoulderRight':
+      if (who === 'combat') combatUi.target();
+      else handleAction(action === 'shoulderLeft' ? 'left' : 'right');
+      break;
+    case 'target': // Tab en combat
+      if (who === 'combat') combatUi.target();
+      break;
     case 'panier':
       if (sm.is('panier')) sm.go('play');
       // Pas de Panier pendant un aparté ou une conversation (rien ne les interrompt).
@@ -1576,6 +1588,7 @@ async function start() {
       itemReveal.setDevice(kind);
     },
     canSkip: () => voices.canSkip(),
+    tabTarget: () => owner() === 'combat',
   });
 
   onConfigChange((key, value) => {
