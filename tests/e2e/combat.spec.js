@@ -360,7 +360,9 @@ test('armes qui parent : en urgence, une vraie Arme pare une partie du coup (« 
   // pour parer) ; la Cliente prépare « Coup de cabas » (1 coup de 60). Valeurs sur la carte (réglage C) : on y lit la
   // parade qui clignote ; avec les valeurs dans la bulle (par défaut), c'est la bulle qui clignote (test plus bas).
   await openCombat(page, 25);
-  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
+  // Marche de la Cliente la plus lente (× 3) : le test lit la carte avant de parer ; sur une machine lente (CI, 16/12),
+  // elle frappait avant la parade (le temps pour parer est celui de sa marche, choix 3A).
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas', 'combat.walkTime': 3 })));
   await openCombat(page, 25);
   const press = async (el) => (run.project.name === 'telephone' ? (await el.tap(), el.tap()) : el.click());
   const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
