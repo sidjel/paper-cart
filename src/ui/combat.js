@@ -155,7 +155,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       view.enemy = e.hp;
       view.drunk = e.drunk;
       fx.pop(foeEl, `−${e.amount}`, 'hurt');
-      line = `${e.card.name} : ${e.amount} dégâts !`;
+      line = `${e.card.name} : ${e.amount} dégâts${e.quick ? ', vite !' : ' !'}`;
       sound(e.card.kind === 'lancer' ? 'lance' : 'frappe'), heroGesture('attaque'); // il s'élance vers elle (choix 2A)
     } else if (e.type === 'bilan') {
       line = e.side === 'hero' ? (e.mode === 'attaque' ? (e.total < 0 ? `Elle reprend ${-e.total} PV en tout.` : `Total : ${e.total} dégâts.`) : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;
@@ -427,7 +427,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     } else {
       motion.aim(handEls[i].card, stage.nextEl()); // lu avant d'écrire
       if (c.phase === 'defend') defend(c, i);
-      else play(c, i);
+      else play(c, i, chrono.quick); // jouée vite : bonus de vitesse (9A)
       tapped = -1; // au doigt, la nouvelle carte de cette place se lit d'abord
       if (touch) sel = -1;
     }

@@ -570,3 +570,26 @@ describe('main en lignes : la cible suit la main (16/12)', () => {
     expect(c.target).toBe('enemy');
   });
 });
+
+describe('bonus de vitesse (choix 9A, 16/12)', () => {
+  const mk = () => createCombat({ cards: [card(1, 'arme', 20), card(2, 'arme', 40), card(3, 'arme', 30), card(4, 'arme', 10), card(5, 'arme', 10)], enemy: enemy(1000, [10]), heroHp: 100, handSize: 4, seed: 1, quickBonus: 0.05 });
+  const hitOf = (c, i, quick) => {
+    const before = c.enemy.hp;
+    play(c, i, quick);
+    return before - c.enemy.hp;
+  };
+  it('la carte suivante du combo jouée vite : +5 % ; la 1re carte n’en a jamais', () => {
+    const c = mk();
+    const [a, b] = [c.hand[0].value, c.hand[1].value];
+    expect(hitOf(c, 0, true)).toBe(a); // 1re carte : pas de bonus
+    expect(hitOf(c, 1, true)).toBe(Math.round(b * 1.05));
+    const e = takeEvents(c).filter((x) => x.type === 'degats');
+    expect(e.map((x) => x.quick)).toEqual([false, true]);
+  });
+  it('pas vite : sa valeur', () => {
+    const c = mk();
+    hitOf(c, 0, false);
+    const b = c.hand[1].value;
+    expect(hitOf(c, 1, false)).toBe(b);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clockGoal, createClock, tickClock } from '../../src/core/combatClock.js';
+import { clockGoal, createClock, tickClock, isQuick } from '../../src/core/combatClock.js';
 
 const cfg = { on: true, chain: 4, walk: 1 };
 const combat = (o = {}) => ({ phase: 'hero', played: [], perTurn: 3, round: 1, hit: 0, enemy: { walk: 5, swing: 2 }, ...o });
@@ -44,5 +44,26 @@ describe('chrono du combat (choix 1B de l’auteur)', () => {
     expect(clock.left).toBe(3.5);
     tickClock(clock, null, 1, true);
     expect(clock.left).toBe(Infinity);
+  });
+});
+
+describe('bonus de vitesse (choix 9A, 16/12)', () => {
+  const goal = { kind: 'chain', key: 'chain 1 1', time: 4 };
+  it('carte suivante jouée dans la 1re seconde de son chrono (ou chrono encore plein) : vite', () => {
+    const clock = createClock();
+    tickClock(clock, goal, 0.1, false); // l'animation de la précédente : le chrono reste plein
+    expect(isQuick(clock, 1)).toBe(true);
+    tickClock(clock, goal, 0.9, true);
+    expect(isQuick(clock, 1)).toBe(true);
+    tickClock(clock, goal, 0.2, true);
+    expect(isQuick(clock, 1)).toBe(false);
+  });
+  it('pas pour la parade, ni sans chrono, ni à 0 s', () => {
+    const clock = createClock();
+    expect(isQuick(clock, 1)).toBe(false);
+    tickClock(clock, { kind: 'parry', key: 'parry 1 0', time: 2 }, 0, false);
+    expect(isQuick(clock, 1)).toBe(false);
+    tickClock(clock, goal, 0, false);
+    expect(isQuick(clock, 0)).toBe(false);
   });
 });

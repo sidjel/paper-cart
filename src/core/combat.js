@@ -93,7 +93,7 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 //          drunkMiss (chance qu'une attaque rate quand on est ivre),
 //          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
 //          prizes (bonus des chiffres : paires, suites…), rows (main en lignes : seules les cartes de la ligne du moment se jouent) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false, spread = 0 }) {
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false, spread = 0, quickBonus = 0 }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -101,6 +101,7 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     numRng: createRng((Math.imul(seed >>> 0, 2654435761) + 12345) >>> 0),
     dmgRng: createRng((Math.imul(seed >>> 0, 1597334677) + 977) >>> 0), // fourchette cachée : à part, le tirage des cartes ne change pas
     spread, // largeur de la fourchette cachée des attaques (choix 7C, 16/12) : 0,15 = ±15 %
+    quickBonus, // bonus de vitesse (choix 9A, 16/12) : 0,05 = +5 % pour une carte du combo jouée vite
     handSize,
     perTurn,
     weaponGuard,
@@ -228,7 +229,8 @@ export function whyNot(c, slot) {
 }
 
 // Tour du héros : jouer une carte ; elle agit aussitôt (comme dans Baten Kaitos 1), puis elle est remplacée.
-export function play(c, slot) {
+// quick : la carte suit la précédente du combo très vite (combatClock.js, isQuick) : bonus de vitesse.
+export function play(c, slot, quick = false) {
   if (c.phase !== 'hero' || !canPlay(c, slot)) return false;
   const card = c.hand[slot];
   if (!sortsOf(card).length) return deadCard(c, slot);
@@ -255,9 +257,11 @@ export function play(c, slot) {
     amount = 0;
     c.events.push({ type: 'rate', card, left: c.hero.drunk });
   } else if (c.mode === 'attaque') {
-    amount = Math.min(rollValue(c.dmgRng, card.value, c.spread), c.enemy.hp);
+    const fast = quick && c.quickBonus > 0 && c.played.length > 0;
+    const rolled = Math.round(rollValue(c.dmgRng, card.value, c.spread) * (fast ? 1 + c.quickBonus : 1));
+    amount = Math.min(rolled, c.enemy.hp);
     c.enemy.hp -= amount;
-    c.events.push({ type: 'degats', target: 'enemy', amount, card, hp: c.enemy.hp, drunk: c.hero.drunk });
+    c.events.push({ type: 'degats', target: 'enemy', amount, rolled, quick: fast, card, hp: c.enemy.hp, drunk: c.hero.drunk });
     if (card.poison > 0 && c.enemy.hp > 0) {
       c.enemy.poisons.push({ amount: card.poison, turns: POISON_TURNS });
       c.events.push({ type: 'empoisonne', amount: card.poison, card });

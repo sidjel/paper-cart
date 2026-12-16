@@ -214,6 +214,8 @@
     "combat.tierSilver": "[TEMP] Valeur à partir de laquelle une carte est en argent (sinon bronze).",
     "combat.tierGold": "[TEMP] Valeur à partir de laquelle une carte est en or.",
     "combat.spread": "[TEMP] Chaque attaque frappe dans une fourchette cachée autour de sa valeur : 0,15 = de 15 % de moins à 15 % de plus. À 0 : toujours la même valeur.",
+    "combat.quickBonus": "[TEMP] Choix 9A de l’auteur (16/12) : une carte d’attaque qui suit très vite la précédente du combo frappe plus fort (0,05 = +5 %). La 1re carte du tour n’en a pas : son choix est libre.",
+    "combat.quickTime": "[TEMP] Secondes, après la carte précédente du combo, pour avoir le bonus de vitesse (choisir la suivante pendant que la précédente agit compte aussi). Sans chrono (⚙), pas de bonus.",
     "combat.talk": "Allumé : au début du combat, la Cliente et le héros se parlent (elle a l’air pressée, il faut rester sur ses gardes : elle sera rapide). Un appui passe à la réplique suivante.",
     "combat.gap": "Quand la Cliente vient te frapper, ou toi l’attaquer : à quelle distance on s’arrête devant l’autre (en unités du rayon ; 340 [TEMP]). Plus petit : on va plus près.",
     "combat.walkTime": "Multiplie le temps que met l’ennemi à marcher jusqu’à toi (1er coup) puis à porter chaque coup suivant. C’est ton temps pour parer : tu peux parer jusqu’au dernier moment. La Cliente, pressée, est rapide (2,2 s puis 1,3 s [TEMP]). Plus grand : elle marche plus lentement.",

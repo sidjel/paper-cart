@@ -2,7 +2,7 @@
 // le temps est libre (1er choix du tour), sinon les secondes qui restent pour la carte suivante du combo ou pour
 // parer ; il bat les 2 dernières secondes. Le texte ne change que quand la seconde affichée change.
 
-import { clockGoal, createClock, tickClock } from '../core/combatClock.js';
+import { clockGoal, createClock, tickClock, isQuick } from '../core/combatClock.js';
 
 // el : le médaillon ; cfg() : { on, chain, parry } (réglages ⚙) ; onLate(kind) : ce qui vient d'expirer
 // ('chain' : le combo s'arrête ; 'parry' : le coup est encaissé sans défense).
@@ -30,6 +30,10 @@ export function createChrono(el, cfg, onLate) {
     },
     get text() {
       return text;
+    },
+    // La carte jouée maintenant suit-elle vite la précédente (bonus de vitesse, 9A) ? cfg().quick : secondes.
+    get quick() {
+      return isQuick(clock, cfg().quick ?? 0);
     },
   };
 }

@@ -178,6 +178,7 @@ const combatUi = createCombatUi(uiEl, {
       healFoe: config.combat.healFoe, // un soin glissé dans une attaque la soigne (3C ; en pause : jamais avec la main en lignes)
       rows: config.combat.rows, // main en lignes : la cible choisit la ligne (choix 1A, 16/12)
       spread: config.combat.spread, // fourchette cachée des attaques (choix 7C, 16/12)
+      quickBonus: config.combat.quickBonus, // bonus de vitesse (choix 9A, 16/12)
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },
@@ -190,7 +191,7 @@ const combatUi = createCombatUi(uiEl, {
   reduceMotion: () => config.display.reduceMotion,
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
-  clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, walk: config.combat.walkTime }),
+  clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, walk: config.combat.walkTime, quick: config.combat.quickTime }),
   look: () => ({ bubble: config.combat.bubble, targetButton: config.combat.targetButton, tiers: { on: config.combat.tiers, silver: config.combat.tierSilver, gold: config.combat.tierGold } }), // bulle et bouton « Cible » en pause (16/12) ; paliers (7C)
   heroGesture: (kind) => combatCam && !config.display.reduceMotion && (kind === 'course' ? (runTo(heroRun, 1, RUN_TIME), true) : kind === 'retour' ? runTo(heroRun, 0, RETURN_TIME) : startGesture(heroGesture, kind)), // gestes provisoires (2A) ; il court jusqu'à elle (4A)
 });

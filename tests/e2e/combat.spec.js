@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (location.search.includes('talk')) return;
     const key = 'paper-cart.reglages.v1';
-    const paused = { 'combat.bubble': true, 'combat.targetButton': true, 'combat.spread': 0 }; // fourchette cachée (7C) coupée : dégâts exacts
+    const paused = { 'combat.bubble': true, 'combat.targetButton': true, 'combat.spread': 0, 'combat.quickBonus': 0 }; // fourchette cachée (7C) et bonus de vitesse (9A) coupés : dégâts exacts
     localStorage.setItem(key, JSON.stringify({ ...paused, ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
   });
 });
@@ -874,6 +874,20 @@ test('main en lignes, clavier : sans carte pour parer, Entrée encaisse au lieu 
   expect(c.phase).toBe('defend');
   expect(c.historyOpen).toBe(false);
   expect(await page.evaluate(() => document.activeElement?.dataset.b)).toBe('noDef');
+});
+
+// Bonus de vitesse (choix 9A de l'auteur, 16/12) : la carte suivante du combo, choisie aussitôt (pendant que la
+// précédente agit), frappe 5 % plus fort ; la 1re carte n'en a pas.
+test('bonus de vitesse : la 2e carte du combo jouée aussitôt frappe 5 % plus fort', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false, 'combat.spread': 0, 'combat.quickBonus': 0.05 });
+  await openCombat(page, 3); // 1re main : Balai (25), Rouleau à Pâtisserie (30), Fromage Vivant (80), Banane Parfaite
+  const hp = (await info(page)).enemy;
+  await page.locator('.combat-slot[data-slot="0"]').click();
+  await page.locator('.combat-slot[data-slot="1"]').click(); // aussitôt, pendant que le Balai frappe
+  await expect.poll(async () => (await info(page)).history).toContain('Rouleau à Pâtisserie : 32 dégâts (vite : bonus de vitesse)');
+  expect((await info(page)).history).toContain('Balai : 25 dégâts →'); // la 1re carte : sans bonus
+  expect(hp).toBeGreaterThan(0);
 });
 
 test('main en lignes : les gâchettes de la manette changent de cible', async ({ page }, run) => {

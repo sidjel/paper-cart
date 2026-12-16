@@ -14,6 +14,12 @@ export function clockGoal(c, { on, chain, walk = 1 }) {
   return null;
 }
 
+// Bonus de vitesse (choix 9A de l'auteur, 16/12) : la carte suivante du combo est jouée dans les `within` premières
+// secondes de son chrono (ou pendant l'animation de la précédente, chrono encore plein).
+export function isQuick(clock, within) {
+  return clock.kind === 'chain' && within > 0 && clock.time - clock.left <= within;
+}
+
 export function createClock() {
   return { key: '', kind: '', time: 0, left: Infinity };
 }
