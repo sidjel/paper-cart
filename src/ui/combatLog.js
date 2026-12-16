@@ -35,7 +35,7 @@ export function createCombatLog() {
         const t = e.type;
         if (HERO.includes(t)) header('hero');
         if (t === 'poison' || t === 'attaque') header('enemy');
-        if (t === 'degats') say(`${e.card.name} : ${e.amount} dégâts${e.quick ? ' (vite : bonus de vitesse)' : ''}${e.amount < (e.rolled ?? e.card.value) ? ` (il ne lui restait que ${e.amount} PV)` : ''} → ${foe} ${e.hp} PV`);
+        if (t === 'degats') say(`${e.card.name}${e.strikes > 1 ? `, coup ${e.strike + 1}/${e.strikes}` : ''} : ${e.amount} dégâts${e.quick ? ' (vite : bonus de vitesse)' : ''}${e.amount < (e.rolled ?? e.card.value) ? ` (il ne lui restait que ${e.amount} PV)` : ''} → ${foe} ${e.hp} PV`);
         else if (t === 'soin') say(`${e.card.name} : +${e.amount} PV${e.amount < e.power ? ` (Soin ${e.power}, tu étais presque au maximum)` : ''} → toi ${e.hp} PV`);
         else if (t === 'soinElle') say(`${e.card.name} : la soigne, +${e.amount} PV → ${foe} ${e.hp} PV`);
         else if (t === 'jetee') say(e.defend ? `${e.card.name} : ne pare rien, jetée (une autre piochée)` : `${e.card.name} : ne sert à rien ici, jetée (ton tour s'arrête)`);

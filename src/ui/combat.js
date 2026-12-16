@@ -155,7 +155,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       view.enemy = e.hp;
       view.drunk = e.drunk;
       fx.pop(foeEl, `−${e.amount}`, 'hurt');
-      line = `${e.card.name} : ${e.amount} dégâts${e.quick ? ', vite !' : ' !'}`;
+      line = `${e.card.name}${e.strikes > 1 ? `, coup ${e.strike + 1}/${e.strikes}` : ''} : ${e.amount} dégâts${e.quick ? ', vite !' : ' !'}`;
       sound(e.card.kind === 'lancer' ? 'lance' : 'frappe'), heroGesture('attaque'); // il s'élance vers elle (choix 2A)
     } else if (e.type === 'bilan') {
       line = e.side === 'hero' ? (e.mode === 'attaque' ? (e.total < 0 ? `Elle reprend ${-e.total} PV en tout.` : `Total : ${e.total} dégâts.`) : `Total : +${e.total} PV.`) : `Tu perds ${e.total} PV en tout.`;

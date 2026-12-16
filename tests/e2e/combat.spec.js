@@ -841,7 +841,7 @@ test('main en lignes : la cible choisit la ligne, Tab et le double clic changent
 
 // Paliers (choix 7C et 2A de l'auteur, 16/12) : bronze < argent < or sur le bord ; la valeur exacte est cachée, chaque
 // attaque frappe dans une fourchette autour d'elle.
-test('paliers bronze, argent, or sur le bord des cartes ; une attaque frappe dans sa fourchette cachée', async ({ page }, run) => {
+test('paliers bronze, argent, or sur le bord des cartes ; une attaque frappe dans sa fourchette cachée, en 3 coups pour les Lames', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
   await settings(page, { 'combat.bubble': false, 'combat.targetButton': false, 'combat.spread': 0.15 });
   await openCombat(page, 25); // 1re main : Bière Secouée (35), Louche (20), Pizza Tiède (30), Lames de Rasoir (40)
@@ -851,8 +851,10 @@ test('paliers bronze, argent, or sur le bord des cartes ; une attaque frappe dan
   await expect(card(2)).toHaveClass(/tier-argent/);
   await expect(card(3)).toHaveClass(/tier-or/);
   const hp = (await info(page)).enemy;
-  await page.locator('.combat-slot[data-slot="3"]').click(); // Lames de Rasoir : 40 ± 15 %
-  await expect.poll(async () => (await info(page)).enemy).toBeLessThan(hp);
+  await page.locator('.combat-slot[data-slot="3"]').click(); // Lames de Rasoir : 40 ± 15 %, en 3 coups (choix 5A)
+  await expect.poll(async () => (await info(page)).history).toMatch(/Lames de Rasoir, coup 3\/3 : \d+ dégâts/);
+  expect((await info(page)).history).toMatch(/Lames de Rasoir, coup 1\/3 : \d+ dégâts[\s\S]*coup 2\/3/);
+  await expect.poll(async () => hp - (await info(page)).enemy).toBeGreaterThanOrEqual(34);
   const hit = hp - (await info(page)).enemy;
   expect(hit).toBeGreaterThanOrEqual(34);
   expect(hit).toBeLessThanOrEqual(46);

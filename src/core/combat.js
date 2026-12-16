@@ -55,6 +55,7 @@ export function buildDeck(data, deckId) {
       parry: def.parry ?? null, // rare arme qui pare aussi bien qu'une armure (sinon : parade d'urgence calculée)
       heal: def.heal ?? 0, // carte double : une attaque ou une armure qui peut aussi se boire ou se manger (PV rendus)
       drunk: def.drunk ?? 0, // bue : nombre d'attaques suivantes qui peuvent rater (ivresse)
+      strikes: def.strikes ?? 1, // coups portés (choix 5A, 16/12 : Ciseaux 2, Lames de Rasoir 3) ; la valeur est partagée entre eux [TEMP]
     };
   });
 }
@@ -258,10 +259,17 @@ export function play(c, slot, quick = false) {
     c.events.push({ type: 'rate', card, left: c.hero.drunk });
   } else if (c.mode === 'attaque') {
     const fast = quick && c.quickBonus > 0 && c.played.length > 0;
-    const rolled = Math.round(rollValue(c.dmgRng, card.value, c.spread) * (fast ? 1 + c.quickBonus : 1));
-    amount = Math.min(rolled, c.enemy.hp);
-    c.enemy.hp -= amount;
-    c.events.push({ type: 'degats', target: 'enemy', amount, rolled, quick: fast, card, hp: c.enemy.hp, drunk: c.hero.drunk });
+    const n = Math.max(1, card.strikes ?? 1);
+    amount = 0;
+    // Plusieurs coups (Ciseaux 2, Lames de Rasoir 3) : la valeur partagée, chaque coup tiré dans sa fourchette.
+    for (let k = 0; k < n && c.enemy.hp > 0; k++) {
+      const share = Math.round(card.value * (k + 1) / n) - Math.round(card.value * k / n);
+      const rolled = Math.round(rollValue(c.dmgRng, share, c.spread) * (fast ? 1 + c.quickBonus : 1));
+      const hit = Math.min(rolled, c.enemy.hp);
+      c.enemy.hp -= hit;
+      amount += hit;
+      c.events.push({ type: 'degats', target: 'enemy', amount: hit, rolled, quick: fast, card, hp: c.enemy.hp, drunk: c.hero.drunk, strike: k, strikes: n });
+    }
     if (card.poison > 0 && c.enemy.hp > 0) {
       c.enemy.poisons.push({ amount: card.poison, turns: POISON_TURNS });
       c.events.push({ type: 'empoisonne', amount: card.poison, card });

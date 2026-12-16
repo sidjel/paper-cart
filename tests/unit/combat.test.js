@@ -593,3 +593,29 @@ describe('bonus de vitesse (choix 9A, 16/12)', () => {
     expect(hitOf(c, 1, false)).toBe(b);
   });
 });
+
+describe('cartes à plusieurs coups (choix 5A, 16/12 : Ciseaux 2, Lames de Rasoir 3)', () => {
+  it('les données : Ciseaux 2 coups, Lames de Rasoir 3, les autres 1', () => {
+    const deck = buildDeck(data, 'panier-b1');
+    const of = (n) => deck.find((k) => k.name === n).strikes;
+    expect([of('Ciseaux'), of('Lames de Rasoir'), of('Balai')]).toEqual([2, 3, 1]);
+  });
+  it('la valeur est partagée entre les coups, un événement par coup', () => {
+    const c = createCombat({ cards: [card(1, 'arme', 40, { strikes: 3 }), card(2, 'arme', 10)], enemy: enemy(1000, [10]), heroHp: 100, handSize: 2, seed: 1 });
+    const i = c.hand.findIndex((k) => k.strikes === 3);
+    takeEvents(c);
+    play(c, i);
+    const hits = takeEvents(c).filter((e) => e.type === 'degats');
+    expect(hits.map((e) => e.amount)).toEqual([13, 14, 13]);
+    expect(hits.map((e) => `${e.strike + 1}/${e.strikes}`)).toEqual(['1/3', '2/3', '3/3']);
+    expect(c.enemy.hp).toBe(960);
+    expect(c.played[0].amount).toBe(40);
+  });
+  it('elle tombe au 2e coup : le 3e n’est pas porté', () => {
+    const c = createCombat({ cards: [card(1, 'arme', 60, { strikes: 3 }), card(2, 'arme', 10)], enemy: enemy(30, [10]), heroHp: 100, handSize: 2, seed: 1 });
+    takeEvents(c);
+    play(c, c.hand.findIndex((k) => k.strikes === 3));
+    expect(takeEvents(c).filter((e) => e.type === 'degats').length).toBe(2);
+    expect(c.phase).toBe('won');
+  });
+});

@@ -121,7 +121,7 @@
     },
     "lames-rasoir": {
       "price": 3,
-      "stages": { "outil": {"name": "[TEMP] Lames de Rasoir", "kind": "arme", "value": 40, "parry": 0, "natures": ["tranchant"]} }
+      "stages": { "outil": {"name": "[TEMP] Lames de Rasoir", "kind": "arme", "value": 40, "strikes": 3, "parry": 0, "natures": ["tranchant"]} }
     },
     "couteau-suisse": {
       "price": 8,
@@ -133,7 +133,7 @@
     },
     "ciseaux": {
       "price": 6,
-      "stages": { "outil": {"name": "[TEMP] Ciseaux", "kind": "arme", "value": 35, "natures": ["tranchant"]} }
+      "stages": { "outil": {"name": "[TEMP] Ciseaux", "kind": "arme", "value": 35, "strikes": 2, "natures": ["tranchant"]} }
     },
     "pain-de-glace": {
       "price": 4,
