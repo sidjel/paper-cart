@@ -6,6 +6,7 @@
 // - le bilan de fin de tour, des deux côtés ; la pile du panier avec son nombre de cartes (en bas à droite).
 // Préparé une fois au chargement, rempli ensuite (rien n'est créé en jeu, un contenu inchangé n'est pas réécrit).
 
+import { tierOf } from '../core/tier.js';
 import { cardShell, fillCard } from './cards.js';
 import { ICON, cardStats } from './combatInfo.js';
 import { prizeOf } from '../core/prize.js';
@@ -38,8 +39,11 @@ export function combatShell() {
 
 // Remplit une carte du combat (main, combo, parade).
 // guard(card) : ce qu'elle pare au tour de l'adversaire (une Arme : sa parade d'urgence, « Pare 10 »).
-export function makeFill(imageUrl, guard) {
+// look() : { tiers: { on, silver, gold } } (paliers bronze, argent, or sur le bord : choix 7C et 2A, 16/12).
+export function makeFill(imageUrl, guard, look = () => ({})) {
   return (el, card, extra = '') => {
+    const t = look().tiers;
+    const tier = t?.on ? tierOf(card, t) : null;
     const props = []; // sorte et effets se lisent à leurs dessins (épée, bouclier, cœur, poison…) : plus d'étiquette (séance 122)
     const s = card.kind === 'ennemi' ? { atk: card.value } : cardStats(card, guard(card));
     const fx = card.kind === 'ennemi' ? {} : effects(card);
@@ -54,7 +58,7 @@ export function makeFill(imageUrl, guard) {
       const t = String(val || '');
       if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
     }
-    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props, num: card.num }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${card.num ? ' has-num' : ''}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
+    fillCard(el, { name: card.name, power: card.value, stage: card.stage, properties: props, num: card.num }, card.product ? imageUrl(card.product) : '', ` card-combat kind-${card.kind} ${card.product ? 'has-img' : 'no-img'}${card.num ? ' has-num' : ''}${tier ? ` tier-${tier}` : ''}${extra}`); // avec image : le nom est dans la bulle (comme Baten Kaitos) ; sans image : le nom à sa place
     el.querySelector('.card-img').style.visibility = card.product ? '' : 'hidden'; // même hauteur sans image
   };
 }

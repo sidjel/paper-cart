@@ -532,3 +532,41 @@ describe('main en lignes (proposition de l’auteur, 16/12) : on ne peut pas se 
     expect(defend(c, 1)).toBe(false);
   });
 });
+
+describe('fourchette cachée des attaques (choix 7C, 16/12)', () => {
+  const mk = (spread) => createCombat({ cards: buildDeck(data, 'panier-b1', catalog), enemy: enemy(1000, [10]), heroHp: 100, seed: 7, spread });
+  it('le tirage des cartes ne change pas avec la fourchette', () => {
+    expect(mk(0.15).hand.map((k) => k.uid)).toEqual(mk(0).hand.map((k) => k.uid));
+  });
+  it('une attaque frappe dans value ± 15 %, sans fourchette : sa valeur exacte', () => {
+    for (const spread of [0, 0.15]) {
+      const c = mk(spread);
+      const i = c.hand.findIndex((k) => sortsOf(k).includes('attaque'));
+      const k = c.hand[i];
+      const before = c.enemy.hp;
+      expect(play(c, i)).toBe(true);
+      const hit = before - c.enemy.hp;
+      if (spread === 0) expect(hit).toBe(k.value);
+      else {
+        expect(hit).toBeGreaterThanOrEqual(Math.round(k.value * 0.85));
+        expect(hit).toBeLessThanOrEqual(Math.round(k.value * 1.15));
+      }
+    }
+  });
+});
+
+describe('main en lignes : la cible suit la main (16/12)', () => {
+  it('sans carte d’attaque mais avec un soin : la cible passe sur toi au début du tour', () => {
+    const c = createCombat({ cards: [card(1, 'soin', 20), card(2, 'soin', 10), card(3, 'armure', 5), card(4, 'soin', 30)], enemy: enemy(100, [10]), heroHp: 100, handSize: 4, seed: 1, discardPlay: true, rows: true });
+    expect(c.target).toBe('hero');
+    expect(c.hand.some((_, i) => canPlay(c, i))).toBe(true);
+  });
+  it('avec une carte d’attaque : la cible reste sur elle', () => {
+    const c = createCombat({ cards: [card(1, 'soin', 20), card(2, 'arme', 10), card(3, 'armure', 5), card(4, 'soin', 30)], enemy: enemy(100, [10]), heroHp: 100, handSize: 4, seed: 1, discardPlay: true, rows: true });
+    expect(c.target).toBe('enemy');
+  });
+  it('sans les lignes : rien ne change', () => {
+    const c = createCombat({ cards: [card(1, 'soin', 20), card(2, 'soin', 10)], enemy: enemy(100, [10]), heroHp: 100, handSize: 2, seed: 1, discardPlay: true });
+    expect(c.target).toBe('enemy');
+  });
+});

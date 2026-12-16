@@ -21,6 +21,7 @@
 //
 // L'affichage lit l'état et la liste `events` (qu'il vide après lecture) ; rien n'attend le temps réel.
 
+import { rollValue } from './tier.js';
 import { prizeOf } from './prize.js';
 import { createRng } from './rng.js';
 
@@ -92,12 +93,14 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 //          drunkMiss (chance qu'une attaque rate quand on est ivre),
 //          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
 //          prizes (bonus des chiffres : paires, suites…), rows (main en lignes : seules les cartes de la ligne du moment se jouent) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false }) {
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false, spread = 0 }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
     rng,
     numRng: createRng((Math.imul(seed >>> 0, 2654435761) + 12345) >>> 0),
+    dmgRng: createRng((Math.imul(seed >>> 0, 1597334677) + 977) >>> 0), // fourchette cachée : à part, le tirage des cartes ne change pas
+    spread, // largeur de la fourchette cachée des attaques (choix 7C, 16/12) : 0,15 = ±15 %
     handSize,
     perTurn,
     weaponGuard,
@@ -126,7 +129,18 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
   };
   for (let i = 0; i < handSize; i++) c.hand.push(draw(c));
   c.intent = prepare(c);
+  fitTarget(c);
   return c;
+}
+
+// Main en lignes : au début de ton tour, si aucune carte ne peut attaquer mais qu'un soin peut servir, la cible passe
+// sur toi (sinon la ligne de devant serait vide et le clavier ne trouverait rien à jouer ; 16/12).
+function fitTarget(c) {
+  if (!c.rows || c.phase !== 'hero' || c.played.length || c.target !== 'enemy') return;
+  const any = () => c.hand.some((k, i) => k && canPlay(c, i));
+  if (any()) return;
+  c.target = 'hero';
+  if (!any()) c.target = 'enemy';
 }
 
 function draw(c) {
@@ -241,7 +255,7 @@ export function play(c, slot) {
     amount = 0;
     c.events.push({ type: 'rate', card, left: c.hero.drunk });
   } else if (c.mode === 'attaque') {
-    amount = Math.min(card.value, c.enemy.hp);
+    amount = Math.min(rollValue(c.dmgRng, card.value, c.spread), c.enemy.hp);
     c.enemy.hp -= amount;
     c.events.push({ type: 'degats', target: 'enemy', amount, card, hp: c.enemy.hp, drunk: c.hero.drunk });
     if (card.poison > 0 && c.enemy.hp > 0) {
@@ -428,7 +442,7 @@ function heroTurn(c) {
       return;
     }
   }
-  if (c.deck.length) return;
+  if (c.deck.length) return fitTarget(c);
   c.deck = shuffle(c.rng, c.discard);
   c.discard = [];
   for (let i = 0; i < c.hand.length; i++) if (!c.hand[i]) c.hand[i] = draw(c);

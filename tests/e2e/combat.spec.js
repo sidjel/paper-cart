@@ -10,12 +10,12 @@ test.beforeEach(async ({ page }) => {
   errors.length = 0;
   watchConsole(page, errors);
   // Répliques du début coupées (elles retardent chaque combat de 7 s), sauf lien « &talk » (test des répliques).
-  // Bulle et bouton « Cible », en pause depuis le 16/12, remis pour les tests qui les vérifient (les tests des réglages
-  // par défaut les recoupent avec settings()).
+  // Bulle et bouton « Cible », en pause depuis le 16/12, remis pour les tests qui les vérifient, et fourchette cachée
+  // coupée (les tests des réglages par défaut les remettent avec settings()).
   await page.addInitScript(() => {
     if (location.search.includes('talk')) return;
     const key = 'paper-cart.reglages.v1';
-    const paused = { 'combat.bubble': true, 'combat.targetButton': true };
+    const paused = { 'combat.bubble': true, 'combat.targetButton': true, 'combat.spread': 0 }; // fourchette cachée (7C) coupée : dégâts exacts
     localStorage.setItem(key, JSON.stringify({ ...paused, ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
   });
 });
@@ -837,6 +837,43 @@ test('main en lignes : la cible choisit la ligne, Tab et le double clic changent
   await expect.poll(async () => (await info(page)).target).toBe('hero');
   await slot(3).click(); // la Banane, sur toi
   await expect.poll(async () => (await info(page)).history).not.toContain('la soigne');
+});
+
+// Paliers (choix 7C et 2A de l'auteur, 16/12) : bronze < argent < or sur le bord ; la valeur exacte est cachée, chaque
+// attaque frappe dans une fourchette autour d'elle.
+test('paliers bronze, argent, or sur le bord des cartes ; une attaque frappe dans sa fourchette cachée', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'un seul appareil suffit');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false, 'combat.spread': 0.15 });
+  await openCombat(page, 25); // 1re main : Bière Secouée (35), Louche (20), Pizza Tiède (30), Lames de Rasoir (40)
+  const card = (i) => page.locator(`.combat-slot[data-slot="${i}"] .card`);
+  await expect(card(0)).toHaveClass(/tier-argent/);
+  await expect(card(1)).toHaveClass(/tier-bronze/);
+  await expect(card(2)).toHaveClass(/tier-argent/);
+  await expect(card(3)).toHaveClass(/tier-or/);
+  const hp = (await info(page)).enemy;
+  await page.locator('.combat-slot[data-slot="3"]').click(); // Lames de Rasoir : 40 ± 15 %
+  await expect.poll(async () => (await info(page)).enemy).toBeLessThan(hp);
+  const hit = hp - (await info(page)).enemy;
+  expect(hit).toBeGreaterThanOrEqual(34);
+  expect(hit).toBeLessThanOrEqual(46);
+});
+
+// Bug (16/12) : en défense sans carte qui pare, toute la main attend derrière ; la sélection tombait sur « Historique »
+// et Entrée l'ouvrait (le combat au clavier restait bloqué). Graine 5 : on frappe avec le Balai, puis elle attaque et
+// la main n'a que des soins.
+test('main en lignes, clavier : sans carte pour parer, Entrée encaisse au lieu d’ouvrir l’historique', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'clavier : PC');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 5);
+  for (let i = 0; i < 60; i++) {
+    const c = await info(page);
+    if (c.phase === 'defend' && !c.busy && !c.waiting) break;
+    await page.keyboard.press('Enter');
+  }
+  const c = await info(page);
+  expect(c.phase).toBe('defend');
+  expect(c.historyOpen).toBe(false);
+  expect(await page.evaluate(() => document.activeElement?.dataset.b)).toBe('noDef');
 });
 
 test('main en lignes : les gâchettes de la manette changent de cible', async ({ page }, run) => {

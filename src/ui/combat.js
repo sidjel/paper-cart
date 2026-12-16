@@ -70,7 +70,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     });
     handEls.push({ b, card });
   }
-  const fill = makeFill(imageUrl, (k) => guardOf(c, k)); // une Arme montre aussi sa parade d'urgence
+  const fill = makeFill(imageUrl, (k) => guardOf(c, k), () => look()); // une Arme montre aussi sa parade d'urgence ; look : paliers
   const motion = createMotion(reduceMotion); // les cartes glissent (main → encoche, pioche → main)
   const stage = createCombatStage($('.combat-mid'), $('.combat-buttons'), fill, motion);
   box.appendChild($('.combat-chrono')); // le chrono en bas à gauche, comme le « Initial Time » de Baten Kaitos (choix 5b)
@@ -348,7 +348,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     if (!list.length) return box.focus({ preventScroll: true }); // pendant le défilement : rien à choisir
     userPicked = false;
     const first = choosing() ? [btn.atk, btn.heal, btn.pass].find((b) => list.includes(b)) : playableFirst(cards);
-    (first ?? list.find((b) => !b.dataset.slot && b !== btn.hist) ?? list[0]).focus({ preventScroll: true });
+    (first ?? list.find((b) => !b.dataset.slot && b !== btn.hist) ?? box).focus({ preventScroll: true }); // jamais l'historique d'office (Entrée l'ouvrait : 16/12)
   }
   box.tabIndex = -1;
 
