@@ -37,3 +37,16 @@ describe('fourchette cachée', () => {
     expect(rollValue(seq(0), 1, 0.9)).toBe(1);
   });
 });
+
+describe('montée bronze, argent, or (17/12)', () => {
+  it('2 paliers qui montent : +5 % ; 3 : +15 %', async () => {
+    const { climbOf } = await import('../../src/core/tier.js');
+    expect(climbOf(['bronze', 'argent'], [5, 15])).toEqual({ name: 'Montée de 2', pct: 5 });
+    expect(climbOf(['argent', 'or'], [5, 15])).toEqual({ name: 'Montée de 2', pct: 5 });
+    expect(climbOf(['bronze', 'argent', 'or'], [5, 15])).toEqual({ name: 'Montée de 3', pct: 15 });
+  });
+  it('pas de montée : un seul palier, un saut, une descente, un palier répété, une carte sans palier', async () => {
+    const { climbOf } = await import('../../src/core/tier.js');
+    for (const t of [['or'], ['bronze', 'or'], ['or', 'argent'], ['argent', 'argent'], ['bronze', null], ['bronze', 'argent', 'argent']]) expect(climbOf(t, [5, 15])).toBeNull();
+  });
+});

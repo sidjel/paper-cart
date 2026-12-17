@@ -6,7 +6,7 @@
 
 import { inRow, useless } from '../core/combat.js';
 
-const NAME = { attaque: 'Attaque', soin: 'Soins', defense: 'Défense', autre: 'Autres' };
+const NAME = { attaque: 'ATQ / DEF', soin: 'Soins', defense: 'Défense', autre: 'Autres' }; // « ATQ / DEF » : ses armes parent aussi (17/12, point 7)
 const OTHER = { attaque: 'soin', soin: 'attaque', defense: 'autre' }; // en défense, derrière : attaques et soins mêlés
 
 // La carte k attend-elle derrière (pas jouable) ? on : ton tour ou le sien (pas à la fin du combat).

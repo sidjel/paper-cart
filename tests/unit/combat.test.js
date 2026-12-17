@@ -619,3 +619,28 @@ describe('cartes à plusieurs coups (choix 5A, 16/12 : Ciseaux 2, Lames de Rasoi
     expect(c.phase).toBe('won');
   });
 });
+
+describe('montée bronze, argent, or, ajoutée au bonus des chiffres (17/12)', () => {
+  const mk = (cards) => createCombat({ cards, enemy: enemy(1000, [10]), heroHp: 100, handSize: cards.length, seed: 1, prizes: true, climb: [5, 15] });
+  it('bronze, argent, or : +15 % sur le total du combo', () => {
+    const c = mk([card(1, 'arme', 20), card(2, 'arme', 30), card(3, 'arme', 40)]);
+    c.hand = [c.hand.find((k) => k.value === 20), c.hand.find((k) => k.value === 30), c.hand.find((k) => k.value === 40)];
+    c.hand.forEach((k, i) => (k.num = [1, 5, 9][i])); // pas de figure de chiffres
+    takeEvents(c);
+    for (const i of [0, 1, 2]) play(c, i);
+    const bilan = takeEvents(c).find((e) => e.type === 'bilan');
+    expect(bilan.prize).toMatchObject({ name: 'Montée de 3', pct: 15, amount: 14 }); // 90 × 15 %
+  });
+  it('avec une suite de chiffres : les deux s’ajoutent', () => {
+    const c = mk([card(1, 'arme', 20), card(2, 'arme', 30), card(3, 'arme', 10)]);
+    c.hand = [c.hand.find((k) => k.value === 20), c.hand.find((k) => k.value === 30), c.hand.find((k) => k.value === 10)];
+    c.hand[0].num = 5;
+    c.hand[1].num = 6;
+    takeEvents(c);
+    play(c, 0);
+    play(c, 1);
+    endTurn(c);
+    const bilan = takeEvents(c).find((e) => e.type === 'bilan');
+    expect(bilan.prize).toMatchObject({ name: 'Suite de 2 + Montée de 2', pct: 18 }); // 13 + 5
+  });
+});

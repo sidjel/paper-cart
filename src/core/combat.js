@@ -21,7 +21,7 @@
 //
 // L'affichage lit l'état et la liste `events` (qu'il vide après lecture) ; rien n'attend le temps réel.
 
-import { rollValue } from './tier.js';
+import { rollValue, tierOf, climbOf } from './tier.js';
 import { prizeOf } from './prize.js';
 import { createRng } from './rng.js';
 
@@ -94,7 +94,7 @@ export const powerOf = (card, sort) => (sort === 'soin' && card.kind !== 'soin' 
 //          drunkMiss (chance qu'une attaque rate quand on est ivre),
 //          discardPlay (comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser),
 //          prizes (bonus des chiffres : paires, suites…), rows (main en lignes : seules les cartes de la ligne du moment se jouent) }
-export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false, spread = 0, quickBonus = 0 }) {
+export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perTurn = 3, seed = 1, weaponGuard = 0.33, weaponGuardMax = 15, askMode = false, drunkMiss = 0.5, discardPlay = false, prizes = false, healFoe = false, rows = false, spread = 0, quickBonus = 0, tiers = { silver: 25, gold: 40 }, climb = [0, 0] }) {
   const rng = createRng(seed);
   const hp = Math.max(1, Math.round(enemyHp ?? enemy.hp));
   const c = {
@@ -103,6 +103,8 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     dmgRng: createRng((Math.imul(seed >>> 0, 1597334677) + 977) >>> 0), // fourchette cachée : à part, le tirage des cartes ne change pas
     spread, // largeur de la fourchette cachée des attaques (choix 7C, 16/12) : 0,15 = ±15 %
     quickBonus, // bonus de vitesse (choix 9A, 16/12) : 0,05 = +5 % pour une carte du combo jouée vite
+    tiers, // seuils des paliers (argent, or : core/tier.js)
+    climb, // montée bronze, argent, or : % pour 2 cartes, 3 cartes (17/12) ; [0, 0] : pas de montée
     handSize,
     perTurn,
     weaponGuard,
@@ -328,7 +330,10 @@ export function endTurn(c) {
 function closeCombo(c, reason) {
   let total = c.played.reduce((t, x) => t + x.amount, 0);
   // Bonus des chiffres (choix 4A) : en attaque, des dégâts en plus sur le total du combo (comme Baten Kaitos).
-  const prize = c.prizes && c.mode === 'attaque' && c.enemy.hp > 0 ? prizeOf(c.played.filter((x) => !x.dead).map((x) => x.card.num)) : null;
+  // Et la montée bronze, argent, or (17/12), qui s'y ajoute : un seul bonus, nommé par ses parts (« Suite de 2 + Montée de 2 »).
+  const live = c.mode === 'attaque' && c.enemy.hp > 0 ? c.played.filter((x) => !x.dead) : [];
+  const parts = [c.prizes && live.length ? prizeOf(live.map((x) => x.card.num)) : null, live.length ? climbOf(live.map((x) => tierOf(x.card, c.tiers)), c.climb) : null].filter(Boolean);
+  const prize = parts.length ? { name: parts.map((p) => p.name).join(' + '), pct: parts.reduce((t, p) => t + p.pct, 0) } : null;
   let bonus = 0;
   if (prize) {
     bonus = Math.min(c.enemy.hp, Math.max(0, Math.round((total * prize.pct) / 100)));

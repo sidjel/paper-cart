@@ -19,3 +19,13 @@ export function rollValue(rng, value, spread) {
   if (!(spread > 0) || !(value > 0)) return value;
   return Math.max(1, Math.round(value * (1 + spread * (2 * rng.next() - 1))));
 }
+
+// Montée (choix de l'auteur, 17/12 : 1A 2A) : les cartes d'un combo d'attaque qui montent d'un palier à chaque carte
+// (bronze puis argent ; argent puis or ; bronze, argent, or). pcts : % de dégâts en plus pour 2 cartes, 3 cartes…
+// Renvoie { name, pct } ou null. Elle s'ajoute au bonus des chiffres (core/prize.js).
+export function climbOf(tiers, pcts = [5, 15]) {
+  if (tiers.length < 2 || tiers.some((t) => !TIERS.includes(t))) return null;
+  if (!tiers.every((t, i) => i === 0 || TIERS.indexOf(t) - TIERS.indexOf(tiers[i - 1]) === 1)) return null;
+  const pct = pcts[tiers.length - 2] ?? 0;
+  return pct > 0 ? { name: `Montée de ${tiers.length}`, pct } : null;
+}

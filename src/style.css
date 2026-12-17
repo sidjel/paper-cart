@@ -2777,6 +2777,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.keys .combat-hand .combat-slot:focus .combat-cursor { z-index: 7; }
 .combat .combat-histbtn .combat-cursor { left: auto; right: -40px; scale: -1 1; }
 /* Ta barre de vie ne passe jamais sous les cartes (17/12, retour de l'auteur) : sur un écran de PC moins large, elle
-   glisse vers la gauche (la main, au milieu, fait environ 552 px de large). */
-.combat-side > .combat-hero { left: max(8px, min(12.4vw, calc(50vw - 288px - var(--barw)))); }
+   glisse vers la gauche (la main, au milieu, fait environ 575 px de large avec l’écart entre ses lignes). */
+.combat-side > .combat-hero { left: max(8px, min(12.4vw, calc(50vw - 300px - var(--barw)))); }
 @media (max-height: 520px) { .combat-side > .combat-hero { left: 8px; } }
+/* Un écart entre la ligne de devant et celle de derrière (17/12, point 5). */
+.combat-hand .combat-slot.back[data-row] { margin-left: 22px; }
+@media (max-height: 520px) { .combat-hand .combat-slot.back[data-row] { margin-left: 14px; } }

@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (location.search.includes('talk')) return;
     const key = 'paper-cart.reglages.v1';
-    const paused = { 'combat.bubble': true, 'combat.targetButton': true, 'combat.spread': 0, 'combat.quickBonus': 0 }; // fourchette cachée (7C) et bonus de vitesse (9A) coupés : dégâts exacts
+    const paused = { 'combat.bubble': true, 'combat.targetButton': true, 'combat.spread': 0, 'combat.quickBonus': 0, 'combat.climb2': 0, 'combat.climb3': 0 }; // fourchette cachée (7C), bonus de vitesse (9A) et montée (17/12) coupés : dégâts exacts
     localStorage.setItem(key, JSON.stringify({ ...paused, ...JSON.parse(localStorage.getItem(key) || '{}'), 'combat.talk': false }));
   });
 });
@@ -819,7 +819,8 @@ test('main en lignes : la cible choisit la ligne, Tab et le double clic changent
   await expect(slot(3)).toHaveClass(/back/); // la Banane attend derrière, grisée
   await expect(slot(3)).toBeDisabled();
   await expect(slot(0)).not.toHaveClass(/back/);
-  await expect(slot(0)).toHaveAttribute('data-row', 'Attaque');
+  await expect(slot(0)).toHaveAttribute('data-row', 'ATQ / DEF');
+  await expect(page.locator('.combat [data-b="pass"]')).toBeVisible(); // la Passe est revenue (17/12, point 8)
   await expect(slot(3)).toHaveAttribute('data-row', 'Soins');
   const before = await info(page);
   await slot(3).click({ force: true }); // un clic sur la carte de derrière ne joue rien

@@ -173,12 +173,14 @@ const combatUi = createCombatUi(uiEl, {
       weaponGuardMax: config.combat.weaponGuardMax,
       drunkMiss: config.combat.drunkMiss,
       askMode: config.combat.askMode, // « Attaquer » ou « Se soigner » d'abord (séance 120, suite 10 ; en pause : choix 1A du 15/12)
-      discardPlay: !config.combat.passButton, // comme Baten Kaitos : pas de Passe, une carte qui ne sert pas se joue (choix 2)
+      discardPlay: true, // comme Baten Kaitos : une carte qui ne sert pas se joue pour s'en débarrasser (choix 2) ; la Passe est revenue en plus (17/12)
       prizes: config.combat.prizes, // bonus des chiffres : paires, suites (choix 4A)
       healFoe: config.combat.healFoe, // un soin glissé dans une attaque la soigne (3C ; en pause : jamais avec la main en lignes)
       rows: config.combat.rows, // main en lignes : la cible choisit la ligne (choix 1A, 16/12)
       spread: config.combat.spread, // fourchette cachée des attaques (choix 7C, 16/12)
       quickBonus: config.combat.quickBonus, // bonus de vitesse (choix 9A, 16/12)
+      tiers: { silver: config.combat.tierSilver, gold: config.combat.tierGold }, // paliers (7C)
+      climb: [config.combat.climb2, config.combat.climb3], // montée bronze, argent, or (17/12)
       seed: combatSeed() ?? Date.now(), // chaque combat est différent (la logique tire au hasard avec cette graine), sauf lien ?graine=
     });
   },
@@ -192,7 +194,7 @@ const combatUi = createCombatUi(uiEl, {
   scene: () => combatFoeScreen(),
   cardScale: () => ({ pc: config.combat.cardScale, phone: config.combat.cardScalePhone, values: config.combat.cardValues }),
   clock: () => ({ on: config.combat.clock, chain: config.combat.clockChain, walk: config.combat.walkTime, quick: config.combat.quickTime }),
-  look: () => ({ bubble: config.combat.bubble, targetButton: config.combat.targetButton, tiers: { on: config.combat.tiers, silver: config.combat.tierSilver, gold: config.combat.tierGold } }), // bulle et bouton « Cible » en pause (16/12) ; paliers (7C)
+  look: () => ({ pass: config.combat.passButton, bubble: config.combat.bubble, targetButton: config.combat.targetButton, tiers: { on: config.combat.tiers, silver: config.combat.tierSilver, gold: config.combat.tierGold } }), // bulle et bouton « Cible » en pause (16/12) ; paliers (7C)
   heroGesture: (kind) => combatCam && !config.display.reduceMotion && (kind === 'course' ? (runTo(heroRun, 1, RUN_TIME), true) : kind === 'retour' ? runTo(heroRun, 0, RETURN_TIME) : startGesture(heroGesture, kind)), // gestes provisoires (2A) ; il court jusqu'à elle (4A)
 });
 const heroGesture = createGesture(); // le héros s'élance ou recule pendant le combat dans le lieu (core/heroGesture.js)

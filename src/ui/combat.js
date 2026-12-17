@@ -296,7 +296,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       if (k) fill(card, k, (passPick.has(i) ? ' picked' : '') + glow + motion.arrive(slot, k, card, i));
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
-      const back = backOf(c, k, !over && (c.phase === 'hero' || c.phase === 'defend')); // main en lignes : derrière, pas jouable (16/12)
+      const back = backOf(c, k, !over && !passMode && (c.phase === 'hero' || c.phase === 'defend')); // main en lignes : derrière, pas jouable (16/12) ; Passe : toutes se choisissent
       slot.classList.toggle('back', back);
       slot.disabled = over || !k || lock || back;
       const off = !!k && !passMode && !canPlay(c, i) && !(choosing() && sortsOf(k).length); // au choix : seules l'Armure et l'inutile sont grisées
@@ -307,7 +307,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       slot.setAttribute('aria-disabled', String(off));
       slot.classList.toggle('sel', i === sel && !!k && !over && !lock); // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
-    showRows(handEls, c, !over && (c.phase === 'hero' || c.phase === 'defend'));
+    showRows(handEls, c, !over && !passMode && (c.phase === 'hero' || c.phase === 'defend'));
     renderInfo();
     const hero = c.phase === 'hero' && !b;
     btn.cont.hidden = wait !== Infinity;
@@ -319,7 +319,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     box.classList.toggle('choosing', pick); // les cartes un peu grisées tant que la sorte n'est pas choisie
     btn.atk.hidden = btn.heal.hidden = !pick;
     showAim({ box, btn: btn.target, label: label.target, c, on: hero && !c.askMode && !c.played.length && !passMode && !over, button: look().targetButton }); // la cible, avant la 1re carte
-    btn.pass.hidden = c.discardPlay || !(pick || (hero && !c.askMode && !c.played.length && !passMode)); // Passe en pause (choix 2, comme Baten Kaitos)
+    btn.pass.hidden = !look().pass || !(pick || (hero && !c.askMode && !c.played.length && !passMode)); // Passe : de retour (17/12, point 8), réglage ⚙
     btn.atk.disabled = !canChoose(c, 'attaque');
     btn.heal.disabled = !canChoose(c, 'soin');
     btn.passOk.hidden = !passMode || b;
