@@ -606,6 +606,10 @@ test('valeurs des cartes : cachées, la sorte dessinée et la bulle ; dans la bu
   await openCombat(page, 25); // 1re main : Bière Secouée (Lancer 35, Soin 15), Louche (Arme 20, pare 7)…
   const beer = page.locator('.combat-slot[data-slot="0"]');
   await expect(page.locator('.combat')).toHaveClass(/vals-cachees/);
+  const first = await info(page); // la prochaine carte du panier, en petit à gauche de la pile (17/12, point 10)
+  expect(first.next).toBe(first.nextName);
+  expect(first.next).not.toBe('');
+  await expect(page.locator('.combat-next')).toBeVisible();
   await expect(beer.locator('.vals-bot [data-v="atk"] svg')).toBeVisible(); // sa sorte : l'épée (attaque)…
   await expect(beer.locator('.vals-bot [data-v="soin"] svg')).toBeVisible(); // … et le cœur (elle se boit)
   await expect(beer.locator('.vals-bot [data-v="atk"] i')).toBeHidden(); // sans chiffre

@@ -280,7 +280,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const over = c.phase === 'won' || c.phase === 'lost';
     stage.render(c, b, queue);
     foeEl.classList.toggle('beaten', c.phase === 'won' && !b);
-    stage.pile(c.deck.length);
+    stage.pile(c.deck.length, c.deck.at(-1)); // et la prochaine carte (17/12, point 10)
     $('.combat-prompt').textContent = prompt();
     // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
     const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0 || queue.some((e) => e.type === 'bilan'); // combo fini : rien avant le bilan (17/12)
@@ -574,7 +574,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         poison: $('.combat-poison').textContent, poisonPop: poisonPop.textContent,
         bubbles: foeEl.classList.contains('poisoned'),
         hit: c.hit,
-        deck: c.deck.length,
+        deck: c.deck.length, next: stage.next, nextName: c.deck.at(-1)?.name ?? '',
         passMode,
         picked: passPick.size,
         busy: busy(),

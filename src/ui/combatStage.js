@@ -117,6 +117,16 @@ export function createCombatStage(mid, side, fill, motion) {
   pile.className = 'combat-pile';
   pile.innerHTML = '<b class="combat-pile-n"></b><span class="combat-pile-t">Panier</span>';
   const pileN = pile.querySelector('.combat-pile-n');
+  // La prochaine carte du panier, en petit à gauche de la pile (17/12, point 10 de l'auteur) ; son chiffre se tire
+  // à la pioche (pas encore connu). Préparée ici, remplie quand elle change.
+  const nextWrap = document.createElement('div');
+  nextWrap.className = 'combat-next';
+  nextWrap.hidden = true;
+  nextWrap.innerHTML = '<span class="combat-next-label">Ensuite</span>';
+  const nextCard = combatShell();
+  nextWrap.appendChild(nextCard);
+  pile.appendChild(nextWrap);
+  let nextUid = '';
 
   mid.prepend(rail);
   mid.appendChild(bilan);
@@ -329,9 +339,15 @@ export function createCombatStage(mid, side, fill, motion) {
       const shown = rows.filter((row) => !row.r.hidden).map((row) => `${row.what.textContent} ${row.n.textContent}`);
       return [bl.title.textContent, bl.why.textContent, ...shown, bl.quick.hidden ? '' : bl.quick.textContent, bl.prize.hidden ? '' : bl.prize.textContent, bl.total.textContent].filter(Boolean).join(' | ');
     },
-    pile(n) {
+    pile(n, next = null) {
       setText(pileN, String(n));
-      pile.setAttribute('aria-label', `Panier : ${plural(n, 'carte')}`);
+      pile.setAttribute('aria-label', `Panier : ${plural(n, 'carte')}${next ? `, ensuite ${next.name}` : ''}`);
+      nextWrap.hidden = !next;
+      if (next && next.uid !== nextUid) fill(nextCard, next);
+      nextUid = next?.uid ?? '';
+    },
+    get next() {
+      return nextWrap.hidden ? '' : nextCard.querySelector('.card-name').textContent; // pour les tests
     },
     // Sa carte d'attaque en cours : « nom | Coup 1 sur 2 | force | calcul » (vide à ton tour).
     get foeText() {
