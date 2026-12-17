@@ -283,7 +283,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     stage.pile(c.deck.length);
     $('.combat-prompt').textContent = prompt();
     // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
-    const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0;
+    const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0 || queue.some((e) => e.type === 'bilan'); // combo fini : rien avant le bilan (17/12)
     selOk = !over && !lock;
     // Les cartes piochées sortent de la pile du panier (séance 122) : positions lues avant d'écrire, seulement s'il y en a.
     if (handEls.some(({ b: slot }, i) => c.hand[i] && slot.dataset.uid !== String(c.hand[i].uid))) motion.deal($('.combat-pile'), handEls.map(({ b: slot }) => slot));
@@ -381,7 +381,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       render();
       return true;
     }
-    while (wait > 0 || queue.length) { // pas busy() : « À toi ! » peut commencer en chemin (il attend son temps ou un appui)
+    while (wait !== Infinity && (wait > 0 || queue.length)) { // jusqu'au bilan, jamais au-delà (17/12 : le total manquait) ; pas busy() : « À toi ! » peut commencer en chemin
       wait = 0;
       next();
     }

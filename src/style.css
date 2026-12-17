@@ -2770,3 +2770,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat .card.card-combat:is(.tier-argent, .tier-bronze)::before {
   background: var(--d) top 0 center / calc(var(--cc) * 0.13) no-repeat, var(--d) bottom 0 center / calc(var(--cc) * 0.13) no-repeat;
 }
+/* Petite main (clavier, manette ; 17/12, retour de l'auteur) : la carte choisie passe devant ses voisines, sa main
+   n'est plus cachée par la carte de gauche ; sur « Historique », tout à gauche de l'écran, la main se met à droite du
+   bouton (à gauche, elle sortait de l'écran). */
+.combat.keys .combat-hand .combat-slot:focus:not([data-row]) { z-index: auto; } /* sans z-index, sa main (ci-dessous) passe au-dessus des voisines, sa carte non (le nom de la ligne reste lisible) */
+.combat.keys .combat-hand .combat-slot:focus .combat-cursor { z-index: 7; }
+.combat .combat-histbtn .combat-cursor { left: auto; right: -40px; scale: -1 1; }
+/* Ta barre de vie ne passe jamais sous les cartes (17/12, retour de l'auteur) : sur un écran de PC moins large, elle
+   glisse vers la gauche (la main, au milieu, fait environ 552 px de large). */
+.combat-side > .combat-hero { left: max(8px, min(12.4vw, calc(50vw - 288px - var(--barw)))); }
+@media (max-height: 520px) { .combat-side > .combat-hero { left: 8px; } }

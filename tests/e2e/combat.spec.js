@@ -188,10 +188,10 @@ test('doigt : le toucher qui fait défiler les événements ne joue pas aussi un
   else await page.locator('.combat-foe').tap({ force: true });
   const after = await info(page);
   // Si le bilan attendait déjà un appui (machine lente, CI), ce toucher le ferme seulement et la suite défile à son
-  // rythme (un geste = une action) ; sinon, tout défile d'un coup.
+  // rythme (un geste = une action) ; sinon, tout défile d'un coup jusqu'au bilan, qui attend (17/12 : il manquait).
   // Sur une machine lente, le tour suivant peut déjà s'annoncer (« À toi ! » attend son temps) : ce n'est pas ce toucher.
   if (before.waiting) expect(after.waiting).toBe(false);
-  else expect(after.busy && !after.intro, 'tout a défilé d’un coup').toBe(false);
+  else expect(after.waiting, 'tout a défilé d’un coup jusqu’au bilan').toBe(true);
   expect(after.hit).toBe(before.hit); // aucun coup paré par ce toucher
   expect(after.deck).toBe(before.deck);
 });
@@ -890,6 +890,37 @@ test('bonus de vitesse : la 2e carte du combo jouée aussitôt frappe 5 % plus f
   await expect.poll(async () => (await info(page)).history).toContain('Rouleau à Pâtisserie : 32 dégâts (vite : bonus de vitesse)');
   expect((await info(page)).history).toContain('Balai : 25 dégâts →'); // la 1re carte : sans bonus
   expect(hp).toBeGreaterThan(0);
+});
+
+// Bug (17/12, vu par l'auteur) : un appui pendant les coups faisait tout défiler, bilan compris : pas de total, et la
+// défense enchaînait aussitôt ; on pouvait aussi choisir une carte avant le bilan.
+test('combo fini : un appui pendant les coups ne saute pas le bilan, et aucune carte ne se choisit avant lui', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'souris : PC');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 3); // Balai, Rouleau à Pâtisserie, Fromage Vivant : 3 attaques, le combo s'arrête à 3
+  for (const i of [0, 1, 2]) await page.locator(`.combat-slot[data-slot="${i}"]`).click();
+  await expect.poll(async () => (await info(page)).phase).toBe('defend'); // le combo est fini : son tour vient
+  expect((await info(page)).busy).toBe(true); // ses coups défilent encore
+  await expect(page.locator('.combat-slot[data-slot="3"]')).toBeDisabled(); // avant le bilan : plus rien à choisir
+  await page.locator('.combat-foe').click({ force: true }); // un appui pendant les coups : ils défilent d'un coup
+  await expect.poll(async () => (await info(page)).waiting).toBe(true); // … jusqu'au bilan, qui attend
+  expect((await info(page)).bilan).toMatch(/\d/);
+  expect((await info(page)).phase).toBe('defend');
+});
+
+// Bug (17/12, vu par l'auteur) : sur un écran de PC moins large, ta barre de vie passait sous les cartes.
+test('ta barre de vie ne passe pas sous les cartes, même sur un écran de PC moins large', async ({ page }, run) => {
+  test.skip(run.project.name !== 'pc', 'PC');
+  for (const size of [{ width: 1250, height: 595 }, { width: 1024, height: 600 }, { width: 1717, height: 807 }]) {
+    await page.setViewportSize(size);
+    await openCombat(page, 1);
+    const gap = await page.evaluate(() => {
+      const bar = document.querySelector('.combat-side > .combat-hero .combat-bar').getBoundingClientRect();
+      const left = Math.min(...[...document.querySelectorAll('.combat-hand .combat-slot:not([hidden]) .card')].map((e) => e.getBoundingClientRect().left));
+      return left - bar.right;
+    });
+    expect(gap, `${size.width} × ${size.height}`).toBeGreaterThanOrEqual(8);
+  }
 });
 
 test('main en lignes : les gâchettes de la manette changent de cible', async ({ page }, run) => {
