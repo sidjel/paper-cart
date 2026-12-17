@@ -209,15 +209,11 @@ function startCombat() {
   runTo(heroRun, 0, 0);
   if (spot) {
     voices.silence();
-    // Le héros devant, en bas à gauche, de dos, tourné vers elle (en haut à droite).
-    walker.x = walker.prevX = spot.hero[0];
-    walker.z = walker.prevZ = spot.hero[1];
-    clearTarget(walker);
-    faceProduct(walker, spot.hero[0] + 100); // sans profondeur : de dos, tourné vers la droite (NE)
-    marker.hide();
     const dur = config.display.reduceMotion ? 0 : config.combat.cameraGlide;
     combatCam = { spot, from: camera.x, to: 0, t: 0, dur };
-    frameCombat();
+    frameCombat(); // pose aussi le héros : devant, en bas à gauche, de dos, tourné vers elle (en haut à droite)
+    clearTarget(walker);
+    marker.hide();
     render();
   }
   combatUi.start(combatCam ? combatCam.dur : 0);
@@ -227,7 +223,11 @@ function frameCombat() {
   const { spot } = combatCam;
   const phone = window.innerHeight <= 520; // même limite que style.css (téléphone couché)
   combatCam.foe = phone ? spot.foePhone : spot.foe;
-  combatCam.to = combatCameraX(worldToStageX(proj, spot.hero[0]), phone ? spot.heroAtPhone : spot.heroAt, stage.view.viewW, place.size[0]);
+  combatCam.hero = phone ? spot.heroPhone : spot.hero; // sur téléphone, plus près d'elle (17/12 au soir, point 5)
+  walker.x = walker.prevX = combatCam.hero[0];
+  walker.z = walker.prevZ = combatCam.hero[1];
+  faceProduct(walker, combatCam.hero[0] + 100); // sans profondeur : de dos, tourné vers la droite (NE)
+  combatCam.to = combatCameraX(worldToStageX(proj, combatCam.hero[0]), phone ? spot.heroAtPhone : spot.heroAt, stage.view.viewW, place.size[0]);
 }
 // La Cliente à l'écran (pixels de la page), là où la caméra s'arrêtera : milieu, bas des pieds, hauteur.
 const foeA = { x: 0, y: 0 };
@@ -241,11 +241,11 @@ function combatFoeScreen() {
   stage.stageToClient(sx, sy - combatCam.spot.foeHeight * scaleAt(proj, fz), foeB);
   const h = foeA.y - foeB.y;
   // Là où elle s'arrête quand elle marche vers le héros (choix 3A) : devant lui (réglage « distance »).
-  const [tx, rz] = combatReach(combatCam.foe, combatCam.spot.hero, 1);
+  const [tx, rz] = combatReach(combatCam.foe, combatCam.hero, 1);
   const tz = rz + FOE_BEHIND; // un peu en retrait derrière lui : ses pieds restent au-dessus des cartes
   stage.stageToClient(worldToStageX(proj, tx) + stage.view.camX - combatCam.to, worldToStageY(proj, tz), foeB);
   const to = { x: foeB.x, foot: foeB.y, k: scaleAt(proj, tz) / scaleAt(proj, fz) };
-  const [hx, hz] = combatCam.spot.hero; // le haut de la tête du héros : sa réplique du début (3A)
+  const [hx, hz] = combatCam.hero; // le haut de la tête du héros : sa réplique du début (3A)
   stage.stageToClient(worldToStageX(proj, hx) + stage.view.camX - combatCam.to, worldToStageY(proj, hz) - combatCam.spot.foeHeight * scaleAt(proj, hz), foeB);
   const heroTop = foeB.y;
   stage.stageToClient(worldToStageX(proj, hx) + stage.view.camX - combatCam.to, worldToStageY(proj, hz), foeB);
@@ -260,8 +260,8 @@ function combatReach(from, to, p) {
 // Combat : où le héros est affiché quand il court jusqu'à elle (choix 4A) ; [x, z] du monde.
 function heroRunAt(x, z) {
   if (!combatCam || !heroRun.p) return [x, z];
-  const [tx, tz] = combatReach(combatCam.spot.hero, combatCam.foe, heroRun.p);
-  return [x + tx - combatCam.spot.hero[0], z + tz - combatCam.spot.hero[1]];
+  const [tx, tz] = combatReach(combatCam.hero, combatCam.foe, heroRun.p);
+  return [x + tx - combatCam.hero[0], z + tz - combatCam.hero[1]];
 }
 const itemReveal = createItemReveal(uiEl, { objects: objectsFile.objects, base: BASE, device: touch ? 'touch' : 'keys' });
 const treadmill = createTreadmillUi(uiEl, {
@@ -1257,7 +1257,7 @@ function studioMamiePose(heroDist) {
 function heroStep(scale) {
   const f = combatCam ? gestureAmount(heroGesture) : 0;
   if (!f) return [0, 0];
-  const { hero, foe } = { hero: combatCam.spot.hero, foe: combatCam.foe };
+  const { hero, foe } = { hero: combatCam.hero, foe: combatCam.foe };
   const dx = worldToStageX(proj, foe[0]) - worldToStageX(proj, hero[0]);
   const dy = worldToStageY(proj, foe[1]) - worldToStageY(proj, hero[1]);
   const len = Math.hypot(dx, dy) || 1;

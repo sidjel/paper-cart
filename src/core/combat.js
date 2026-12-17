@@ -131,6 +131,7 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
     round: 1,
     events: [],
   };
+  topNum(c);
   for (let i = 0; i < handSize; i++) c.hand.push(draw(c));
   c.intent = prepare(c);
   fitTarget(c);
@@ -141,15 +142,20 @@ export function createCombat({ cards, enemy, heroHp, enemyHp, handSize = 4, perT
 // sur toi (sinon la ligne de devant serait vide et le clavier ne trouverait rien à jouer ; 16/12).
 function fitTarget(c) {
   if (!c.rows || c.phase !== 'hero' || c.played.length || c.target !== 'enemy') return;
-  const any = () => c.hand.some((k, i) => k && canPlay(c, i));
+  const any = () => c.hand.some((k, i) => k && canPlay(c, i) && (inRow(c, k) || useless(k))); // la ligne de devant (la 1re carte peut aussi être un soin : 17/12)
   if (any()) return;
   c.target = 'hero';
   if (!any()) c.target = 'enemy';
 }
 
+// Un nouveau chiffre à chaque pioche, tiré dès que la carte arrive sur le dessus du panier (17/12, point 3 : la carte
+// « Ensuite » montre déjà le sien). Même suite de chiffres qu'avant : le k-ième tirage va à la k-ième carte piochée.
+function topNum(c) {
+  if (c.deck.length) c.deck[c.deck.length - 1].num = 1 + Math.floor(c.numRng.next() * 9);
+}
 function draw(c) {
   const card = c.deck.length ? c.deck.pop() : null;
-  if (card) card.num = 1 + Math.floor(c.numRng.next() * 9); // un nouveau chiffre à chaque pioche
+  topNum(c);
   return card;
 }
 
@@ -176,16 +182,20 @@ export function inRow(c, card) {
   return sortsOf(card).includes(c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'));
 }
 export const useless = (card) => !sortsOf(card).length && card.kind !== 'armure';
+// La 1re carte de ton tour décide (17/12, point 1 de l'auteur) : un soin se joue tout de suite sur toi, une attaque sur
+// elle, sans changer de cible d'abord. La cible ne départage que les cartes doubles (la Bière : à boire ou à lancer).
+export const firstPick = (c) => c.rows && !c.askMode && !c.healFoe && c.phase === 'hero' && !c.played.length && c.mode === null; // 3C (en pause) : un soin sur elle la soignerait
 
 export function canPlay(c, slot) {
   const card = c.hand[slot];
   if (!card) return false;
-  if (c.rows && (c.phase === 'defend' || c.phase === 'hero') && !inRow(c, card) && !useless(card)) return false; // derrière : pas jouable
+  if (c.rows && (c.phase === 'defend' || c.phase === 'hero') && !inRow(c, card) && !useless(card) && !(firstPick(c) && sortsOf(card).length)) return false; // derrière : pas jouable (sauf la 1re carte d'un soin ou d'une attaque, 17/12)
   if (c.phase === 'defend') return guardOf(c, card) > 0 || c.discardPlay; // Armure, ou Arme en urgence ; sinon on la jette
   if (c.phase !== 'hero' || c.played.length >= c.perTurn) return false;
   const sorts = sortsOf(card);
   if (!sorts.length) return c.discardPlay; // carte qui ne sert pas : jouée pour s'en débarrasser (deadCard)
   if (c.mode === null && c.askMode) return false;
+  if (firstPick(c)) return true; // la 1re carte décide : un soin sur toi, une attaque sur elle
   const mode = c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'); // sans boutons de choix : la cible décide
   return sorts.includes(mode) || (c.healFoe && mode === 'attaque' && sorts.includes('soin')); // 3C : un soin joué sur elle la soigne
 }
@@ -237,6 +247,7 @@ export function play(c, slot, quick = false) {
   if (c.phase !== 'hero' || !canPlay(c, slot)) return false;
   const card = c.hand[slot];
   if (!sortsOf(card).length) return deadCard(c, slot);
+  if (firstPick(c) && !sortsOf(card).includes(c.target === 'hero' ? 'soin' : 'attaque')) c.target = c.target === 'hero' ? 'enemy' : 'hero'; // l'autre sorte : la cible suit
   c.mode ??= c.target === 'hero' ? 'soin' : 'attaque';
   c.hand[slot] = draw(c);
   c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
@@ -468,6 +479,7 @@ function heroTurn(c) {
   }
   if (c.deck.length) return fitTarget(c);
   c.deck = shuffle(c.rng, c.discard);
+  topNum(c);
   c.discard = [];
   for (let i = 0; i < c.hand.length; i++) if (!c.hand[i]) c.hand[i] = draw(c);
   c.events.push({ type: 'melange' });

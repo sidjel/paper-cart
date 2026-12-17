@@ -393,6 +393,20 @@ describe('chiffre de 1 à 9 tiré au hasard à chaque pioche (choix de l’auteu
     expect(run(3)).toEqual(run(3));
     expect(run(3).nums).not.toEqual(run(4).nums);
   });
+  it('la carte du dessus du panier a déjà son chiffre (« Ensuite », 17/12), le même une fois piochée', () => {
+    const c = createCombat({ cards: buildDeck(data, 'panier-b1', catalog), enemy: enemy(1000, [10]), heroHp: 100, seed: 3, rows: true, discardPlay: true });
+    for (let n = 0; n < 6; n++) {
+      const top = c.deck.at(-1);
+      expect(Number.isInteger(top.num)).toBe(true);
+      const num = top.num;
+      const i = c.hand.findIndex((k, s) => canPlay(c, s) && sortsOf(k).includes('attaque'));
+      if (i < 0 || c.phase !== 'hero') break;
+      play(c, i);
+      expect(c.hand[i]).toBe(top);
+      expect(c.hand[i].num).toBe(num);
+      if (c.phase !== 'hero') break;
+    }
+  });
 });
 
 // Comme Baten Kaitos (choix 2 et 4A de l'auteur, 15/12) : une carte qui ne sert pas se joue pour s'en débarrasser,
@@ -512,16 +526,44 @@ describe('main en lignes (proposition de l’auteur, 16/12) : on ne peut pas se 
     c.hero.hp = 50;
     return c;
   };
-  it('elle visée : les attaques devant ; les soins et l’Armure derrière, pas jouables ; jamais de soin pour elle', () => {
+  it('elle visée : les attaques devant, les soins dans leur ligne ; l’Armure pas jouable ; jamais de soin pour elle', () => {
     const c = mk([card(1, 'arme', 10), card(2, 'soin', 20), card(3, 'armure', 5), card(4, 'inutile', 0)]);
     expect(c.healFoe).toBe(false);
     expect([0, 1, 2].map((i) => inRow(c, c.hand[i]))).toEqual([true, false, false]);
-    expect([0, 1, 2, 3].map((i) => canPlay(c, i))).toEqual([true, false, false, true]); // l'inutile se joue pour s'en débarrasser
+    expect([0, 1, 2, 3].map((i) => canPlay(c, i))).toEqual([true, true, false, true]); // 1re carte : un soin aussi (17/12) ; l'inutile se joue pour s'en débarrasser
+    c.hand[3] = card(5, 'arme', 10); // une autre attaque : le combo continue
+    play(c, 0); // une attaque : le combo est une attaque
+    expect(c.phase).toBe('hero');
+    expect([1, 2, 3].map((i) => canPlay(c, i))).toEqual([false, false, true]);
   });
-  it('toi visé : les soins passent devant, les attaques derrière', () => {
+  it('la 1re carte décide (17/12) : un soin joué en 1er, elle visée, te soigne ; ensuite, plus d’attaque', () => {
+    const c = mk([card(1, 'arme', 10), card(2, 'soin', 20), card(3, 'soin', 5)]);
+    expect(c.target).toBe('enemy');
+    expect(play(c, 1)).toBe(true);
+    expect(c.target).toBe('hero');
+    expect(c.mode).toBe('soin');
+    expect(c.hero.hp).toBe(70);
+    expect(c.enemy.hp).toBe(100);
+    expect([canPlay(c, 0), canPlay(c, 2)]).toEqual([false, true]);
+  });
+  it('une attaque jouée en 1er, toi visé : elle frappe la Cliente', () => {
     const c = mk([card(1, 'arme', 10), card(2, 'soin', 20)]);
     setTarget(c, 'hero');
-    expect([canPlay(c, 0), canPlay(c, 1)]).toEqual([false, true]);
+    expect([canPlay(c, 0), canPlay(c, 1)]).toEqual([true, true]);
+    play(c, 0);
+    expect(c.target).toBe('enemy');
+    expect(c.enemy.hp).toBe(90);
+    expect(canPlay(c, 1)).toBe(false);
+  });
+  it('une carte double (la Bière) suit la cible : lancée sur elle, bue sur toi', () => {
+    const beer = () => ({ ...card(5, 'lancer', 30), heal: 15 });
+    const a = mk([beer(), card(2, 'soin', 20)]);
+    play(a, 0);
+    expect([a.enemy.hp, a.hero.hp]).toEqual([70, 50]);
+    const b = mk([beer(), card(2, 'soin', 20)]);
+    setTarget(b, 'hero');
+    play(b, 0);
+    expect([b.enemy.hp, b.hero.hp]).toEqual([100, 65]);
   });
   it('à son tour : ce qui pare devant (Armure, Arme) ; un soin reste derrière et ne se jette pas', () => {
     const c = mk([card(1, 'arme', 30), card(2, 'soin', 20), card(3, 'armure', 5)]);

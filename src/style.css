@@ -2040,7 +2040,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat.keys .combat-bilan button:focus .combat-cursor { opacity: 1; }
 /* Bandeau de la Cliente : au-dessus d'elle, centré sur son corps (son sac dépasse à droite), plus petit. */
 .combat-arena > .combat-turn { top: auto; bottom: 100%; left: 0; right: 16%; margin: 0 auto 4px; font-size: calc(12px * var(--ts, 1)); padding: 1px 10px; transform-origin: center bottom; }
-.combat-dev { position: absolute; right: 8px; bottom: 6px; z-index: 9; min-height: 28px; padding: 2px 10px; font-size: calc(11px * var(--ts, 1)); }
+.combat-dev { position: absolute; left: 100px; bottom: 8px; z-index: 9; min-height: 28px; padding: 2px 10px; font-size: calc(11px * var(--ts, 1)); }
 .combat-dev::after { content: ''; position: absolute; inset: -8px 0; }
 @media (max-height: 520px) {
   .combat-mid { display: flex; padding-left: 0; }
@@ -2745,24 +2745,21 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 
 /* Main en lignes (proposition de l'auteur, 16/12 ; combatRows.js) : devant, à gauche, la ligne du moment avec son nom
    dessous ; derrière, décalées à droite, plus petites, grisées, les autres (pas jouables). */
-.combat-hand .combat-slot.back { order: 1; translate: 0 -12%; scale: 0.78; z-index: 0; transform-origin: 0 100%; }
+.combat-hand .combat-slot.back { order: 1; z-index: 0; } /* aussi grandes que les jouables (17/12 au soir, point 3 de l'auteur) : seulement grisées */
 .combat-hand .combat-slot.back[data-row] { z-index: 1; } /* son nom passe devant les autres cartes de sa ligne */
-.combat-hand .combat-slot.back[data-row]::after { width: calc(100% + (var(--n, 1) - 1) * (100% - 8px) / 0.78); } /* cartes réduites et serrées (−14 px) */
 .combat-hand .combat-slot:not(.back)[data-row] { z-index: 2; }
 .combat-hand .combat-slot:not(.back) { z-index: 1; }
 .combat-hand .combat-slot.back .card.card-combat { opacity: 1; } /* pas de voile sur toute la carte (règle des cartes grisées) : seulement dedans, ci-dessous */
 .combat-hand .combat-slot.back .card.card-combat::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: rgb(60 58 54 / 0.5); pointer-events: none; } /* grisées dedans, le cadre garde la couleur de son palier (QA paliers-1) */ /* grisées mais leur nom se lit encore (QA lignes-1) */
-.combat-hand .combat-slot.back ~ .combat-slot.back { margin-left: -14px; } /* serrées l'une contre l'autre, au deuxième plan */
 .combat-slot[data-row]::after { content: attr(data-row); position: absolute; left: 0; bottom: -4px; z-index: 3; width: calc(var(--n, 1) * 100% + (var(--n, 1) - 1) * 6px); box-sizing: border-box; padding: 1px 0; border-radius: 4px; color: #fff; font: 700 calc(11px * var(--ts, 1)) / 1.15 Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; pointer-events: none; }
 .combat-slot[data-row-kind='attaque']::after { background: #b23a2e; }
 .combat-slot[data-row-kind='soin']::after { background: #3f8a4a; }
 .combat-slot[data-row-kind='defense']::after { background: #2f5ea8; }
-.combat-slot.back[data-row]::after { opacity: 0.85; font-size: calc(11px / 0.78 * var(--ts, 1)); } /* même taille à l'écran que devant, malgré la réduction */
+.combat-slot.back:not(.free)[data-row]::after { opacity: 0.85; }
 .combat-slot[data-row-kind='autre']::after { background: #4a463c; }
 .combat-slot.back[data-row-kind='autre']::after { opacity: 1; }
 @media (max-height: 520px) {
   .combat-slot[data-row]::after { font-size: calc(9.5px * var(--ts, 1)); bottom: -3px; }
-  .combat-slot.back[data-row]::after { font-size: calc(9.5px / 0.78 * var(--ts, 1)); }
 }
 /* Zone invisible sur le héros dessiné dans le décor : un double appui le vise (16/12). */
 .combat-herohit { position: fixed; z-index: 1; width: 120px; translate: -50% 0; pointer-events: none; }
@@ -2810,7 +2807,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-next { position: absolute; right: calc(100% + 12px); bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
   --cc: calc(clamp(47px, 6.3vw, 75px) * var(--card-k, 1) * 0.45); --ci: calc(clamp(22px, 7.5vh, 54px) * var(--card-k, 1) * 0.45); }
 .combat-next[hidden] { display: none; }
-.combat-next .card-vals, .combat-next .card-combat.has-img .card-name { visibility: hidden; }
+.combat-next .vals-top, .combat-next .card-combat.has-img .card-name { visibility: hidden; }
+/* Sa sorte en haut à gauche (épée, bouclier, cœur) et son chiffre en haut à droite (17/12, point 3) ; pas ses effets. */
+.combat.vals-bas .combat-next .vals-bot { position: absolute; top: 9px; left: 3px; z-index: 3; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0; }
+.combat .combat-next .card-vals b[data-r="fx"] { display: none; }
+.combat.vals-bas .combat-next .vals-bot b { font-size: calc(10px * var(--ts, 1)); }
+@media (max-height: 520px) { .combat.vals-bas .combat-next .vals-bot b { font-size: calc(8.5px * var(--ts, 1)); } .combat.vals-bas .combat-next .vals-bot { top: 7px; left: 2px; } }
 .combat-next .card-combat { box-shadow: 0 2px 0 rgb(40 26 8 / 0.35); }
 .combat-next-label { position: absolute; top: -8px; left: 50%; translate: -50% 0; z-index: 1; padding: 0 6px; box-shadow: 0 0 0 1px #e2b54e; border-radius: 999px; background: #1f4478; color: #ffe9a8; font: 700 calc(10px * var(--ts, 1))/1.4 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; text-shadow: none; }
 @media (max-height: 520px) {
@@ -2836,3 +2838,28 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   .combat .combat-foe .combat-pop { font-size: calc(32px * var(--ts, 1)); left: 50%; right: auto; top: -34px; translate: -50% 0; transform-origin: 50% 70%; } /* au-dessus de sa tête : à droite il sortait de l'écran, à gauche il cachait le héros venu la frapper */
   .combat .combat-pop.miss { font-size: calc(22px * var(--ts, 1)); }
 }
+/* Bug du 17/12 (au doigt, la Cliente ne se visait plus) : dans le rayon, le bas de l'écran (cartes, boutons) couvrait ses
+   jambes et prenait le toucher. Seuls ses contenus prennent les touchers, pas le cadre vide autour. */
+.combat.in-place .combat-bottom { pointer-events: none; }
+.combat.in-place .combat-bottom > * { pointer-events: auto; }
+/* La 1re carte de ton tour décide (17/12, point 1) : la ligne des soins reste à sa place, à droite, mais se joue ;
+   dès la 1re carte jouée, l'autre ligne se grise. */
+.combat-hand .combat-slot.back.free .card.card-combat::after { content: none; }
+/* 17/12 au soir (points 1 et 2 de l'auteur) : « Rejouer » (développeurs) à droite de « Historique » ; la pile et la carte
+   « Ensuite » plus à droite (la place laissée par « Rejouer »). */
+.combat .combat-dev { min-height: 23px; padding: 0 10px; }
+.combat .combat-pile { left: 60px; }
+@media (max-height: 520px) {
+  .combat .combat-dev { left: 92px; bottom: 5px; min-height: 22px; }
+  .combat .combat-pile { left: 40px; }
+}
+.combat-slot { touch-action: none; } /* glisser une carte vers le haut la joue (17/12) : le navigateur ne fait rien défiler */
+/* « Ensuite » d'une carte sans dessin : nom plus petit, sous l'icône de sorte (17/12, il mordait l'icône sur PC). */
+.combat-next .card-combat:not(.has-img) .card-name { font-size: calc(8px * var(--ts, 1)); margin-top: 14px; -webkit-line-clamp: 3; line-clamp: 3; }
+/* QA cinq-1 (17/12) : l'étiquette « Ensuite » se cale à gauche, loin du losange du chiffre ; sur téléphone, le dessin de
+   la sorte un peu plus petit pour laisser voir le produit. */
+.combat-next-label { left: -4px; translate: 0 0; }
+@media (max-height: 520px) { .combat.vals-bulle .card-vals b:not([data-r="fx"]) svg { width: 1.45em; height: 1.45em; } }
+/* QA cinq-1 (17/12) : pendant le combat dans le rayon, le Panier et la Scanette du bas gauche se cachent (le bouton
+   Scanette dépassait au-dessus de la barre « Toi » sur téléphone). */
+body:has(.combat.in-place:not([hidden])) .hud-gear { visibility: hidden; }

@@ -9,9 +9,9 @@
 // pour choisir, haut / bas pour passer des cartes aux boutons, action pour jouer, retour pour annuler.
 
 import { createChrono } from './combatChrono.js';
-import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget } from '../core/combat.js';
+import { canPlay, play, endTurn, pass, defend, takeEvents, whyNot, guardOf, chooseMode, unchoose, canChoose, sortsOf, setTarget, firstPick } from '../core/combat.js';
 import { promptText, extraEvent, showAim } from './combatText.js';
-import { backOf, showRows, onDouble } from './combatRows.js';
+import { backOf, showRows, onDouble, onSwipeUp } from './combatRows.js';
 import { WHY, CURSOR_SVG, COMBAT_HTML, withCursor } from './combatInfo.js';
 import { createBubble } from './combatBubble.js';
 import { createCombatLog } from './combatLog.js';
@@ -57,7 +57,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     b.appendChild(card);
     b.insertAdjacentHTML('beforeend', CURSOR_SVG);
     $('.combat-hand').appendChild(b);
-    b.addEventListener('click', () => pressSlot(i));
+    b.addEventListener('click', () => pressSlot(i)), onSwipeUp(b, () => ((tapped = i), pressSlot(i))); // au doigt : glisser vers le haut la joue d'un geste (17/12)
     // Clavier, manette, souris : la description suit la carte mise en avant (au doigt : le 1er toucher).
     b.addEventListener('focus', () => {
       if (pointer === 'touch') return;
@@ -136,8 +136,8 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const ahead = (turn === 'hero' && c.phase === 'defend') || (turn === 'enemy' && c.phase === 'hero'); // l'écran n'a pas encore montré ce tour
     const why = ahead ? null : whyNot(c, sel);
     let hint = why ? WHY[why] : '';
-    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore pour la jouer.';
-    if (!why && c.phase === 'hero' && c.target === 'enemy' && !sortsOf(k).includes('attaque')) hint = `Attention : elle soignerait la Cliente. ${hint}`.trim(); // 3C
+    if (!why && pointer === 'touch' && !passMode && !busy() && (c.phase === 'hero' || c.phase === 'defend')) hint = 'Touche encore ou glisse-la vers le haut.';
+    if (!why && c.healFoe && c.phase === 'hero' && c.target === 'enemy' && !sortsOf(k).includes('attaque')) hint = `Attention : elle soignerait la Cliente. ${hint}`.trim(); // 3C
     const guard = guardOf(c, k);
     bubble.render({ k, guard, at: sel, on: !handEls[sel].b.disabled, hint, no: !!why, face: canPlay(c, sel) && !passMode ? faceOf(c, k, guard) : '' });
   }
@@ -280,7 +280,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
     const over = c.phase === 'won' || c.phase === 'lost';
     stage.render(c, b, queue);
     foeEl.classList.toggle('beaten', c.phase === 'won' && !b);
-    stage.pile(c.deck.length, c.deck.at(-1)); // et la prochaine carte (17/12, point 10)
+    stage.pile(c.deck.length, c.deck.at(-1)); // et la prochaine carte, avec son chiffre et sa sorte (17/12, points 10 et 3)
     $('.combat-prompt').textContent = prompt();
     // Pendant le choix « Attaquer / Se soigner / Passe » et pendant le bilan, les cartes ne se choisissent pas (suite 14).
     const lock = (c.phase === 'hero' && !b && choosing()) || wait === Infinity || intro > 0 || queue.some((e) => e.type === 'bilan'); // combo fini : rien avant le bilan (17/12)
@@ -297,13 +297,13 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
       // Une carte grisée reste touchable : on lit sa description et pourquoi on ne peut pas la jouer.
       // Pendant le défilement, les cartes restent actives : un toucher dessus fait défiler (et rien d'autre).
       const back = backOf(c, k, !over && !passMode && (c.phase === 'hero' || c.phase === 'defend')); // main en lignes : derrière, pas jouable (16/12) ; Passe : toutes se choisissent
-      slot.classList.toggle('back', back);
-      slot.disabled = over || !k || lock || back;
+      slot.classList.toggle('back', back), slot.classList.toggle('free', back && canPlay(c, i)); // « free » : la 1re carte peut aussi être un soin (17/12)
+      slot.disabled = over || !k || lock || (back && !canPlay(c, i));
       const off = !!k && !passMode && !canPlay(c, i) && !(choosing() && sortsOf(k).length); // au choix : seules l'Armure et l'inutile sont grisées
       // La carte mise en avant vient de devenir injouable (jouée, remplacée, changement de tour) : on passe à une jouable.
       if (off && !slot.classList.contains('off') && slot === document.activeElement) moveOn = true;
       slot.classList.toggle('off', off); // « dud » : jouable seulement pour s'en débarrasser (comme Baten Kaitos, 15/12)
-      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : !sortsOf(k).includes(c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'))));
+      slot.classList.toggle('dud', !!k && !off && !passMode && (c.phase === 'defend' ? guardOf(c, k) <= 0 : !(firstPick(c) && sortsOf(k).length) && !sortsOf(k).includes(c.mode ?? (c.target === 'hero' ? 'soin' : 'attaque'))));
       slot.setAttribute('aria-disabled', String(off));
       slot.classList.toggle('sel', i === sel && !!k && !over && !lock); // combat fini, choix de la sorte, bilan : aucune carte mise en avant (séance 122)
     });
@@ -574,7 +574,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
         poison: $('.combat-poison').textContent, poisonPop: poisonPop.textContent,
         bubbles: foeEl.classList.contains('poisoned'),
         hit: c.hit,
-        deck: c.deck.length, next: stage.next, nextName: c.deck.at(-1)?.name ?? '',
+        deck: c.deck.length, next: stage.next, nextName: c.deck.at(-1)?.name ?? '', nextNum: c.deck.at(-1)?.num ?? 0,
         passMode,
         picked: passPick.size,
         busy: busy(),

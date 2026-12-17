@@ -8,7 +8,7 @@
 export function combatSpot(place) {
   const s = place?.combat;
   if (!s || !Array.isArray(s.hero) || !Array.isArray(s.foe)) return null;
-  return { hero: s.hero, foe: s.foe, foePhone: s.foePhone ?? s.foe, foeHeight: s.foeHeight ?? 340, heroAt: s.heroAt ?? 0.25, heroAtPhone: s.heroAtPhone ?? s.heroAt ?? 0.25 };
+  return { hero: s.hero, heroPhone: s.heroPhone ?? s.hero, foe: s.foe, foePhone: s.foePhone ?? s.foe, foeHeight: s.foeHeight ?? 340, heroAt: s.heroAt ?? 0.25, heroAtPhone: s.heroAtPhone ?? s.heroAt ?? 0.25 };
 }
 
 // Où poser la caméra (x de la scène, bord gauche de l'image) : le héros à la fraction heroAt de la largeur de l'écran

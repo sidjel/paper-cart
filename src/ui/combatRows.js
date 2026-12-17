@@ -47,3 +47,35 @@ export function onDouble(el, fn) {
     } else last = e.timeStamp;
   });
 }
+
+// Au doigt, glisser une carte vers le haut la joue d'un seul geste (17/12 au soir, point 4 de l'auteur) ; le toucher
+// simple garde sa description d'abord. fn() : jouer la carte. Le clic qui suit éventuellement le geste est avalé.
+const SWIPE = 28; // px CSS vers le haut, plus que de côté
+export function onSwipeUp(el, fn) {
+  let start = null;
+  let eat = false;
+  el.addEventListener('pointerdown', (e) => {
+    start = e.pointerType === 'touch' || e.pointerType === 'pen' ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    eat = false;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const up = start.y - e.clientY;
+    if (up < SWIPE || up < Math.abs(e.clientX - start.x)) return;
+    start = null;
+    eat = true;
+    fn();
+  });
+  el.addEventListener('pointercancel', () => (start = null));
+  el.addEventListener('pointerup', () => (start = null));
+  el.addEventListener(
+    'click',
+    (e) => {
+      if (!eat) return;
+      eat = false;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+}

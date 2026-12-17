@@ -408,7 +408,7 @@ test('Bière Secouée bue : soin, puis ivre (le héros tangue, « Ivre : 2 attaq
   await expect(page.locator('.combat')).toHaveClass(/aim-foe/);
   await page.locator('.combat [data-b="target"]').click();
   await expect(page.locator('.combat')).toHaveClass(/aim-hero/);
-  await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/off/); // la Louche ne soigne pas
+  await expect(page.locator('.combat-slot[data-slot="1"]')).toHaveClass(/free/); // la Louche ne soigne pas : à côté, jouable seulement en 1re carte (elle viserait la Cliente, 17/12)
   await press(page.locator('.combat-slot[data-slot="0"]')); // bue : soin 15, puis ivre
   await expect.poll(async () => (await info(page)).drunk).toBe('Ivre : 2 attaques à risque');
   await expect(page.locator('.combat-hero')).toHaveClass(/drunk/);
@@ -833,15 +833,13 @@ test('main en lignes : la cible choisit la ligne, Tab et le double clic changent
   const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
   expect((await info(page)).target).toBe('enemy');
   await expect(page.locator('.combat [data-b="target"]')).toHaveAttribute('hidden', '');
-  await expect(slot(3)).toHaveClass(/back/); // la Banane attend derrière, grisée
-  await expect(slot(3)).toBeDisabled();
+  await expect(slot(3)).toHaveClass(/back/); // la Banane, dans la ligne des soins, à droite…
+  await expect(slot(3)).toHaveClass(/free/); // … mais jouable en 1re carte (17/12, point 1 : la 1re carte décide)
+  await expect(slot(3)).toBeEnabled();
   await expect(slot(0)).not.toHaveClass(/back/);
   await expect(slot(0)).toHaveAttribute('data-row', 'ATQ / DEF');
   await expect(page.locator('.combat [data-b="pass"]')).toBeVisible(); // la Passe est revenue (17/12, point 8)
   await expect(slot(3)).toHaveAttribute('data-row', 'Soins');
-  const before = await info(page);
-  await slot(3).click({ force: true }); // un clic sur la carte de derrière ne joue rien
-  expect((await info(page)).played).toBe(before.played);
   await slot(0).hover();
   expect((await info(page)).info).toBe(''); // plus de bulle
   await page.keyboard.press('Tab'); // l'autre cible : toi ; les soins passent devant
@@ -855,6 +853,59 @@ test('main en lignes : la cible choisit la ligne, Tab et le double clic changent
   await expect.poll(async () => (await info(page)).target).toBe('hero');
   await slot(3).click(); // la Banane, sur toi
   await expect.poll(async () => (await info(page)).history).not.toContain('la soigne');
+});
+
+// La 1re carte décide (17/12, point 1 de l'auteur) : sans changer de cible, un soin joué en premier te soigne, et
+// la ligne des attaques se grise ; la carte « Ensuite » montre sa sorte et son chiffre (point 3).
+test('la 1re carte décide : un soin joué d’abord, la Cliente visée, te soigne ; la carte suivante montre sa sorte et son chiffre', async ({ page }, run) => {
+  test.skip(run.project.name === 'webgl', 'pc et téléphone');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 3); // 1re main : Balai, Rouleau à Pâtisserie, Fromage Vivant, Banane Parfaite (soin)
+  const slot = (i) => page.locator(`.combat-slot[data-slot="${i}"]`);
+  const c = await info(page);
+  expect(c.target).toBe('enemy');
+  const next = page.locator('.combat-next');
+  await expect(next.locator('.card-num')).toHaveText(String(c.nextNum)); // son chiffre, déjà tiré
+  await expect(next.locator('.vals-bot b:not([hidden]) svg').first()).toBeVisible(); // sa sorte
+  if (run.project.name === 'telephone') await slot(3).tap(), await slot(3).tap(); // au doigt : 1er toucher = description, 2e = joue
+  else await slot(3).click();
+  await expect.poll(async () => (await info(page)).history).toMatch(/Banane Parfaite : \+\d+ PV .*→ toi/); // elle te soigne
+  expect((await info(page)).enemy).toBe(c.enemy); // elle n'a rien perdu ni gagné
+  expect((await info(page)).history).not.toContain('la soigne');
+});
+
+// Bug (17/12 au soir, vu par l'auteur sur son téléphone) : un double toucher visait bien le héros, jamais la Cliente :
+// le bas de l'écran (cartes, boutons) couvrait ses jambes et prenait le toucher.
+test('au doigt : un double toucher sur la Cliente la vise de nouveau', async ({ page }, run) => {
+  test.skip(run.project.name !== 'telephone', 'au doigt : téléphone');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 3);
+  const twice = async (sel) => {
+    const r = await page.locator(sel).boundingBox();
+    const [x, y] = [r.x + r.width / 2, r.y + r.height * 0.7]; // ses jambes : là où le bas de l'écran la couvrait
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+  };
+  await twice('.combat-herohit');
+  await expect.poll(async () => (await info(page)).target).toBe('hero');
+  await twice('.combat-foe');
+  await expect.poll(async () => (await info(page)).target, { timeout: 2_000 }).toBe('enemy');
+});
+
+// Un seul geste (17/12 au soir, point 4 de l'auteur) : au doigt, glisser une carte vers le haut la joue ; un toucher
+// simple la décrit seulement (le 2e la joue, comme avant).
+test('au doigt : glisser une carte vers le haut la joue d’un seul geste', async ({ page }, run) => {
+  test.skip(run.project.name !== 'telephone', 'au doigt : téléphone');
+  await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
+  await openCombat(page, 3); // 1re main : Balai, Rouleau à Pâtisserie, Fromage Vivant, Banane Parfaite
+  const r = await page.locator('.combat-slot[data-slot="0"]').boundingBox();
+  const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (const dy of [8, 20, 40]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - dy }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(async () => (await info(page)).history).toMatch(/Balai : \d+ dégâts/);
+  expect((await info(page)).played).toBe(1); // une seule carte jouée : le clic qui suit le geste ne joue pas la suivante
 });
 
 // Paliers (choix 7C et 2A de l'auteur, 16/12) : bronze < argent < or sur le bord ; la valeur exacte est cachée, chaque
@@ -884,7 +935,7 @@ test('paliers bronze, argent, or sur le bord des cartes ; une attaque frappe dan
 test('main en lignes, clavier : sans carte pour parer, Entrée encaisse au lieu d’ouvrir l’historique', async ({ page }, run) => {
   test.skip(run.project.name !== 'pc', 'clavier : PC');
   await settings(page, { 'combat.bubble': false, 'combat.targetButton': false });
-  await openCombat(page, 5);
+  await openCombat(page, 17); // graine 17 (17/12 : la 1re carte peut être un soin, le tirage a changé) : rien pour parer à son tour
   for (let i = 0; i < 60; i++) {
     const c = await info(page);
     if (c.phase === 'defend' && !c.busy && !c.waiting) break;
