@@ -598,23 +598,36 @@ test('carte grisée touchée : elle est décrite, aucune autre carte ne se soul�
   test.skip(true, 'aucun tirage avec une carte grisée');
 });
 
-// Valeurs des cartes : dans la bulle seulement (choix de l'auteur du 15/12, comme Baten Kaitos, par défaut) : la carte
-// garde son chiffre et ses icônes d'effet ; C (en bas façon Pokémon) et A (en haut à gauche) restent dans le réglage ⚙.
-test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (réglage)', async ({ page }, run) => {
+// Valeurs des cartes : cachées par défaut (17/12 : on se fie au palier ; la carte montre le dessin de sa sorte, point 9,
+// et la bulle son nom, son palier, sa sorte, son élément et ses effets, point 2) ; « dans la bulle » (15/12), C (en bas
+// façon Pokémon) et A (en haut à gauche) restent dans le réglage ⚙.
+test('valeurs des cartes : cachées, la sorte dessinée et la bulle ; dans la bulle, C en bas et A en haut à gauche (réglage)', async ({ page }, run) => {
   test.skip(run.project.name === 'webgl', 'mise en page : pc et téléphone');
   await openCombat(page, 25); // 1re main : Bière Secouée (Lancer 35, Soin 15), Louche (Arme 20, pare 7)…
   const beer = page.locator('.combat-slot[data-slot="0"]');
-  await expect(page.locator('.combat')).toHaveClass(/vals-bulle/);
-  await expect(beer.locator('.vals-bot [data-v="atk"]')).toBeHidden();
-  await expect(beer.locator('.vals-bot [data-v="soin"]')).toBeHidden();
+  await expect(page.locator('.combat')).toHaveClass(/vals-cachees/);
+  await expect(beer.locator('.vals-bot [data-v="atk"] svg')).toBeVisible(); // sa sorte : l'épée (attaque)…
+  await expect(beer.locator('.vals-bot [data-v="soin"] svg')).toBeVisible(); // … et le cœur (elle se boit)
+  await expect(beer.locator('.vals-bot [data-v="atk"] i')).toBeHidden(); // sans chiffre
+  await expect(beer.locator('.vals-bot [data-v="def"]')).toBeHidden();
   await expect(beer.locator('.vals-bot [data-v="drunk"]')).toBeVisible(); // effet en plus : son icône (chope) reste sur la carte
   await expect(beer.locator('.card-props')).not.toContainText(/Lancer|Soin|Arme|Ivre/);
   if (run.project.name !== 'telephone') {
     await sortBtn(page, 'atk');
     await beer.focus();
-    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| ATK 35 \| SOIN 15/);
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Argent \| Attaque ou soin \| Liquide \| Bue : ivre/); // sans ses valeurs
+    await expect(page.locator('.combat-info .combat-info-tier')).toHaveAttribute('data-tier', 'argent');
+    await expect(page.locator('.combat-info .stat-atk')).toBeHidden();
+  }
+  await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bulle' })));
+  await openCombat(page, 25);
+  await expect(page.locator('.combat')).toHaveClass(/vals-bulle/);
+  await expect(page.locator('.combat')).not.toHaveClass(/vals-cachees/);
+  if (run.project.name !== 'telephone') {
+    await sortBtn(page, 'atk');
+    await beer.focus();
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Argent \| Attaque ou soin \| Liquide \| ATK 35 \| SOIN 15/);
     await expect(page.locator('.combat-info .stat-atk.glow')).toBeVisible(); // à l'attaque : sa force clignote (carte double)
-    await expect(page.locator('.combat-info .stat-atk')).toBeVisible();
   }
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'bas' })));
   await openCombat(page, 25);
@@ -628,7 +641,7 @@ test('valeurs des cartes : dans la bulle ; C en bas et A en haut à gauche (rég
   if (run.project.name !== 'telephone') {
     await sortBtn(page, 'atk');
     await beer.focus();
-    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Bue : ivre/); // la bulle sans les valeurs
+    await expect.poll(async () => (await info(page)).info).toMatch(/^Bière Secouée \| Argent \| Attaque ou soin \| Liquide \| Bue : ivre/); // la bulle sans les valeurs
   }
   await page.evaluate(() => localStorage.setItem('paper-cart.reglages.v1', JSON.stringify({ 'combat.cardValues': 'haut' })));
   await openCombat(page, 25);
@@ -891,6 +904,8 @@ test('bonus de vitesse : la 2e carte du combo jouée aussitôt frappe 5 % plus f
   await expect.poll(async () => (await info(page)).history).toContain('Rouleau à Pâtisserie : 32 dégâts (vite : bonus de vitesse)');
   expect((await info(page)).history).toContain('Balai : 25 dégâts →'); // la 1re carte : sans bonus
   expect(hp).toBeGreaterThan(0);
+  if ((await info(page)).phase === 'hero') await page.locator('.combat [data-b="end"]').click();
+  await expect.poll(async () => (await info(page)).bilan).toContain('Vitesse (1 carte) : +5 % (+2)'); // au bilan, à part (17/12, point 3)
 });
 
 // Bug (17/12, vu par l'auteur) : un appui pendant les coups faisait tout défiler, bilan compris : pas de total, et la

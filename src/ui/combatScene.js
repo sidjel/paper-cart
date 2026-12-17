@@ -88,7 +88,8 @@ export function createCombatScene(box, { scene, cardScale, reduceMotion, clock =
       box.style.setProperty('--card-k', String(k.pc));
       box.style.setProperty('--card-k-phone', String(k.phone));
       box.classList.toggle('vals-bas', k.values !== 'haut'); // valeurs des cartes en bas (version C, séance 122)
-      box.classList.toggle('vals-bulle', k.values === 'bulle'); // valeurs dans la bulle seulement (choix de l'auteur, 15/12) : la carte garde ses icônes d'effet
+      box.classList.toggle('vals-bulle', k.values === 'bulle' || k.values === 'cachees'); // pas de chiffre sur la carte (15/12) : le dessin de sa sorte et ses effets (17/12)
+      box.classList.toggle('vals-cachees', k.values === 'cachees'); // valeurs nulle part, pas même dans la bulle (17/12)
       place();
       walkTo(walk, 0, 0);
       walkKey = '';

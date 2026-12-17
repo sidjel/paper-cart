@@ -109,9 +109,9 @@ export function createCombatStage(mid, side, fill, motion) {
   const bilan = document.createElement('div');
   bilan.className = 'combat-bilan';
   bilan.hidden = true;
-  bilan.innerHTML = `<p class="combat-bilan-title"></p><p class="combat-bilan-why"></p><div class="combat-bilan-rows">${'<div class="combat-bilan-row"><span></span><b></b></div>'.repeat(MAX_ROWS)}</div><p class="combat-bilan-prize" hidden></p><p class="combat-bilan-total"></p>`;
+  bilan.innerHTML = `<p class="combat-bilan-title"></p><p class="combat-bilan-why"></p><div class="combat-bilan-rows">${'<div class="combat-bilan-row"><span></span><b></b></div>'.repeat(MAX_ROWS)}</div><p class="combat-bilan-quick" hidden></p><p class="combat-bilan-prize" hidden></p><p class="combat-bilan-total"></p>`;
   const rows = [...bilan.querySelectorAll('.combat-bilan-row')].map((r) => ({ r, what: r.firstChild, n: r.lastChild }));
-  const bl = { title: bilan.querySelector('.combat-bilan-title'), why: bilan.querySelector('.combat-bilan-why'), total: bilan.querySelector('.combat-bilan-total'), prize: bilan.querySelector('.combat-bilan-prize') };
+  const bl = { title: bilan.querySelector('.combat-bilan-title'), why: bilan.querySelector('.combat-bilan-why'), total: bilan.querySelector('.combat-bilan-total'), prize: bilan.querySelector('.combat-bilan-prize'), quick: bilan.querySelector('.combat-bilan-quick') };
 
   const pile = document.createElement('div');
   pile.className = 'combat-pile';
@@ -289,12 +289,15 @@ export function createCombatStage(mid, side, fill, motion) {
       if (!p) return;
       if (hero) {
         setText(row.what, p.card.name);
-        setText(row.n, p.dead ? 'jetée' : p.healFoe ? `+${-p.amount} pour elle` : e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount));
+        setText(row.n, p.dead ? 'jetée' : p.healFoe ? `+${-p.amount} pour elle` : e.mode === 'soin' ? `+${p.amount}` : p.missed ? 'raté' : String(p.amount - (p.quick ?? 0))); // sans la vitesse, sur sa ligne : le compte tombe juste
       } else {
         setText(row.what, `Coup ${i + 1} : ${p.strength} − ${p.parried}${p.card ? ` (${p.card.name})` : ' (sans défense)'}`);
         setText(row.n, p.amount ? `−${p.amount}` : '0');
       }
     });
+    // Bonus de vitesse (17/12), déjà dans les dégâts des cartes : « Vitesse (1 carte) : +5 % (+2) ».
+    bl.quick.hidden = !e.quick;
+    if (e.quick) setText(bl.quick, `Vitesse (${plural(e.quick.cards, 'carte')}) : +${e.quick.pct} % (+${e.quick.amount})`);
     // Bonus des chiffres (choix 4A, comme la ligne « Prize » de Baten Kaitos) : « Suite de 2 : +13 % (+5) ».
     bl.prize.hidden = !e.prize;
     if (e.prize) setText(bl.prize, `${e.prize.name} : ${hero ? '+' : '−'}${e.prize.pct} % (${hero ? '+' : '−'}${e.prize.amount}${hero ? '' : ' PV'})`);
@@ -324,7 +327,7 @@ export function createCombatStage(mid, side, fill, motion) {
     get bilanText() {
       if (bilan.hidden) return '';
       const shown = rows.filter((row) => !row.r.hidden).map((row) => `${row.what.textContent} ${row.n.textContent}`);
-      return [bl.title.textContent, bl.why.textContent, ...shown, bl.prize.hidden ? '' : bl.prize.textContent, bl.total.textContent].filter(Boolean).join(' | ');
+      return [bl.title.textContent, bl.why.textContent, ...shown, bl.quick.hidden ? '' : bl.quick.textContent, bl.prize.hidden ? '' : bl.prize.textContent, bl.total.textContent].filter(Boolean).join(' | ');
     },
     pile(n) {
       setText(pileN, String(n));

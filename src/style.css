@@ -2640,7 +2640,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* ---------- Séance 122 : valeurs dans la bulle seulement (choix de l'auteur du 15/12, comme Baten Kaitos) ----------
    La carte garde son chiffre de 1 à 9 et ses icônes d'effet (poison, mal au ventre, ivre, inutilisable) ; l'attaque,
    la défense et le soin se lisent dans la bulle. Réglage ⚙ « Valeurs des cartes » (A et C restent au choix). */
-.combat.vals-bulle .card-vals b:not([data-r="fx"]) { display: none; }
+/* Pas de chiffre sur la carte (15/12) : le dessin de sa sorte reste (17/12, point 9 : épée, bouclier, cœur ; une Arme qui
+   pare a l'épée et le bouclier), sans chiffre ni étiquette. */
+.combat.vals-bulle .card-vals b:not([data-r="fx"]) > :is(em, i) { display: none; }
+.combat.vals-bulle .card-vals b:not([data-r="fx"]) { padding: 2px; }
+.combat.vals-bulle .card-vals b:not([data-r="fx"]) svg { width: 1.75em; height: 1.75em; } /* la sorte se lit d'un coup d'œil */
 .combat:not(.vals-bulle) .combat-info .stat-atk, .combat:not(.vals-bulle) .combat-info .stat-def, .combat:not(.vals-bulle) .combat-info .stat-soin { display: none; }
 .combat .combat-info .combat-stat[hidden] { display: none; }
 .combat .combat-info .combat-stat.glow { animation: combat-glow 1.4s ease-in-out infinite; } /* l'usage possible maintenant (suite 10) */
@@ -2660,10 +2664,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .combat-prize { flex: none; padding: 1px 8px; border: 1px solid #a8781f; border-radius: 10px; background: linear-gradient(#fff3c4, #e9c24a); color: #3d2a12; font-weight: 800; font-size: calc(13px * var(--ts, 1)); white-space: nowrap; }
 .combat .combat-rail-head.has-prize > .combat-cardname { display: none !important; }
 .combat-rail.foe-turn .combat-prize { background: linear-gradient(#e6f0ff, #9fbbe8); border-color: #2c4a8a; color: #13254d; }
-.combat-bilan-prize { margin: 4px 0 0; color: #7a4a00; font-weight: 800; text-align: center; font-size: calc(15px * var(--ts, 1)); }
+.combat-bilan-prize, .combat-bilan-quick { margin: 4px 0 0; color: #7a4a00; font-weight: 800; text-align: center; font-size: calc(15px * var(--ts, 1)); }
+.combat-bilan-quick { color: #1f4f8a; } /* bonus de vitesse (17/12) : bleu, à part du bonus des chiffres */
 @media (max-height: 520px) {
   .combat-prize { font-size: calc(10px * var(--ts, 1)); padding: 0 5px; }
-  .combat-bilan-prize { margin-top: 1px; font-size: calc(11px * var(--ts, 1)); }
+  .combat-bilan-prize, .combat-bilan-quick { margin-top: 1px; font-size: calc(12px * var(--ts, 1)); }
+  .combat-bilan-prize { color: #5e3500; }
 }
 /* Choix 5b et 5d de l'auteur (15/12, comme Baten Kaitos) : le chrono en bas à gauche, « Défense » à côté pendant son
    attaque, rouge quand il compte ; le total du bilan en grand. */
@@ -2783,3 +2789,19 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 /* Un écart entre la ligne de devant et celle de derrière (17/12, point 5). */
 .combat-hand .combat-slot.back[data-row] { margin-left: 22px; }
 @media (max-height: 520px) { .combat-hand .combat-slot.back[data-row] { margin-left: 14px; } }
+
+/* Bulle de retour (17/12, point 2) : palier (pastille à la couleur du bord), sorte, élément. */
+.combat-info-kind { display: flex; justify-content: center; align-items: center; gap: 6px; font-weight: 700; }
+.combat-info-tier { padding: 0 6px; border-radius: 999px; color: #fff; font-size: 0.85em; letter-spacing: 0.03em; text-transform: uppercase; }
+.combat-info-tier[data-tier="or"] { background: linear-gradient(#e7b74a, #9a6a12); }
+.combat-info-tier[data-tier="argent"] { background: linear-gradient(#c3cad3, #5f6873); }
+.combat-info-tier[data-tier="bronze"] { background: linear-gradient(#b0754c, #5a2a12); }
+.combat-info-nat { font-style: italic; color: rgb(61 53 42 / 0.8); }
+/* Bulle de retour (17/12) : « Passe » et « Fin du tour » restent visibles sous elle ; la bulle monte au-dessus du
+   bouton (la QA visuelle voyait « Passe » dépasser derrière la bulle). */
+.combat-handcol:has(.combat-choice > button[data-b]:not([hidden])) .combat-info { translate: 0 -40px; }
+@media (max-height: 520px) { .combat-handcol:has(.combat-choice > button[data-b]:not([hidden])) .combat-info { translate: 0 -30px; } }
+.combat .card-vals b[data-v="def"] svg path { fill: #8fb6e6; } /* bouclier bleu clair sur pastille bleue : la défense se lit bleue (17/12) */
+/* Petites cartes jouées (en haut à gauche) : la sorte en petit, le nom reste lisible. */
+.combat.vals-bulle .combat-rail .card-vals b:not([data-r="fx"]) svg { width: 1.1em; height: 1.1em; }
+@media (max-height: 520px) { .combat.vals-bulle .combat-rail .card-vals b:not([data-r="fx"]) { display: none; } } /* téléphone : petites cartes jouées sans pastille de sorte (trop petites) */

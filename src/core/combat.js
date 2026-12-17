@@ -241,6 +241,7 @@ export function play(c, slot, quick = false) {
   c.hand[slot] = draw(c);
   c.events.push({ type: 'joue', mode: c.mode, card, slot, drawn: c.hand[slot], index: c.played.length, of: c.perTurn });
   let amount;
+  let quickExtra = 0;
   let missed = false;
   // Comme Baten Kaitos (choix 3C de l'auteur, 15/12) : un soin glissé dans une attaque soigne la Cliente.
   if (c.mode === 'attaque' && !sortsOf(card).includes('attaque')) {
@@ -263,11 +264,14 @@ export function play(c, slot, quick = false) {
     const fast = quick && c.quickBonus > 0 && c.played.length > 0;
     const n = Math.max(1, card.strikes ?? 1);
     amount = 0;
+    quickExtra = 0;
     // Plusieurs coups (Ciseaux 2, Lames de Rasoir 3) : la valeur partagée, chaque coup tiré dans sa fourchette.
     for (let k = 0; k < n && c.enemy.hp > 0; k++) {
       const share = Math.round(card.value * (k + 1) / n) - Math.round(card.value * k / n);
-      const rolled = Math.round(rollValue(c.dmgRng, share, c.spread) * (fast ? 1 + c.quickBonus : 1));
+      const base = rollValue(c.dmgRng, share, c.spread);
+      const rolled = Math.round(base * (fast ? 1 + c.quickBonus : 1));
       const hit = Math.min(rolled, c.enemy.hp);
+      quickExtra += Math.max(0, hit - Math.round(base)); // la part du bonus de vitesse (montrée au bilan, 17/12)
       c.enemy.hp -= hit;
       amount += hit;
       c.events.push({ type: 'degats', target: 'enemy', amount: hit, rolled, quick: fast, card, hp: c.enemy.hp, drunk: c.hero.drunk, strike: k, strikes: n });
@@ -290,7 +294,7 @@ export function play(c, slot, quick = false) {
       c.events.push({ type: 'ivre', attacks: c.hero.drunk, card });
     }
   }
-  c.played.push({ card, amount, missed });
+  c.played.push({ card, amount, missed, quick: quickExtra });
   // Fin du combo : l'ennemi est K.O., la limite est atteinte, ou plus aucune carte ne peut suivre.
   if (c.enemy.hp <= 0) {
     closeCombo(c, 'ko');
@@ -341,7 +345,10 @@ function closeCombo(c, reason) {
     total += bonus;
     c.events.push({ type: 'prix', side: 'hero', name: prize.name, pct: prize.pct, amount: bonus, hp: c.enemy.hp });
   }
-  c.events.push({ type: 'bilan', side: 'hero', mode: c.mode, parts: c.played.slice(), total, count: c.played.length, of: c.perTurn, reason, prize: prize && { ...prize, amount: bonus } });
+  // Bonus de vitesse (17/12) : déjà compté dans les dégâts de chaque carte, montré à part au bilan.
+  const fast = c.played.filter((x) => x.quick > 0);
+  const quick = fast.length ? { cards: fast.length, pct: Math.round(c.quickBonus * 100), amount: fast.reduce((t, x) => t + x.quick, 0) } : null;
+  c.events.push({ type: 'bilan', side: 'hero', mode: c.mode, parts: c.played.slice(), total, count: c.played.length, of: c.perTurn, reason, prize: prize && { ...prize, amount: bonus }, quick });
   c.discard.push(...c.played.map((x) => x.card));
   c.played = [];
   c.mode = null;

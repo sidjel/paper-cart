@@ -100,7 +100,7 @@ export function createCombatUi(root, { create, imageUrl, imageIds = [], onExit, 
   let turnRun = 0; // alterne deux animations de la bannière
   const turnEl = $('.combat-turn');
   const turnText = $('.combat-turn-text');
-  const bubble = createBubble($('.combat-info'), () => box.classList.contains('vals-bulle'));
+  const bubble = createBubble($('.combat-info'), () => box.classList.contains('vals-bulle') && !box.classList.contains('vals-cachees'), () => look());
   const introEl = $('.combat-intro');
 
   // Bannière de tour (choix 1A de l'auteur) : « À TOI ! » ou « LA CLIENTE ATTAQUE ! », le côté qui joue en lumière.

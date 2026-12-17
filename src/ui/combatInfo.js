@@ -26,7 +26,7 @@ export function cardStats(k, guard) {
 
 // Petites icônes de la bulle ([TEMP] papier découpé, en attendant les dessins de l'auteur).
 export const ICON = {
-  atk: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.6 1.4 6.2 9.8 4.4 8 12.8-.4z" transform="translate(0 1.4)" fill="#fff8ec" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.8 8.6l4.6 4.6M1.4 14.6l3-3" stroke="#3d352a" stroke-width="2" stroke-linecap="round"/></svg>',
+  atk: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.8 1.2 14.2 4.9 7.1 12 4 8.9 11.1 1.8z" fill="#fff8ec" stroke="#3d352a" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.4 8.6l5 5M4.4 11.6 1.5 14.5" stroke="#3d352a" stroke-width="2.3" stroke-linecap="round"/></svg>', // épée large (17/12 : la fine se lisait comme un « interdit »)
   def: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2.2v4.6c0 3.6-2.6 5.8-6 7.2-3.4-1.4-6-3.6-6-7.2V3.2z" fill="#5f7a96" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   soin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5S1.2 10.2 1.2 5.6A3.4 3.4 0 0 1 8 4.2a3.4 3.4 0 0 1 6.8 1.4c0 4.6-6.8 8.9-6.8 8.9z" fill="#6f9a5e" stroke="#3d352a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   poison: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="9.5" r="4.5" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/><circle cx="12" cy="4.5" r="2.8" fill="#8fbf5a" stroke="#3d352a" stroke-width="1.4"/></svg>',  // Effets en plus, sur la carte (séance 122, demande de l'auteur : une icône par effet) : mal au ventre (visage
@@ -39,8 +39,21 @@ export const ICON = {
 // l'attaque, la défense et le soin y sont aussi quand ils ne sont pas écrits sur la carte (réglage « Valeurs des
 // cartes » : « dans la bulle », choix de l'auteur du 15/12, comme Baten Kaitos).
 export const STAGE_LABEL = { frais: 'Frais', mur: 'Mûr', pourri: 'Pourri' }; // un outil ne vieillit pas : pas de stade
+// Bulle de retour (17/12, point 2 de l'auteur) : palier, sorte et élément de la carte, sans ses valeurs (cachées :
+// on se fie au palier bronze, argent, or). L'élément (natures des données) n'agit pas encore sur le combat (B2).
+export const TIER_LABEL = { bronze: 'Bronze', argent: 'Argent', or: 'Or' };
+export function sortLabel(k, guard) {
+  if (k.kind === 'arme') return guard > 0 ? 'Attaque et défense' : 'Attaque';
+  if (k.kind === 'lancer') return k.heal ? 'Attaque ou soin' : 'Attaque';
+  if (k.kind === 'armure') return k.heal ? 'Défense ou soin' : 'Défense';
+  return { soin: 'Soin', inutile: 'Inutilisable' }[k.kind] ?? '';
+}
+const NATURE = { acide: 'Acide', amer: 'Amer', chaud: 'Chaud', contondant: 'Contondant', electrique: 'Électrique', glace: 'Glacé', gras: 'Gras', liquide: 'Liquide', moisi: 'Moisi', propre: 'Propre', sale: 'Sale', sec: 'Sec', sucre: 'Sucré', tranchant: 'Tranchant' };
+export const natureLabel = (k) => (k.natures ?? []).map((n) => NATURE[n] ?? n).join(' · ');
 const BUBBLE_HTML = `<div class="combat-info">
           <div class="combat-info-name"></div>
+          <div class="combat-info-kind"><span class="combat-info-tier"></span><span class="combat-info-sort"></span></div>
+          <div class="combat-info-nat"></div>
           <div class="combat-info-stats"><span class="combat-stat stat-atk">${ICON.atk}<b>ATK</b><i></i></span><span class="combat-stat stat-def">${ICON.def}<b>DEF</b><i></i></span><span class="combat-stat stat-soin">${ICON.soin}<b>SOIN</b><i></i></span><span class="combat-stat stat-poison">${ICON.poison}<b>POISON</b><i></i></span><span class="combat-info-note"></span><span class="combat-info-stage"></span></div>
           <div class="combat-info-why"></div>
         </div>`;

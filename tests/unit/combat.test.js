@@ -586,6 +586,22 @@ describe('bonus de vitesse (choix 9A, 16/12)', () => {
     const e = takeEvents(c).filter((x) => x.type === 'degats');
     expect(e.map((x) => x.quick)).toEqual([false, true]);
   });
+  it('le bilan montre le bonus de vitesse à part (17/12) : cartes vite, pourcentage, dégâts en plus', () => {
+    const c = mk();
+    const b = c.hand[1].value;
+    hitOf(c, 0, true);
+    hitOf(c, 1, true);
+    endTurn(c);
+    const bilan = takeEvents(c).find((x) => x.type === 'bilan');
+    expect(bilan.quick).toEqual({ cards: 1, pct: 5, amount: Math.round(b * 1.05) - b });
+  });
+  it('sans carte jouée vite : pas de ligne de vitesse au bilan', () => {
+    const c = mk();
+    hitOf(c, 0, false);
+    hitOf(c, 1, false);
+    endTurn(c);
+    expect(takeEvents(c).find((x) => x.type === 'bilan').quick).toBeNull();
+  });
   it('pas vite : sa valeur', () => {
     const c = mk();
     hitOf(c, 0, false);
